@@ -64,8 +64,12 @@ public sealed record PointsFormatSpecFile(
 /// One published property: the value of <paramref name="Column"/> as <paramref name="Type"/> (text, number, date or url,
 /// <see cref="OverlayPropertyKind"/>). <paramref name="Unit"/> and <paramref name="Decimals"/> are for numbers only.
 /// </summary>
+/// <param name="Values">
+/// Text only: the source's codes and the words published for them ("1" → "yes"). A value not listed is published as
+/// written and reported.
+/// </param>
 public sealed record PointsPropertySpecFile(
-    string Column, string Id, LocalisedText Name, string Type, LocalisedText? Unit = null, int? Decimals = null);
+    string Column, string Id, LocalisedText Name, string Type, LocalisedText? Unit = null, int? Decimals = null, IReadOnlyDictionary<string, string>? Values = null);
 
 /// <summary>The overlay's <see cref="OverlayStyle"/>, with translatable category labels; every member names declared properties.</summary>
 public sealed record PointsStyleSpecFile(
@@ -82,8 +86,8 @@ public sealed record PointsCategorySpecFile(string Value, LocalisedText Label, i
 
 public sealed record PointsTilesSpecFile(int MinZoom, int MaxZoom);
 
-/// <summary>One declared property and the column it is read from.</summary>
-public sealed record PointsColumn(string Column, OverlayProperty Property);
+/// <summary>One declared property, the column it is read from and the words for the column's codes, if it holds codes.</summary>
+public sealed record PointsColumn(string Column, OverlayProperty Property, IReadOnlyDictionary<string, string>? Values = null);
 
 /// <summary>A checked <c>points</c> file, as <see cref="PointsOverlayBuilder"/> takes it (texts in English).</summary>
 /// <param name="CountryCode">The country of the file's folder: the overlay is built against that pack.</param>

@@ -48,7 +48,7 @@ describe('ValueFlagComponent', () => {
     el.addEventListener('click', () => row++);
     const link = el.querySelector('a')!;
     expect(link.getAttribute('href')).toBe('/datasets/xx-gdp#flag-p');
-    expect(link.textContent.trim()).toBe('Source flag: provisional');
+    expect(link.textContent.trim()).toBe('Flag: provisional');
     link.click();
     await fixture.whenStable();
     expect([followed, row]).toEqual([1, 0]);

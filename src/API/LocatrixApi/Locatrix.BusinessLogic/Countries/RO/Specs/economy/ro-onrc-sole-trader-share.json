@@ -4,11 +4,11 @@
   "id": "ro-onrc-sole-trader-share",
   "title": {
     "en": "Sole traders' share of the firms in operation (trade register, ONRC)",
-    "ro": "Ponderea comercianților persoane fizice în firmele în funcțiune (registrul comerțului, ONRC)"
+    "ro": "Ponderea PFA, II și IF în firmele în funcțiune (registrul comerțului, ONRC)"
   },
   "description": {
     "en": "Sole traders and family businesses (PFA, II, IF, PF, AF) as a percentage of the firms in operation in the trade register, for every municipality (UAT), county, development region and the country. Computed by Clar from ONRC's open data.",
-    "ro": "Cât la sută dintre firmele în funcțiune din registrul comerțului sunt comercianți persoane fizice sau întreprinderi familiale (PFA, II, IF, PF, AF), pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Clar din datele deschise ale ONRC."
+    "ro": "Cât la sută dintre firmele în funcțiune din registrul comerțului sunt PFA, întreprinderi individuale sau familiale (PFA, II, IF, PF, AF), pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Clar din datele deschise ale ONRC."
   },
   "category": "economy",
   "tags": [
@@ -30,17 +30,17 @@
       "id": "sole_trader_share",
       "name": {
         "en": "Sole traders' share of firms in operation (ONRC)",
-        "ro": "Ponderea comercianților persoane fizice în firmele în funcțiune (ONRC)"
+        "ro": "Ponderea PFA, II și IF în firmele în funcțiune (ONRC)"
       },
       "description": {
         "en": "Firms in operation that are sole traders or family businesses (PFA, II, IF, PF, AF) as a percentage of all firms in operation, at their seat. Neither better nor worse.",
-        "ro": "Cât la sută dintre firmele în funcțiune sunt comercianți persoane fizice sau întreprinderi familiale (PFA, II, IF, PF, AF), după sediu. Nici mai mult, nici mai puțin nu înseamnă mai bine."
+        "ro": "Cât la sută dintre firmele în funcțiune sunt PFA, întreprinderi individuale sau familiale (PFA, II, IF, PF, AF), după sediu. Nici mai mult, nici mai puțin nu înseamnă mai bine."
       },
       "unit": "%",
       "decimals": 1,
       "formula": {
         "en": "sole traders and family businesses in operation ÷ firms in operation × 100",
-        "ro": "comercianți persoane fizice și întreprinderi familiale în funcțiune ÷ firme în funcțiune × 100"
+        "ro": "PFA, întreprinderi individuale și familiale în funcțiune ÷ firme în funcțiune × 100"
       },
       "numerator": {
         "dataset": "ro-onrc-firms-by-state",

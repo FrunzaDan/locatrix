@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>Higher or lower, no better side</source>
-        <target>Mai mare sau mai mic, fără o parte mai bună</target>
+        <target>Mai mare sau mai mic: nici una, nici alta nu înseamnă mai bine</target>
       </segment>
     </unit>
     <unit id="iconGallery.legends.burden">
@@ -98,7 +98,7 @@
       </notes>
       <segment>
         <source>Higher or lower, a total of something bad</source>
-        <target>Mai mare sau mai mic, totalul a ceva rău</target>
+        <target>Mai mare sau mai mic, la un total al unui lucru rău</target>
       </segment>
     </unit>
     <unit id="iconGallery.legends.classes">

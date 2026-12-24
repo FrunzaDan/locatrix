@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Road traffic accidents that killed or injured at least one person, as recorded by INS's statistical survey of road accidents (survey 4076, from police data), per county, development region and for the country, from 1999.",
-    "ro": "Câte accidente rutiere în care cel puțin o persoană a murit sau a fost rănită au fost pe județe, pe regiuni de dezvoltare și pe țară, din 1999. Sunt înregistrate de cercetarea statistică a INS privind accidentele de circulație rutieră (cercetarea 4076, din datele poliției)."
+    "ro": "Câte accidente rutiere în care cel puțin o persoană a murit sau a fost rănită au avut loc, pe județe, pe regiuni de dezvoltare și pe țară, din 1999. Sunt înregistrate de cercetarea statistică a INS privind accidentele de circulație rutieră (cercetarea 4076, din datele poliției)."
   },
   "category": "safety",
   "tags": [
@@ -21,7 +21,7 @@
       "year": 2005,
       "code": "definition_changed",
       "label": {
-        "en": "break in series: INS counts light accidents from 2005 (serious ones only before)",
+        "en": "break in series: INS counts minor accidents from 2005 (only serious ones before)",
         "ro": "metoda s-a schimbat: din 2005 INS numără și accidentele ușoare (înainte, doar pe cele grave)"
       }
     }
@@ -35,7 +35,7 @@
         "ro": "Accidente rutiere cu victime înregistrate"
       },
       "description": {
-        "en": "Road traffic accidents involving at least one moving road vehicle on a public road, or a private road the public can use, that killed or injured at least one person; suicides and attempted suicides are not included. Serious and light accidents (INS definition).",
+        "en": "Road traffic accidents involving at least one moving road vehicle on a public road, or a private road the public can use, that killed or injured at least one person; suicides and attempted suicides are not included. Serious and minor accidents (INS definition).",
         "ro": "Accidentele în care cel puțin o persoană a murit sau a fost rănită și în care este implicat cel puțin un vehicul rutier în mișcare, pe un drum public sau pe unul privat la care publicul are acces. Sunt numărate accidentele grave și cele ușoare, fără sinucideri și tentative de sinucidere (definiția INS)."
       },
       "unit": {
@@ -49,7 +49,7 @@
   ],
   "notes": [
     {
-      "en": "Light road accidents are recorded from 2005; the data for 1999–2004 were corrected by the Roads Directorate of the General Inspectorate of the Romanian Police (INS note). So the years from 2005 cannot be compared with the earlier ones.",
+      "en": "Minor road accidents are recorded from 2005; the data for 1999–2004 were corrected by the Roads Directorate of the General Inspectorate of the Romanian Police (INS note). So the years from 2005 cannot be compared with the earlier ones.",
       "ro": "Accidentele rutiere ușoare sunt înregistrate din 2005, deci anii de atunci încoace nu se pot compara cu cei anteriori. Datele pentru 1999–2004 au fost corectate de Direcția Rutieră a Inspectoratului General al Poliției Române (nota INS)."
     }
   ],

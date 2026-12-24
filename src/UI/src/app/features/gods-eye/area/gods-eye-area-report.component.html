@@ -135,7 +135,8 @@
         <ng-container
           i18n="
             Area report of God's Eye, how the layers' features are counted@@area.report.layersNote"
-          >Points inside the area; lines and areas whose box meets it.</ng-container
+          >Points inside the area; lines and areas whose surrounding rectangle touches
+          it.</ng-container
         >
       </p>
     </section>
@@ -154,8 +155,8 @@
           i18n="
             Area report of God's Eye, places of a level drawn from map tiles are judged by their
             boxes@@area.report.byBounds"
-          >By bounds: these outlines come from map tiles, so each place is judged by its
-          box.</ng-container
+          >Approximate: these outlines load in pieces, so each place is checked by the rectangle
+          around it, not by its exact outline.</ng-container
         >
       </p>
     }
@@ -165,7 +166,7 @@
           i18n="
             Area report of God's Eye, the places' boxes are not loaded (yet or at
             all)@@area.report.placesUnknown"
-          >Not counted: the places' boxes are not loaded.</ng-container
+          >Not counted: the rectangles around the places are not loaded.</ng-container
         >
       </p>
     } @else {

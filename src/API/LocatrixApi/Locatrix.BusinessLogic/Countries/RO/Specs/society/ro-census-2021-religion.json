@@ -49,7 +49,7 @@
         "ro": "Religie: ortodoxă (Biserica Ortodoxă Română) (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Orthodox (Romanian Orthodox Church) religion at the census of 1 December 2021 (INS: religia ortodoxă (Biserica Ortodoxă Română)).",
+        "en": "Residents who declared the Orthodox (Romanian Orthodox Church) religion at the census of 1 December 2021 (INS: Ortodoxă (Biserica Ortodoxă Română)).",
         "ro": "Rezidenți care au declarat religia ortodoxă (Biserica Ortodoxă Română) la recensământul din 1 decembrie 2021 (INS: Ortodoxă (Biserica Ortodoxă Română))."
       },
       "sensitivity": "identity",
@@ -62,7 +62,7 @@
         "ro": "Religie: romano-catolică (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Roman Catholic religion at the census of 1 December 2021 (INS: religia romano-Catolică).",
+        "en": "Residents who declared the Roman Catholic religion at the census of 1 December 2021 (INS: Romano-Catolică).",
         "ro": "Rezidenți care au declarat religia romano-catolică la recensământul din 1 decembrie 2021 (INS: Romano-Catolică)."
       },
       "sensitivity": "identity",
@@ -75,7 +75,7 @@
         "ro": "Religie: reformată (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Reformed religion at the census of 1 December 2021 (INS: religia reformată).",
+        "en": "Residents who declared the Reformed religion at the census of 1 December 2021 (INS: Reformată).",
         "ro": "Rezidenți care au declarat religia reformată la recensământul din 1 decembrie 2021 (INS: Reformată)."
       },
       "sensitivity": "identity",
@@ -88,7 +88,7 @@
         "ro": "Religie: penticostală (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Pentecostal religion at the census of 1 December 2021 (INS: religia penticostală).",
+        "en": "Residents who declared the Pentecostal religion at the census of 1 December 2021 (INS: Penticostală).",
         "ro": "Rezidenți care au declarat religia penticostală la recensământul din 1 decembrie 2021 (INS: Penticostală)."
       },
       "sensitivity": "identity",
@@ -101,7 +101,7 @@
         "ro": "Religie: greco-catolică (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Greek Catholic religion at the census of 1 December 2021 (INS: religia greco-Catolică).",
+        "en": "Residents who declared the Greek Catholic religion at the census of 1 December 2021 (INS: Greco-Catolică).",
         "ro": "Rezidenți care au declarat religia greco-catolică la recensământul din 1 decembrie 2021 (INS: Greco-Catolică)."
       },
       "sensitivity": "identity",
@@ -114,7 +114,7 @@
         "ro": "Religie: baptistă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Baptist religion at the census of 1 December 2021 (INS: religia baptistă).",
+        "en": "Residents who declared the Baptist religion at the census of 1 December 2021 (INS: Baptistă).",
         "ro": "Rezidenți care au declarat religia baptistă la recensământul din 1 decembrie 2021 (INS: Baptistă)."
       },
       "sensitivity": "identity",
@@ -127,7 +127,7 @@
         "ro": "Religie: adventistă de Ziua a Șaptea (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Seventh-day Adventist religion at the census of 1 December 2021 (INS: religia adventistă de Ziua a Șaptea).",
+        "en": "Residents who declared the Seventh-day Adventist religion at the census of 1 December 2021 (INS: Adventistă de Ziua a Șaptea).",
         "ro": "Rezidenți care au declarat religia adventistă de Ziua a Șaptea la recensământul din 1 decembrie 2021 (INS: Adventistă de Ziua a Șaptea)."
       },
       "sensitivity": "identity",
@@ -140,7 +140,7 @@
         "ro": "Religie: musulmană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Muslim religion at the census of 1 December 2021 (INS: religia musulmană).",
+        "en": "Residents who declared the Muslim religion at the census of 1 December 2021 (INS: Musulmană).",
         "ro": "Rezidenți care au declarat religia musulmană la recensământul din 1 decembrie 2021 (INS: Musulmană)."
       },
       "sensitivity": "identity",
@@ -153,7 +153,7 @@
         "ro": "Religie: unitariană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Unitarian religion at the census of 1 December 2021 (INS: religia unitariană).",
+        "en": "Residents who declared the Unitarian religion at the census of 1 December 2021 (INS: Unitariană).",
         "ro": "Rezidenți care au declarat religia unitariană la recensământul din 1 decembrie 2021 (INS: Unitariană)."
       },
       "sensitivity": "identity",
@@ -179,7 +179,7 @@
         "ro": "Religie: creștină după Evanghelie (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Christian according to the Gospel religion at the census of 1 December 2021 (INS: religia creștină după Evanghelie).",
+        "en": "Residents who declared the religion \"Christian according to the Gospel\" at the census of 1 December 2021 (INS: Creștină după Evanghelie).",
         "ro": "Rezidenți care au declarat religia creștină după Evanghelie la recensământul din 1 decembrie 2021 (INS: Creștină după Evanghelie)."
       },
       "sensitivity": "identity",
@@ -192,7 +192,7 @@
         "ro": "Religie: creștină de rit vechi (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Old-Rite Christian religion at the census of 1 December 2021 (INS: religia creștină de Rit Vechi).",
+        "en": "Residents who declared the Old-Rite Christian religion at the census of 1 December 2021 (INS: Creștină de Rit Vechi).",
         "ro": "Rezidenți care au declarat religia creștină de rit vechi la recensământul din 1 decembrie 2021 (INS: Creștină de Rit Vechi)."
       },
       "sensitivity": "identity",
@@ -205,7 +205,7 @@
         "ro": "Religie: evanghelică luterană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Evangelical Lutheran religion at the census of 1 December 2021 (INS: religia evanghelică Luterană).",
+        "en": "Residents who declared the Evangelical Lutheran religion at the census of 1 December 2021 (INS: Evanghelică Luterană).",
         "ro": "Rezidenți care au declarat religia evanghelică luterană la recensământul din 1 decembrie 2021 (INS: Evanghelică Luterană)."
       },
       "sensitivity": "identity",
@@ -218,7 +218,7 @@
         "ro": "Religie: ortodoxă sârbă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Serbian Orthodox religion at the census of 1 December 2021 (INS: religia ortodoxă Sârbă).",
+        "en": "Residents who declared the Serbian Orthodox religion at the census of 1 December 2021 (INS: Ortodoxă Sârbă).",
         "ro": "Rezidenți care au declarat religia ortodoxă sârbă la recensământul din 1 decembrie 2021 (INS: Ortodoxă Sârbă)."
       },
       "sensitivity": "identity",
@@ -231,7 +231,7 @@
         "ro": "Religie: evanghelică (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Evangelical religion at the census of 1 December 2021 (INS: religia evanghelică).",
+        "en": "Residents who declared the Evangelical religion at the census of 1 December 2021 (INS: Evanghelică).",
         "ro": "Rezidenți care au declarat religia evanghelică la recensământul din 1 decembrie 2021 (INS: Evanghelică)."
       },
       "sensitivity": "identity",
@@ -244,7 +244,7 @@
         "ro": "Religie: evanghelică de confesiune augustană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Evangelical of the Augsburg Confession religion at the census of 1 December 2021 (INS: religia evanghelică de Confesiune Augustană).",
+        "en": "Residents who declared the religion \"Evangelical of the Augsburg Confession\" at the census of 1 December 2021 (INS: Evanghelică de Confesiune Augustană).",
         "ro": "Rezidenți care au declarat religia evanghelică de confesiune augustană la recensământul din 1 decembrie 2021 (INS: Evanghelică de Confesiune Augustană)."
       },
       "sensitivity": "identity",
@@ -257,7 +257,7 @@
         "ro": "Religie: mozaică (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Mosaic (Jewish) religion at the census of 1 December 2021 (INS: religia mozaică).",
+        "en": "Residents who declared the Mosaic (Jewish) religion at the census of 1 December 2021 (INS: Mozaică).",
         "ro": "Rezidenți care au declarat religia mozaică la recensământul din 1 decembrie 2021 (INS: Mozaică)."
       },
       "sensitivity": "identity",
@@ -270,7 +270,7 @@
         "ro": "Religie: armeană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Armenian religion at the census of 1 December 2021 (INS: religia armeană).",
+        "en": "Residents who declared the Armenian religion at the census of 1 December 2021 (INS: Armeană).",
         "ro": "Rezidenți care au declarat religia armeană la recensământul din 1 decembrie 2021 (INS: Armeană)."
       },
       "sensitivity": "identity",
@@ -378,8 +378,8 @@
       "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 2.04, „Populația rezidentă după religie” (foaia 2.4.2, pe județe și municipii, orașe, comune; foaia 2.4.1 are doar regiunile și județele)."
     },
     {
-      "en": "Sensitive data: counts of what residents declared, shown in neutral colours with no ranking: neither more nor less is better. Every group INS lists is kept, including \"other\" and \"information not available\"; the shares are computed in the browser from these counts and published as shares of the table total in ro-census-2021-identity-shares.",
-      "ro": "Date sensibile: numerele arată ce au declarat rezidenții. Sunt afișate în culori neutre și fără clasament: nici mai mult, nici mai puțin nu înseamnă mai bine. Fiecare grup din tabelul INS este păstrat, inclusiv categoria „altă” și „informație nedisponibilă”. Ponderile sunt calculate în browser din aceste numere și publicate, ca ponderi în totalul tabelului, în ro-census-2021-identity-shares."
+      "en": "Sensitive data: counts of what residents declared, shown in neutral colours with no ranking: neither more nor less is better. Every group INS lists is kept, including \"other\" and \"information not available\"; the pages compute the shares from these counts; they are also published, as shares of the table total, in the dataset \"Census 2021: shares of residents by ethnicity, mother tongue and religion\".",
+      "ro": "Date sensibile: numerele arată ce au declarat rezidenții. Sunt afișate în culori neutre și fără clasament: nici mai mult, nici mai puțin nu înseamnă mai bine. Fiecare grup din tabelul INS este păstrat, inclusiv categoria „altă” și „informație nedisponibilă”. Paginile calculează ponderile din aceste numere; ele sunt și publicate, ca ponderi în totalul tabelului, în setul de date „Recensământ 2021: ponderea rezidenților după etnie, limba maternă și religie”."
     },
     {
       "en": "The census records what a person declared on 1 December 2021; \"information not available\" are residents with no recorded answer, not a group of their own.",

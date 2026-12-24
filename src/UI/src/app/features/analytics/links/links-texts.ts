@@ -21,16 +21,16 @@ export function verdictLabel(verdict: ControlVerdict): string {
     case 'weakens':
       return $localize`:Chip, the link is weaker under a control@@links.panel.weakens:weakens`;
     case 'vanishes':
-      return $localize`:Chip, the link disappears under a control@@links.panel.vanishes:vanishes`;
+      return $localize`:Chip, the link disappears under a control@@links.panel.vanishes:almost vanishes`;
     default:
-      return $localize`:Chip, the link reverses sign under a control@@links.panel.flips:flips`;
+      return $localize`:Chip, the link reverses sign under a control@@links.panel.flips:turns the other way`;
   }
 }
 
 export function changeVerdictLabel(verdict: ChangeVerdict): string {
   switch (verdict) {
     case 'together':
-      return $localize`:Chip, the two indicators also changed together over the years (same sign, at least 0.2)@@links.panel.changeTogether:moves together`;
+      return $localize`:Chip, the two indicators also changed together over the years (same sign, at least 0.2)@@links.panel.changeTogether:change together`;
     case 'opposite':
       return $localize`:Chip, the changes of the two indicators go the other way than the link@@links.panel.changeOpposite:change in opposite ways`;
     default:

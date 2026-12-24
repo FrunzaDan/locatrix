@@ -208,7 +208,7 @@
         "ro": "Decese legate de sarcină, naștere și lăuzie"
       },
       "description": {
-        "en": "Deaths whose main cause is a complication of pregnancy, childbirth or the puerperium (ICD-10 chapter XV).",
+        "en": "Deaths whose main cause is a complication of pregnancy, childbirth or the puerperium, the weeks after birth (ICD-10 chapter XV).",
         "ro": "Decesele a căror cauză principală este o complicație a sarcinii, a nașterii sau a lăuziei (CIM-10, capitolul XV)."
       },
       "unit": "persons",

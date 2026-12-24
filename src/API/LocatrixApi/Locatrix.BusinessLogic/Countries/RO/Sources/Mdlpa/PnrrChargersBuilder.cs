@@ -31,12 +31,12 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
 
     public static readonly IndicatorDefinition Uat = new(
         "pnrr_ev_stations", "EV charging stations funded by PNRR (UAT)",
-        "Electric-vehicle charging stations funded by PNRR (components C5 and C10) to the municipality, town or commune itself, as listed by MDLPA; county and national values are sums of the UAT values. Stations funded to county councils are a separate indicator.",
+        "Electric-vehicle charging stations funded by PNRR (components C5 and C10) for the municipality, town or commune itself, as listed by MDLPA; county and national values are sums of the UAT values. Stations funded for county councils are a separate indicator.",
         "stations", Aggregation.Sum, 0, CountyAndCountry);
 
     public static readonly IndicatorDefinition CountyCouncil = new(
         "pnrr_ev_stations_county_council", "EV charging stations funded by PNRR (county council)",
-        "Electric-vehicle charging stations funded by PNRR (components C5 and C10) to the county council, as listed by MDLPA; the national value is the sum of the counties.",
+        "Electric-vehicle charging stations funded by PNRR (components C5 and C10) for the county council, as listed by MDLPA; the national value is the sum of the counties.",
         "stations", Aggregation.Sum, 0, [GeoLevels.Country]);
 
     public string DatasetId => "ro-pnrr-ev-chargers";
@@ -61,13 +61,13 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
         var draft = new DatasetDraft(
             DatasetId,
             "EV charging stations funded by PNRR, per municipality (MDLPA)",
-            "Electric-vehicle charging stations funded by the national recovery plan (PNRR, components C5 and C10) per beneficiary municipality, town and commune, with the stations funded to county councils at county level, from MDLPA's list on data.gov.ro.",
+            "Electric-vehicle charging stations funded by the national recovery plan (PNRR, components C5 and C10) per beneficiary municipality, town and commune, with the stations funded for county councils at county level, from MDLPA's list on data.gov.ro.",
             Categories.PublicMoney, ["electric vehicles", "charging stations", "PNRR", "uat"],
             [SourceRegistry.PnrrChargers.Id], TemporalResolution.Snapshot, "When MDLPA updates the list",
             DraftIndicators, [resource.Url], file.RetrievedAt, package.MetadataModified?[..10],
             [
                 $"Stations funded by PNRR as listed in MDLPA's file of {package.MetadataModified?[..10]} (the period {period} is the year of that file); not stations installed or in use, and not all stations in Romania (OSM's charging points are a separate dataset).",
-                "A municipality's value is the stations funded to the municipality itself; county councils, which are not UATs, have their own county-level indicator. A UAT in the list with 0 stations is shown with 0, as listed.",
+                "A municipality's value is the stations funded for the municipality itself; county councils, which are not UATs, have their own county-level indicator. A UAT in the list with 0 stations is shown with 0, as listed.",
                 "The six Bucharest sectors, listed separately, are added up into Bucharest. A beneficiary that matches no UAT and is no county council is not shown; the update report lists each with its stations.",
                 "County and national values of the UAT indicator are sums of the matched UATs (computed by Clar); the update report compares them with the file's own county totals and grand total.",
                 "Counts, neither better nor worse.",

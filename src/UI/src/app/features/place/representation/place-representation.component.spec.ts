@@ -1,12 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { provideFakeData } from '../../../testing/fake-data-source';
 import { PlaceRepresentationComponent } from './place-representation.component';
 
-async function render(placeIds: string[]): Promise<HTMLElement> {
+async function render(placeIds: string[], onlyPlace = false): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     imports: [PlaceRepresentationComponent],
     providers: [...provideFakeData()],
   });
+  if (onlyPlace) {
+    const geography = TestBed.inject(GeographyStore);
+    vi.spyOn(geography, 'children').mockReturnValue([
+      { id: placeIds[0], name: 'Capital', level: 'lau', parentId: placeIds[1], countryCode: 'XX' },
+    ]);
+  }
   const fixture: ComponentFixture<PlaceRepresentationComponent> = TestBed.createComponent(
     PlaceRepresentationComponent,
   );
@@ -73,6 +80,12 @@ describe('PlaceRepresentationComponent', () => {
   it('says the deputies are the county’s on a lower level page', async () => {
     const lower = await render(['XX1_9', 'XX1']);
     expect(lower.textContent).toContain('these are the deputies and senators of its county');
+  });
+
+  it("takes them for the place's own where it is the only place of its county", async () => {
+    const capital = await render(['XX1_9', 'XX1'], true);
+    expect(capital.querySelector('[data-testid="place-representation"]')).not.toBeNull();
+    expect(capital.textContent).not.toContain('of its county');
   });
 
   it('shows nothing for a place outside every constituency', async () => {

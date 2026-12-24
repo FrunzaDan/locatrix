@@ -165,7 +165,7 @@ describe('LineChartComponent source flags', () => {
     expect(html).toContain('Break in series (break in time series) for North');
     const legend = el.querySelector('.flag-legend')?.textContent?.replace(/\s+/g, ' ').trim();
     expect(legend).toBe(
-      'Flags set by the source: b = break in time series; p = provisional. ' +
+      'Flags: b = break in time series; p = provisional. ' +
         'Break in series (break in time series) in 2023 for North.',
     );
   });

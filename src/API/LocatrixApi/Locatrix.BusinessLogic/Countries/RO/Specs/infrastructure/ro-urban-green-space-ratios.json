@@ -4,11 +4,11 @@
   "id": "ro-urban-green-space-ratios",
   "title": {
     "en": "Green space per inhabitant and as a share of the built-up area",
-    "ro": "Spațiile verzi pe locuitor și ca pondere din suprafața intravilană"
+    "ro": "Spațiile verzi pe locuitor și ca pondere în suprafața intravilană"
   },
   "description": {
     "en": "Green space per inhabitant by domicile for every municipality and town, and green space as a percentage of the area inside the buildable perimeter (intravilan) for every municipality and town, county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Câți m² de spațiu verde revin unui locuitor după domiciliu, pentru fiecare municipiu și oraș, și cât la sută din suprafața intravilană (perimetrul construibil) este spațiu verde, pentru fiecare municipiu și oraș, județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câți m² de spațiu verde revin unui locuitor (după domiciliul din acte), pentru fiecare municipiu și oraș, și cât la sută din suprafața intravilană (perimetrul construibil) este spațiu verde, pentru fiecare municipiu și oraș, județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [

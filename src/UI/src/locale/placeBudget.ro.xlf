@@ -12,12 +12,12 @@
             hundred() // i18n(ph=&quot;hundred&quot;)
           }}"/> spent from the local budget in <ph id="1" equiv="YEARS" disp="{{
             yearsText() // i18n(ph=&quot;years&quot;)
-          }}"/> were split. </source>
-        <target> Cât a mers pentru fiecare domeniu din <ph id="0" equiv="HUNDRED" disp="{{
+          }}"/> was split. </source>
+        <target> Din fiecare <ph id="0" equiv="HUNDRED" disp="{{
             hundred() // i18n(ph=&quot;hundred&quot;)
           }}"/> cheltuiți din bugetul local în <ph id="1" equiv="YEARS" disp="{{
             yearsText() // i18n(ph=&quot;years&quot;)
-          }}"/>. </target>
+          }}"/>, cât a mers pentru fiecare domeniu. </target>
       </segment>
     </unit>
     <unit id="placeBudget.comparedHow">

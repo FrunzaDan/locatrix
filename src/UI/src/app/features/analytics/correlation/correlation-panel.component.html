@@ -21,13 +21,13 @@
 @if (failed()) {
   <lx-view-state
     kind="error"
-    message="Observations could not be loaded."
+    message="The values could not be loaded."
     i18n-message="Error in the correlation tab@@data.correlationPanel.loadError"
   />
 } @else if (loading() && !holding()) {
   <lx-view-state
     kind="loading"
-    message="Loading observations…"
+    message="Loading the values…"
     i18n-message="Shown while the correlation tab loads@@data.correlationPanel.loading"
   />
 } @else if (!holding() && !chosenLevel()) {

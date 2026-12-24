@@ -3,7 +3,7 @@
 ## What it is
 
 The Analytics tab `tab=relations` (ADR-0090): one indicator of a level against every other one ("What goes with…"),
-or an outcome against up to six at once ("Explain…"), computed in the browser from `relations/<CC>/<level>.json`
+or a main indicator against up to six at once ("Several at once…", `explain` in the code), computed in the browser from `relations/<CC>/<level>.json`
 (pipeline: [relations](relations.md)). Every row is weighed by the evidence ladder (ADR-0091).
 
 ## Key files / paths (`src/UI/src/app/features/analytics/`)
@@ -26,7 +26,7 @@ or an outcome against up to six at once ("Explain…"), computed in the browser 
   with both values (n ≥ 30), Pearson r on values, a rank partial ρ per control on the places with all three.
 - A control does not apply when a side is of its dataset or of its family: `isMeasuredByControl`
   (`shared/analytics/evidence-relations.ts`), the one rule of this tab and the 2D ladder. A shared input is not enough.
-- Pairs true by definition (same dataset, same family, a shared input) go to a folded group, never ranked. Justice × civic or identity is never computed (`relationForbidden` → `isForbiddenPair`).
+- Pairs true by definition (same dataset, same family, a shared input) go to a folded group ("Linked by how they are made"), never ranked; one dataset has its own grade (ADR-0128). Justice × civic or identity is never computed (`relationForbidden` → `isForbiddenPair`).
 - Near-copies: in |ρ| order, a row with |ρ| ≥ 0.95 to a row listed above folds under it ("+3 near-copies"); when a
   filter hides the row above, its matching near-copies are listed as rows. A bound
   on ρ with the picked indicator and a 256-place screen of rank r (≥ 0.8) skip most exact checks.

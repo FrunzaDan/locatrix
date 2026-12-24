@@ -80,7 +80,7 @@
         <note category="description">Error in the rank view of the comparison</note>
       </notes>
       <segment>
-        <source>Observations for this dataset could not be loaded.</source>
+        <source>The values of this dataset could not be loaded.</source>
         <target>Valorile acestui set de date nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -129,7 +129,7 @@
       </notes>
       <segment>
         <source> No move is shown for a place ranked in one period only, or only once since the method changed. </source>
-        <target>Un loc care apare în clasament într-o singură perioadă, sau o singură dată de când s-a schimbat metoda, nu are o urcare sau o coborâre de arătat.</target>
+        <target>Urcarea sau coborârea nu apare pentru cine este în clasament într-o singură perioadă sau o singură dată de când s-a schimbat metoda.</target>
       </segment>
     </unit>
     <unit id="compareUx.rank.noRanksSensitive">
@@ -146,8 +146,8 @@
         <note category="description">Why the rank view is missing for a projection (ADR-0041)</note>
       </notes>
       <segment>
-        <source>Ranks are not shown for this indicator: its later periods are projections, not measurements.</source>
-        <target>Pentru acest indicator nu există clasament: perioadele sale mai îndepărtate sunt proiecții, nu măsurători.</target>
+        <source>Ranks are not shown for this indicator: its values are estimated with a model, not measured in each place.</source>
+        <target>Pentru acest indicator nu există clasament: valorile sale sunt estimate cu un model, nu măsurate în fiecare loc.</target>
       </segment>
     </unit>
     <unit id="compareUx.rank.noRanks">
@@ -164,7 +164,7 @@
         <note category="description">Under the rank chart of an indicator with a better side</note>
       </notes>
       <segment>
-        <source>Rank 1 is the best place. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.</source>
+        <source>Rank 1 is the best value. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.</source>
         <target>Locul 1 în clasament înseamnă cea mai bună valoare. Fiecare localitate sau județ se compară cu celelalte de același nivel care au o valoare în perioada respectivă. La valori egale, toate primesc poziția mai bună.</target>
       </segment>
     </unit>

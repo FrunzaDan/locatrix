@@ -11,7 +11,7 @@
         Deputies and senators elected in {{ county() }}
       </ng-container>
     </h2>
-    @if (!v.own) {
+    @if (!v.own && !onlyPlaceOfCounty()) {
       <p
         class="lx-card-subtitle"
         i18n="

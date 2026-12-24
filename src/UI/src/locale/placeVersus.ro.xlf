@@ -43,7 +43,10 @@
         <note category="description">What the two fingerprints show</note>
       </notes>
       <segment>
-        <source> Every value of the two places that is compared with other places, one mark each, by category. Further right is better, or simply higher for totals and where neither more nor less is better. The shaded ends are the top and bottom 10% of <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>. Point at a mark to see both places' values, click it to open it. </source>
+        <source> Every value of the two places that is compared with other places, one mark each, by category. Further right is better, or simply higher for totals and where neither more nor less is better. The shaded ends are the top and bottom 10% of <ph id="0" equiv="PLACES" disp="{{
+    places()  // i18n(ph=&quot;places&quot;)
+  }}"/>. Point at a mark to see both places&apos; values, click it to open it.
+</source>
         <target> Toate valorile care se compară cu ale celorlalte <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>, pe categorii, câte un semn pentru fiecare. Mai la dreapta înseamnă mai bine; la totaluri și acolo unde nu există „mai bine”, înseamnă doar mai mult. Zonele umbrite de la capete sunt primele și ultimele 10 % dintre <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>. Treceți cu cursorul peste un semn pentru a vedea ambele valori și apăsați pe el pentru a deschide valoarea. </target>
       </segment>
     </unit>

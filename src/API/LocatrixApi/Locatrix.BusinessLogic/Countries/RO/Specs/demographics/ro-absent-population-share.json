@@ -25,16 +25,16 @@
   },
   "notes": [
     {
-      "en": "Two dates: the population by domicile is INS's figure on 1 January 2021 (period 2021 of ro-population-uat); the resident population is the census count on 1 December 2021 (period 2021 of ro-census-2021-uat). Births, deaths and moves in the 11 months between them are part of the difference.",
-      "ro": "Datele sunt din două momente diferite. Populația după domiciliu este cea dată de INS pentru 1 ianuarie 2021 (perioada 2021 din ro-population-uat). Populația rezidentă este cea numărată la recensământ, la 1 decembrie 2021 (perioada 2021 din ro-census-2021-uat). Nașterile, decesele și mutările din cele 11 luni dintre ele intră și ele în diferență."
+      "en": "Two dates: the population by domicile is INS's figure on 1 January 2021 (period 2021 of \"Population by domicile per municipality (UAT)\"); the resident population is the census count on 1 December 2021 (period 2021 of \"Census 2021: resident population by age group per municipality (UAT)\"). Births, deaths and moves in the 11 months between them are part of the difference.",
+      "ro": "Datele sunt din două momente diferite. Populația după domiciliu este cea dată de INS pentru 1 ianuarie 2021 (perioada 2021 din setul „Populația după domiciliu, pe localități (UAT)”). Populația rezidentă este cea numărată la recensământ, la 1 decembrie 2021 (perioada 2021 din setul „Recensământul 2021: populația rezidentă pe grupe de vârstă, pe localități (UAT)”). Nașterile, decesele și mutările din cele 11 luni dintre ele intră și ele în diferență."
     },
     {
       "en": "The population by domicile counts legal addresses, including people who live abroad; the census counts people where they usually live (at least 12 months). A negative value means the census found more residents than there are people with a domicile there, for example in towns where students or workers live without changing their domicile.",
       "ro": "Populația după domiciliu numără oamenii după adresa din acte, inclusiv pe cei care locuiesc în străinătate; recensământul îi numără acolo unde locuiesc de obicei (cel puțin 12 luni). O valoare negativă înseamnă că recensământul a găsit mai mulți rezidenți decât persoane cu domiciliul acolo, de exemplu în orașele unde studenții sau angajații locuiesc fără să-și schimbe domiciliul."
     },
     {
-      "en": "The census table gives no SIRUTA codes, so its places are matched by name within their county (see ro-census-2021-uat). A place without a census value gets no share and is counted in the update report.",
-      "ro": "Tabelul recensământului nu are coduri SIRUTA, deci localitățile sunt identificate după nume, în cadrul județului (vezi ro-census-2021-uat). O localitate fără valoare la recensământ nu are pondere și este numărată în raportul de actualizare."
+      "en": "The census table gives no SIRUTA codes, so its places are matched by name within their county (see \"Census 2021: resident population by age group per municipality (UAT)\"). A place without a census value gets no share and is counted in the update report.",
+      "ro": "Tabelul recensământului nu are coduri SIRUTA, deci localitățile sunt identificate după nume, în cadrul județului (vedeți setul „Recensământul 2021: populația rezidentă pe grupe de vârstă, pe localități (UAT)”). O localitate fără valoare la recensământ nu are pondere și este numărată în raportul de actualizare."
     }
   ],
   "ratios": [

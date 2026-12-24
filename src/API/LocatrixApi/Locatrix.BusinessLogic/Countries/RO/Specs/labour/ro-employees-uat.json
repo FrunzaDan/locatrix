@@ -37,8 +37,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS's statistical survey of labour costs (survey 6263); INS recalculated the values per locality from administrative sources available per county.",
-      "ro": "Sursa: cercetarea statistică a INS privind costul forței de muncă (cercetarea 6263). INS a recalculat valorile pe localități din datele administrative disponibile pe județe."
+      "en": "Source: INS's statistical survey of labour costs (survey 6263); INS recalculated the values per locality from administrative sources available per county. Part-time employees count in proportion to their hours; from 2003 people whose contract is suspended are left out.",
+      "ro": "Sursa: cercetarea statistică a INS privind costul forței de muncă (cercetarea 6263). INS a recalculat valorile pe localități din datele administrative disponibile pe județe. Salariații cu normă parțială sunt numărați proporțional cu timpul lucrat; din 2003 nu mai sunt numărați cei cu contractul suspendat."
     },
     {
       "en": "INS gives 1990 per county only, so this series per municipality starts in 1991.",

@@ -47,7 +47,7 @@ describe('seriesShape', () => {
       { period: '2021', previous: '2020', flag: BREAK, fromSlot: 1, toSlot: 2 },
     ]);
     expect(shape.flagged).toEqual([]);
-    expect(breakText(shape.breaks[0])).toBe('Break in the series in 2021: break in time series');
+    expect(breakText(shape.breaks[0])).toBe('In 2021, break in time series');
   });
 
   it('leaves a gap for each period the frequency expects, its room kept on the axis', () => {
@@ -94,7 +94,7 @@ describe('seriesShape', () => {
     expect(shape.segments.map(periodsOf)).toEqual([['2020', '2021', '2022']]);
     expect(shape.breaks).toEqual([]);
     expect(shape.flagged.map((f) => f.point.period)).toEqual(['2020', '2021']);
-    expect(flaggedText(shape.flagged[1].point)).toBe('Source flag in 2021: provisional');
+    expect(flaggedText(shape.flagged[1].point)).toBe('Flag in 2021: provisional');
   });
 
   it('says every mark in words in period order', () => {
@@ -106,8 +106,8 @@ describe('seriesShape', () => {
     expect(shape.segments.map(periodsOf)).toEqual([['2018'], ['2020', '2021']]);
     expect(shapeTexts(shape)).toEqual([
       'No value for 2019',
-      'Break in the series in 2020: break in time series',
-      'Source flag in 2021: provisional',
+      'In 2020, break in time series',
+      'Flag in 2021: provisional',
     ]);
   });
 

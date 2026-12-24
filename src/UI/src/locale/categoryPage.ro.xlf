@@ -117,8 +117,8 @@
             it</note>
       </notes>
       <segment>
-        <source>Filter the dataset list</source>
-        <target>Filtrați lista seturilor de date</target>
+        <source>See them in the dataset list</source>
+        <target>Vedeți-le în lista seturilor de date</target>
       </segment>
     </unit>
     <unit id="categoryPage.datasets.none">
@@ -280,8 +280,8 @@
         <note category="description">How a category&apos;s page picks its small maps; places is the plural of the level drawn, in lower case</note>
       </notes>
       <segment>
-        <source>Up to six values, one per dataset, with values by <ph id="0" equiv="places" disp="places"/> (the level with the most places whose boundaries come as one file). The order: one population first, then values where one side is better, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse, where the catalog says which side is better.</source>
-        <target>Cel mult șase valori, câte una pe set de date, disponibile pentru <ph id="0" equiv="places"/> (nivelul cu cele mai multe localități sau județe ale cărui limite sunt într-un singur fișier). Ordinea: întâi o singură populație, apoi valori la care se știe ce înseamnă mai bine, rate și ponderi, serii lungi și recente și valori pe care sursa le publică la acel nivel. Nu sunt alese niciodată date sensibile, categorii sau valori estimate cu un model. Fiecare hartă are culorile din Explorare: roșu doar pentru mai rău, acolo unde catalogul arată ce înseamnă mai bine.</target>
+        <source>Up to six values, one per dataset, with values by <ph id="0" equiv="places" disp="places"/> (the level with the most places whose boundaries come as one file). The order: population first (one map at most), then values where one side is better, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse, where the catalog says which side is better.</source>
+        <target>Cel mult șase valori, câte una pe set de date, disponibile pentru <ph id="0" equiv="places"/> (nivelul cu cele mai multe localități sau județe ale cărui limite sunt într-un singur fișier). Ordinea: întâi populația (cel mult o hartă), apoi valori la care se știe ce înseamnă mai bine, rate și ponderi, serii lungi și recente și valori pe care sursa le publică la acel nivel. Nu sunt alese niciodată date sensibile, categorii sau valori estimate cu un model. Fiecare hartă are culorile din Explorare: roșu doar pentru mai rău, acolo unde catalogul arată ce înseamnă mai bine.</target>
       </segment>
     </unit>
     <unit id="categoryPage.page.documentTitle">
@@ -422,7 +422,7 @@
       </notes>
       <segment>
         <source>Across <ph id="0" equiv="places" disp="places"/>, where one is higher the other tends to be higher too (ρ <ph id="1" equiv="rho" disp="rho"/>).</source>
-        <target>În <ph id="0" equiv="places"/>, unde una este mai mare, și cealaltă tinde să fie mai mare (ρ <ph id="1" equiv="rho"/>).</target>
+        <target>Comparând <ph id="0" equiv="places"/>: acolo unde o valoare este mai mare, și cealaltă tinde să fie mai mare (ρ <ph id="1" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="categoryPage.links.opposite">
@@ -431,7 +431,7 @@
       </notes>
       <segment>
         <source>Across <ph id="0" equiv="places" disp="places"/>, where one is higher the other tends to be lower (ρ <ph id="1" equiv="rho" disp="rho"/>).</source>
-        <target>În <ph id="0" equiv="places"/>, unde una este mai mare, cealaltă tinde să fie mai mică (ρ <ph id="1" equiv="rho"/>).</target>
+        <target>Comparând <ph id="0" equiv="places"/>: acolo unde o valoare este mai mare, cealaltă tinde să fie mai mică (ρ <ph id="1" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="categoryPage.smallMap.noData">

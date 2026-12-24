@@ -22,17 +22,17 @@ public sealed class AnpisVmgYearlyBuilder : IDatasetBuilder, IRomaniaSpecific
 
     public static readonly IndicatorDefinition Suspended = new(
         "vmg_beneficiaries_suspended_mean", "Minimum income beneficiaries suspended, monthly average",
-        "Beneficiaries whose right to the minimum guaranteed income was suspended at the end of the month, average of the year's 12 months (ANPIS: \"Beneficiari suspendaţi la sfârşit de lună\"; given until November 2021).",
+        "Beneficiaries whose entitlement to the minimum guaranteed income was suspended at the end of the month, average of the year's 12 months (ANPIS: \"Beneficiari suspendaţi la sfârşit de lună\"; given until November 2021).",
         "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], "the 12 monthly counts of the year added up ÷ 12", Direction: IndicatorDirection.LowerIsBetter);
 
     public static readonly IndicatorDefinition Amount = new(
         "vmg_amount_paid_year", "Minimum income paid in the year",
-        "Lei paid in the year for current rights to minimum guaranteed income, the sum of the 12 months (ANPIS: \"Suma totală plătită drepturi curente\"), current prices.",
+        "Lei paid in the year for each month's own entitlements to minimum guaranteed income, the sum of the 12 months (ANPIS: \"Suma totală plătită drepturi curente\"), current prices.",
         "lei", Aggregation.Sum, 0, [GeoLevels.Country], "the 12 monthly amounts of the year added up", MoneyBasis: IndicatorMoneyBasis.Paid);
 
     public static readonly IndicatorDefinition Other = new(
         "vmg_other_payments_year", "Other minimum income payments in the year",
-        "Other payments of minimum guaranteed income besides the current rights, the sum of the year's 12 months (ANPIS: \"Alte plăţi\"), current prices; ANPIS gives this column in 2018 and 2019.",
+        "Other payments of minimum guaranteed income besides each month's own entitlements, the sum of the year's 12 months (ANPIS: \"Alte plăţi\"), current prices; ANPIS gives this column in 2018 and 2019.",
         "lei", Aggregation.Sum, 0, [GeoLevels.Country], "the 12 monthly amounts of the year added up", MoneyBasis: IndicatorMoneyBasis.Paid);
 
     public string DatasetId => Id;

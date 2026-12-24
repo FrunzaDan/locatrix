@@ -108,7 +108,7 @@
         <note category="description">Error in the share dialog when the place file failed to load</note>
       </notes>
       <segment>
-        <source>The place's values could not be loaded, so there is no card to make.</source>
+        <source>The place&apos;s values could not be loaded, so there is no card to make.</source>
         <target>Valorile nu au putut fi încărcate, deci imaginea nu poate fi creată.</target>
       </segment>
     </unit>

@@ -221,7 +221,7 @@ public sealed partial class RanSitesOverlayBuilder(LowestLevelPlacing placing) :
             [
                 "From the Europeana EDM XML of the repertory published by the National Heritage Institute on data.gov.ro (package repertoriul-arheologic-national). How many sites it holds and how many have a position is in the update report.",
                 "One point per site, by its RAN code. The repertory's positions are the sites' own, written in degrees, minutes and seconds; the sites without a position are counted in the update report and are not placed by their locality's centre.",
-                "Type, period, county, commune and locality are as the repertory publishes them (a site may have several types and periods). The LMI code, when the site is also a listed monument, is the 2004 code; it is the same property as the monuments layer's.",
+                "Type, period, county, commune and locality are as the repertory publishes them (a site may have several types and periods). The LMI code, when the site is also a listed monument, is the 2004 code. The layer of historic monuments shows LMI codes too.",
                 "Some positions fall in a different county than the one the repertory names for the site, or are mistyped (degrees, minutes or seconds out of range); the update report counts and lists them. Positions the repertory writes unreadably or outside the country are left out; none is corrected.",
                 "Only site-level fields are read: the repertory's descriptions, discoverers, authors and contributors are not published.",
                 "Each site's municipality (UAT) is found by Clar in ANCPI's UAT polygons from its position.",

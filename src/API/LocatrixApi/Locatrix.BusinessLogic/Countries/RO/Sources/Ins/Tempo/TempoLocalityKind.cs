@@ -49,7 +49,8 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
             file.SumOver,
             file.FirstYear,
             Breaks(check, file.SeriesBreaks, ""),
-            file.YearOption);
+            file.YearOption,
+            PlaceFlags(check, file));
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
 
@@ -86,6 +87,29 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
         }
     }
 
+    /// <summary>Checks the flags of single places (their years, codes and labels) and reads them.</summary>
+    private static List<PlaceFlag>? PlaceFlags(SpecFileChecker check, TempoLocalitySpecFile file)
+    {
+        if (file.PlaceFlags is not { } flags)
+        {
+            return null;
+        }
+
+        check.That(flags.Count > 0, "'placeFlags' is empty.");
+        check.Unique(flags.Select(f => f.Code), "'placeFlags' code");
+        var breaks = (file.SeriesBreaks ?? []).Concat(file.Indicators.SelectMany(i => i.SeriesBreaks ?? [])).Select(b => b.Code).ToHashSet(StringComparer.Ordinal);
+        foreach (var flag in flags)
+        {
+            check.That(CodeRegex().IsMatch(flag.Code), $"'placeFlags' code '{flag.Code}' must be lower_snake_case.");
+            check.That(!breaks.Contains(flag.Code), $"'placeFlags' code '{flag.Code}' is also the code of a series break; one flag code has one meaning.");
+            check.That(flag.Places.Count > 0 && flag.Places.All(p => !string.IsNullOrWhiteSpace(p)), $"'placeFlags' {flag.Code}: 'places' needs place ids.");
+            check.Unique(flag.Places, $"'placeFlags' {flag.Code}: place");
+            check.That(flag.Years.Count > 0 && flag.Years.All(y => y.From >= 1900 && y.From <= y.To && y.To <= 2100), $"'placeFlags' {flag.Code}: 'years' needs spans with 'from' no later than 'to'.");
+        }
+
+        return [.. flags.Select(f => new PlaceFlag(f.Places, [.. f.Years.Select(y => new YearSpan(y.From, y.To))], f.Code, check.Text(f.Label, $"placeFlags {f.Code} label")))];
+    }
+
     internal static List<SeriesBreak>? Breaks(SpecFileChecker check, IReadOnlyList<SeriesBreakSpecFile>? breaks, string where) =>
         breaks?.Select(b => new SeriesBreak(b.Year, b.Code, check.Text(b.Label, $"{where}seriesBreaks {b.Year} label"))).ToList();
 
@@ -113,6 +137,7 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
 /// The word that starts the yearly options of a period dimension that mixes years and months ("Anul": "Anul 2015" is
 /// read, "Luna ianuarie 2015" is not; SOM101E's "Perioade"). Only for matrices whose notes say what the year's value is.
 /// </param>
+/// <param name="PlaceFlags">What INS says about the values of some places in some years only; see <see cref="PlaceFlag"/>.</param>
 public sealed record TempoLocalitySpecFile(
     string Kind,
     string Id,
@@ -126,5 +151,6 @@ public sealed record TempoLocalitySpecFile(
     IReadOnlyList<string>? SumOver = null,
     IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null,
     string? YearOption = null,
+    IReadOnlyList<PlaceFlagSpecFile>? PlaceFlags = null,
     SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);

@@ -7,7 +7,7 @@
     "ro": "Pasageri pe calea aerului pe regiuni de dezvoltare, din 2001"
   },
   "description": {
-    "en": "Passengers carried through the airports of each development region and for the country, in thousands, from 2001 (Eurostat).",
+    "en": "Passengers carried through the airports of each development region and of the country, in thousands, from 2001 (Eurostat).",
     "ro": "Câți pasageri au trecut prin aeroporturile fiecărei regiuni de dezvoltare și ale țării, în mii, din 2001 (Eurostat)."
   },
   "category": "transport",
@@ -42,7 +42,7 @@
       },
       "unit": {
         "en": "thousand passengers",
-        "ro": "mii pasageri"
+        "ro": "mii de pasageri"
       },
       "aggregation": "none",
       "decimals": 1
@@ -58,8 +58,8 @@
       "ro": "Eurostat nu dă valori pentru Sud-Muntenia, iar pentru regiunile cu aeroporturi mici (Sud-Est, Sud-Vest Oltenia, Centru și Nord-Est) lipsesc unii ani. Un an lipsă nu înseamnă zero."
     },
     {
-      "en": "INS's national figures (ro-airport-traffic) are higher and one year newer; the two sources count differently.",
-      "ro": "Cifrele naționale INS (ro-airport-traffic) sunt mai mari și cu un an mai noi; cele două surse numără diferit."
+      "en": "INS's national figures (“Airport traffic: passengers, freight and flights, from 1999”) are higher and one year newer; the two sources count differently.",
+      "ro": "Cifrele naționale INS („Trafic aeroportuar: pasageri, mărfuri și zboruri, din 1999”) sunt mai mari și cu un an mai noi; cele două surse numără diferit."
     }
   ],
   "checks": {

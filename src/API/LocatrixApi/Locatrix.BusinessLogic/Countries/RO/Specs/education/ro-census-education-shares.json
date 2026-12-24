@@ -46,7 +46,7 @@
       },
       "description": {
         "en": "Residents whose highest completed level is university (short or long degree courses, bachelor's, master's, doctorate) as a percentage of the residents aged 10 and over (census). Post-secondary schools are not included.",
-        "ro": "Cât la sută din rezidenții de 10 ani și peste au drept cel mai înalt nivel absolvit unul universitar: studii de scurtă sau lungă durată, licență, masterat ori doctorat (recensământ). Școlile postliceale nu sunt incluse."
+        "ro": "Cât la sută din rezidenții de 10 ani și peste au absolvit studii universitare: de scurtă sau lungă durată, licență, masterat ori doctorat (recensământ). Școlile postliceale nu sunt incluse."
       },
       "unit": "%",
       "decimals": 1,
@@ -149,7 +149,7 @@
       },
       "description": {
         "en": "Residents whose highest completed level is lower secondary school (gimnaziu), primary school or less than that as a percentage of the residents aged 10 and over (census). Children aged 10 to 14, who are still at school, are included, so places with many children have a higher share.",
-        "ro": "Cât la sută din rezidenții de 10 ani și peste au drept cel mai înalt nivel absolvit gimnaziul, școala primară sau mai puțin (recensământ). Sunt incluși și copiii de 10–14 ani, care sunt încă la școală, așa că localitățile și județele cu mulți copii au o pondere mai mare."
+        "ro": "Cât la sută din rezidenții de 10 ani și peste au absolvit cel mult gimnaziul: gimnaziul, școala primară sau mai puțin (recensământ). Sunt incluși și copiii de 10–14 ani, care sunt încă la școală, așa că localitățile și județele cu mulți copii au o pondere mai mare."
       },
       "unit": "%",
       "decimals": 1,

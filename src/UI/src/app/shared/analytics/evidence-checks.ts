@@ -354,7 +354,7 @@ export function definitionCheck(definition: EvidenceInput['definition']): Eviden
   }
   return definition === null
     ? check('definition', 'pass')
-    : check('definition', 'fail', { reason: definition });
+    : check('definition', definition === 'same-dataset' ? 'warn' : 'fail', { reason: definition });
 }
 
 export function registerCheck(

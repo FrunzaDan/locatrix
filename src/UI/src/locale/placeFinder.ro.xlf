@@ -251,8 +251,8 @@
         <note category="description">What the Find places page leaves out and why</note>
       </notes>
       <segment>
-        <source> Sensitive values (census identity, elections, crime and justice), category codes and projections are not offered: they are never ranked or compared here. </source>
-        <target>Nu puteți căuta după date sensibile (identitatea la recensământ, alegeri, criminalitate și justiție), coduri de categorie și proiecții: aici ele nu sunt niciodată comparate sau puse în clasament.</target>
+        <source> Sensitive values (census identity, elections, crime and justice), category codes and values estimated with a model are not offered: they are never ranked or compared here. </source>
+        <target>Nu puteți căuta după date sensibile (identitatea la recensământ, alegeri, criminalitate și justiție), coduri de categorie și valori estimate cu un model: aici ele nu sunt niciodată comparate sau puse în clasament.</target>
       </segment>
     </unit>
     <unit id="placeFinder.results.none">

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Firms registered in the trade register in the year, counted at today's seat, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country, for the years with a population. Computed by Clar from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-    "ro": "Câte firme au fost înmatriculate în registrul comerțului în cursul anului, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară, pentru anii în care există date despre populație. Firmele sunt numărate la sediul de azi. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate acolo unde au sediul, nu unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
+    "ro": "Câte firme au fost înmatriculate în registrul comerțului în cursul anului, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară, pentru anii în care există date despre populație. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate acolo unde au azi sediul, nu unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
   },
   "category": "economy",
   "tags": [
@@ -34,7 +34,7 @@
       },
       "description": {
         "en": "Firms registered in the year per 1,000 inhabitants by domicile, at today's seat (firms that moved are counted at their last seat). Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-        "ro": "Câte firme au fost înmatriculate în cursul anului, la 1.000 de locuitori după domiciliu. Firmele care s-au mutat între timp sunt numărate la sediul de azi. Firmele sunt numărate acolo unde au sediul, nu unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
+        "ro": "Câte firme au fost înmatriculate în cursul anului, la 1.000 de locuitori după domiciliu. Firmele care s-au mutat între timp sunt numărate la sediul de azi. Se numără locul sediului, nu locul unde lucrează firma: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
       },
       "unit": {
         "en": "per 1,000 inhabitants",

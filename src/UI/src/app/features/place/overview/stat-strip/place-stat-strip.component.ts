@@ -55,11 +55,11 @@ export class PlaceStatStripComponent {
 
   protected readonly topText = computed(() => {
     const places = this.places();
-    return $localize`:Caption under a big number on a place's overview, how many of its values are among the top 10% of places of its level; PLACES e.g. counties@@placeOverview.stats.topTenth:values in the top 10% of ${places}:places:`;
+    return $localize`:Caption under a big number on a place's overview, how many of its values are among the top 10% of places of its level; PLACES e.g. counties@@placeOverview.stats.topTenth:Values in the top 10% of ${places}:places:`;
   });
   protected readonly bottomText = computed(() => {
     const places = this.places();
-    return $localize`:Caption under a big number on a place's overview, how many of its values are among the bottom 10% of places of its level; PLACES e.g. counties@@placeOverview.stats.bottomTenth:values in the bottom 10% of ${places}:places:`;
+    return $localize`:Caption under a big number on a place's overview, how many of its values are among the bottom 10% of places of its level; PLACES e.g. counties@@placeOverview.stats.bottomTenth:Values in the bottom 10% of ${places}:places:`;
   });
   protected readonly topHint = computed(() => {
     const places = this.places();

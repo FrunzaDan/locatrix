@@ -112,7 +112,7 @@ test('the comparison takes places of similar size and shows one year on both sid
   const card = page.getByTestId('place-budget');
   await card.getByTestId('budget-compare').press('Enter');
   await expect(card.getByTestId('budget-compared')).toContainText(formatted(others.length, 0));
-  await expect(card.getByTestId('budget-intro')).toContainText(`in ${years[0]} were split`);
+  await expect(card.getByTestId('budget-intro')).toContainText(`in ${years[0]} was split`);
   const first = card.getByTestId('budget-part').first();
   await expect(first).toContainText(`${formatted(parts[0].share, 0)} lei`);
   await expect(first).toContainText(`Similar places: ${formatted(share, 0)} lei`);

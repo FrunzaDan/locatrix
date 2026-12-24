@@ -232,7 +232,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
             [
                 "Station type follows the EU classification of the main emission source near the station (traffic, industrial, background); \"more than one type\" means its sampling points are classified differently.",
                 "Each station's municipality (UAT) is found by Clar from its coordinates in ANCPI's UAT polygons; the municipality name in ANPM's station list is shown as reported, and the two can differ.",
-                "Pollutants are those with a sampling point still operating at the end of the report.",
+                "The pollutants listed are those with a sampling point that has no end date in the report (still operating).",
                 $"PM10, PM2.5 and NO2 values are computed by Clar from ANPM's validated {latest.Year} measurements (EU dataflow E1a): the annual mean is the mean of the valid hourly values, or of the daily values for instruments that report daily.",
                 "An annual mean is shown only when at least 90 % of the year's hours (or days) have a valid value, the minimum set by the EU Air Quality Directive 2008/50/EC (Annex XI). The data does not mark calibration and maintenance gaps, which the Directive does not count, so they count as missing here; the data capture is shown either way.",
                 .. earlier.Note is { } note ? [note] : Array.Empty<string>(),

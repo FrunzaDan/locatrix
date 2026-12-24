@@ -13,6 +13,28 @@ import { FeatureIcons, overlayFeatureIcons } from '../indicators/thing-icons';
 export const NOT_AVAILABLE = $localize`:A map feature's property without a value@@maps.overlayFormat.notAvailable:Not available`;
 
 /**
+ * The plain words of the short English codes the layers publish as text (a lake's regime, a detection's confidence, a
+ * hospital's emergency tag), in the site's language. A code that is not here is shown as published.
+ */
+const VALUE_WORDS: Readonly<Partial<Record<string, string>>> = {
+  yes: $localize`:Value of a map feature's property@@maps.overlayValue.yes:yes`,
+  no: $localize`:Value of a map feature's property@@maps.overlayValue.no:no`,
+  Permanent: $localize`:A lake that always has water, or a dam's reservoir that is always filled@@maps.overlayValue.permanent:always has water`,
+  'Non-permanent': $localize`:A dam's reservoir that is filled only at times@@maps.overlayValue.nonPermanent:has water only at times`,
+  Ephemeral: $localize`:A lake that dries out@@maps.overlayValue.ephemeral:dries out at times`,
+  urban: $localize`:Surroundings of an air quality station@@maps.overlayValue.urban:urban`,
+  suburban: $localize`:Surroundings of an air quality station@@maps.overlayValue.suburban:suburban`,
+  rural: $localize`:Surroundings of an air quality station@@maps.overlayValue.rural:rural`,
+  low: $localize`:How sure a satellite's fire detection is@@maps.overlayValue.low:low`,
+  nominal: $localize`:How sure a satellite's fire detection is@@maps.overlayValue.nominal:medium`,
+  high: $localize`:How sure a satellite's fire detection is@@maps.overlayValue.high:high`,
+  day: $localize`:When a satellite saw a fire@@maps.overlayValue.day:by day`,
+  night: $localize`:When a satellite saw a fire@@maps.overlayValue.night:by night`,
+  planned: $localize`:State of a road's opening@@maps.overlayValue.planned:planned`,
+  opened: $localize`:State of a road's opening@@maps.overlayValue.opened:opened`,
+};
+
+/**
  * One overlay property as text: numbers with their unit, dates in words (UTC, so a calendar date never shifts),
  * the category label for the colour property, links as they are.
  */
@@ -34,7 +56,7 @@ export function overlayValueText(
     case 'text':
       return property.id === overlay.style.colorBy
         ? (overlay.style.categories?.find((c) => c.value === value)?.label ?? String(value))
-        : String(value);
+        : (VALUE_WORDS[String(value)] ?? String(value));
     default:
       return String(value);
   }

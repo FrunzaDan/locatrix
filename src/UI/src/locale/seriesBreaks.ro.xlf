@@ -7,8 +7,8 @@
         <note category="description">A break in a drawn time series, in words; period is when it starts, label the source&apos;s flag label</note>
       </notes>
       <segment>
-        <source>Break in the series in <ph id="0" equiv="period" disp="period"/>: <ph id="1" equiv="label" disp="label"/></source>
-        <target>Metoda s-a schimbat în <ph id="0" equiv="period"/>: <ph id="1" equiv="label"/></target>
+        <source>In <ph id="0" equiv="period" disp="period"/>, <ph id="1" equiv="label" disp="label"/></source>
+        <target>În <ph id="0" equiv="period"/>, <ph id="1" equiv="label"/></target>
       </segment>
     </unit>
     <unit id="seriesBreaks.text.gapOne">
@@ -43,8 +43,8 @@
         <note category="description">A value of a drawn series that its source flags (provisional, estimated…), in words</note>
       </notes>
       <segment>
-        <source>Source flag in <ph id="0" equiv="period" disp="period"/>: <ph id="1" equiv="label" disp="label"/></source>
-        <target>Marcajul sursei în <ph id="0" equiv="period"/>: <ph id="1" equiv="label"/></target>
+        <source>Flag in <ph id="0" equiv="period" disp="period"/>: <ph id="1" equiv="label" disp="label"/></source>
+        <target>Marcaj în <ph id="0" equiv="period"/>: <ph id="1" equiv="label"/></target>
       </segment>
     </unit>
     <unit id="seriesBreaks.change.why">

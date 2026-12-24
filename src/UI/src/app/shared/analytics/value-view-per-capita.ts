@@ -403,7 +403,7 @@ export function perCapitaValues(
       : []),
     ...(earlier.length > 0
       ? [
-          $localize`:Note when some places have no denominator for the period most places use and their own latest earlier one is used; N is the count, P that period, OLDEST the oldest period used@@perCapita.note.placeEarlier:Places with no value for ${formatPeriod(denominator.period)}:p:, divided by their own latest earlier one (the oldest ${formatPeriod([...earlier].sort()[0])}:oldest:): ${formatNumber(earlier.length)}:n:.`,
+          $localize`:Note when some places have no denominator for the period most places use and their own latest earlier one is used; N is the count, P that period, OLDEST the oldest period used@@perCapita.note.placeEarlier:Places with no population or area published for ${formatPeriod(denominator.period)}:p:, so their latest earlier one is used (the oldest is from ${formatPeriod([...earlier].sort()[0])}:oldest:): ${formatNumber(earlier.length)}:n:.`,
         ]
       : []),
     ...(missing > 0

@@ -7,8 +7,8 @@
     "ro": "Autostrăzi și drumuri expres în folosință la 1.000 km²"
   },
   "description": {
-    "en": "Km of motorways and expressways in use per 1,000 km² of area for every municipality (UAT), county and the country. Computed by Clar from ro-road-programme-km (CESTRIN's road construction programme) and the area of ANCPI's UAT polygons (ro-uat-area).",
-    "ro": "Câți km de autostrăzi și drumuri expres în folosință sunt la 1.000 km² de suprafață în fiecare localitate (UAT), județ și în toată țara. Calculat de Clar din ro-road-programme-km (programul de construcție a drumurilor al CESTRIN) și din suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+    "en": "Km of motorways and expressways in use per 1,000 km² of area for every municipality (UAT), county and the country. Computed by Clar from “Road construction programme: km per place by stage and road class” (CESTRIN's road construction programme) and the area of ANCPI's UAT polygons (“Area per municipality (UAT)”).",
+    "ro": "Câți km de autostrăzi și drumuri expres în folosință sunt la 1.000 km² de suprafață în fiecare localitate (UAT), județ și în toată țara. Calculat de Clar din „Programul de construcție a drumurilor: km pe localități, după stadiu și clasa drumului” (programul de construcție a drumurilor al CESTRIN) și din suprafața poligoanelor UAT ale ANCPI („Suprafața, pe localități (UAT)”)."
   },
   "category": "transport",
   "tags": [
@@ -21,7 +21,7 @@
   ],
   "temporalResolution": "snapshot",
   "updateFrequency": {
-    "en": "Each build (CESTRIN edits the programme continuously)",
+    "en": "At every data update (CESTRIN edits the programme continuously)",
     "ro": "La fiecare actualizare a datelor (CESTRIN modifică programul continuu)"
   },
   "ratios": [
@@ -58,8 +58,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "The km of the programme downloaded in a year are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Km din programul descărcat într-un an se împart la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The km of the programme downloaded in a year are divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Km din programul descărcat într-un an se împart la suprafața poligoanelor UAT de azi (singura perioadă din „Suprafața, pe localități (UAT)”)."
       },
       "snapshotDenominator": true
     }

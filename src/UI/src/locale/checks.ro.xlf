@@ -53,8 +53,8 @@
         name</note>
       </notes>
       <segment>
-        <source>checks.json could not be loaded, so the two-source checks are not shown. Run the data update to create it.</source>
-        <target>Fișierul checks.json nu a putut fi încărcat, așa că verificările cu două surse nu sunt afișate. Rulați actualizarea datelor pentru a-l crea.</target>
+        <source>checks.json could not be loaded, so the two-source checks are not shown. Reload the page to try again.</source>
+        <target>Fișierul checks.json nu a putut fi încărcat, așa că verificările cu două surse nu sunt afișate. Reîncărcați pagina pentru a încerca din nou.</target>
       </segment>
     </unit>
     <unit id="checks.section.loading">

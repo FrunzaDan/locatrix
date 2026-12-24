@@ -251,16 +251,16 @@
   ],
   "notes": [
     {
-      "en": "Town streets are not public roads here: they are in a dataset of their own (ro-urban-streets-uat).",
-      "ro": "Străzile orășenești nu sunt incluse aici: au un set de date al lor (ro-urban-streets-uat)."
+      "en": "Town streets are not public roads here: they are in a dataset of their own (“Town streets, total and modernised, per municipality and town”).",
+      "ro": "Străzile orășenești nu sunt incluse aici: au un set de date al lor („Străzile orășenești, total și modernizate, pe municipii și orașe”)."
     },
     {
       "en": "For 2025 INS used the previous year's communal roads for one county, whose update was not complete when the results were published (INS note).",
       "ro": "Pentru 2025, INS a folosit la un județ drumurile comunale din anul anterior, pentru că actualizarea oficială nu era gata la publicare (nota INS)."
     },
     {
-      "en": "INS's year-end lengths and CESTRIN's construction programme (ro-road-programme-km) are two sources with different dates and ways of measuring, so their motorway km differ.",
-      "ro": "Lungimile INS de la sfârșitul anului și programul de construcție al CESTRIN (ro-road-programme-km) sunt două surse diferite, cu date diferite și măsurate diferit. De aceea, numărul de km de autostradă nu este același."
+      "en": "INS's year-end lengths and CESTRIN's construction programme (“Road construction programme: km per place by stage and road class”) are two sources with different dates and ways of measuring, so their motorway km differ.",
+      "ro": "Lungimile INS de la sfârșitul anului și programul de construcție al CESTRIN („Programul de construcție a drumurilor: km pe localități, după stadiu și clasa drumului”) sunt două surse diferite, cu date diferite și măsurate diferit. De aceea, numărul de km de autostradă nu este același."
     }
   ],
   "checks": {

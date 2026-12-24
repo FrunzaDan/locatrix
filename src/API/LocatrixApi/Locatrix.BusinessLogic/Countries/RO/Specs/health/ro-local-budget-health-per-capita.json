@@ -7,8 +7,8 @@
     "ro": "Cheltuielile bugetelor locale cu sănătatea pe locuitor"
   },
   "description": {
-    "en": "Health spending of the budget of every municipality, town and commune (UAT) per inhabitant by domicile, with county and national values, in nominal lei, 2006–2024. Computed by Clar from MDLPA's local budget execution and INS's population by domicile; local-budget spending only.",
-    "ro": "Cât cheltuie bugetul fiecărui municipiu, al fiecărui oraș și al fiecărei comune (UAT) pentru sănătate, pe locuitor după domiciliu, cu valori pe județe și pe țară, în lei nominali (neajustați cu inflația), 2006–2024. Sunt numai cheltuielile bugetelor locale. Calculat de Clar din execuția bugetelor locale publicată de MDLPA și din populația după domiciliu a INS."
+    "en": "Health spending of the budget of every municipality, town and commune (UAT) per inhabitant by domicile, with county and national values, in nominal lei, from 2006. Computed by Clar from MDLPA's local budget execution and INS's population by domicile; local-budget spending only.",
+    "ro": "Cât cheltuie bugetul fiecărui municipiu, al fiecărui oraș și al fiecărei comune (UAT) pentru sănătate, pe locuitor după domiciliu, cu valori pe județe și pe țară, în lei nominali (neajustați cu inflația), din 2006. Sunt numai cheltuielile bugetelor locale. Calculat de Clar din execuția bugetelor locale publicată de MDLPA și din populația după domiciliu a INS."
   },
   "category": "health",
   "tags": [
@@ -54,8 +54,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Expenditure paid during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
-        "ro": "Cheltuielile plătite într-un an se împart la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică pe UAT. Ea numără persoanele după adresa din acte, deci și pe cele care locuiesc în străinătate."
+        "en": "Expenditure paid during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT every year; it counts legal residents, including people living abroad.",
+        "ro": "Cheltuielile plătite într-un an se împart la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică în fiecare an pe UAT-uri. Ea numără persoanele după adresa din acte, deci și pe cele care locuiesc în străinătate."
       }
     }
   ],

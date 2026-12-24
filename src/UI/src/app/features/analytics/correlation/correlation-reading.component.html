@@ -64,8 +64,8 @@
       @if (ev.noRelations) {
         <p class="lx-muted" i18n="When a level has no relations file@@evidence.reading.noRelations">
           Some checks could not be made, because the data they need were not published for this
-          level in this update: those that hold another factor equal, those on the shared and the
-          registered population, and the one at an earlier period.
+          level in this update: those that hold another factor equal, those on dividing both by the
+          same population and on the registered population, and the one at an earlier period.
         </p>
       }
       @if (ev.relationsNotLoaded) {
@@ -77,8 +77,8 @@
             read@@evidence.reading.relationsNotLoaded"
         >
           Some checks could not be made, because the data they need could not be loaded: those that
-          hold another factor equal, those on the shared and the registered population, and the one
-          at an earlier period. Reload the page to try again.
+          hold another factor equal, those on dividing both by the same population and on the
+          registered population, and the one at an earlier period. Reload the page to try again.
         </p>
       }
       @if (ev.earlierNotLoaded) {
@@ -182,7 +182,7 @@
         </li>
         <li i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.partial">
           The partial correlation is the association between X and Y among places with the same Z:
-          what is left of r once Z is held fixed. Close to r: Z does not explain the link. Much
+          what is left of r once Z is held fixed. Close to r: Z changes little in the link. Much
           closer to 0: part of the link goes with Z.
         </li>
         <li
@@ -227,8 +227,7 @@
           at the extreme places.
         </li>
         <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.outliers">
-          Places far from the line are where something else matters most; their names are written on
-          the chart.
+          Places far from the line do not follow the trend; their names are written on the chart.
         </li>
         <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.log">
           A log scale spaces values by their ratio: equal steps are equal multiples (10, 100,

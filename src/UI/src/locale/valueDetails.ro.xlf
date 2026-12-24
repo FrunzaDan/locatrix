@@ -108,7 +108,7 @@
       </notes>
       <segment>
         <source>Values from this period on are not fully comparable with earlier ones: trend charts break the line here, and no change is worked out across it.</source>
-        <target>Valorile din această perioadă și de după ea nu se pot compara pe deplin cu cele de dinainte: graficele de evoluție întrerup linia aici și nu se calculează nicio schimbare peste întrerupere.</target>
+        <target>Valorile din această perioadă și de după ea nu se pot compara pe deplin cu cele de dinainte: graficele de evoluție opresc linia aici și nu se calculează nicio variație între unele și celelalte.</target>
       </segment>
     </unit>
     <unit id="valueDetails.flag.status">
@@ -116,8 +116,8 @@
         <note category="description">What a source&apos;s status flag (estimated, provisional) means for reading the value</note>
       </notes>
       <segment>
-        <source>The source&apos;s own note on the value. It is shown as published, and ranked and compared like any other.</source>
-        <target>Nota sursei despre această valoare. Este afișată așa cum a fost publicată și intră în clasamente și comparații ca oricare alta.</target>
+        <source>A note on the value, from the source or from Clar. The value is shown as published, and ranked and compared like any other.</source>
+        <target>O notă despre valoare, pusă de sursă sau de Clar. Valoarea este afișată așa cum a fost publicată și este clasată și comparată ca oricare alta.</target>
       </segment>
     </unit>
     <unit id="valueDetails.value.kind">
@@ -135,8 +135,8 @@
             Clar</note>
       </notes>
       <segment>
-        <source> Made by </source>
-        <target>Realizată de</target>
+        <source> How it was made </source>
+        <target>Cum a fost obținută</target>
       </segment>
     </unit>
     <unit id="valueDetails.value.formula">
@@ -146,11 +146,11 @@
       </notes>
       <segment>
         <source>Computed by <ph id="0" equiv="APP" disp="{{
-                  appName // i18n(ph=&quot;app&quot;)
-                }}"/>: <ph id="1" equiv="FORMULA" disp="{{
-                  option()?.indicator?.formula // i18n(ph=&quot;formula&quot;)
-                }}"/></source>
-        <target>Calculat de <ph id="0" equiv="APP"/>: <ph id="1" equiv="FORMULA"/></target>
+                    appName  // i18n(ph=&quot;app&quot;)
+                  }}"/> as: <ph id="1" equiv="FORMULA" disp="{{
+                    option()?.indicator?.formula // i18n(ph=&quot;formula&quot;)
+                  }}"/></source>
+        <target>Calculată de <ph id="0" equiv="APP"/> astfel: <ph id="1" equiv="FORMULA"/></target>
       </segment>
     </unit>
     <unit id="valueDetails.value.sum">
@@ -160,9 +160,9 @@
       </notes>
       <segment>
         <source>Computed by <ph id="0" equiv="APP" disp="{{
-                  appName // i18n(ph=&quot;app&quot;)
-                }}"/> by adding up the values of the smaller areas inside the place</source>
-        <target>Calculat de <ph id="0" equiv="APP"/> adunând valorile zonelor mai mici din interiorul locului</target>
+                    appName // i18n(ph=&quot;app&quot;)
+                  }}"/> from the smaller areas inside the place: a total by adding them up, a rate from the sums of its parts</source>
+        <target>Calculată de <ph id="0" equiv="APP"/> din unitățile teritoriale mai mici pe care le cuprinde: un total, prin adunare; o rată, din sumele părților ei</target>
       </segment>
     </unit>
     <unit id="valueDetails.value.source">
@@ -492,7 +492,7 @@
       </notes>
       <segment>
         <source>Show them on the map</source>
-        <target>Arată-le pe hartă</target>
+        <target>Vedeți-le pe hartă</target>
       </segment>
     </unit>
   </file>

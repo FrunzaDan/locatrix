@@ -26,7 +26,7 @@
         <note category="description">Browser tab title of the full-screen map page</note>
       </notes>
       <segment>
-        <source>God's Eye · Clar</source>
+        <source>God&apos;s Eye · Clar</source>
         <target>God's Eye · Clar</target>
       </segment>
     </unit>
@@ -170,7 +170,7 @@
         <note category="description">Name of the full-screen map page in the navigation (a product name)</note>
       </notes>
       <segment>
-        <source>God's Eye</source>
+        <source>God&apos;s Eye</source>
         <target>God's Eye</target>
       </segment>
     </unit>
@@ -476,8 +476,8 @@
         <note category="description">Hover text of a value's source flag with the source's label</note>
       </notes>
       <segment>
-        <source>Source flag “<ph id="0" equiv="code" disp="flag.code" />”: <ph id="1" equiv="label" disp="flag.label" /></source>
-        <target>Marcajul sursei „<ph id="0" equiv="code"/>”: <ph id="1" equiv="label"/></target>
+        <source>Flag “<ph id="0" equiv="code" disp="flag.code"/>”: <ph id="1" equiv="label" disp="flag.label"/></source>
+        <target>Marcajul „<ph id="0" equiv="code"/>”: <ph id="1" equiv="label"/></target>
       </segment>
     </unit>
     <unit id="core.flags.titleUndescribed">
@@ -684,7 +684,7 @@
       </notes>
       <segment>
         <source>Lower than <ph id="0" equiv="reference" disp="referenceLabel"/></source>
-        <target>Mai mic decât <ph id="0" equiv="reference"/></target>
+        <target>Mai mică decât <ph id="0" equiv="reference"/></target>
       </segment>
     </unit>
     <unit id="core.dataVersion.newer">

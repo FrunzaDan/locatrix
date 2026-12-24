@@ -49,11 +49,11 @@
     },
     {
       "en": "INS lists only some municipalities in this matrix; the others have no value here (no row at all, which is not the same as a recorded 0).",
-      "ro": "INS dă în această matrice doar o parte dintre UAT-uri. Celelalte nu au valoare aici: lipsește rândul cu totul, ceea ce nu este același lucru cu un 0 înregistrat."
+      "ro": "INS dă în acest tabel doar o parte dintre UAT-uri. Celelalte nu au valoare aici: lipsește rândul cu totul, ceea ce nu este același lucru cu un 0 înregistrat."
     },
     {
       "en": "For 1993 INS also gives a total for \"Mun. Bucuresti -incl. SAI\" (Bucharest with the Ilfov agricultural sector) with no localities. It is not part of INS's national total, so Clar publishes Bucharest's own row and lists the joint total in the update report.",
-      "ro": "Pentru 1993, INS dă și un total pentru „Mun. București - incl. SAI” (Bucureștiul împreună cu Sectorul Agricol Ilfov), fără localități. Acest total nu intră în cel național al INS, așa că Clar publică rândul propriu al Bucureștiului și trece totalul comun în raportul de actualizare."
+      "ro": "Pentru 1993, INS dă și un total pentru „Mun. Bucuresti -incl. SAI” (Bucureștiul împreună cu Sectorul Agricol Ilfov), fără localități. Acest total nu intră în cel național al INS, așa că Clar publică rândul propriu al Bucureștiului și trece totalul comun în raportul de actualizare."
     }
   ],
   "checks": {

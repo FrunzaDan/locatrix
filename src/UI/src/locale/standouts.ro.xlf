@@ -163,7 +163,7 @@
         <note category="description">Error in the Stand-outs tab</note>
       </notes>
       <segment>
-        <source>Observations could not be loaded.</source>
+        <source>The values could not be loaded.</source>
         <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -248,7 +248,7 @@
         <note category="description">While the Stand-outs tab loads its observations</note>
       </notes>
       <segment>
-        <source>Loading observations…</source>
+        <source>Loading the values…</source>
         <target>Se încarcă valorile…</target>
       </segment>
     </unit>
@@ -338,7 +338,7 @@
         <note category="description">Heading of the places furthest above the fit in the Stand-outs tab</note>
       </notes>
       <segment>
-        <source>Furthest above</source>
+        <source>Furthest above what is expected</source>
         <target>Cel mai mult peste ce era de așteptat</target>
       </segment>
     </unit>
@@ -347,7 +347,7 @@
         <note category="description">Heading of the places furthest below the fit in the Stand-outs tab</note>
       </notes>
       <segment>
-        <source>Furthest below</source>
+        <source>Furthest below what is expected</source>
         <target>Cel mai mult sub ce era de așteptat</target>
       </segment>
     </unit>
@@ -553,8 +553,8 @@
         <note category="description">Note on how stand-outs are computed (ADR-0087)</note>
       </notes>
       <segment>
-        <source>Every value becomes a percentile rank among the places with the indicator and every factor held equal. The factors' ranks predict the indicator's rank (least squares); z is a place's distance from that prediction in residual standard deviations. R² is the share of the differences in rank the factors account for.</source>
-        <target>Localitățile sau județele care au valoare și la indicator, și la fiecare factor ținut egal sunt puse în ordine, iar fiecare valoare devine un rang percentil. Din rangurile factorilor se calculează rangul așteptat la indicator (metoda celor mai mici pătrate). z arată cât de departe este rangul real de cel așteptat, în abateri standard ale reziduurilor. R² arată ce parte din diferențele de rang este explicată de factorii ținuți egali.</target>
+        <source>“Size” here means population density. Every value becomes a percentile rank among the places with the indicator and every factor held equal. The factors&apos; ranks predict the indicator&apos;s rank (least squares); z is a place&apos;s distance from that prediction in residual standard deviations. R² is the share of the differences in rank the factors account for.</source>
+        <target>„Mărime” înseamnă aici densitatea populației. Localitățile sau județele care au valoare și la indicator, și la fiecare factor ținut egal sunt puse în ordine, iar fiecare valoare devine un rang percentil. Din rangurile factorilor se calculează rangul așteptat la indicator (metoda celor mai mici pătrate). z arată cât de departe este rangul real de cel așteptat, în abateri standard ale reziduurilor. R² arată ce parte din diferențele de rang o surprind factorii ținuți egali.</target>
       </segment>
     </unit>
     <unit id="standouts.text.coverage">
@@ -562,7 +562,7 @@
         <note category="description">Note on the places and indicators left out of the stand-outs (ADR-0087)</note>
       </notes>
       <segment>
-        <source>A place without a value of the indicator or of a factor held equal is left out; an indicator with fewer than 30 such places or with one value shared by most of them, a sensitive one (elections, census identity, justice), category codes, projections and the factors' own datasets are not tested.</source>
+        <source>A place without a value of the indicator or of a factor held equal is left out; an indicator with fewer than 30 such places or with one value shared by most of them, a sensitive one (elections, census identity, justice), category codes, projections and the factors&apos; own datasets are not tested.</source>
         <target>Localitățile sau județele fără valoare la indicator sau la un factor ținut egal sunt lăsate deoparte. Nu sunt testați indicatorii la care rămân mai puțin de 30 dintre ele, cei la care cele mai multe au aceeași valoare, cei sensibili (alegeri, identitate la recensământ, justiție), codurile de categorii, proiecțiile și indicatorii din seturile de date ale factorilor ținuți egali.</target>
       </segment>
     </unit>

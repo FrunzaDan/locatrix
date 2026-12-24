@@ -150,8 +150,8 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec, ICo
                     sourceUpdatedAt = edition.Package.MetadataModified;
                 }
 
-                var lacks = exam.Lacks.Count > 0 ? $"; no {string.Join(", ", exam.Lacks)} (not in the file)" : "";
-                var networkUsed = exam.BySchool.Count == 0 ? "no school codes, counties named in the file" : $"network {network}";
+                var lacks = exam.Lacks.Count > 0 ? $"; no {string.Join(", ", exam.Lacks)} (missing from the file)" : "";
+                var networkUsed = exam.BySchool.Count == 0 ? "no school codes, the file names the counties" : $"network {network}";
                 years.Add(string.Create(CultureInfo.InvariantCulture,
                     $"{year} ({LicenceName(edition.Licence)}; {networkUsed}; {placement}{lacks})"));
             }
@@ -200,7 +200,7 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec, ICo
                 "Candidates are placed by the SIIIR code of their school (the school they are enrolled at, not the exam centre) → the Ministry's school network of the exam's school year (another year's network for schools missing from it, reported) → the SIRUTA code of the school's locality → its UAT. Networks: 2020–2026 workbooks (CC BY 4.0) and the 2013–2020 exports with SIRUTA codes (OGL-ROU-1.0; for 2015–2018 the \"specializări\" export, as the unit export gives locality names only).",
                 prefix.Holds
                     ? string.Create(CultureInfo.InvariantCulture,
-                        $"County of a school in no UAT (closed schools, units missing from the network): the first two digits of a SIIIR code are the SIRUTA county code (01 Alba … 40 Bucharest, 51 Călărași, 52 Giurgiu). This rule is observed, not documented by the Ministry: in this build it held for all {prefix.Checked:N0} school entries with a SIRUTA code of the {schools.SchoolYears.Count} network years {schools.SchoolYears.Min()} to {schools.SchoolYears.Max()} (0 exceptions; checked on every build). Such candidates count in their county and the country, not in a UAT.")
+                        $"County of a school in no UAT (closed schools, units missing from the network): the first two digits of a SIIIR code are the SIRUTA county code (01 Alba … 40 Bucharest, 51 Călărași, 52 Giurgiu). This rule is observed, not documented by the Ministry: in this update it held for all {prefix.Checked:N0} school entries with a SIRUTA code of the {schools.SchoolYears.Count} network years {schools.SchoolYears.Min()} to {schools.SchoolYears.Max()} (0 exceptions; checked on every update). Such candidates count in their county and the country, not in a UAT.")
                     : $"The SIIIR prefix → county rule was contradicted by {prefix.Mismatches} schools in this build, so schools in no UAT count in the national values only.",
                 $"Privacy: the files are pseudonymised records per candidate; only totals are published. A value computed from fewer than {MinCandidates} candidates is withheld, and where a county has a single withheld UAT a second UAT is withheld too, so that the first cannot be derived from the county value by subtraction. A small UAT may therefore have no value. County and national values count every candidate, those of withheld UATs included; the national value also counts candidates whose school could not be placed. UAT values therefore do not add up to the county value.",
                 "Rates and means of counties and the country are computed from the candidate counts, never averaged from UAT values.",

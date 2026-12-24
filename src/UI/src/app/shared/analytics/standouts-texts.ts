@@ -63,7 +63,7 @@ export const STANDOUT_CAUTION = $localize`:Note with every stand-out (ADR-0087),
 export const STANDOUT_PLACES = $localize`:Note with the stand-outs (ecological fallacy)@@standouts.text.places:These are places, not people: a place far from what its size and wealth predict says nothing about any person living there.`;
 
 /** What the controls do. */
-export const STANDOUT_METHOD = $localize`:Note on how stand-outs are computed (ADR-0087)@@standouts.text.method:Every value becomes a percentile rank among the places with the indicator and every factor held equal. The factors' ranks predict the indicator's rank (least squares); z is a place's distance from that prediction in residual standard deviations. R² is the share of the differences in rank the factors account for.`;
+export const STANDOUT_METHOD = $localize`:Note on how stand-outs are computed (ADR-0087)@@standouts.text.method:“Size” here means population density. Every value becomes a percentile rank among the places with the indicator and every factor held equal. The factors' ranks predict the indicator's rank (least squares); z is a place's distance from that prediction in residual standard deviations. R² is the share of the differences in rank the factors account for.`;
 
 /** Coverage: who is left out. */
 export const STANDOUT_COVERAGE = $localize`:Note on the places and indicators left out of the stand-outs (ADR-0087)@@standouts.text.coverage:A place without a value of the indicator or of a factor held equal is left out; an indicator with fewer than 30 such places or with one value shared by most of them, a sensitive one (elections, census identity, justice), category codes, projections and the factors' own datasets are not tested.`;

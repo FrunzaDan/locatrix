@@ -96,7 +96,7 @@ public static class AepVoteElections
         [
             new(Turnout("parliamentary", "2012") with
                 {
-                    Note = "2012: the Chamber of Deputies was elected in single-member colleges: a party's votes are its candidates' votes. The file names each station's UAT without SIRUTA codes: Clar matched the names (non-exact and unmatched names are in the update report). It gives no party for the candidates of 11 colleges (\"NULL\"): they are counted as independents.",
+                    Note = "2012: the Chamber of Deputies was elected in single-member constituencies (\"colegii uninominale\"): a party's votes are its candidates' votes. The file names each station's UAT without SIRUTA codes: Clar matched the names (non-exact and unmatched names are in the update report). It gives no party for the candidates of 11 constituencies (\"NULL\"): they are counted as independents.",
                 },
                 "TotalVoturiValabilExprimateLaNivelSectie", ["usl", "ard", "ppdd", "udmr", "prm", "per"]) { PerRow = ("numeCompetitor", "VoturiCandidat"), HasIndependents = true },
             new(Turnout("parliamentary", "2016"), "e", ["psd", "pnl", "usr", "udmr", "alde", "pmp", "pru", "prm", "per", "ppu"])

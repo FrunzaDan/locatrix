@@ -7,8 +7,8 @@
     "ro": "Autorizații de construire eliberate, pe localități (UAT), pe tipuri de clădiri"
   },
   "description": {
-    "en": "Building permits issued for new buildings, by type of building, from 2002, per municipality, with INS's county and national totals. Number of permits only; the usable floor area INS also gives is not published.",
-    "ro": "Câte autorizații de construire s-au eliberat pentru clădiri noi, pe tipuri de clădiri, din 2002, pe localități, cu totalurile INS pe județe și pe țară. Este doar numărul autorizațiilor; suprafața utilă, pe care INS o dă și ea, nu este publicată aici."
+    "en": "Building permits issued for buildings, by type of building, from 2002 (hotels, trade and other buildings from 2009), per municipality, with INS's county and national totals. For homes, permits to extend existing buildings count too. Number of permits only; the usable floor area INS also gives is not published here.",
+    "ro": "Câte autorizații de construire s-au eliberat pentru clădiri, pe tipuri de clădiri, din 2002 (pentru hoteluri, comerț și alte clădiri, din 2009), pe localități, cu totalurile INS pe județe și pe țară. La clădirile rezidențiale sunt numărate și autorizațiile pentru extinderea celor existente. Este doar numărul autorizațiilor; suprafața utilă, pe care INS o dă și ea, nu este publicată aici."
   },
   "category": "housing",
   "tags": [
@@ -28,8 +28,8 @@
         "ro": "Autorizații pentru clădiri rezidențiale"
       },
       "description": {
-        "en": "Building permits issued for residential buildings, excluding those for communities (INS).",
-        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru clădiri rezidențiale, fără cele pentru colectivități (INS)."
+        "en": "Building permits issued for residential buildings, extensions of existing ones included, excluding buildings for communities such as homes for older people and student residences (INS).",
+        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru clădiri rezidențiale, inclusiv pentru extinderea celor existente, fără clădirile pentru colectivități, cum sunt căminele de bătrâni și cele studențești (INS)."
       },
       "unit": {
         "en": "permits",
@@ -47,8 +47,8 @@
         "ro": "Autorizații pentru clădiri rezidențiale pentru colectivități"
       },
       "description": {
-        "en": "Building permits issued for residential buildings for communities (INS).",
-        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru clădiri rezidențiale pentru colectivități (INS)."
+        "en": "Building permits issued for residential buildings for communities, such as homes for older people and student residences (INS).",
+        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru clădiri rezidențiale pentru colectivități, cum sunt căminele de bătrâni și cele studențești (INS)."
       },
       "unit": {
         "en": "permits",

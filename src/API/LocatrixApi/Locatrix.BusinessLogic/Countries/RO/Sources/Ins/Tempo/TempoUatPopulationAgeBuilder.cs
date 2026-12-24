@@ -244,7 +244,7 @@ public sealed partial class TempoUatPopulationAgeBuilder(TempoClient tempo, stri
             [
                 $"INS TEMPO matrix {Matrix}: {matrix.MatrixName.Trim()}",
                 "UATs are joined by the SIRUTA code in TEMPO's locality labels. County and national values are INS's own totals; Clar checks that the municipalities add up to them.",
-                "The age groups add up to the population by domicile of dataset ro-population-uat (the matrix's all-ages total), and men and women to the same total.",
+                "The age groups add up to the population by domicile of dataset “Population by domicile per municipality (UAT)” (the matrix's all-ages total), and men and women to the same total.",
                 "TEMPO leaves zero values out of its tables. A missing age group is shown as 0 only when the groups INS gives add up to the place's own total for that year and sex (checked for every place, year and sex); otherwise it has no value.",
                 "UATs created after 1992 have no values for the years before they existed.",
                 "INS also gives single years of age and the age groups by sex in this matrix; this dataset publishes the 5-year groups for both sexes together and the totals of men and women.",

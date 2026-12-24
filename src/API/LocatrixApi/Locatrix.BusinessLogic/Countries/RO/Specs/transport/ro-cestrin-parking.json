@@ -3,11 +3,11 @@
   "kind": "points",
   "id": "ro-cestrin-parking",
   "title": {
-    "en": "Roadside parking areas and service spaces on national roads (CESTRIN, 2020 snapshot)",
+    "en": "Roadside parking areas and service areas on national roads (CESTRIN, 2020 snapshot)",
     "ro": "Parcări și spații de servicii de pe drumurile naționale (CESTRIN, situația din 2020)"
   },
   "description": {
-    "en": "Shelters (refugii) and service spaces beside national roads and motorways with their road, kilometre position, locality, area and facilities, as CESTRIN published them for CNAIR. 927 points, not updated since April 2020.",
+    "en": "Lay-bys (refugii) and service areas beside national roads and motorways with their road, kilometre position, locality, area and facilities, as CESTRIN published them for CNAIR. 927 points, not updated since April 2020.",
     "ro": "Refugiile și spațiile de servicii de lângă drumurile naționale și autostrăzi, cu drumul, poziția kilometrică, localitatea, suprafața și facilitățile, așa cum le-a publicat CESTRIN pentru CNAIR. 927 de puncte, neactualizate din aprilie 2020."
   },
   "category": "transport",
@@ -95,7 +95,7 @@
       "column": "suprafata",
       "id": "area",
       "name": {
-        "en": "Surface of the parking",
+        "en": "Area of the parking place",
         "ro": "Suprafața parcării"
       },
       "type": "number",
@@ -140,7 +140,7 @@
       {
         "value": "REFUGIU",
         "label": {
-          "en": "Shelter (refugiu)",
+          "en": "Lay-by (refugiu)",
           "ro": "Refugiu"
         }
       },
@@ -148,7 +148,7 @@
         "value": "SPATIU SERVICII",
         "icon": "local_cafe",
         "label": {
-          "en": "Service space",
+          "en": "Service area",
           "ro": "Spațiu de servicii"
         }
       }
@@ -156,12 +156,12 @@
   },
   "notes": [
     {
-      "en": "Snapshot: layer 'ParcariPublic' last edited 2020-04-09 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
-      "ro": "Date dintr-un singur moment: stratul „ParcariPublic” a fost modificat ultima dată la 2020-04-09 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+      "en": "Snapshot: layer 'ParcariPublic' last edited on 9 April 2020 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Date dintr-un singur moment: stratul „ParcariPublic” a fost modificat ultima dată la 9 aprilie 2020 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
     },
     {
-      "en": "Name = the adjoining locality (\"localitate invecinata\"). 'Area' is the published parking area; 'Position' is the published kilometre mark (e.g. 106+504 = km 106, 504 m). Not published here: the constant columns 'intersectie_culoar' and the 2-row 'opriri'.",
-      "ro": "Numele punctului este localitatea învecinată. „Suprafața” este suprafața publicată a parcării, iar „Poziția” este borna kilometrică publicată (de ex. 106+504 = km 106, 504 m). Nu sunt publicate aici coloanele constante „intersectie_culoar” și „opriri” (2 rânduri)."
+      "en": "Name = the adjoining locality (\"localitate invecinata\"). 'Area' is the published parking area; 'Position' is the published kilometre mark (e.g. 106+504 = km 106, 504 m). Not published here: the column 'intersectie_culoar', which has the same value everywhere, and the column 'opriri', with only 2 rows.",
+      "ro": "Numele punctului este localitatea învecinată. „Suprafața” este suprafața publicată a parcării, iar „Poziția” este borna kilometrică publicată (de ex. 106+504 = km 106, 504 m). Nu sunt publicate aici coloana „intersectie_culoar”, care are peste tot aceeași valoare, și coloana „opriri”, cu doar 2 rânduri."
     },
     {
       "en": "Each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",

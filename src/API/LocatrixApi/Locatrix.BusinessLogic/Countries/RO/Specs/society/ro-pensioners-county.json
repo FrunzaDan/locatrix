@@ -7,8 +7,8 @@
     "ro": "Pensionari, pe județe"
   },
   "description": {
-    "en": "Average number of pensioners in payment during the year, of state social insurance and of the farmers' scheme, per county, development region and for the country, from 1990 (INS).",
-    "ro": "Câți pensionari de asigurări sociale de stat și câți pensionari agricultori au fost în plată în cursul anului, în medie, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
+    "en": "Average number of pensioners who received a pension each month of the year, from state social insurance and from the farmers' scheme, per county, development region and for the country, from 1990 (INS).",
+    "ro": "Câți pensionari de asigurări sociale de stat și câți pensionari agricultori au primit pensie, în medie, în fiecare lună a anului, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
   },
   "category": "society",
   "tags": [
@@ -37,8 +37,8 @@
         "ro": "Pensionari de asigurări sociale de stat"
       },
       "description": {
-        "en": "Average number of state social insurance pensioners in payment: the pensioners in payment each month added up and divided by the number of months of the year (INS definition).",
-        "ro": "Câți pensionari de asigurări sociale de stat au fost în plată, în medie: pensionarii aflați în plată în fiecare lună, adunați și împărțiți la numărul de luni ale anului (definiția INS)."
+        "en": "Average number of state social insurance pensioners who received a pension each month: the monthly numbers added up and divided by the number of months of the year (INS definition).",
+        "ro": "Câți pensionari de asigurări sociale de stat au primit pensie, în medie, în fiecare lună: numerele lunare, adunate și împărțite la numărul de luni ale anului (definiția INS)."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -53,8 +53,8 @@
         "ro": "Pensionari agricultori"
       },
       "description": {
-        "en": "Average number of farmers' pensioners in payment: the pensioners in payment each month added up and divided by the number of months of the year (INS definition).",
-        "ro": "Câți pensionari agricultori au fost în plată, în medie: pensionarii aflați în plată în fiecare lună, adunați și împărțiți la numărul de luni ale anului (definiția INS)."
+        "en": "Average number of pensioners of the farmers' scheme who received a pension each month: the monthly numbers added up and divided by the number of months of the year (INS definition).",
+        "ro": "Câți pensionari agricultori au primit pensie, în medie, în fiecare lună: numerele lunare, adunate și împărțite la numărul de luni ale anului (definiția INS)."
       },
       "unit": "persons",
       "aggregation": "sum",

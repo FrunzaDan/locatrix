@@ -58,7 +58,7 @@ public sealed partial class ExamResultsBuilder
                 Required: true),
         ],
         [
-            "Final average (MEDIA): the mean of the final grades (NOTA FINALA, i.e. after appeals) in Romanian, mathematics and, where taken, the mother tongue, truncated to 2 decimals; the file gives it only for candidates present at every test (checked on every record).",
+            "Final average (MEDIA): the mean of the final grades (NOTA FINALA, i.e. after appeals) in Romanian, mathematics and, where taken, the mother tongue, cut to 2 decimals without rounding; the file gives it only for candidates present at every test (checked on every record).",
             "\"Present\" follows the Ministry: candidates who sat every test (2026: 143,251 of 148,268 enrolled, edu.ro).",
             "2014: the file (package evaluare-2014, CC BY 4.0) names the county, not the school, and lists only the candidates with an average (MEDIA EN, not stated to be after appeals): county and national values only, and no candidates enrolled. The OGL-ROU-1.0 package of 2014 links only to date.edu.ro, which did not answer (2026-12-03).",
             "Direction: a higher share of averages of at least 5 and a higher mean are better: they measure how many pupils reach the level the national exam sets; compared with the national value. Counts have no direction.",
@@ -111,7 +111,7 @@ public sealed partial class ExamResultsBuilder
                 LinkedPart: "Bacalaureat session 1"),
         ],
         [
-            "Sessions 1 (June–July) and 2 (August) are published as separate indicators and never added: a candidate of both sessions counts once in each. Candidate codes do link the two sessions of a year (2025: 18,759 of 30,279 session 2 codes are in session 1, all with the same school, class, specialisation and graduating class, and all but 2 not passed there), but 38 % of session 2 candidates have no session 1 record, so a combined rate is not published.",
+            "Sessions 1 (June–July) and 2 (August) are published as separate indicators and never added: a candidate of both sessions counts once in each. Candidate codes do link the two sessions of a year (2025: 18,759 of 30,279 session 2 codes are in session 1, all with the same school, class, specialisation and graduating class; all but 2 belong to candidates who did not pass the first session), but 38 % of session 2 candidates have no session 1 record, so a combined rate is not published.",
             "Status is the final result after appeals; \"Promovat\" needs at least 5 in every written test and an average of at least 6 (checked on every record). The pass rate follows the Ministry: \"rata de promovare se calculează din totalul candidaților prezenți, incluzând în această categorie și candidații eliminați\" (edu.ro, 2026).",
             "All graduating classes are counted (the current one and earlier ones), as in the Ministry's headline rate.",
             "No mean grade is published: the file gives an average only for candidates who passed.",

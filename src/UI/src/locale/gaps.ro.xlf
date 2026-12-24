@@ -61,7 +61,7 @@
         <note category="description">Error in the Gaps tab</note>
       </notes>
       <segment>
-        <source>Observations could not be loaded.</source>
+        <source>The values could not be loaded.</source>
         <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -70,7 +70,7 @@
         <note category="description">Shown while the Gaps tab loads</note>
       </notes>
       <segment>
-        <source>Loading observations…</source>
+        <source>Loading the values…</source>
         <target>Se încarcă valorile…</target>
       </segment>
     </unit>
@@ -288,6 +288,15 @@
       <segment>
         <source>ρ with size held fixed</source>
         <target>ρ la mărime egală</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.partialNote">
+      <notes>
+        <note category="description">Note under a downloaded picture; Spearman&apos;s rho with the size control held fixed, n the places counted</note>
+      </notes>
+      <segment>
+        <source>ρ with size held fixed = <ph id="0" equiv="rho" disp="chips.partial"/>; n = <ph id="1" equiv="n" disp="chips.partialN"/></source>
+        <target>ρ la mărime egală = <ph id="0" equiv="rho"/>; n = <ph id="1" equiv="n"/></target>
       </segment>
     </unit>
     <unit id="gaps.panel.measureGini">
@@ -511,7 +520,7 @@
         <note category="description">Note in the Gaps tab; the number of places with a value differs between periods</note>
       </notes>
       <segment>
-        <source>The number of places with a value goes from <ph id="0" equiv="min" disp="a"/> to <ph id="1" equiv="max" disp="b"/> across the periods, so part of a change may come only from which places have a value.</source>
+        <source>The number of places with a value varies between <ph id="0" equiv="min" disp="a"/> and <ph id="1" equiv="max" disp="b"/> over the periods, so part of a change may come only from which places have a value.</source>
         <target>Numărul de localități sau județe cu valoare diferă de la o perioadă la alta (între <ph id="0" equiv="min" disp="a"/> și <ph id="1" equiv="max" disp="b"/>), așa că o parte dintr-o schimbare poate veni doar din faptul că nu sunt aceleași.</target>
       </segment>
     </unit>
@@ -565,8 +574,8 @@
         <note category="description">Question under the catching-up title; indicator name, start and end periods</note>
       </notes>
       <segment>
-        <source>Each dot is a place: its <ph id="0" equiv="indicator" disp="indicator"/> in <ph id="1" equiv="from" disp="from"/> across, its change to <ph id="2" equiv="to" disp="to"/> up. Did the places that started low change more?</source>
-        <target>Fiecare punct este o localitate, un județ sau o regiune: pe orizontală, <ph id="0" equiv="indicator" disp="indicator"/> în <ph id="1" equiv="from" disp="from"/>; pe verticală, variația până în <ph id="2" equiv="to" disp="to"/>. S-au schimbat mai mult cele care au pornit de jos?</target>
+        <source>Each dot is a place: its <ph id="0" equiv="indicator" disp="indicator"/> in <ph id="1" equiv="from" disp="from"/> across, its change to <ph id="2" equiv="to" disp="to"/> up. Did the places that started low rise more?</source>
+        <target>Fiecare punct este o localitate, un județ sau o regiune: pe orizontală, <ph id="0" equiv="indicator" disp="indicator"/> în <ph id="1" equiv="from" disp="from"/>; pe verticală, variația până în <ph id="2" equiv="to" disp="to"/>. Au crescut mai mult cele care au pornit de jos?</target>
       </segment>
     </unit>
     <unit id="gaps.panel.regression">
@@ -628,8 +637,8 @@
         <note category="description">Note of the catching-up scatter; the size control, its period and the start period</note>
       </notes>
       <segment>
-        <source>Size held fixed with <ph id="0" equiv="name" disp="name"/> of <ph id="1" equiv="period" disp="p"/> (the nearest period at or before the start, <ph id="2" equiv="from" disp="f"/>, else the earliest), as the Links tab does.</source>
-        <target>Mărimea este ținută egală cu ajutorul indicatorului <ph id="0" equiv="name" disp="name"/> din <ph id="1" equiv="period" disp="p"/> (cea mai apropiată perioadă până la început, <ph id="2" equiv="from" disp="f"/>, altfel cea mai veche), ca în fila Legături.</target>
+        <source>Size held fixed with <ph id="0" equiv="name" disp="name"/> of <ph id="1" equiv="period" disp="p"/> (the nearest period at or before the start, <ph id="2" equiv="from" disp="f"/>, else the earliest), as in the “Links found” tab.</source>
+        <target>Mărimea este ținută egală cu ajutorul indicatorului <ph id="0" equiv="name" disp="name"/> din <ph id="1" equiv="period" disp="p"/> (cea mai apropiată perioadă până la început, <ph id="2" equiv="from" disp="f"/>, altfel cea mai veche), ca în fila „Legături găsite”.</target>
       </segment>
     </unit>
     <unit id="gaps.panel.noControl">
@@ -728,7 +737,7 @@
       </notes>
       <segment>
         <source>The <ph id="0" equiv="places" disp="places"/> of places with the smallest values hold <ph id="1" equiv="total" disp="total"/> of the total</source>
-        <target>Cele mai mici valori (<ph id="0" equiv="places" disp="places"/> dintre ele) fac împreună <ph id="1" equiv="total" disp="total"/> din total</target>
+        <target><ph id="0" equiv="places" disp="places"/> dintre locuri, cele cu valorile cele mai mici, au împreună <ph id="1" equiv="total" disp="total"/> din total</target>
       </segment>
     </unit>
     <unit id="gaps.panel.controlFailed">

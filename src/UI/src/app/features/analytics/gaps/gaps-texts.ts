@@ -56,7 +56,7 @@ export function negativesNote(periods: string): string {
 export function placesChangeNote(min: number, max: number): string {
   const a = formatNumber(min);
   const b = formatNumber(max);
-  return $localize`:Note in the Gaps tab; the number of places with a value differs between periods@@gaps.panel.placesChange:The number of places with a value goes from ${a}:min: to ${b}:max: across the periods, so part of a change may come only from which places have a value.`;
+  return $localize`:Note in the Gaps tab; the number of places with a value differs between periods@@gaps.panel.placesChange:The number of places with a value varies between ${a}:min: and ${b}:max: over the periods, so part of a change may come only from which places have a value.`;
 }
 
 export function gapsNote(places: string, labels: string): string {
@@ -76,7 +76,7 @@ export const SINGLE_PERIOD_NOTE = $localize`:Note in the Gaps tab when the indic
 export const CATCH_TITLE = $localize`:Title and button of the catching-up scatter; a question, never an answer@@gaps.panel.catchTitle:Did the places behind catch up?`;
 
 export function catchQuestion(indicator: string, from: string, to: string): string {
-  return $localize`:Question under the catching-up title; indicator name, start and end periods@@gaps.panel.catchQuestion:Each dot is a place: its ${indicator}:indicator: in ${from}:from: across, its change to ${to}:to: up. Did the places that started low change more?`;
+  return $localize`:Question under the catching-up title; indicator name, start and end periods@@gaps.panel.catchQuestion:Each dot is a place: its ${indicator}:indicator: in ${from}:from: across, its change to ${to}:to: up. Did the places that started low rise more?`;
 }
 
 export const REGRESSION_NOTE = $localize`:Caveat of the catching-up scatter@@gaps.panel.regression:A start value that is high or low by chance tends to be followed by a more ordinary one (regression to the mean), so places that start low can seem to catch up even when nothing changed.`;
@@ -98,7 +98,7 @@ export function missingEndNote(places: string): string {
 export function controlNote(name: string, period: string, from: string): string {
   const p = formatPeriod(period);
   const f = formatPeriod(from);
-  return $localize`:Note of the catching-up scatter; the size control, its period and the start period@@gaps.panel.control:Size held fixed with ${name}:name: of ${p}:period: (the nearest period at or before the start, ${f}:from:, else the earliest), as the Links tab does.`;
+  return $localize`:Note of the catching-up scatter; the size control, its period and the start period@@gaps.panel.control:Size held fixed with ${name}:name: of ${p}:period: (the nearest period at or before the start, ${f}:from:, else the earliest), as in the “Links found” tab.`;
 }
 
 export const NO_CONTROL = $localize`:Chip value of the catching-up scatter when no size control is published for the level@@gaps.panel.noControl:None at this level`;

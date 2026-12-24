@@ -16,6 +16,7 @@ import { catchError, map, Observable, of } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { formatLocale } from '../../../core/i18n/locale';
+import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
@@ -124,7 +125,7 @@ export class PlaceInsideMapsComponent {
 
   protected readonly noun = computed(() => {
     const level = this.level();
-    return level ? this.catalog.levelPlural(level.id).toLowerCase() : '';
+    return level ? lowerFirst(this.catalog.levelPlural(level.id)) : '';
   });
   protected readonly showLabel = computed(() => {
     const size = this.sizeText();

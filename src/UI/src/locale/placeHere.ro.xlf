@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source> “Not listed” means that the source gives no figure for this place. It does not say that there is none. </source>
-        <target> „Nu apare” înseamnă că sursa nu dă nicio cifră pentru această localitate. Nu înseamnă că aici nu există. </target>
+        <target> „Nu apare” înseamnă că sursa nu dă nicio cifră pentru această localitate. Nu înseamnă că aici nu există așa ceva. </target>
       </segment>
     </unit>
     <unit id="placeHere.value.notListed">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Show on the map</source>
-        <target>Arată pe hartă</target>
+        <target>Arătați pe hartă</target>
       </segment>
     </unit>
     <unit id="placeHere.item.mapLabel">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Show on the map: <ph id="0" equiv="what" disp="item.label"/></source>
-        <target>Arată pe hartă: <ph id="0" equiv="what" disp="item.label"/></target>
+        <target>Arătați pe hartă: <ph id="0" equiv="what" disp="item.label"/></target>
       </segment>
     </unit>
   </file>

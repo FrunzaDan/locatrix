@@ -21,10 +21,12 @@ public sealed partial class MipeProjectsBuilder
     /// <summary>
     /// One project row of a list. <paramref name="Beneficiary"/> (with the partners, where the list names them) and
     /// <paramref name="BeneficiaryType"/> are read only to keep a title that names a beneficiary out of the records
-    /// (<see cref="ShownTitle"/>, <see cref="IsCompany"/>); they are never published.
+    /// (<see cref="ShownTitle"/>, <see cref="IsCompany"/>); they are never published. <paramref name="National"/> is the national
+    /// budget's part of the contract, read only to check the payments (<see cref="ReportPaidAboveContract"/>); null when the
+    /// list has no such column.
     /// </summary>
     public sealed record ProjectRow(string Smis, string County, string Locality, double EuFunds, double Paid,
-        string Title = "", string Beneficiary = "", string Status = "", string Start = "", string End = "", string BeneficiaryType = "");
+        string Title = "", string Beneficiary = "", string Status = "", string Start = "", string End = "", string BeneficiaryType = "", double? National = null);
 
     /// <summary>One list read: its data rows (all rows with a SMIS code), whether it has a locality column, and the file's own cut-off line.</summary>
     public sealed record ProgrammeSheet(IReadOnlyList<ProjectRow> Rows, bool HasLocality, string? Header, int NonDataRows);
@@ -165,6 +167,10 @@ public sealed partial class MipeProjectsBuilder
             throw new InvalidDataException($"{programme}: the header row lacks a SMIS code, 'Valoarea eligibilă' or 'Plăți' column.");
         }
 
+        // The national part's heading is one or two rows lower, among those of the eligible value ("Buget național"; POIM: "Contribuția națională").
+        var national = rows.Skip(headerAt + 1).Take(2)
+            .Select(r => Array.FindIndex(r, c => NameNormalizer.Key(c) is var k && (k.StartsWith("BUGET NATIONAL", StringComparison.Ordinal) || k.StartsWith("CONTRIBUTIA NATIONALA", StringComparison.Ordinal))))
+            .FirstOrDefault(c => c > eu && c < paid, -1);
         var header = rows.Take(headerAt).SelectMany(r => r).Select(c => c.Trim()).FirstOrDefault(c => c.StartsWith("Raportare cut-off", StringComparison.OrdinalIgnoreCase));
         var parsedHeader = header is null ? null : ParseCutOff(header)?.Text;
         var data = new List<ProjectRow>();
@@ -193,9 +199,41 @@ public sealed partial class MipeProjectsBuilder
             }
 
             var beneficiaries = partners >= 0 && Cell(partners).Length > 0 ? $"{Cell(beneficiary)}; {Cell(partners)}" : Cell(beneficiary);
-            data.Add(new ProjectRow(code, Cell(county), Cell(locality), euFunds, payments, Cell(title), beneficiaries, Cell(status), Cell(start), Cell(end), Cell(type)));
+            data.Add(new ProjectRow(code, Cell(county), Cell(locality), euFunds, payments, Cell(title), beneficiaries, Cell(status), Cell(start), Cell(end), Cell(type),
+                national < 0 ? null : IsNumber(Cell(national), out var n) ? n : 0));
         }
 
         return new ProgrammeSheet(data, locality >= 0, parsedHeader, nonData);
+    }
+
+    /// <summary>
+    /// Reports a list's projects whose payments (EU funds and national contribution) are more than was contracted for them
+    /// from the same two sources, with their sums and the largest. The Ministry's figures are published as given: the list
+    /// does not say why (2025-08-31, POR: over 500 projects). Each SMIS code counts once, as in the values.
+    /// </summary>
+    public static void ReportPaidAboveContract(ProgrammeFile file, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(issues);
+        var projects = file.Sheet.Rows.DistinctBy(r => r.Smis, StringComparer.Ordinal).ToList();
+        if (projects.Count > 0 && projects.TrueForAll(r => r.National is null))
+        {
+            issues.Info("eu_projects.national_part_missing", $"{file.Programme}: the list has no column for the national part of the contracts, so payments are not compared with them.", file.Url);
+            return;
+        }
+
+        static double Contracted(ProjectRow row) => row.EuFunds + (row.National ?? 0);
+        // A thousandth and one leu: payments and contracts are rounded differently.
+        var above = projects.Where(r => r.Paid > (Contracted(r) * 1.001) + 1).OrderByDescending(r => r.Paid - Contracted(r)).ToList();
+        if (above.Count == 0)
+        {
+            return;
+        }
+
+        var largest = above.Take(5).Select(r => string.Create(CultureInfo.InvariantCulture, $"{r.Smis} ({r.Paid:N0} lei paid, {Contracted(r):N0} contracted)"));
+        issues.Warning("eu_projects.paid_above_contract",
+            string.Create(CultureInfo.InvariantCulture, $"{file.Programme}: {above.Count:N0} projects have payments (EU funds and national contribution) above the EU funds and national budget contracted for them, {above.Count(r => r.Paid > Contracted(r) * 10):N0} of them over 10 times: {above.Sum(r => r.Paid):N0} lei paid, {above.Sum(Contracted):N0} contracted. Published as the list gives them. Largest: ")
+            + string.Join("; ", largest) + ".",
+            file.Url);
     }
 }

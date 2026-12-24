@@ -110,8 +110,8 @@
   },
   "notes": [
     {
-      "en": "Snapshot: layer 'BenzinariiParcariCNAIRPublic' last edited 2020-09-07 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
-      "ro": "Date dintr-un singur moment: stratul „BenzinariiParcariCNAIRPublic” a fost modificat ultima dată la 2020-09-07 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+      "en": "Snapshot: layer 'BenzinariiParcariCNAIRPublic' last edited on 7 September 2020 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Date dintr-un singur moment: stratul „BenzinariiParcariCNAIRPublic” a fost modificat ultima dată la 7 septembrie 2020 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
     },
     {
       "en": "Name = the road's designation. 'Side of the road' is as published (left/right, or the carriageway), empty on 14 rows. 'Remark' is the published text: the fuel brand, a locality, or the border crossing.",

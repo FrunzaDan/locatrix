@@ -37,7 +37,7 @@ describe("God's Eye source flags", () => {
     expect(row.querySelector('.value lx-value-flag')?.textContent).toContain('provisional');
     expect(row.querySelector('.row-meta lx-value-flag')?.textContent).toContain('estimated');
     expect(dossier.querySelector('.flag-legend')?.textContent).toContain(
-      'Flags set by the source: e = estimated; p = provisional.',
+      'Flags: e = estimated; p = provisional.',
     );
   });
 
@@ -70,7 +70,7 @@ describe("God's Eye source flags", () => {
       tr.textContent?.includes('North'),
     )!;
     const flags = [...north.querySelectorAll('lx-value-flag')].map((f) => f.textContent?.trim());
-    expect(flags).toEqual(['Source flag: provisional', 'Source flag: provisional']);
+    expect(flags).toEqual(['Flag: provisional', 'Flag: provisional']);
     const colour = north.querySelector('td:last-child')!;
     expect(colour.querySelector('[title]')?.textContent?.trim()).toMatch(
       /^(low|middle|high) \/ (low|middle|high)$/,

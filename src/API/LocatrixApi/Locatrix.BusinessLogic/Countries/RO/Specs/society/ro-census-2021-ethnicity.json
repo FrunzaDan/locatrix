@@ -378,8 +378,8 @@
       "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 2.02, „Populația rezidentă după etnie” (foaia 2.2.2, pe județe și municipii, orașe, comune; foaia 2.2.1 are doar regiunile și județele)."
     },
     {
-      "en": "Sensitive data: counts of what residents declared, shown in neutral colours with no ranking: neither more nor less is better. Every group INS lists is kept, including \"other\" and \"information not available\"; the shares are computed in the browser from these counts and published as shares of the table total in ro-census-2021-identity-shares.",
-      "ro": "Date sensibile: numerele arată ce au declarat rezidenții. Sunt afișate în culori neutre și fără clasament: nici mai mult, nici mai puțin nu înseamnă mai bine. Fiecare grup din tabelul INS este păstrat, inclusiv categoria „altă” și „informație nedisponibilă”. Ponderile sunt calculate în browser din aceste numere și publicate, ca ponderi în totalul tabelului, în ro-census-2021-identity-shares."
+      "en": "Sensitive data: counts of what residents declared, shown in neutral colours with no ranking: neither more nor less is better. Every group INS lists is kept, including \"other\" and \"information not available\"; the pages compute the shares from these counts; they are also published, as shares of the table total, in the dataset \"Census 2021: shares of residents by ethnicity, mother tongue and religion\".",
+      "ro": "Date sensibile: numerele arată ce au declarat rezidenții. Sunt afișate în culori neutre și fără clasament: nici mai mult, nici mai puțin nu înseamnă mai bine. Fiecare grup din tabelul INS este păstrat, inclusiv categoria „altă” și „informație nedisponibilă”. Paginile calculează ponderile din aceste numere; ele sunt și publicate, ca ponderi în totalul tabelului, în setul de date „Recensământ 2021: ponderea rezidenților după etnie, limba maternă și religie”."
     },
     {
       "en": "The census records what a person declared on 1 December 2021; \"information not available\" are residents with no recorded answer, not a group of their own.",

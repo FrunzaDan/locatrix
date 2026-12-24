@@ -82,7 +82,7 @@ describe('DashboardComponent key figures', () => {
     expect(card?.querySelector('.label')?.textContent).toContain(kpi.label['en']);
     expect(card?.querySelector('.value lx-value-flag')?.textContent).toContain('provisional');
     expect(card?.querySelector('.value lx-value-flag')?.getAttribute('title')).toBe(
-      'Source flag “p”: provisional',
+      'Flag “p”: provisional',
     );
     expect(card?.querySelector('.delta')?.textContent?.trim()).toMatch(
       new RegExp(`vs ${2024 - kpi.lag} \\(estimated\\)$`),
@@ -153,12 +153,12 @@ describe('DashboardComponent rankings', () => {
         [...li.querySelectorAll('lx-value-flag')].map((f) => f.textContent?.trim()),
       );
 
-    expect(flagsOf(valueRanking.title['en'])).toContainEqual(['Source flag: provisional']);
+    expect(flagsOf(valueRanking.title['en'])).toContainEqual(['Flag: provisional']);
     expect(flagsOf(valueRanking.title['en'])).toContainEqual([]);
     expect(flagsOf(changeRanking.title['en']).flat()).toEqual(
       expect.arrayContaining([
-        `Source flag: estimated, ${2024 - (changeRanking.lag ?? 1)}`,
-        'Source flag: provisional, 2024',
+        `Flag: estimated, ${2024 - (changeRanking.lag ?? 1)}`,
+        'Flag: provisional, 2024',
       ]),
     );
   });

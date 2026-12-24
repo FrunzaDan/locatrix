@@ -7,10 +7,8 @@
         <note category="description">Under a trend chart, then e.g. p = provisional; e = estimated</note>
       </notes>
       <segment>
-        <source>Flags set by the source: <ph id="0" equiv="LEGEND" disp="{{
-        legend  // i18n(ph=&quot;legend&quot;)
-      }}"/>.</source>
-        <target>Marcaje puse de sursă: <ph id="0" equiv="LEGEND"/>.</target>
+        <source>Flags: <ph id="0" equiv="LEGEND" disp="{{ legend // i18n(ph=&quot;legend&quot;) }}"/>.</source>
+        <target>Marcaje: <ph id="0" equiv="LEGEND"/>.</target>
       </segment>
     </unit>
     <unit id="places.dashboard.eyebrow">
@@ -30,7 +28,7 @@
         <source><ph id="0" equiv="COUNTRY" disp="{{
     country()?.name ?? &apos;…&apos; // i18n(ph=&apos;country&apos;)
   }}"/> in public data, place by place</source>
-        <target><ph id="0" equiv="COUNTRY"/> în date publice, loc cu loc</target>
+        <target><ph id="0" equiv="COUNTRY"/> în date publice, localitate cu localitate</target>
       </segment>
     </unit>
     <unit id="places.dashboard.openExplorer">
@@ -409,7 +407,7 @@
         <note category="description">Error when the dataset&apos;s values failed to load</note>
       </notes>
       <segment>
-        <source>Observations for this dataset could not be loaded.</source>
+        <source>The values of this dataset could not be loaded.</source>
         <target>Valorile acestui set de date nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -482,7 +480,7 @@
       </notes>
       <segment>
         <source>Table view</source>
-        <target>Vizualizare tabelară</target>
+        <target>Valorile în tabel</target>
       </segment>
     </unit>
     <unit id="places.explore.levelHint">
@@ -553,7 +551,7 @@
         <note category="description">Link notice; the drill-down tab needs a selected place</note>
       </notes>
       <segment>
-        <source>The drill-down tab needs a selected place; showing the ranking.</source>
+        <source>The tab with what is inside a place needs a selected place; showing the ranking.</source>
         <target>Pentru fila cu ce se află în interior trebuie o selecție pe hartă; se afișează clasamentul.</target>
       </segment>
     </unit>
@@ -581,7 +579,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="place" disp="place"/>” is not a place on this map.</source>
-        <target>„<ph id="0" equiv="place"/>” nu este un loc de pe această hartă.</target>
+        <target>„<ph id="0" equiv="place"/>” nu se află pe această hartă.</target>
       </segment>
     </unit>
     <unit id="places.explore.noticeShowing">
@@ -697,8 +695,8 @@
         <note category="description">Accessible name of the map; level is a level name in lower case</note>
       </notes>
       <segment>
-        <source>Choropleth map of <ph id="0" equiv="indicator" disp="name"/> by <ph id="1" equiv="level" disp="level"/></source>
-        <target>Hartă coropletă: <ph id="0" equiv="indicator"/>, la nivel de <ph id="1" equiv="level"/></target>
+        <source>Map of <ph id="0" equiv="indicator" disp="name"/> by <ph id="1" equiv="level" disp="level"/></source>
+        <target>Hartă: <ph id="0" equiv="indicator"/>, la nivel de <ph id="1" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="places.explore.loadingBoundaries">
@@ -715,7 +713,7 @@
         <note category="description">Over the map while the values load</note>
       </notes>
       <segment>
-        <source>Loading observations…</source>
+        <source>Loading the values…</source>
         <target>Se încarcă valorile…</target>
       </segment>
     </unit>
@@ -865,10 +863,8 @@
         <note category="description">Under the table, then e.g. p = provisional; e = estimated</note>
       </notes>
       <segment>
-        <source> Flags set by the source: <ph id="0" equiv="LEGEND" disp="{{
-      legend  // i18n(ph=&quot;legend&quot;)
-    }}"/>. </source>
-        <target>Marcaje puse de sursă: <ph id="0" equiv="LEGEND"/>.</target>
+        <source> Flags: <ph id="0" equiv="LEGEND" disp="{{ legend // i18n(ph=&quot;legend&quot;) }}"/>. </source>
+        <target>Marcaje: <ph id="0" equiv="LEGEND"/>.</target>
       </segment>
     </unit>
     <unit id="places.geoValueTable.gapNote">
@@ -888,7 +884,7 @@
         <note category="description">Default noun for the rows of a places table</note>
       </notes>
       <segment>
-        <source>entities</source>
+        <source>places</source>
         <target>locuri</target>
       </segment>
     </unit>
@@ -1113,10 +1109,8 @@
           estimated</note>
       </notes>
       <segment>
-        <source> Flags set by the source: <ph id="0" equiv="LEGEND" disp="{{
-          text  // i18n(ph=&quot;legend&quot;)
-        }}"/>. </source>
-        <target>Marcaje puse de sursă: <ph id="0" equiv="LEGEND"/>.</target>
+        <source> Flags: <ph id="0" equiv="LEGEND" disp="{{ text // i18n(ph=&quot;legend&quot;) }}"/>. </source>
+        <target>Marcaje: <ph id="0" equiv="LEGEND"/>.</target>
       </segment>
     </unit>
     <unit id="places.placeDossier.notRanked">

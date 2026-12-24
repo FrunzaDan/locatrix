@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Public roads, motorways and railway lines relative to the area, the share of public roads that are modernised and the share of railway lines that are electrified, per county and for the country (the two shares also per development region). Computed by Clar from published INS datasets and the area of ANCPI's UAT polygons.",
-    "ro": "Câți km de drumuri publice, de autostrăzi și de cale ferată sunt raportat la suprafață, cât la sută din drumurile publice sunt modernizate și cât la sută din căile ferate sunt electrificate, pe județe și pe țară (ultimele două și pe regiuni de dezvoltare). Calculat de Clar din seturi de date INS publicate și din suprafața poligoanelor UAT ale ANCPI."
+    "ro": "Cât de dese sunt drumurile publice, autostrăzile și căile ferate (câți km față de suprafață), cât la sută din drumurile publice sunt modernizate și cât la sută din căile ferate sunt electrificate, pe județe și pe țară (ultimele două și pe regiuni de dezvoltare). Calculat de Clar din seturi de date INS publicate și din suprafața poligoanelor UAT ale ANCPI."
   },
   "category": "transport",
   "tags": [
@@ -54,8 +54,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din „Suprafața, pe localități (UAT)”)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true
@@ -90,8 +90,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din „Suprafața, pe localități (UAT)”)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true
@@ -157,8 +157,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din „Suprafața, pe localități (UAT)”)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true,

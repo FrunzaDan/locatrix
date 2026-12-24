@@ -29,8 +29,8 @@
         "ro": "Șomeri înregistrați"
       },
       "description": {
-        "en": "People registered as unemployed with the employment agencies (ANOFM) at the end of December: aged 16 or more and below pension conditions, able to work, without a job or with an income below the reference level, and available to start work (Law 76/2002, as INS defines it). Graduates who found no job within 60 days are counted with them.",
-        "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă (ANOFM) la sfârșitul lunii decembrie. Au cel puțin 16 ani, nu îndeplinesc condițiile de pensionare, sunt apte de muncă, nu au loc de muncă sau au venituri sub nivelul de referință și pot începe lucrul (Legea 76/2002, după definiția INS). Sunt numărați și absolvenții care nu și-au găsit un loc de muncă în 60 de zile."
+        "en": "People registered as unemployed with the employment agencies (ANOFM) at the end of December: aged 16 or more and not yet eligible for a pension, able to work, without a job or with an income below the reference level, and available to start work (Law 76/2002, as INS defines it). Graduates who found no job within 60 days of graduating are counted with them.",
+        "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă (ANOFM) la sfârșitul lunii decembrie. Au cel puțin 16 ani, nu îndeplinesc condițiile de pensionare, sunt apte de muncă, nu au loc de muncă sau au venituri sub nivelul de referință și pot începe lucrul (Legea 76/2002, după definiția INS). Sunt numărați și absolvenții care nu și-au găsit un loc de muncă în 60 de zile de la absolvire."
       },
       "unit": "persons",
       "aggregation": "sum",

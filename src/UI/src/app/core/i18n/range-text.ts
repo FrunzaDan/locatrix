@@ -13,6 +13,10 @@ function split(text: string): readonly [number: string, unit: string] {
 /** Romanian puts "de" before a counted unit from 20 up ("8 farmacii", "958 de farmacii"): the unit is the same. */
 const LINKING_DE = /^([ \u00a0\u202f])de[ \u00a0\u202f]/;
 
+function withoutDe(unit: string): string {
+  return unit.replace(LINKING_DE, '$1');
+}
+
 /**
  * Two formatted values as a range that says their unit once: "1.2 – 3.4 km", "8 – 958 de farmacii", "1.2 thousand – 3.4
  * million lei".
@@ -25,20 +29,23 @@ export function rangeText(from: string, to: string): string {
 export function rangeStart(from: string, to: string): string {
   const [low, lowUnit] = split(from);
   const [, highUnit] = split(to);
-  return lowUnit === highUnit || lowUnit === highUnit.replace(LINKING_DE, '$1') ? low : from;
+  return withoutDe(lowUnit) === withoutDe(highUnit) ? low : from;
 }
 
 /**
  * The unit all of a list's formatted values share when it is too long to repeat on every line; '' when they differ or
- * it is short ("%", "km"), so it stays beside each number.
+ * it is short ("%", "km"), so it stays beside each number. Without a leading "de" ("8 milioane de lei", "25 de milioane
+ * de lei": " milioane de lei").
  */
 export function longSharedUnit(texts: readonly string[], longerThan = 12): string {
-  const units = new Set(texts.map((t) => split(t)[1]));
+  const units = new Set(texts.map((t) => withoutDe(split(t)[1])));
   const [unit] = units;
   return units.size === 1 && unit.trim().length > longerThan ? unit : '';
 }
 
-/** `text` without the `unit` it ends with. */
+/** `text` without the `unit` it ends with, and without the "de" before it: "25 de milioane de lei" → "25". */
 export function withoutUnit(text: string, unit: string): string {
-  return unit && text.endsWith(unit) ? text.slice(0, -unit.length) : text;
+  return unit && text.endsWith(unit)
+    ? text.slice(0, -unit.length).replace(/[ \u00a0\u202f]de$/, '')
+    : text;
 }

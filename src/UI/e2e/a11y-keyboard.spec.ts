@@ -43,7 +43,7 @@ test('Explore: the map is one named tab stop that says its keys, and N / P move 
   await mapReady(page);
 
   const map = mapCanvas(page);
-  await expect(map).toHaveAccessibleName(/^Choropleth map of /);
+  await expect(map).toHaveAccessibleName(/^Map of /);
   await expect(map).toHaveAccessibleDescription(/Enter selects the place at the centre/);
   await map.focus();
   await page.keyboard.press('n');

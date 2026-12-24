@@ -82,9 +82,9 @@ export function categoryLabel(
 export function sensitivityNote(indicator: TraitsOf | null | undefined): string | null {
   switch (indicator?.sensitivity) {
     case 'identity':
-      return $localize`:Note under values of census ethnicity, mother tongue or religion (sensitive data, ADR-0048)@@traits.note.identity:Self-declared at the census; shown in full, not ranked.`;
+      return $localize`:Note under values of census ethnicity, mother tongue or religion (sensitive data, ADR-0048)@@traits.note.identity:Self-declared at the census; shown as INS publishes it, not ranked.`;
     case 'civic':
-      return $localize`:Note under values of election turnout or the mayor's party (sensitive data, ADR-0048)@@traits.note.civic:An election result; shown in neutral colours, not ranked.`;
+      return $localize`:Note under values of election turnout or the mayor's party (sensitive data, ADR-0048)@@traits.note.civic:Election data; shown in neutral colours, not ranked.`;
     case 'justice':
       return $localize`:Note under crime and justice counts per county (sensitive data, ADR-0048)@@traits.note.justice:Counts recorded by the police and courts measure their activity, not how much crime there is. Not ranked.`;
     default:

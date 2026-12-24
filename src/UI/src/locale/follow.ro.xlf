@@ -161,7 +161,7 @@
       </notes>
       <segment>
         <source>Times as the published timetable plans them. The train is placed on the railway line as mapped in OpenStreetMap, or on a straight line where that is not known, as if its speed were even between the timetable&apos;s points. The train is not tracked.</source>
-        <target>Orele sunt cele din orarul publicat. Trenul este plasat pe calea ferată, așa cum apare în OpenStreetMap, sau pe o linie dreaptă unde aceasta nu este cunoscută, ca și cum ar merge cu viteză constantă între punctele din mersul trenurilor. Trenul nu este urmărit.</target>
+        <target>Orele sunt cele din mersul trenurilor publicat. Trenul este plasat pe calea ferată, așa cum apare în OpenStreetMap, sau pe o linie dreaptă unde aceasta nu este cunoscută, ca și cum ar merge cu viteză constantă între punctele din mersul trenurilor. Trenul nu este urmărit.</target>
       </segment>
     </unit>
     <unit id="follow.card.aboutRoute">

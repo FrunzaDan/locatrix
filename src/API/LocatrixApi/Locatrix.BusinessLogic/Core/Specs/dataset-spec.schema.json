@@ -285,6 +285,31 @@
             }
           }
         },
+        "placeFlags": {
+          "type": "array",
+          "minItems": 1,
+          "description": "What INS says about the values of some places in some years only (Bucharest includes Ilfov in 2000–2016): those values carry the flag, unchanged. A value that already has a series break's flag keeps it. Codes are unique.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["places", "years", "code", "label"],
+            "properties": {
+              "places": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Place ids of the geography (\"RO321\", \"RO_179132\")." },
+              "years": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["from", "to"],
+                  "properties": { "from": { "$ref": "#/$defs/year" }, "to": { "$ref": "#/$defs/year" } }
+                }
+              },
+              "code": { "$ref": "#/$defs/code" },
+              "label": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
         "indicators": {
           "type": "array",
           "minItems": 1,
@@ -696,7 +721,13 @@
               "name": { "$ref": "#/$defs/text" },
               "type": { "enum": ["text", "number", "date", "url"] },
               "unit": { "$ref": "#/$defs/text", "description": "Numbers only." },
-              "decimals": { "$ref": "#/$defs/decimals", "description": "Numbers only: decimals shown." }
+              "decimals": { "$ref": "#/$defs/decimals", "description": "Numbers only: decimals shown." },
+              "values": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": { "type": "string", "minLength": 1 },
+                "description": "Text only: the source's codes and the words published for them (\"1\": \"yes\"). A value not listed is published as written and reported."
+              }
             }
           },
           "description": "The published properties in display order; municipality and uat are added by placing."

@@ -16,7 +16,7 @@
         <note category="description">How the points near a place are measured and ordered</note>
       </notes>
       <segment>
-        <source> Straight-line distance from the place&apos;s bounding box, nearest first; not the distance by road. </source>
+        <source> Straight-line distance from the rectangle around the place, nearest first; not the distance by road. </source>
         <target> Distanța în linie dreaptă, nu pe drum, măsurată de la dreptunghiul care încadrează localitatea sau județul; cele mai apropiate puncte sunt primele. </target>
       </segment>
     </unit>
@@ -61,7 +61,7 @@
         <note category="description">A point inside the bounding box of the place</note>
       </notes>
       <segment>
-        <source>inside the place&apos;s bounding box</source>
+        <source>inside the rectangle around the place</source>
         <target>în interiorul dreptunghiului care încadrează locul</target>
       </segment>
     </unit>

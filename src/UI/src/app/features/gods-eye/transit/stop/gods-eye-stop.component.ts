@@ -209,10 +209,10 @@ export class GodsEyeStopComponent {
       const [first, last] = [departureTime(day.first), departureTime(day.last)];
       const text =
         nightBefore && nightAfter
-          ? $localize`:Under a city stop's departures, the day of a line that runs all night; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures@@cityStop.board.nightLine:${line.label}:line: runs through the night here, so it has no first or last departure. Departures between ${start}:start: on ${date}:date: and ${start}:start: on ${next}:next:: ${count}:count:.`
+          ? $localize`:Under a city stop's departures, the day of a line that runs all night; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures@@cityStop.board.nightLine:${line.label}:line:: runs through the night here, so it has no first or last departure. Departures between ${start}:start: on ${date}:date: and ${start}:start: on ${next}:next:: ${count}:count:.`
           : nightAfter
-            ? $localize`:Under a city stop's departures, a line that starts on this day and then runs all night; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures@@cityStop.board.nightAfter:${line.label}:line: from here between ${start}:start: on ${date}:date: and ${start}:start: on ${next}:next:. Departures: ${count}:count:, the first at ${first}:first:. It then runs through the night, so there is no last one.`
-            : $localize`:Under a city stop's departures, a line that ran all the night before and stops on this day; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures@@cityStop.board.nightBefore:${line.label}:line: from here between ${start}:start: on ${date}:date: and ${start}:start: on ${next}:next:. It ran through the night before, so there is no first departure. Departures: ${count}:count:, the last at ${last}:last:.`;
+            ? $localize`:Under a city stop's departures, a line that starts on this day and then runs all night; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures@@cityStop.board.nightAfter:${line.label}:line:: from here between ${start}:start: on ${date}:date: and ${start}:start: on ${next}:next:. Departures: ${count}:count:, the first at ${first}:first:. It then runs through the night, so there is no last one.`
+            : $localize`:Under a city stop's departures, a line that ran all the night before and stops on this day; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures@@cityStop.board.nightBefore:${line.label}:line:: from here between ${start}:start: on ${date}:date: and ${start}:start: on ${next}:next:. It ran through the night before, so there is no first departure. Departures: ${count}:count:, the last at ${last}:last:.`;
       return {
         kinds: [...(nightBefore ? [] : [day.first.kind]), ...(nightAfter ? [] : [day.last.kind])],
         doubtful: (!nightBefore && day.first.doubtful) || (!nightAfter && day.last.doubtful),
@@ -224,7 +224,7 @@ export class GodsEyeStopComponent {
       kinds: [day.first.kind, day.last.kind],
       doubtful: day.first.doubtful || day.last.doubtful,
       rule: null,
-      text: $localize`:Under a city stop's departures, one line's day there; LINE is its name (Bus 33), START the hour the day starts and ends at (3 at night), COUNT how many departures@@cityStop.board.day:${line.label}:line: from here between ${start}:start: on ${formatUtcDate(day.date)}:date: and ${start}:start: the next day. Departures: ${formatNumber(day.count)}:count:, the first at ${departureTime(day.first)}:first:, the last at ${departureTime(day.last)}:last:.`,
+      text: $localize`:Under a city stop's departures, one line's day there; LINE is its name (Bus 33), START the hour the day starts and ends at (3 at night), COUNT how many departures@@cityStop.board.day:${line.label}:line:: from here between ${start}:start: on ${formatUtcDate(day.date)}:date: and ${start}:start: the next day. Departures: ${formatNumber(day.count)}:count:, the first at ${departureTime(day.first)}:first:, the last at ${departureTime(day.last)}:last:.`,
     };
   });
 

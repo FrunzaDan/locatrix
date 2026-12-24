@@ -71,6 +71,7 @@ public sealed partial class PointsOverlayBuilder(PointsSpec spec, LowestLevelPla
         var ids = new HashSet<string>(StringComparer.Ordinal);
         List<string> unreadable = [], repeated = [], undated = [], garbled = [];
         var invalid = spec.Columns.ToDictionary(c => c.Property.Id, _ => new List<string>(), StringComparer.Ordinal);
+        var unlisted = spec.Columns.Where(c => c.Values is not null).ToDictionary(c => c.Property.Id, _ => new List<string>(), StringComparer.Ordinal);
         int unnamed = 0, outside = 0;
         foreach (var row in rows)
         {
@@ -98,6 +99,18 @@ public sealed partial class PointsOverlayBuilder(PointsSpec spec, LowestLevelPla
                 if (raw is not null && value is null)
                 {
                     invalid[column.Property.Id].Add($"{id}: \"{raw}\"");
+                }
+
+                if (raw is not null && column.Values is { } words)
+                {
+                    if (words.TryGetValue(raw, out var word))
+                    {
+                        value = word;
+                    }
+                    else
+                    {
+                        unlisted[column.Property.Id].Add($"{id}: \"{raw}\"");
+                    }
                 }
 
                 properties[column.Property.Id] = value;
@@ -128,6 +141,12 @@ public sealed partial class PointsOverlayBuilder(PointsSpec spec, LowestLevelPla
         {
             var bad = invalid[column.Property.Id];
             Report(issues, IssueCodes.ValueInvalid, bad, $"{bad.Count} values of '{column.Column}' are not a {column.Property.Kind} and are left empty");
+        }
+
+        foreach (var column in spec.Columns.Where(c => unlisted.GetValueOrDefault(c.Property.Id)?.Count > 0))
+        {
+            var codes = unlisted[column.Property.Id];
+            Report(issues, "source.unknown_code", codes, $"{codes.Count} values of '{column.Column}' are no code the layer has a word for and are shown as written");
         }
 
         Report(issues, IssueCodes.ValueInvalid, garbled, $"{garbled.Count} points have texts with bytes that are not UTF-8, shown as '�'");

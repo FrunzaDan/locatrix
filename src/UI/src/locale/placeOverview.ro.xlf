@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>Over time, with other places</source>
-        <target>În timp, cu alte locuri</target>
+        <target>În timp, față de alte locuri</target>
       </segment>
     </unit>
     <unit id="placeOverview.parts.heading">
@@ -129,8 +129,8 @@
         <note category="description">How a place&apos;s overview picks the key values it shows</note>
       </notes>
       <segment>
-        <source> Up to three values per category, one per dataset: a population first, each kind once, then values where it is known which side is better, rates and shares, and long, recent series. In some categories a few values are always shown, so there may be four. Each category’s tab lists every value with its sources. </source>
-        <target> Cel mult trei valori pe categorie, câte una din fiecare set de date: întâi populația, fiecare fel o singură dată, apoi valorile la care se știe ce înseamnă „mai bine”, ratele, ponderile și seriile lungi și recente. La unele categorii, câteva valori apar mereu, așa că pot fi și patru. În fila fiecărei categorii găsiți toate valorile, cu sursele lor. </target>
+        <source> Up to three values per category, one per dataset and never two that measure the same thing: a population first, then values where it is known which side is better, rates and shares, and long, recent series. In some categories a few values are always shown, so there may be four. Each category’s tab lists every value with its sources. </source>
+        <target> Cel mult trei valori pe categorie, câte una din fiecare set de date și niciodată două care măsoară același lucru: întâi populația, apoi valorile la care se știe ce înseamnă „mai bine”, ratele, ponderile și seriile lungi și recente. La unele categorii, câteva valori apar mereu, așa că pot fi și patru. În fila fiecărei categorii găsiți toate valorile, cu sursele lor. </target>
       </segment>
     </unit>
     <unit id="placeOverview.population.registered">
@@ -248,7 +248,7 @@
       </notes>
       <segment>
         <source>Lowest or worst</source>
-        <target>Cele mai mici sau slabe</target>
+        <target>Cele mai mici sau mai slabe</target>
       </segment>
     </unit>
     <unit id="placeOverview.rank.mid">
@@ -267,7 +267,7 @@
       </notes>
       <segment>
         <source>Highest or best</source>
-        <target>Cele mai mari sau bune</target>
+        <target>Cele mai mari sau mai bune</target>
       </segment>
     </unit>
     <unit id="placeOverview.rank.mapIt">
@@ -304,7 +304,7 @@
       </notes>
       <segment>
         <source>Lowest or worst</source>
-        <target>Cele mai mici sau slabe</target>
+        <target>Cele mai mici sau mai slabe</target>
       </segment>
     </unit>
     <unit id="placeOverview.fingerprint.high">
@@ -313,7 +313,7 @@
       </notes>
       <segment>
         <source>Highest or best</source>
-        <target>Cele mai mari sau bune</target>
+        <target>Cele mai mari sau mai bune</target>
       </segment>
     </unit>
     <unit id="placeOverview.fingerprint.rowLabel">
@@ -361,7 +361,7 @@
       </notes>
       <segment>
         <source> How much data there is </source>
-        <target> Câte date sunt </target>
+        <target> Câte date există aici </target>
       </segment>
     </unit>
     <unit id="placeOverview.stats.values">
@@ -370,10 +370,10 @@
             categories</note>
       </notes>
       <segment>
-        <source>values in <ph id="0" equiv="CATEGORIES" disp="{{
+        <source>Values in <ph id="0" equiv="CATEGORIES" disp="{{
             formatCount(coverage().categories) // i18n(ph=&quot;categories&quot;)
           }}"/> categories</source>
-        <target>valori în <ph id="0" equiv="CATEGORIES" disp="{{
+        <target>Valori în <ph id="0" equiv="CATEGORIES" disp="{{
             formatCount(coverage().categories) // i18n(ph=&quot;categories&quot;)
           }}"/> categorii</target>
       </segment>
@@ -384,8 +384,8 @@
                 level have a value for it</note>
       </notes>
       <segment>
-        <source>datasets with a value here</source>
-        <target>seturi de date cu o valoare aici</target>
+        <source>Datasets with a value here</source>
+        <target>Seturi de date cu o valoare aici</target>
       </segment>
     </unit>
     <unit id="placeOverview.stats.topTenth">
@@ -393,8 +393,8 @@
         <note category="description">Caption under a big number on a place&apos;s overview, how many of its values are among the top 10% of places of its level; PLACES e.g. counties</note>
       </notes>
       <segment>
-        <source>values in the top 10% of <ph id="0" equiv="places" disp="places"/></source>
-        <target>valori în primele 10 % dintre <ph id="0" equiv="places"/></target>
+        <source>Values in the top 10% of <ph id="0" equiv="places" disp="places"/></source>
+        <target>Valori în primele 10 % dintre <ph id="0" equiv="places"/></target>
       </segment>
     </unit>
     <unit id="placeOverview.stats.bottomTenth">
@@ -402,8 +402,8 @@
         <note category="description">Caption under a big number on a place&apos;s overview, how many of its values are among the bottom 10% of places of its level; PLACES e.g. counties</note>
       </notes>
       <segment>
-        <source>values in the bottom 10% of <ph id="0" equiv="places" disp="places"/></source>
-        <target>valori în ultimele 10 % dintre <ph id="0" equiv="places"/></target>
+        <source>Values in the bottom 10% of <ph id="0" equiv="places" disp="places"/></source>
+        <target>Valori în ultimele 10 % dintre <ph id="0" equiv="places"/></target>
       </segment>
     </unit>
     <unit id="placeOverview.stats.bottomHint">
@@ -475,7 +475,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="figure" disp="figure"/> over time, with <ph id="1" equiv="name" disp="name"/></source>
-        <target><ph id="0" equiv="figure" disp="figure"/> în timp, cu <ph id="1" equiv="name" disp="name"/></target>
+        <target><ph id="0" equiv="figure" disp="figure"/> în timp, față de <ph id="1" equiv="name" disp="name"/></target>
       </segment>
     </unit>
     <unit id="placeOverview.neighbours.compare">

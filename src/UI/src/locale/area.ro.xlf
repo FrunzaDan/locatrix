@@ -200,7 +200,7 @@
         <note category="description">Area report of God&apos;s Eye, how the layers&apos; features are counted</note>
       </notes>
       <segment>
-        <source>Points inside the area; lines and areas whose box meets it.</source>
+        <source>Points inside the area; lines and areas whose surrounding rectangle touches it.</source>
         <target>Se numără punctele din interiorul zonei, precum și liniile și suprafețele al căror dreptunghi de încadrare atinge zona.</target>
       </segment>
     </unit>
@@ -210,7 +210,7 @@
             boxes</note>
       </notes>
       <segment>
-        <source>By bounds: these outlines come from map tiles, so each place is judged by its box.</source>
+        <source>Approximate: these outlines load in pieces, so each place is checked by the rectangle around it, not by its exact outline.</source>
         <target>Aproximativ: contururile acestea se încarcă pe bucăți, așa că fiecare localitate este verificată după dreptunghiul care o încadrează, nu după conturul exact.</target>
       </segment>
     </unit>
@@ -220,7 +220,7 @@
             all)</note>
       </notes>
       <segment>
-        <source>Not counted: the places&apos; boxes are not loaded.</source>
+        <source>Not counted: the rectangles around the places are not loaded.</source>
         <target>Nu se numără: dreptunghiurile care încadrează localitățile nu sunt încărcate.</target>
       </segment>
     </unit>

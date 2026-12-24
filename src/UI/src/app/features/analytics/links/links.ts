@@ -23,30 +23,33 @@ export const WITHIN_SHARE = 2 / 3;
 
 /**
  * What one control did to a link, from ρ and the partial ρ under that control:
- * `holds` (same sign, |partial ρ| ≥ 0.3 and at least half of |ρ|), `weakens` (same sign, |partial ρ| ≥ 0.3 but under
- * half of |ρ|), `vanishes` (|partial ρ| under 0.3) or `flips` (the opposite sign, |partial ρ| ≥ 0.3).
+ * `holds` (same sign, |partial ρ| ≥ 0.3 and at least half of |ρ|), `weakens` (same sign, only one of the two),
+ * `vanishes` (neither, or the opposite sign under 0.3) or `flips` (the opposite sign, |partial ρ| ≥ 0.3). So 0.31 → 0.29
+ * weakens: "almost vanishes" needs a real drop.
  */
 export type ControlVerdict = 'holds' | 'weakens' | 'vanishes' | 'flips';
 
 export function controlVerdict(rho: number, partialRho: number): ControlVerdict {
-  const size = Math.abs(partialRho);
-  if (!Number.isFinite(partialRho) || size < PARTIAL_FLOOR) {
+  if (!Number.isFinite(partialRho)) {
     return 'vanishes';
   }
+  const aboveFloor = Math.abs(partialRho) >= PARTIAL_FLOOR;
   if (Math.sign(partialRho) !== Math.sign(rho)) {
-    return 'flips';
+    return aboveFloor ? 'flips' : 'vanishes';
   }
-  return size >= WEAKEN_SHARE * Math.abs(rho) ? 'holds' : 'weakens';
+  const aboveHalf = Math.abs(partialRho) >= WEAKEN_SHARE * Math.abs(rho);
+  return aboveFloor && aboveHalf ? 'holds' : aboveFloor || aboveHalf ? 'weakens' : 'vanishes';
 }
 
 /** "Holds under the size, wealth and age controls": every control tested keeps |partial ρ| ≥ 0.3 with the sign of ρ (a link with no control does not qualify). */
 export function survivesControls(link: IndicatorLink): boolean {
   return (
     link.controls.length > 0 &&
-    link.controls.every((c) => {
-      const verdict = controlVerdict(link.spearmanRho, c.partialRho);
-      return verdict === 'holds' || verdict === 'weakens';
-    })
+    link.controls.every(
+      (c) =>
+        Math.abs(c.partialRho) >= PARTIAL_FLOOR &&
+        Math.sign(c.partialRho) === Math.sign(link.spearmanRho),
+    )
   );
 }
 
@@ -203,7 +206,7 @@ export function linksYears(): string {
 export function linksMethodNotes(appName: string): string[] {
   return [
     linksYears(),
-    $localize`:CSV note, how the control verdicts are set@@links.panel.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).`,
+    $localize`:CSV note, how the control verdicts are set@@links.panel.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, under 0.3 or under half of ρ, not both), vanishes (under both, or under 0.3 with the opposite sign), flips (opposite sign, at least 0.3).`,
     $localize`:CSV note, how the change test is computed and read (ADR-0088)@@links.panel.csv.change:Change test: each side's % change, (b − a) / a × 100, from the year in change_x_from or change_y_from to the link's year, over the longest span of 3 to 10 years with at least 30 places having all four values and every earlier value above 0; change_spearman_rho is Spearman's ρ of the two changes, computed by ${appName}:app:. Verdicts: together (same sign as ρ, at least 0.2), none (under 0.2), opposite (the other sign, at least 0.2). Empty: no span qualified.`,
   ];
 }

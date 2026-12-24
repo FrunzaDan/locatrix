@@ -25,8 +25,8 @@
   },
   "notes": [
     {
-      "en": "The number is divided by all residents, children and pensioners included, not by the active population: this is not ANOFM's registered unemployment rate (ro-registered-unemployment), which divides by the active civilian population. It shows how many residents are on the registers, comparable between counties of different size.",
-      "ro": "Numărul șomerilor este împărțit la toți rezidenții, inclusiv copiii și pensionarii, nu la populația activă. De aceea nu este rata șomajului înregistrat calculată de ANOFM (ro-registered-unemployment), care împarte la populația activă civilă. Valoarea arată câți rezidenți sunt în evidențele agențiilor și se poate compara între județe de mărimi diferite."
+      "en": "The number is divided by all residents, children and pensioners included, not by the active population: this is not ANOFM's registered unemployment rate (“Registered unemployment by county”), which divides by the active civilian population. It shows how many residents are on the registers, comparable between counties of different size.",
+      "ro": "Numărul șomerilor este împărțit la toți rezidenții, inclusiv copiii și pensionarii, nu la populația activă. De aceea nu este rata șomajului înregistrat calculată de ANOFM („Șomajul înregistrat pe județe”), care împarte la populația activă civilă. Valoarea arată câți rezidenți sunt în evidențele agențiilor și se poate compara între județe de mărimi diferite."
     },
     {
       "en": "Population is a 1 January figure, so the twelve months of a year are divided by the same number; a month of a year whose population is not published yet has no value, never an estimate.",

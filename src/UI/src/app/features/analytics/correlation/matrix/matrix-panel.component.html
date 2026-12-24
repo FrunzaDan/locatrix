@@ -105,7 +105,7 @@
   @if (failed()) {
     <lx-view-state
       kind="error"
-      message="Observations could not be loaded."
+      message="The values could not be loaded."
       i18n-message="Error in the matrix@@matrix.panel.loadError"
     />
   } @else if (indicators().length < 2) {
@@ -118,7 +118,7 @@
   } @else if (loading()) {
     <lx-view-state
       kind="loading"
-      message="Loading observations…"
+      message="Loading the values…"
       i18n-message="Shown while the matrix loads@@matrix.panel.loading"
     />
   } @else {

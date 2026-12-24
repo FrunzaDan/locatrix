@@ -26,8 +26,8 @@ import { TrainTimesComponent } from './train-times.component';
             First line of the view about direct trains to places with more jobs, on a place's
             page@@placeTrain.card.intro"
         >
-          Direct trains from here to localities where jobs are many for their size, or clearly more
-          than here, and the trains back.
+          Direct trains from here to localities with many jobs for their size, or clearly more for
+          their size than here, and the trains back.
         </p>
         @defer (on viewport) {
           <lx-train-times [place]="place()" [settings]="s" />

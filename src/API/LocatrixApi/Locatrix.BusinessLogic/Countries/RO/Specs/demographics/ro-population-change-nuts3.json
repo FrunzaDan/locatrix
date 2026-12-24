@@ -4,11 +4,11 @@
   "id": "ro-population-change-nuts3",
   "title": {
     "en": "Population change, regions and counties",
-    "ro": "Mișcarea populației, regiuni și județe"
+    "ro": "Evoluția populației, regiuni și județe"
   },
   "description": {
     "en": "How the population changed, in numbers and per 1,000 inhabitants (crude rates), by development region (NUTS 2) and county (NUTS 3): population on 1 January, live births, deaths, natural change, net migration and total change, from Eurostat.",
-    "ro": "Cum s-a schimbat populația, în numere și la 1.000 de locuitori, pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3): populația la 1 ianuarie, născuții vii, decedații, sporul natural, migrația netă și creșterea totală, din datele Eurostat."
+    "ro": "Cum s-a schimbat populația, în numere și la 1.000 de locuitori, pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3): populația la 1 ianuarie, născuții vii, decedații, sporul natural, migrația netă și variația totală, din datele Eurostat."
   },
   "category": "demographics",
   "tags": [
@@ -102,7 +102,7 @@
       },
       "description": {
         "en": "How the population changed apart from births and deaths: total change minus natural change. It is net migration (arrivals minus departures) plus statistical adjustment.",
-        "ro": "Cât s-a schimbat populația în afară de nașteri și decese: creșterea totală minus sporul natural. Cuprinde migrația netă (sosiri minus plecări) și ajustarea statistică."
+        "ro": "Cât s-a schimbat populația în afară de nașteri și decese: variația totală minus sporul natural. Cuprinde migrația netă (sosiri minus plecări) și ajustarea statistică."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -114,11 +114,11 @@
       "id": "population_change",
       "name": {
         "en": "Total population change",
-        "ro": "Creșterea totală a populației"
+        "ro": "Variația totală a populației"
       },
       "description": {
         "en": "Population on 1 January of the next year minus population on 1 January of the year.",
-        "ro": "Cu cât s-a schimbat populația într-un an: populația de la 1 ianuarie a anului următor minus populația de la 1 ianuarie a anului."
+        "ro": "Cu cât s-a schimbat populația într-un an: populația de la 1 ianuarie a anului următor minus cea de la 1 ianuarie a anului respectiv."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -205,11 +205,11 @@
       "id": "population_change_rate",
       "name": {
         "en": "Crude rate of total population change",
-        "ro": "Rata creșterii totale a populației"
+        "ro": "Rata variației totale a populației"
       },
       "description": {
         "en": "Total population change per 1,000 inhabitants (average population of the year).",
-        "ro": "Creșterea totală a populației la 1.000 de locuitori (populația medie a anului)."
+        "ro": "Variația totală a populației la 1.000 de locuitori (populația medie a anului)."
       },
       "unit": {
         "en": "per 1,000 inhabitants",

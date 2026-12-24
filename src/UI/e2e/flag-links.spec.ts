@@ -13,7 +13,7 @@ test('a flag beside a value opens its explanation, and Back returns to the value
   const row = page.locator(`[id="value-${EXAM.dataset}/${EXAM.indicator}"]`);
   await expect(row).toBeInViewport({ timeout: 20_000 });
   const flag = row.getByTestId('value-flag-link').first();
-  await expect(flag).toHaveAccessibleName(/^Source flag: small group/);
+  await expect(flag).toHaveAccessibleName(/^Flag: small group/);
   await flag.click();
   await expect(page).toHaveURL(
     new RegExp(`/datasets/${EXAM.dataset}\\?tab=details#flag-small_group$`),

@@ -143,7 +143,7 @@ public sealed class RoadProgrammeKmBuilder : IDatasetBuilder, IDeclaresChecks, I
             ["roads", "motorways", "expressways", "bypasses", "road construction", "infrastructure", "uat", "county"],
             [RoadProgrammeSource.SourceId, .. lowest.SourceIds],
             TemporalResolution.Snapshot,
-            "Each build (CESTRIN edits the programme continuously)",
+            "At every data update (CESTRIN edits the programme continuously)",
             indicators,
             [RoadProgrammeSource.ItemUrl, RoadProgrammeSource.LayerUrl, lowest.SourceUrl],
             programme.RetrievedAt,
@@ -158,7 +158,7 @@ public sealed class RoadProgrammeKmBuilder : IDatasetBuilder, IDeclaresChecks, I
         "Each section's line, as CESTRIN draws it, is clipped by the full-resolution UAT polygons of ANCPI and measured on the GRS 80 ellipsoid; a section crossing several places counts in each for the part inside it. County and national values are the sums of their UATs; km outside every UAT (beyond the border) are left out and listed in the update report.",
         "The stage is read from the programme category (in use, being built, in tender for the works, being prepared, with local authorities, rehabilitation or modernisation) and the road class from the road rank, as the overlay \"Road construction programme\" explains. Lines of projects not yet built are often schematic: their km show where a route is planned, not a measured road.",
         "Km are measured on the drawn lines, not taken from the published lengths. Where two sections of the same stage are drawn over each other (within 15 m; CESTRIN keeps older whole-road lines beside newer per-section lines), the road counts once in that stage; both are listed in the update report.",
-        "Neither better nor worse: a length of road has no direction here.",
+        "More or fewer km of road is neither better nor worse here.",
     ];
 
     /// <summary>The indicators of this build: every stage's total (the other stage only when used) and every stage and class a section has, plus <see cref="AlwaysPublished"/>.</summary>

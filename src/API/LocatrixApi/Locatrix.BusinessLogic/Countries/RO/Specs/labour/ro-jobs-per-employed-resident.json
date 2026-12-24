@@ -4,7 +4,7 @@
   "id": "ro-jobs-per-employed-resident",
   "title": {
     "en": "Employees working in a place per employed resident (2021)",
-    "ro": "Salariați care lucrează în localitate sau în județ la o persoană ocupată care locuiește acolo (2021)"
+    "ro": "Salariați care lucrează în localitate sau în județ la fiecare persoană ocupată care locuiește acolo (2021)"
   },
   "description": {
     "en": "The average number of employees counted where they work in 2021, divided by the employed residents counted by the 2021 census, for every municipality (UAT), county and the country. Above 1 a place has more employees working in it than employed people living in it (people commute in); well below 1 most working residents work elsewhere or are not employees. Computed by Clar from two published INS datasets.",
@@ -25,8 +25,8 @@
   },
   "notes": [
     {
-      "en": "Two measures of 2021: employees are INS's average over the year 2021 (ro-employees-uat); employed residents are the census count on 1 December 2021 (ro-census-2021-activity).",
-      "ro": "Cele două cifre sunt din 2021, dar nu din același moment: salariații sunt media INS pe tot anul 2021 (ro-employees-uat), iar persoanele ocupate rezidente sunt cele numărate la recensământ, la 1 decembrie 2021 (ro-census-2021-activity)."
+      "en": "Two measures of 2021: employees are INS's average over the year 2021 (“Average number of employees per municipality (UAT)”); employed residents are the census count on 1 December 2021 (“Census 2021: active and inactive population per municipality (UAT)”).",
+      "ro": "Cele două cifre sunt din 2021, dar nu din același moment: salariații sunt media INS pe tot anul 2021 („Numărul mediu al salariaților, pe localități (UAT)”), iar persoanele ocupate rezidente sunt cele numărate la recensământ, la 1 decembrie 2021 („Recensământul 2021: populația activă și inactivă, pe localități (UAT)”)."
     },
     {
       "en": "Only employees are counted as working in a place; the census's employed also include the self-employed, family workers and farmers, so the ratio is lower where these are many. INS recalculated employees per locality from administrative sources, so a company's employees may be counted where it is registered rather than where they work.",

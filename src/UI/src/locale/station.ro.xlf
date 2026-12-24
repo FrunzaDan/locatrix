@@ -99,7 +99,7 @@
       </notes>
       <segment>
         <source>The timetable has no departures from here in the next 7 days.</source>
-        <target>Mersul trenurilor nu are plecări de aici în următoarele 7 zile.</target>
+        <target>În mersul trenurilor nu apare nicio plecare de aici în următoarele 7 zile.</target>
       </segment>
     </unit>
     <unit id="station.board.noArrivals">
@@ -108,7 +108,7 @@
       </notes>
       <segment>
         <source>The timetable has no arrivals here in the next 7 days.</source>
-        <target>Mersul trenurilor nu are sosiri aici în următoarele 7 zile.</target>
+        <target>În mersul trenurilor nu apare nicio sosire aici în următoarele 7 zile.</target>
       </segment>
     </unit>
     <unit id="station.board.when">
@@ -188,8 +188,8 @@
         <note category="description">What the reach by train shows, over its button; the number of hours</note>
       </notes>
       <segment>
-        <source>The stations you can get to within <ph id="0" equiv="INTERPOLATION" disp="{{ maxHours }}"/> hours by train, with changes.</source>
-        <target>Stațiile la care puteți ajunge cu trenul în cel mult <ph id="0" equiv="INTERPOLATION"/> ore, cu tot cu schimbări.</target>
+        <source>The stations you can get to within <ph id="0" equiv="INTERPOLATION" disp="{{ maxHours }}"/> hours by train, direct or with changes.</source>
+        <target>Stațiile la care puteți ajunge cu trenul în cel mult <ph id="0" equiv="INTERPOLATION"/> ore, direct sau cu schimbări.</target>
       </segment>
     </unit>
     <unit id="station.reach.show">
@@ -261,8 +261,8 @@
         <note category="description">Heading of the trains to one station</note>
       </notes>
       <segment>
-        <source> Way to <ph id="0" equiv="INTERPOLATION" disp="{{ to.name }}"/> </source>
-        <target> Drumul până la <ph id="0" equiv="INTERPOLATION"/> </target>
+        <source> Route to <ph id="0" equiv="INTERPOLATION" disp="{{ to.name }}"/> </source>
+        <target> Traseul până la <ph id="0" equiv="INTERPOLATION"/> </target>
       </segment>
     </unit>
     <unit id="station.reach.closeWay">
@@ -270,8 +270,8 @@
         <note category="description">Button that closes the trains to one station</note>
       </notes>
       <segment>
-        <source>Close the way</source>
-        <target>Închideți drumul</target>
+        <source>Close the route</source>
+        <target>Închideți traseul</target>
       </segment>
     </unit>
     <unit id="station.reach.noWay">

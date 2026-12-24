@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Own revenue and expenditure of the local budget per inhabitant by domicile, and own revenue as a share of total revenue, for every municipality (UAT), the counties and the country. Computed by Clar from MDLPA's local budget execution and INS's population by domicile.",
-    "ro": "Câți lei din venituri proprii are și câți lei cheltuiește bugetul local pe locuitor după domiciliu, și cât la sută din toate veniturile sunt venituri proprii, pentru fiecare localitate (UAT), pentru județe și pentru țară. Calculat de Clar din execuția bugetelor locale publicată de MDLPA și din populația după domiciliu publicată de INS."
+    "ro": "Câți lei din venituri proprii are și câți lei cheltuiește bugetul local pe locuitor (după domiciliul din acte), și cât la sută din toate veniturile sunt venituri proprii, pentru fiecare localitate (UAT), pentru județe și pentru țară. Calculat de Clar din execuția bugetelor locale publicată de MDLPA și din populația după domiciliu publicată de INS."
   },
   "category": "public-money",
   "tags": [
@@ -31,7 +31,7 @@
       },
       "description": {
         "en": "Own revenue of the local budget (venituri proprii, including the shares of personal income tax) per inhabitant by domicile. County values cover the UATs of the county, not the county council.",
-        "ro": "Câți lei din venituri proprii are bugetul local pe locuitor după domiciliu, inclusiv cotele defalcate din impozitul pe venit. Valorile județene cuprind UAT-urile din județ, nu și consiliul județean."
+        "ro": "Câți lei din venituri proprii are bugetul local pe locuitor (după domiciliul din acte), inclusiv cotele defalcate din impozitul pe venit. Valorile județene cuprind UAT-urile din județ, nu și consiliul județean."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -53,8 +53,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Revenue collected during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
-        "ro": "Veniturile încasate într-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică pe UAT. Populația după domiciliu numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
+        "en": "Revenue collected during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT every year; it counts legal residents, including people living abroad.",
+        "ro": "Veniturile încasate într-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică în fiecare an pe UAT-uri. Populația după domiciliu numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
       }
     },
     {
@@ -65,7 +65,7 @@
       },
       "description": {
         "en": "Expenditure paid from the local budget per inhabitant by domicile. County values cover the UATs of the county, not the county council.",
-        "ro": "Câți lei s-au plătit din bugetul local pe locuitor după domiciliu. Valorile județene cuprind UAT-urile din județ, nu și consiliul județean."
+        "ro": "Câți lei s-au plătit din bugetul local pe locuitor (după domiciliul din acte). Valorile județene cuprind UAT-urile din județ, nu și consiliul județean."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -87,8 +87,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Expenditure paid during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
-        "ro": "Cheltuielile plătite într-un an se împart la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică pe UAT. Ea numără persoanele după adresa din acte, deci și pe cele care locuiesc în străinătate."
+        "en": "Expenditure paid during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT every year; it counts legal residents, including people living abroad.",
+        "ro": "Cheltuielile plătite într-un an se împart la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică în fiecare an pe UAT-uri. Ea numără persoanele după adresa din acte, deci și pe cele care locuiesc în străinătate."
       }
     },
     {
@@ -130,7 +130,7 @@
       },
       "description": {
         "en": "Own revenue of the local budget minus the shares and amounts of personal income tax within it (budget chapter 04.02), per inhabitant by domicile: mainly the taxes, fees and other revenue the UAT collects itself. County values cover the UATs of the county, not the county council.",
-        "ro": "Câți lei din venituri proprii are bugetul local pe locuitor după domiciliu, fără cotele și sumele din impozitul pe venit cuprinse în ele (capitolul bugetar 04.02). Rămân în principal impozitele, taxele și alte venituri pe care localitatea le încasează singură. Valorile județene cuprind UAT-urile din județ, nu și consiliul județean."
+        "ro": "Câți lei din venituri proprii are bugetul local pe locuitor (după domiciliul din acte), fără cotele și sumele din impozitul pe venit cuprinse în ele (capitolul bugetar 04.02). Rămân în principal impozitele, taxele și alte venituri pe care localitatea le încasează singură. Valorile județene cuprind UAT-urile din județ, nu și consiliul județean."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -152,8 +152,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Revenue collected during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
-        "ro": "Veniturile încasate într-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică pe UAT. Populația după domiciliu numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
+        "en": "Revenue collected during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT every year; it counts legal residents, including people living abroad.",
+        "ro": "Veniturile încasate într-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică în fiecare an pe UAT-uri. Populația după domiciliu numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
       }
     }
   ],

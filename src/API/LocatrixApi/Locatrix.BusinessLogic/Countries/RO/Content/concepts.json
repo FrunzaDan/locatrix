@@ -2040,8 +2040,8 @@
       "id": "road-accidents",
       "name": { "en": "Road accidents", "ro": "Accidente rutiere" },
       "description": {
-        "en": "How many road accidents there were in which people were hurt.",
-        "ro": "Câte accidente rutiere cu răniți au avut loc."
+        "en": "How many road accidents there were in which someone was killed or injured.",
+        "ro": "Câte accidente rutiere cu morți sau răniți au avut loc."
       },
       "lead": [
         { "dataset": "ro-safety-rates", "indicator": "road_accidents_injury_per_100k" },

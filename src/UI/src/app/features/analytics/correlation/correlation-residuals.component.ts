@@ -177,7 +177,7 @@ export class CorrelationResidualsComponent {
           ...entries,
           {
             color: themedColor(scale.noDataColor, theme),
-            label: $localize`:Legend entry of the residual map for places without both values@@residuals.panel.noValue:No value for both indicators`,
+            label: $localize`:Legend entry of the residual map for places without both values@@residuals.panel.noValue:At least one of the two values is missing`,
             highlight: { kind: 'noData' } as const,
             count: missing,
           },

@@ -46,7 +46,7 @@
     },
     {
       "en": "INS lists only some municipalities in this matrix; the others have no value here (no row at all, which is not the same as a recorded 0).",
-      "ro": "INS dă în această matrice doar o parte dintre UAT-uri. Celelalte nu au valoare aici: lipsește rândul cu totul, ceea ce nu este același lucru cu un 0 înregistrat."
+      "ro": "INS dă în acest tabel doar o parte dintre UAT-uri. Celelalte nu au valoare aici: lipsește rândul cu totul, ceea ce nu este același lucru cu un 0 înregistrat."
     }
   ],
   "checks": {

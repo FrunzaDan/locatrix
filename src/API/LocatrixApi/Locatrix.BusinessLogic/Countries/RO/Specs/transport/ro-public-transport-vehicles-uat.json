@@ -7,8 +7,8 @@
     "ro": "Vehicule pentru transportul public local, pe localități (UAT)"
   },
   "description": {
-    "en": "Trams, buses and minibuses, and trolleybuses in the inventory of the local public passenger transport operators, at the end of each year from 1990, per municipality, with INS's county and national totals.",
-    "ro": "Câte tramvaie, autobuze și microbuze și troleibuze au în inventar operatorii de transport public local de pasageri, la sfârșitul fiecărui an din 1990, pe localități, cu totalurile INS pe județe și pe țară."
+    "en": "Tram cars, buses and minibuses, and trolleybuses in the inventory of the local public passenger transport operators, at the end of each year from 1990, per municipality, with INS's county and national totals.",
+    "ro": "Câte vagoane de tramvai, autobuze și microbuze și troleibuze au în inventar operatorii de transport public local de pasageri, la sfârșitul fiecărui an din 1990, pe localități, cu totalurile INS pe județe și pe țară."
   },
   "category": "transport",
   "tags": [
@@ -18,6 +18,20 @@
     "uat"
   ],
   "firstYear": 1990,
+  "placeFlags": [
+    {
+      "places": ["RO321", "RO_179132"],
+      "years": [
+        { "from": 1990, "to": 1996 },
+        { "from": 2000, "to": 2016 }
+      ],
+      "code": "includes_ilfov",
+      "label": {
+        "en": "includes the vehicles of Ilfov county",
+        "ro": "cuprinde și vehiculele din județul Ilfov"
+      }
+    }
+  ],
   "indicators": [
     {
       "matrix": "GOS112B",
@@ -28,12 +42,12 @@
         "ro": "Transport public: tramvaie"
       },
       "description": {
-        "en": "Vehicles in the inventory for local public passenger transport (road transport inside the administrative area of a locality), at the end of the year (INS).",
-        "ro": "Vehiculele din inventar pentru transportul public local de pasageri (transport rutier în interiorul teritoriului unei localități), la sfârșitul anului (INS)."
+        "en": "Tram cars (not whole trams) in the inventory for local public passenger transport (road transport inside the administrative area of a locality), at the end of the year (INS).",
+        "ro": "Vagoanele de tramvai (nu garniturile) din inventar pentru transportul public local de pasageri (transport rutier în interiorul teritoriului unei localități), la sfârșitul anului (INS)."
       },
       "unit": {
-        "en": "vehicles",
-        "ro": "vehicule"
+        "en": "tram cars",
+        "ro": "vagoane de tramvai"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -79,8 +93,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS TEMPO, matrix GOS112B. Vehicles are counted in the locality INS assigns them to (the inventory of the operator), not where they run.",
-      "ro": "Sursa: INS TEMPO, matricea GOS112B. Vehiculele sunt numărate în localitatea la care le trece INS (după inventarul operatorului), nu acolo unde circulă."
+      "en": "Source: INS TEMPO, matrix GOS112B. Vehicles are counted in the locality INS assigns them to (the inventory of the operator), not where they run. INS counts trams in cars, not in whole trams; until 2004 its buses do not include minibuses; and Bucharest includes the vehicles of Ilfov county for 1990–1996 and 2000–2016.",
+      "ro": "Sursa: INS TEMPO, matricea GOS112B. Vehiculele sunt numărate în localitatea la care le trece INS (după inventarul operatorului), nu acolo unde circulă. La tramvaie, INS numără vagoanele, nu garniturile. Până în 2004 inclusiv, la autobuze nu sunt cuprinse microbuzele. Pentru 1990–1996 și 2000–2016, cifrele Bucureștiului cuprind și județul Ilfov."
     },
     {
       "en": "Only about 200 localities are listed; the others have no value, not 0.",

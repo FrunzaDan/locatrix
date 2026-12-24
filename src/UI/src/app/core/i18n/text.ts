@@ -15,6 +15,14 @@ export function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
+/**
+ * A larger place with its level, "Sibiu (county)", where its bare name could be read as the town of the same name. The
+ * country keeps its name: `level` is then undefined.
+ */
+export function nameWithLevel(name: string, level: string | undefined): string {
+  return level ? `${name} (${lowerFirst(level)})` : name;
+}
+
 /** "a", "a and b", "a, b and c". */
 export function listInWords(items: readonly string[]): string {
   if (items.length < 2) {

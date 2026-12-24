@@ -273,8 +273,8 @@
           the formula in symbols</note>
       </notes>
       <segment>
-        <source> On the Analytics page an axis can show the % change between two periods. <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes it in your browser from the two published values with one formula, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;"><ph id="2" equiv="INTERPOLATION_1" disp="{{ percentChangeFormula }}"/></pc>, where a is the earlier value and b the later one. It is marked “(computed)” in the axis label, the table, the written reading and the CSV, keeps the source flags of both values, and leaves out the places with a missing value or a base of 0 or less, saying how many. </source>
-        <target>Pe pagina Analize, o axă poate arăta variația % între două perioade. <ph id="0" equiv="INTERPOLATION"/> o calculează în browserul dumneavoastră din cele două valori publicate, cu o singură formulă, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other"><ph id="2" equiv="INTERPOLATION_1"/></pc>, unde a este valoarea mai veche, iar b cea mai nouă. Variația este marcată „(calculată)” în eticheta axei, în tabel, în explicația scrisă și în fișierul CSV și păstrează marcajele sursei pentru ambele valori. Localitățile, județele sau regiunile cu o valoare lipsă ori cu o valoare de pornire de cel mult 0 sunt lăsate deoparte, iar pagina spune câte sunt.</target>
+        <source> The maps and the axes of the Analytics page can show the % change between two periods. <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes it in your browser from the two published values with one formula, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;"><ph id="2" equiv="INTERPOLATION_1" disp="{{ percentChangeFormula }}"/></pc>, where a is the earlier value and b the later one. It is marked “(computed)” in the axis label or the map&apos;s legend, the table, the written reading and the CSV, keeps the flags of both values, and leaves out the places with a missing value or a base of 0 or less, saying how many. </source>
+        <target>Hărțile și axele de pe pagina Analize pot arăta variația % între două perioade. <ph id="0" equiv="INTERPOLATION"/> o calculează în browserul dumneavoastră din cele două valori publicate, cu o singură formulă, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other"><ph id="2" equiv="INTERPOLATION_1"/></pc>, unde a este valoarea mai veche, iar b cea mai nouă. Variația este marcată „(calculată)” în eticheta axei sau în legenda hărții, în tabel, în explicația scrisă și în fișierul CSV și păstrează marcajele ambelor valori. Localitățile, județele sau regiunile cu o valoare lipsă ori cu o valoare de pornire de cel mult 0 sunt lăsate deoparte, iar pagina spune câte sunt.</target>
       </segment>
     </unit>
     <unit id="about.page.versionsHeading">
@@ -291,8 +291,8 @@
         <note category="description">Explains versions and the stale status</note>
       </notes>
       <segment>
-        <source> Every dataset and map layer has a version that changes whenever its published values change; its page shows it. When a source cannot be read or fails its checks, the previous version stays published and is marked Stale; Partial means that some parts are missing. </source>
-        <target>Fiecare set de date și fiecare strat de hartă are o versiune, afișată pe pagina lui. Ea se schimbă ori de câte ori se schimbă valorile publicate. Când o sursă nu poate fi citită sau nu trece verificările, rămâne publicată versiunea anterioară, marcată Neactualizat. Parțial înseamnă că lipsesc unele părți.</target>
+        <source> Every dataset and map layer has a version that changes whenever its published values change; a dataset&apos;s page shows it. When a source cannot be read or fails its checks, the previous version stays published and is marked Stale; Partial means that some parts are missing. </source>
+        <target>Fiecare set de date și fiecare strat de hartă are o versiune, care se schimbă ori de câte ori se schimbă valorile publicate; o vedeți pe pagina setului de date. Când o sursă nu poate fi citită sau nu trece verificările, rămâne publicată versiunea anterioară, marcată Neactualizat. Parțial înseamnă că lipsesc unele părți.</target>
       </segment>
     </unit>
     <unit id="about.page.statusesLabel">
@@ -319,8 +319,8 @@
           covers</note>
       </notes>
       <segment>
-        <source> Every map colours a place against a reference: a rate or share against the value of <ph id="0" equiv="INTERPOLATION" disp="{{ countryName() }}"/> as a whole, a total (or a rate without such a value) against the average of the places shown. The legend, the tooltip and the table say which. </source>
-        <target>Fiecare hartă colorează localitățile, județele sau regiunile în comparație cu o referință. O rată sau o pondere se compară cu valoarea pentru <ph id="0" equiv="INTERPOLATION"/> în ansamblu. Un total (sau o rată fără o astfel de valoare) se compară cu media valorilor afișate. Legenda, caseta care apare la trecerea cursorului și tabelul spun care este referința.</target>
+        <source> Most maps colour a place against a reference: a cited target where the indicator has one, else, for a rate or share, the value of <ph id="0" equiv="INTERPOLATION" disp="{{ countryName() }}"/> as a whole and, for a total (or a rate without such a value), the average of the places shown. The legend, the tooltip and the table say which. Ethnicity, mother tongue, religion and election data are compared with nothing: their colours only tell the values apart. </source>
+        <target>Cele mai multe hărți colorează localitățile, județele sau regiunile în comparație cu o referință. Dacă indicatorul are o țintă citată, aceasta este referința. Altfel, o rată sau o pondere se compară cu valoarea pentru <ph id="0" equiv="INTERPOLATION"/> în ansamblu, iar un total (sau o rată fără o astfel de valoare) se compară cu media valorilor afișate. Legenda, caseta care apare la trecerea cursorului și tabelul spun care este referința. Etnia, limba maternă, religia și datele electorale nu se compară cu nimic: culorile lor doar deosebesc valorile între ele.</target>
       </segment>
     </unit>
     <unit id="about.page.betterHeading">
@@ -445,8 +445,8 @@
         <note category="description">What source flags are (ADR-0009, ADR-0027); APP is the app&apos;s name</note>
       </notes>
       <segment>
-        <source> Sources mark some values with a flag, such as estimated or provisional. <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> keeps every flag with its meaning in the source&apos;s words and shows it next to the value, in map tooltips, charts and downloads. A break in series means values before and after it are not fully comparable; trend charts draw it as a dashed line. A coverage gap is a value recorded where the source&apos;s coverage is incomplete: it is kept and shown with its flag, but left out of colours, ranks and correlations, and drawn hatched on maps. </source>
-        <target>Sursele marchează unele valori, de exemplu ca estimate sau provizorii. <ph id="0" equiv="INTERPOLATION"/> păstrează fiecare marcaj, explicat în cuvintele sursei, și îl afișează lângă valoare: pe hărți, în grafice și în fișierele descărcate. „Întrerupere a seriei” înseamnă că valorile dinainte și cele de după ea nu se pot compara pe deplin; graficele de evoluție o arată printr-o linie întreruptă. „Date lipsă la sursă” înseamnă că sursa are o valoare, dar datele din care provine sunt incomplete. O astfel de valoare este păstrată și afișată cu marcajul ei, dar nu contează la culori, clasamente și corelații, iar pe hărți apare hașurat.</target>
+        <source> Some values carry a flag. Some flags are set by the source, such as estimated or provisional; others by <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/>, for example where a method changed or a group is too small. The flag is shown next to the value, in map tooltips, charts and downloads. A break in series means values before and after it are not fully comparable; trend charts stop the line there and draw a dashed vertical line. A coverage gap is a value recorded where the source&apos;s coverage is incomplete: it is kept and shown with its flag, but left out of colours, ranks and correlations, and drawn hatched on maps. A small group is a share or rate of too few people or firms: it is shown and coloured, but not ranked. </source>
+        <target>Unele valori au un marcaj. Unele marcaje sunt puse de sursă, de exemplu „estimat” sau „provizoriu”; altele sunt puse de <ph id="0" equiv="INTERPOLATION"/>, de exemplu acolo unde s-a schimbat metoda sau unde grupul este prea mic. Marcajul apare lângă valoare: pe hărți, în grafice și în fișierele descărcate. „Întrerupere a seriei” înseamnă că valorile dinainte și cele de după ea nu se pot compara pe deplin; graficele de evoluție opresc linia acolo și pun o linie verticală întreruptă. „Date lipsă la sursă” înseamnă că sursa are o valoare, dar datele din care provine sunt incomplete. O astfel de valoare este păstrată și afișată cu marcajul ei, dar nu contează la culori, clasamente și corelații, iar pe hărți apare hașurat. „Grup mic” înseamnă o pondere sau o rată calculată din prea puține persoane sau firme: este afișată și colorată, dar nu intră în clasament.</target>
       </segment>
     </unit>
     <unit id="about.page.flagsCaption">
@@ -472,8 +472,8 @@
         <note category="description">Column: what the flag means, in the source&apos;s words</note>
       </notes>
       <segment>
-        <source> Meaning (source&apos;s words) </source>
-        <target>Semnificație (cuvintele sursei)</target>
+        <source> Meaning </source>
+        <target>Semnificație</target>
       </segment>
     </unit>
     <unit id="about.page.kindColumn">
@@ -553,8 +553,8 @@
         <note category="description">Introduces the indicators with a direction (ADR-0015)</note>
       </notes>
       <segment>
-        <source> These indicators have a direction: a cited reference, or what is counted being bad in itself (deaths, losses, unemployment), says which side is better. Maps of rates say better or worse. Maps of totals say higher or lower, because a bigger place has more of everything, and draw more of a bad thing in red and less of it in green. Every other indicator is coloured higher or lower. </source>
-        <target>Acești indicatori au o direcție: știm care parte este mai bună dintr-o referință citată sau pentru că ceea ce se numără este rău în sine (decese, pierderi, șomaj). Hărțile ratelor spun mai bine sau mai rău. Hărțile totalurilor spun mai mare sau mai mic, pentru că o localitate sau un județ mai mare are mai mult din toate; ele arată cu roșu mai mult dintr-un lucru rău și cu verde mai puțin. Toți ceilalți indicatori sunt colorați ca mai mare sau mai mic.</target>
+        <source> These indicators have a direction: a cited reference, or what is counted being bad in itself (deaths, losses, unemployment), says which side is better. Maps of rates say better or worse. Maps of totals say higher or lower, because a bigger place has more of everything, and draw more of a bad thing in red and less of it in green. Every other indicator compared with a reference is coloured higher or lower. </source>
+        <target>Acești indicatori au o direcție: știm care parte este mai bună dintr-o referință citată sau pentru că ceea ce se numără este rău în sine (decese, pierderi, șomaj). Hărțile ratelor spun mai bine sau mai rău. Hărțile totalurilor spun mai mare sau mai mic, pentru că o localitate sau un județ mai mare are mai mult din toate; ele arată cu roșu mai mult dintr-un lucru rău și cu verde mai puțin. Toți ceilalți indicatori comparați cu o referință sunt colorați ca mai mari sau mai mici.</target>
       </segment>
     </unit>
     <unit id="about.page.directionsSummary">

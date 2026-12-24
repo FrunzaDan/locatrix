@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Modernised town streets as a percentage of all town streets for every municipality and town, county and the country, and town street length per 1,000 inhabitants by domicile for every municipality and town. Computed by Clar from published INS datasets.",
-    "ro": "Cât la sută din străzile orășenești sunt modernizate, pentru fiecare municipiu și oraș, județ și pentru țară, și câți km de străzi sunt la 1.000 de locuitori după domiciliu, pentru fiecare municipiu și oraș. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Cât la sută din străzile orășenești sunt modernizate, pentru fiecare municipiu și oraș, județ și pentru țară, și câți km de străzi sunt la 1.000 de locuitori (după domiciliul din acte), pentru fiecare municipiu și oraș. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [

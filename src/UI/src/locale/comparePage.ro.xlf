@@ -161,8 +161,8 @@
         <note category="description">Column of the Compare page&apos;s tables that names the indicator</note>
       </notes>
       <segment>
-        <source> Value </source>
-        <target> Valoare </target>
+        <source> Indicator </source>
+        <target> Indicator </target>
       </segment>
     </unit>
     <unit id="comparePage.cell.bestTag">
@@ -172,7 +172,7 @@
       </notes>
       <segment>
         <source>Best of these</source>
-        <target>Cea mai bună poziție</target>
+        <target>Cea mai bună din comparație</target>
       </segment>
     </unit>
     <unit id="comparePage.cell.none">
@@ -218,7 +218,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="name"/> over time, in Analytics</source>
-        <target><ph id="0" equiv="indicator"/> în timp, în Analiză</target>
+        <target><ph id="0" equiv="indicator"/> în timp, în Analize</target>
       </segment>
     </unit>
     <unit id="comparePage.place.remove">

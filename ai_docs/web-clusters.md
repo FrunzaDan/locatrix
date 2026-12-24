@@ -2,7 +2,7 @@
 
 ## What it is
 
-Are neighbouring places alike on one indicator? Global Moran's I, a Moran scatter, local clusters on a map, a list of
+The tab is called "Clusters", in Romanian "Vecini". Are neighbouring places alike on one indicator? Global Moran's I, a Moran scatter, local clusters on a map, a list of
 the indicators whose neighbours are most alike. Pipeline: [clusters](clusters.md). Ask and point: chips only.
 
 ## Key files

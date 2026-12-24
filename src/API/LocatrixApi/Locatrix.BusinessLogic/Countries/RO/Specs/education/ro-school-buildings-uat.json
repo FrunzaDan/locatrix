@@ -7,8 +7,8 @@
     "ro": "Săli de clasă și ateliere școlare, pe localități (UAT)"
   },
   "description": {
-    "en": "Classrooms (rooms and lecture halls) and school workshops, by level of education, from 1993, per municipality of the school, with INS's county and national totals.",
-    "ro": "Câte săli de clasă (cabinete școlare, amfiteatre) și ateliere școlare sunt, pe niveluri de educație, din 1993, în localitatea școlii, cu totalurile INS pe județe și pe țară."
+    "en": "Classrooms (subject rooms and lecture halls included) and school workshops, by level of education, from 1993, by the municipality of the school, with INS's county and national totals.",
+    "ro": "Câte săli de clasă (inclusiv cabinete școlare și amfiteatre) și ateliere școlare sunt, pe niveluri de educație, din 1993, în localitatea școlii, cu totalurile INS pe județe și pe țară."
   },
   "category": "education",
   "tags": [
@@ -28,8 +28,8 @@
         "ro": "Săli de clasă: toate nivelurile"
       },
       "description": {
-        "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
-        "ro": "Sălile de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate acolo unde se află școala."
+        "en": "Classrooms (subject rooms and lecture halls included) (INS), counted where the school is.",
+        "ro": "Sălile de clasă (inclusiv cabinete școlare și amfiteatre) (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "classrooms",
@@ -48,8 +48,8 @@
         "ro": "Săli de clasă: preșcolar"
       },
       "description": {
-        "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
-        "ro": "Sălile de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate acolo unde se află școala."
+        "en": "Classrooms (subject rooms and lecture halls included) (INS), counted where the school is.",
+        "ro": "Sălile de clasă (inclusiv cabinete școlare și amfiteatre) (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "classrooms",
@@ -68,8 +68,8 @@
         "ro": "Săli de clasă: primar și gimnazial (inclusiv special)"
       },
       "description": {
-        "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
-        "ro": "Sălile de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate acolo unde se află școala."
+        "en": "Classrooms (subject rooms and lecture halls included) (INS), counted where the school is.",
+        "ro": "Sălile de clasă (inclusiv cabinete școlare și amfiteatre) (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "classrooms",
@@ -88,8 +88,8 @@
         "ro": "Săli de clasă: liceal"
       },
       "description": {
-        "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
-        "ro": "Sălile de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate acolo unde se află școala."
+        "en": "Classrooms (subject rooms and lecture halls included) (INS), counted where the school is.",
+        "ro": "Sălile de clasă (inclusiv cabinete școlare și amfiteatre) (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "classrooms",
@@ -162,8 +162,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS TEMPO, matrices SCL105B and SCL108B. Counted where the school is. Higher-education levels and some other levels are in the total only.",
-      "ro": "Sursa: INS TEMPO, matricele SCL105B și SCL108B. Numărate acolo unde se află școala. Învățământul superior și alte câteva niveluri sunt incluse doar în total."
+      "en": "Source: INS TEMPO, matrices SCL105B and SCL108B. Counted where the school is. Higher-education levels and some other levels are in the total only. For 1993 and 1994 the classrooms per locality leave out special primary and lower secondary schools.",
+      "ro": "Sursa: INS TEMPO, matricele SCL105B și SCL108B. Numărate acolo unde se află școala. Învățământul superior și alte câteva niveluri sunt incluse doar în total. Pentru 1993 și 1994, sălile de clasă pe localități nu le cuprind pe cele din învățământul special primar și gimnazial."
     },
     {
       "en": "The matrices have no breakdown for every level; the levels shown are not summed to the total here.",

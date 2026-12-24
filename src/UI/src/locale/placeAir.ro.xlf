@@ -30,8 +30,8 @@
       <notes><note category="description">The nearest station with a yearly mean when it is far: its short name, the locality it is in and the distance</note>
       </notes>
       <segment>
-        <source>The nearest one that has is <ph id="0" equiv="INTERPOLATION"/>, in <ph id="1" equiv="INTERPOLATION_1"/>, <ph id="2" equiv="INTERPOLATION_2"/> away.</source>
-        <target>Cea mai apropiată stație care are este <ph id="0" equiv="INTERPOLATION"/> (<ph id="1" equiv="INTERPOLATION_1"/>), la <ph id="2" equiv="INTERPOLATION_2"/>.</target>
+        <source>The nearest one with a yearly mean is <ph id="0" equiv="INTERPOLATION" disp="{{ s.name }}"/>, in <ph id="1" equiv="INTERPOLATION_1" disp="{{ s.place?.name }}"/>, <ph id="2" equiv="INTERPOLATION_2" disp="{{ s.km }}"/> away.</source>
+        <target>Cea mai apropiată stație care are o astfel de medie este <ph id="0" equiv="INTERPOLATION"/> (<ph id="1" equiv="INTERPOLATION_1"/>), la <ph id="2" equiv="INTERPOLATION_2"/>.</target>
       </segment>
     </unit>
     <unit id="placeAir.far.none">

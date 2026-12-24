@@ -14,8 +14,8 @@
     "ro": "Transport public urban, pe localități (UAT) (orare GTFS)"
   },
   "description": {
-    "en": "Public transport stops, routes and departures on an average weekday (the mean over the Monday–Friday dates of each feed's calendar, with the dates the feed adds or removes) per municipality (UAT), counted by Clar from the static GTFS timetables of TPBI (Bucharest–Ilfov) and of the cities whose operators, hosts or communities publish a feed (external.gtfs.ro, gtfs.opendev.ro and the operators' own sites). Only the places a feed serves have values.",
-    "ro": "Câte stații și trasee de transport public are fiecare localitate (UAT) și câte curse pleacă de acolo într-o zi lucrătoare medie. Clar le numără din orarele GTFS publicate de TPBI (București–Ilfov) și de orașele ai căror operatori, găzduitori sau comunități publică un astfel de orar (external.gtfs.ro, gtfs.opendev.ro și site-urile operatorilor). Ziua medie este media zilelor de luni până vineri din calendarul fiecărui orar, cu datele pe care acesta le adaugă sau le scoate. Au valori doar localitățile care apar într-un orar."
+    "en": "Public transport stops, routes and departures on an average weekday (the mean over the Monday–Friday dates of each timetable's calendar, with the dates it adds or removes) per municipality (UAT), counted by Clar from the published timetable files (static GTFS feeds) of TPBI (Bucharest–Ilfov) and of the cities whose operators, hosts or communities publish a feed (external.gtfs.ro, gtfs.opendev.ro and the operators' own sites). Only the places a feed serves have values.",
+    "ro": "Câte stații și trasee de transport public are fiecare localitate (UAT) și câte plecări din stații sunt într-o zi lucrătoare medie. Clar le numără din orarele GTFS publicate de TPBI (București–Ilfov) și de orașele pentru care operatorul, un site care găzduiește orare sau o comunitate publică un astfel de orar (external.gtfs.ro, gtfs.opendev.ro și site-urile operatorilor). Ziua medie este media zilelor de luni până vineri din calendarul fiecărui orar, cu datele pe care acesta le adaugă sau le scoate. Au valori doar localitățile care apar într-un orar."
   },
   "category": "transport",
   "tags": [
@@ -31,13 +31,13 @@
   ],
   "items": true,
   "partialLabel": {
-    "en": "only the municipalities with a public transport feed",
+    "en": "only the municipalities with a published public transport timetable",
     "ro": "doar UAT-urile cu orar de transport public publicat"
   },
   "notes": [
     {
-      "en": "Departures per weekday: for each trip, Clar takes the share of the Monday–Friday dates of its feed's calendar on which its service runs, and adds these shares up over the trips leaving the stop. The calendar goes from the first to the last date of calendar.txt and calendar_dates.txt. Of a calendar over ten years only a part is read: from the build date (or the calendar's start, if later) to the end of the dated service with the most trips among those that end within ten years, or one year when every service runs on. A service runs on the weekdays calendar.txt gives between its start and end dates, with the dates calendar_dates.txt adds or removes. It is an average weekday: holiday and seasonal timetables count for the part of the calendar they cover, and public holidays are not treated apart.",
-      "ro": "Plecări pe zi lucrătoare: pentru fiecare cursă se calculează în ce parte din zilele de luni până vineri ale calendarului circulă, iar aceste ponderi se adună pentru toate cursele care pleacă din stație. Calendarul merge de la prima la ultima dată din calendar.txt și calendar_dates.txt. Dintr-un calendar mai lung de zece ani se ia doar o parte: de la data actualizării (sau de la începutul calendarului, dacă este mai târziu) până la sfârșitul serviciului datat cu cele mai multe curse, dintre cele care se încheie în zece ani; dacă toate serviciile continuă și după aceea, se ia un an. Un serviciu circulă în zilele săptămânii date de calendar.txt, între data de început și cea de sfârșit, cu datele adăugate sau scoase de calendar_dates.txt. Rezultatul este o zi lucrătoare medie: orarele de sărbători și cele sezoniere contează pentru partea din calendar pe care o acoperă, iar sărbătorile legale nu sunt tratate separat."
+      "en": "Departures per weekday: for each trip, Clar takes the share of the Monday–Friday dates of its feed's calendar on which its service runs, and adds these shares up over the trips leaving the stop. The calendar goes from the first to the last date of calendar.txt and calendar_dates.txt. Of a calendar over ten years only a part is read: from the update date (or the calendar's start, if later) to the end of the dated service with the most trips among those that end within ten years, or one year when every service runs on. A service runs on the weekdays calendar.txt gives between its start and end dates, with the dates calendar_dates.txt adds or removes. It is an average weekday: holiday and seasonal timetables count for the part of the calendar they cover, and public holidays are not treated apart.",
+      "ro": "Plecări pe zi lucrătoare: pentru fiecare cursă se calculează în ce parte din zilele de luni până vineri ale calendarului circulă, iar aceste ponderi se adună pentru toate cursele care pleacă din stație. Calendarul merge de la prima la ultima dată din calendar.txt și calendar_dates.txt. Dintr-un calendar mai lung de zece ani se ia doar o parte: de la data actualizării (sau de la începutul calendarului, dacă este mai târziu) până la sfârșitul serviciului cu cele mai multe curse, dintre cele care se încheie în zece ani; dacă toate serviciile continuă și după aceea, se ia un an. Un serviciu circulă în zilele săptămânii date de calendar.txt, între data de început și cea de sfârșit, cu datele adăugate sau scoase de calendar_dates.txt. Rezultatul este o zi lucrătoare medie: orarele de sărbători și cele sezoniere contează pentru partea din calendar pe care o acoperă, iar sărbătorile legale nu sunt tratate separat."
     },
     {
       "en": "Each served stop is placed in a municipality (UAT) by Clar with ANCPI's UAT polygons; stops outside every UAT are listed in the update report. Only the municipalities with at least one stop of a feed have values: a municipality without a city public transport feed has no value, not 0.",
@@ -61,7 +61,7 @@
       "source": "gtfs-tpbi",
       "name": {
         "en": "Public transport timetable (GTFS): Bucharest–Ilfov, TPBI",
-        "ro": "Mersul transportului public (GTFS): București–Ilfov, TPBI"
+        "ro": "Orarul transportului public (GTFS): București–Ilfov, TPBI"
       },
       "operator": {
         "en": "Asociația de Dezvoltare Intercomunitară pentru Transport Public București–Ilfov (TPBI)",
@@ -73,14 +73,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence for the feed on gtfs.tpbi.ro or tpbi.ro); public information, reusable with credit (Law 179/2022)",
-          "ro": "Licență nemenționată (nicio licență pentru flux pe gtfs.tpbi.ro sau tpbi.ro); informație publică, reutilizabilă cu menționarea sursei (Legea 179/2022)"
+          "ro": "Licență nemenționată (nicio licență pentru orar pe gtfs.tpbi.ro sau tpbi.ro); informație publică, reutilizabilă cu menționarea sursei (Legea 179/2022)"
         },
         "url": "https://tpbi.ro/termeni-si-conditii/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: TPBI public transport timetable (GTFS), gtfs.tpbi.ro (licence not stated; public information, reusable with credit (Law 179/2022))",
-        "ro": "Sursa: mersul transportului public TPBI (GTFS), gtfs.tpbi.ro (licență nemenționată; informație publică, reutilizabilă cu menționarea sursei (Legea 179/2022))"
+        "ro": "Sursa: orarul transportului public TPBI (GTFS), gtfs.tpbi.ro (licență nemenționată; informație publică, reutilizabilă cu menționarea sursei (Legea 179/2022))"
       },
       "checked": "2026-12-05: gtfs.tpbi.ro's index page names only the association (\"Asociaia de Dezvoltare Intercomunitara pentru Transport Public Bucuresti-Ilfov\"), no licence; tpbi.ro has no open-data page, and its \"Termeni și Condiții\" grant no licence (\"Conținutul ... este proprietatea TPBI sau a părții care îl furnizează și este protejat de legislația privind proprietatea intelectuală\"). The feed itself is not mentioned; inside it, feed_info.txt names FlashWeb IT as publisher and attributions.txt ADTPBI as authority, with no licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published. 2026-12-08: TPBI is an association of the Bucharest and Ilfov public authorities; an INS statistician told the owner by phone that Romanian public-institution data is public and free to use with the source given and the data unaltered, so the credit adds \"public information, reusable with credit (Law 179/2022)\" (Research 06); licence still not stated, commercial use unconfirmed."
     },
@@ -88,7 +88,7 @@
       "source": "gtfs-ro-arad",
       "name": {
         "en": "Public transport timetable (GTFS): Arad, CTP Arad",
-        "ro": "Mersul transportului public (GTFS): Arad, CTP Arad"
+        "ro": "Orarul transportului public (GTFS): Arad, CTP Arad"
       },
       "operator": {
         "en": "CTP Arad",
@@ -107,7 +107,7 @@
       },
       "attribution": {
         "en": "Source: CTP Arad timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul CTP Arad (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul CTP Arad (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://ctparad.ro/" }
@@ -116,7 +116,7 @@
       "source": "gtfs-ro-bistrita",
       "name": {
         "en": "Public transport timetable (GTFS): Bistrița, TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud",
-        "ro": "Mersul transportului public (GTFS): Bistrița, TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud"
+        "ro": "Orarul transportului public (GTFS): Bistrița, TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud"
       },
       "operator": {
         "en": "TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud",
@@ -135,7 +135,7 @@
       },
       "attribution": {
         "en": "Source: TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://tmxbn.ro/" }
@@ -144,7 +144,7 @@
       "source": "gtfs-ro-botosani",
       "name": {
         "en": "Public transport timetable (GTFS): Botoșani, ELTRANS Botoșani",
-        "ro": "Mersul transportului public (GTFS): Botoșani, ELTRANS Botoșani"
+        "ro": "Orarul transportului public (GTFS): Botoșani, ELTRANS Botoșani"
       },
       "operator": {
         "en": "ELTRANS Botoșani",
@@ -156,14 +156,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://eltransbt.ro/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: ELTRANS Botoșani timetable (GTFS), gtfs.opendev.ro (licence not stated)",
-        "ro": "Sursa: mersul ELTRANS Botoșani (GTFS), gtfs.opendev.ro (licență nemenționată)"
+        "ro": "Sursa: orarul ELTRANS Botoșani (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published."
     },
@@ -171,7 +171,7 @@
       "source": "gtfs-ro-braila",
       "name": {
         "en": "Public transport timetable (GTFS): Brăila, Braicar Brăila",
-        "ro": "Mersul transportului public (GTFS): Brăila, Braicar Brăila"
+        "ro": "Orarul transportului public (GTFS): Brăila, Braicar Brăila"
       },
       "operator": {
         "en": "Braicar Brăila",
@@ -190,7 +190,7 @@
       },
       "attribution": {
         "en": "Source: Braicar Brăila timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul Braicar Brăila (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Braicar Brăila (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://www.braicar.ro/new/" }
@@ -199,7 +199,7 @@
       "source": "gtfs-ro-brasov",
       "name": {
         "en": "Public transport timetable (GTFS): Brașov, RATBV",
-        "ro": "Mersul transportului public (GTFS): Brașov, RATBV"
+        "ro": "Orarul transportului public (GTFS): Brașov, RATBV"
       },
       "operator": {
         "en": "RATBV",
@@ -218,7 +218,7 @@
       },
       "attribution": {
         "en": "Source: unofficial RATBV timetable (GTFS) generated from OpenStreetMap data by osm2gtfs (github.com/szjozsef/osm2gtfs); © OpenStreetMap contributors, ODbL 1.0",
-        "ro": "Sursa: mers RATBV neoficial (GTFS) generat din datele OpenStreetMap cu osm2gtfs (github.com/szjozsef/osm2gtfs); © contribuitorii OpenStreetMap, ODbL 1.0"
+        "ro": "Sursa: orar RATBV neoficial (GTFS) generat din datele OpenStreetMap cu osm2gtfs (github.com/szjozsef/osm2gtfs); © contribuitorii OpenStreetMap, ODbL 1.0"
       },
       "checked": "2026-12-06: the feed is an unofficial one (feed_info.txt: publisher \"unofficial\", https://github.com/szjozsef/osm2gtfs, valid 2026-11-05 to 2028-03-05) built from OpenStreetMap by the osm2gtfs tool; the repository states GPL-3.0 for the code only. openstreetmap.org/copyright: \"OpenStreetMap is open data, licensed under the Open Data Commons Open Database License (ODbL) by the OpenStreetMap Foundation (OSMF).\" ODbL asks for attribution and share-alike for a derived database; Clar publishes only counts per place (a produced work), with this attribution, and never the feed. Commercial use is allowed by ODbL.",
       "logo": { "from": "https://www.ratbv.ro/" }
@@ -227,7 +227,7 @@
       "source": "gtfs-ro-buzau",
       "name": {
         "en": "Public transport timetable (GTFS): Buzău, Transbus Buzău",
-        "ro": "Mersul transportului public (GTFS): Buzău, Transbus Buzău"
+        "ro": "Orarul transportului public (GTFS): Buzău, Transbus Buzău"
       },
       "operator": {
         "en": "Transbus Buzău",
@@ -239,14 +239,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://www.transbusbuzau.ro/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: Transbus Buzău timetable (GTFS), gtfs.opendev.ro (licence not stated)",
-        "ro": "Sursa: mersul Transbus Buzău (GTFS), gtfs.opendev.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Transbus Buzău (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published."
     },
@@ -254,7 +254,7 @@
       "source": "gtfs-ro-calarasi",
       "name": {
         "en": "Public transport timetable (GTFS): Călărași, Ali Trans Com Călărași",
-        "ro": "Mersul transportului public (GTFS): Călărași, Ali Trans Com Călărași"
+        "ro": "Orarul transportului public (GTFS): Călărași, Ali Trans Com Călărași"
       },
       "operator": {
         "en": "Ali Trans Com Călărași",
@@ -273,7 +273,7 @@
       },
       "attribution": {
         "en": "Source: Ali Trans Com Călărași timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul Ali Trans Com Călărași (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Ali Trans Com Călărași (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://alitrans.ro/" }
@@ -282,7 +282,7 @@
       "source": "gtfs-ro-cluj",
       "name": {
         "en": "Public transport timetable (GTFS): Cluj-Napoca, CTP Cluj",
-        "ro": "Mersul transportului public (GTFS): Cluj-Napoca, CTP Cluj"
+        "ro": "Orarul transportului public (GTFS): Cluj-Napoca, CTP Cluj"
       },
       "operator": {
         "en": "CTP Cluj",
@@ -301,7 +301,7 @@
       },
       "attribution": {
         "en": "Source: CTP Cluj timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul CTP Cluj (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul CTP Cluj (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://ctpcj.ro/index.php/ro/" }
@@ -310,7 +310,7 @@
       "source": "gtfs-ro-constanta",
       "name": {
         "en": "Public transport timetable (GTFS): Constanța, CT BUS SA",
-        "ro": "Mersul transportului public (GTFS): Constanța, CT BUS SA"
+        "ro": "Orarul transportului public (GTFS): Constanța, CT BUS SA"
       },
       "operator": {
         "en": "CT BUS SA",
@@ -329,7 +329,7 @@
       },
       "attribution": {
         "en": "Source: CT BUS SA timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul CT BUS SA (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul CT BUS SA (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://www.ctbus.ro/" }
@@ -338,7 +338,7 @@
       "source": "gtfs-ro-craiova",
       "name": {
         "en": "Public transport timetable (GTFS): Craiova, RAT Craiova",
-        "ro": "Mersul transportului public (GTFS): Craiova, RAT Craiova"
+        "ro": "Orarul transportului public (GTFS): Craiova, RAT Craiova"
       },
       "operator": {
         "en": "RAT Craiova",
@@ -357,7 +357,7 @@
       },
       "attribution": {
         "en": "Source: RAT Craiova timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul RAT Craiova (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul RAT Craiova (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://rat-craiova.ro/" }
@@ -366,7 +366,7 @@
       "source": "gtfs-ro-dej",
       "name": {
         "en": "Public transport timetable (GTFS): Dej, Transurb Dej",
-        "ro": "Mersul transportului public (GTFS): Dej, Transurb Dej"
+        "ro": "Orarul transportului public (GTFS): Dej, Transurb Dej"
       },
       "operator": {
         "en": "Transurb Dej",
@@ -385,7 +385,7 @@
       },
       "attribution": {
         "en": "Source: Transurb Dej timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul Transurb Dej (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Transurb Dej (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://transurbdej.ro/" }
@@ -394,7 +394,7 @@
       "source": "gtfs-ro-focsani",
       "name": {
         "en": "Public transport timetable (GTFS): Focșani, TRANSPORT PUBLIC S.A Focșani",
-        "ro": "Mersul transportului public (GTFS): Focșani, TRANSPORT PUBLIC S.A Focșani"
+        "ro": "Orarul transportului public (GTFS): Focșani, TRANSPORT PUBLIC S.A Focșani"
       },
       "operator": {
         "en": "TRANSPORT PUBLIC S.A Focșani",
@@ -413,7 +413,7 @@
       },
       "attribution": {
         "en": "Source: TRANSPORT PUBLIC S.A Focșani timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul TRANSPORT PUBLIC S.A Focșani (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul TRANSPORT PUBLIC S.A Focșani (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://www.tpfocsani.ro/" }
@@ -422,7 +422,7 @@
       "source": "gtfs-ro-galati-transurb",
       "name": {
         "en": "Public transport timetable (GTFS): Galați, Transurb Galați",
-        "ro": "Mersul transportului public (GTFS): Galați, Transurb Galați"
+        "ro": "Orarul transportului public (GTFS): Galați, Transurb Galați"
       },
       "operator": {
         "en": "Transurb Galați",
@@ -441,7 +441,7 @@
       },
       "attribution": {
         "en": "Source: unofficial Transurb Galați timetable (GTFS) by the public-transport project on Codeberg (CC BY 4.0), built with OpenStreetMap data (© OpenStreetMap contributors, ODbL)",
-        "ro": "Sursa: mers Transurb Galați neoficial (GTFS) din proiectul public-transport de pe Codeberg (CC BY 4.0), construit cu date OpenStreetMap (© contribuitorii OpenStreetMap, ODbL)"
+        "ro": "Sursa: orar Transurb Galați neoficial (GTFS) din proiectul public-transport de pe Codeberg (CC BY 4.0), construit cu date OpenStreetMap (© contribuitorii OpenStreetMap, ODbL)"
       },
       "checked": "2026-12-06: codeberg.org/rapiteanu/public-transport: the repository's LICENSE file is \"Attribution 4.0 International\" (Creative Commons); its README says missing routes \"should be fixed in OSM\", so the data also draws on OpenStreetMap (ODbL). The feed is unofficial (its producer says it is not the operator's dataset); its feed_info.txt and attributions.txt name the producer as publisher; valid 2026-01-01 to 2026-12-31, so it expires on the last day of the year and then warns gtfs.expired. Commercial use allowed by CC BY 4.0. Only counts per place are published.",
       "logo": { "from": "https://transurbgalati.ro/" }
@@ -450,7 +450,7 @@
       "source": "gtfs-ro-iasi",
       "name": {
         "en": "Public transport timetable (GTFS): Iași, SCTP Iasi",
-        "ro": "Mersul transportului public (GTFS): Iași, SCTP Iasi"
+        "ro": "Orarul transportului public (GTFS): Iași, SCTP Iasi"
       },
       "operator": {
         "en": "SCTP Iasi",
@@ -469,7 +469,7 @@
       },
       "attribution": {
         "en": "Source: SCTP Iasi timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul SCTP Iasi (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul SCTP Iasi (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://www.sctpiasi.ro/" }
@@ -478,7 +478,7 @@
       "source": "gtfs-ro-medias",
       "name": {
         "en": "Public transport timetable (GTFS): Mediaș, Meditur Mediaș",
-        "ro": "Mersul transportului public (GTFS): Mediaș, Meditur Mediaș"
+        "ro": "Orarul transportului public (GTFS): Mediaș, Meditur Mediaș"
       },
       "operator": {
         "en": "Meditur Mediaș",
@@ -497,7 +497,7 @@
       },
       "attribution": {
         "en": "Source: Meditur Mediaș timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul Meditur Mediaș (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Meditur Mediaș (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://meditur.ro/" }
@@ -506,7 +506,7 @@
       "source": "gtfs-ro-odorheiu-secuiesc",
       "name": {
         "en": "Public transport timetable (GTFS): Odorheiu Secuiesc, Urbana Odorheiu Secuiesc",
-        "ro": "Mersul transportului public (GTFS): Odorheiu Secuiesc, Urbana Odorheiu Secuiesc"
+        "ro": "Orarul transportului public (GTFS): Odorheiu Secuiesc, Urbana Odorheiu Secuiesc"
       },
       "operator": {
         "en": "Urbana Odorheiu Secuiesc",
@@ -518,14 +518,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://urbanaodorhei.ro/ro/start/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: Urbana Odorheiu Secuiesc timetable (GTFS), gtfs.opendev.ro (licence not stated)",
-        "ro": "Sursa: mersul Urbana Odorheiu Secuiesc (GTFS), gtfs.opendev.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Urbana Odorheiu Secuiesc (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://urbanaodorhei.ro/start/" }
@@ -534,7 +534,7 @@
       "source": "gtfs-ro-oradea",
       "name": {
         "en": "Public transport timetable (GTFS): Oradea, S.C. OTL S.A.",
-        "ro": "Mersul transportului public (GTFS): Oradea, S.C. OTL S.A."
+        "ro": "Orarul transportului public (GTFS): Oradea, S.C. OTL S.A."
       },
       "operator": {
         "en": "S.C. OTL S.A.",
@@ -553,7 +553,7 @@
       },
       "attribution": {
         "en": "Source: S.C. OTL S.A. timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul S.C. OTL S.A. (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul S.C. OTL S.A. (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://www.otl.ro/index.php/ro/" }
@@ -562,7 +562,7 @@
       "source": "gtfs-ro-ploiesti",
       "name": {
         "en": "Public transport timetable (GTFS): Ploiești, Transport Călători Express Ploiești",
-        "ro": "Mersul transportului public (GTFS): Ploiești, Transport Călători Express Ploiești"
+        "ro": "Orarul transportului public (GTFS): Ploiești, Transport Călători Express Ploiești"
       },
       "operator": {
         "en": "Transport Călători Express Ploiești",
@@ -574,14 +574,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://tceph.ro/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: Transport Călători Express Ploiești timetable (GTFS), gtfs.opendev.ro (licence not stated)",
-        "ro": "Sursa: mersul Transport Călători Express Ploiești (GTFS), gtfs.opendev.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Transport Călători Express Ploiești (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
       "checked": "2026-12-14: Listed on external.gtfs.ro/metadata/feeds.json as GTFS-305 (\"agency+self\", a mirror index with no licence or terms text). The download (Last-Modified 2026-12-10) has agency.txt naming S.C. Transport Călători Express S.A. Ploiești (agency_url ratph.ro, which now only points to tceph.ro) and no licence file or field; tceph.ro's home page has no licence, terms or copyright text. gtfs.opendev.ro's root page returns 404 (no terms text). Its calendar runs to 2080-12-31: averaged from the build date to the end of its dated service with the most trips (LV_An scolar, 2,685 trips, to 2027-06-18; plan 2026-12-14, question 9, amended). Used on the owner's rule O16, the gap recorded."
     },
@@ -589,7 +589,7 @@
       "source": "gtfs-ro-ramnicu-sarat",
       "name": {
         "en": "Public transport timetable (GTFS): Râmnicu Sărat, Transport Urban de Călători Râmnicu Sărat",
-        "ro": "Mersul transportului public (GTFS): Râmnicu Sărat, Transport Urban de Călători Râmnicu Sărat"
+        "ro": "Orarul transportului public (GTFS): Râmnicu Sărat, Transport Urban de Călători Râmnicu Sărat"
       },
       "operator": {
         "en": "Transport Urban de Călători Râmnicu Sărat",
@@ -601,14 +601,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://tucrmsarat.com/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: Transport Urban de Călători Râmnicu Sărat timetable (GTFS), gtfs.opendev.ro (licence not stated)",
-        "ro": "Sursa: mersul Transport Urban de Călători Râmnicu Sărat (GTFS), gtfs.opendev.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Transport Urban de Călători Râmnicu Sărat (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published."
     },
@@ -616,7 +616,7 @@
       "source": "gtfs-ro-resita",
       "name": {
         "en": "Public transport timetable (GTFS): Reșița, TUR Reșița",
-        "ro": "Mersul transportului public (GTFS): Reșița, TUR Reșița"
+        "ro": "Orarul transportului public (GTFS): Reșița, TUR Reșița"
       },
       "operator": {
         "en": "TUR Reșița",
@@ -628,14 +628,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://www.turesita.ro/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: TUR Reșița timetable (GTFS), gtfs.opendev.ro (licence not stated)",
-        "ro": "Sursa: mersul TUR Reșița (GTFS), gtfs.opendev.ro (licență nemenționată)"
+        "ro": "Sursa: orarul TUR Reșița (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published."
     },
@@ -643,7 +643,7 @@
       "source": "gtfs-ro-satu-mare",
       "name": {
         "en": "Public transport timetable (GTFS): Satu Mare, Transurban S.A.",
-        "ro": "Mersul transportului public (GTFS): Satu Mare, Transurban S.A."
+        "ro": "Orarul transportului public (GTFS): Satu Mare, Transurban S.A."
       },
       "operator": {
         "en": "Transurban S.A.",
@@ -662,7 +662,7 @@
       },
       "attribution": {
         "en": "Source: Transurban S.A. timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul Transurban S.A. (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Transurban S.A. (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://www.tusm.ro/" }
@@ -671,7 +671,7 @@
       "source": "gtfs-ro-sibiu",
       "name": {
         "en": "Public transport timetable (GTFS): Sibiu, Tursib",
-        "ro": "Mersul transportului public (GTFS): Sibiu, Tursib"
+        "ro": "Orarul transportului public (GTFS): Sibiu, Tursib"
       },
       "operator": {
         "en": "Tursib",
@@ -683,14 +683,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://tursib.ro/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: Tursib timetable (GTFS), tursib.ro (licence not stated)",
-        "ro": "Sursa: mersul Tursib (GTFS), tursib.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Tursib (GTFS), tursib.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. feed_info.txt names Tursib (the operator) as publisher, v4.11. Used on the owner's rule O16, the gap recorded; only counts per place are published."
     },
@@ -698,7 +698,7 @@
       "source": "gtfs-ro-sinaia",
       "name": {
         "en": "Public transport timetable (GTFS): Sinaia, Transport Urban Sinaia",
-        "ro": "Mersul transportului public (GTFS): Sinaia, Transport Urban Sinaia"
+        "ro": "Orarul transportului public (GTFS): Sinaia, Transport Urban Sinaia"
       },
       "operator": {
         "en": "Transport Urban Sinaia",
@@ -717,7 +717,7 @@
       },
       "attribution": {
         "en": "Source: Transport Urban Sinaia timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul Transport Urban Sinaia (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Transport Urban Sinaia (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://sinaiago.ro/" }
@@ -726,7 +726,7 @@
       "source": "gtfs-ro-suceava",
       "name": {
         "en": "Public transport timetable (GTFS): Suceava, Transport Public Local Suceava",
-        "ro": "Mersul transportului public (GTFS): Suceava, Transport Public Local Suceava"
+        "ro": "Orarul transportului public (GTFS): Suceava, Transport Public Local Suceava"
       },
       "operator": {
         "en": "Transport Public Local Suceava",
@@ -738,14 +738,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://www.tpl-sv.ro/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: Transport Public Local Suceava timetable (GTFS), gtfs.opendev.ro (licence not stated)",
-        "ro": "Sursa: mersul Transport Public Local Suceava (GTFS), gtfs.opendev.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Transport Public Local Suceava (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published."
     },
@@ -753,7 +753,7 @@
       "source": "gtfs-ro-targoviste",
       "name": {
         "en": "Public transport timetable (GTFS): Târgoviște, Servicii Publice Municipale Târgoviște",
-        "ro": "Mersul transportului public (GTFS): Târgoviște, Servicii Publice Municipale Târgoviște"
+        "ro": "Orarul transportului public (GTFS): Târgoviște, Servicii Publice Municipale Târgoviște"
       },
       "operator": {
         "en": "Servicii Publice Municipale Târgoviște",
@@ -765,14 +765,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://spmt.ro/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: Servicii Publice Municipale Târgoviște timetable (GTFS), gtfs.opendev.ro (licence not stated)",
-        "ro": "Sursa: mersul Servicii Publice Municipale Târgoviște (GTFS), gtfs.opendev.ro (licență nemenționată)"
+        "ro": "Sursa: orarul Servicii Publice Municipale Târgoviște (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published."
     },
@@ -780,7 +780,7 @@
       "source": "gtfs-ro-timisoara",
       "name": {
         "en": "Public transport timetable (GTFS): Timișoara, STPT Timișoara (SMTT)",
-        "ro": "Mersul transportului public (GTFS): Timișoara, STPT Timișoara (SMTT)"
+        "ro": "Orarul transportului public (GTFS): Timișoara, STPT Timișoara (SMTT)"
       },
       "operator": {
         "en": "STPT Timișoara (SMTT)",
@@ -792,14 +792,14 @@
         "id": "not-stated",
         "name": {
           "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
-          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina orarului sau în fișierele lui)"
         },
         "url": "https://smtt.ro/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
         "en": "Source: STPT Timișoara (SMTT) timetable (GTFS), smtt.ro (licence not stated)",
-        "ro": "Sursa: mersul STPT Timișoara (SMTT) (GTFS), smtt.ro (licență nemenționată)"
+        "ro": "Sursa: orarul STPT Timișoara (SMTT) (GTFS), smtt.ro (licență nemenționată)"
       },
       "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. feed_info.txt names SMTT (Societatea Metropolitană de Transport Timișoara, the authority) as publisher, version 4.36, valid 2026-12-07 to 2027-03-31; smtt.ro/transit/gtfs/ answers 403. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://stpt.ro/" }
@@ -808,7 +808,7 @@
       "source": "gtfs-ro-tulcea",
       "name": {
         "en": "Public transport timetable (GTFS): Tulcea, TRANSPORT PUBLIC SA Tulcea",
-        "ro": "Mersul transportului public (GTFS): Tulcea, TRANSPORT PUBLIC SA Tulcea"
+        "ro": "Orarul transportului public (GTFS): Tulcea, TRANSPORT PUBLIC SA Tulcea"
       },
       "operator": {
         "en": "TRANSPORT PUBLIC SA Tulcea",
@@ -827,7 +827,7 @@
       },
       "attribution": {
         "en": "Source: TRANSPORT PUBLIC SA Tulcea timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul TRANSPORT PUBLIC SA Tulcea (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul TRANSPORT PUBLIC SA Tulcea (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://stp-tulcea.ro/" }
@@ -836,7 +836,7 @@
       "source": "gtfs-ro-zalau",
       "name": {
         "en": "Public transport timetable (GTFS): Zalău, SC TRANSURBIS SA",
-        "ro": "Mersul transportului public (GTFS): Zalău, SC TRANSURBIS SA"
+        "ro": "Orarul transportului public (GTFS): Zalău, SC TRANSURBIS SA"
       },
       "operator": {
         "en": "SC TRANSURBIS SA",
@@ -855,7 +855,7 @@
       },
       "attribution": {
         "en": "Source: SC TRANSURBIS SA timetable (GTFS) via external.gtfs.ro (licence not stated)",
-        "ro": "Sursa: mersul SC TRANSURBIS SA (GTFS) prin external.gtfs.ro (licență nemenționată)"
+        "ro": "Sursa: orarul SC TRANSURBIS SA (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://www.tuz.ro/" }

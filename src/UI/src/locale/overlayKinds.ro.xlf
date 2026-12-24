@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="part" disp="part"/> is not a kind of feature of a layer shown; ignored.</source>
-        <target><ph id="0" equiv="part"/> nu este o categorie a unui strat afișat; ignorată.</target>
+        <target><ph id="0" equiv="part"/> nu este o categorie a unui strat afișat; a fost omisă.</target>
       </segment>
     </unit>
     <unit id="overlayKinds.answerAll">
@@ -43,7 +43,7 @@
         <note category="description">Under a layer&apos;s points nearby, when the reader switched some of its kinds off in its legend</note>
       </notes>
       <segment>
-        <source>Without the kinds switched off in the layer's legend.</source>
+        <source> Without the kinds switched off in the layer&apos;s legend. </source>
         <target>Fără categoriile ascunse din legenda stratului.</target>
       </segment>
     </unit>

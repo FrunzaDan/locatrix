@@ -191,7 +191,7 @@ export class ExploreLinkSync {
         );
       } else if (askedTab === 'uat' && selection.tabShown() !== 'uat') {
         notices.push(
-          $localize`:Link notice; the drill-down tab needs a selected place@@places.explore.noticeTabNeedsPlace:The drill-down tab needs a selected place; showing the ranking.`,
+          $localize`:Link notice; the drill-down tab needs a selected place@@places.explore.noticeTabNeedsPlace:The tab with what is inside a place needs a selected place; showing the ranking.`,
         );
       }
     }

@@ -30,8 +30,8 @@
         "ro": "Detecții de incendii (VIIRS)"
       },
       "description": {
-        "en": "Detections by the VIIRS instrument (Suomi NPP, 375 m pixels, from 2012) whose point lies in the municipality (UAT) during the year: vegetation fires with nominal or high confidence, including agricultural burning. One fire is often detected several times; a detection is not a fire.",
-        "ro": "Detecțiile instrumentului VIIRS (Suomi NPP, pixeli de 375 m, din 2012) al căror punct se află în localitate (UAT) în cursul anului: incendii de vegetație cu încredere nominală sau ridicată, inclusiv arderi agricole. Un incendiu este adesea detectat de mai multe ori, deci o detecție nu este un incendiu."
+        "en": "Detections by the VIIRS instrument (Suomi NPP, 375 m pixels, from 2012) whose point lies in the municipality (UAT) during the year: vegetation fires with medium (\"nominal\") or high confidence, including agricultural burning. One fire is often detected several times; a detection is not a fire.",
+        "ro": "Detecțiile instrumentului VIIRS (Suomi NPP, pixeli de 375 m, din 2012) al căror punct se află în localitate (UAT) în cursul anului: incendii de vegetație cu încredere medie („nominal” la FIRMS) sau ridicată, inclusiv arderi agricole. Un incendiu este adesea detectat de mai multe ori, deci o detecție nu este un incendiu."
       },
       "unit": {
         "en": "detections",

@@ -136,13 +136,13 @@
 @if (failed()) {
   <lx-view-state
     kind="error"
-    message="Observations could not be loaded."
+    message="The values could not be loaded."
     i18n-message="Error in the Gaps tab@@gaps.panel.loadError"
   />
 } @else if (loading() && spreads().length === 0) {
   <lx-view-state
     kind="loading"
-    message="Loading observations…"
+    message="Loading the values…"
     i18n-message="Shown while the Gaps tab loads@@gaps.panel.loading"
   />
 } @else if (!level()) {

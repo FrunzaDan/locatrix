@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> and <ph id="2" equiv="z" disp="z"/>, by <ph id="3" equiv="level" disp="noun"/></source>
-        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/>, pe <ph id="3" equiv="level"/></target>
+        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/>, la nivel de <ph id="3" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="exports.image.correlationTitle">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/>, by <ph id="2" equiv="level" disp="noun"/></source>
-        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/>, pe <ph id="2" equiv="level"/></target>
+        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/>, la nivel de <ph id="2" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="exports.image.correlation3dTitleShared">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> and <ph id="2" equiv="z" disp="z"/> (<ph id="3" equiv="period" disp="shared"/>), by <ph id="4" equiv="level" disp="noun"/></source>
-        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/> (<ph id="3" equiv="period"/>), pe <ph id="4" equiv="level"/></target>
+        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/> (<ph id="3" equiv="period"/>), la nivel de <ph id="4" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="exports.image.correlationTitleShared">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> (<ph id="2" equiv="period" disp="shared"/>), by <ph id="3" equiv="level" disp="noun"/></source>
-        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> (<ph id="2" equiv="period"/>), pe <ph id="3" equiv="level"/></target>
+        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> (<ph id="2" equiv="period"/>), la nivel de <ph id="3" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="exports.image.reduced">
@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="name"/>: computed by <ph id="1" equiv="app" disp="app"/> from smaller areas</source>
-        <target><ph id="0" equiv="indicator"/>: calculat de <ph id="1" equiv="app"/> prin adunarea valorilor unităților mai mici</target>
+        <target><ph id="0" equiv="indicator"/>: calculat de <ph id="1" equiv="app"/> din valorile unităților teritoriale mai mici</target>
       </segment>
     </unit>
     <unit id="exports.image.cardTitle">
@@ -269,7 +269,7 @@
       </notes>
       <segment>
         <source>Stations reached by train from <ph id="0" equiv="station" disp="reach.from.name"/>, from <ph id="1" equiv="time" disp="clockText(reach.seconds)"/> on <ph id="2" equiv="date" disp="formatUtcDate(reach.date)"/>, by the timetable</source>
-        <target>Gări la care se ajunge cu trenul din <ph id="0" equiv="station"/>, de la ora <ph id="1" equiv="time"/>, <ph id="2" equiv="date"/>, după orar</target>
+        <target>Gări la care se ajunge cu trenul din <ph id="0" equiv="station"/>, de la ora <ph id="1" equiv="time"/>, <ph id="2" equiv="date"/>, după mersul trenurilor</target>
       </segment>
     </unit>
     <unit id="exports.image.groups">

@@ -24,6 +24,13 @@ describe('overlay formatting', () => {
     expect(overlayValueText(overlay, property('kind'), '')).toBe(NOT_AVAILABLE);
   });
 
+  it("puts the layers' short codes in words, and leaves any other text as published", () => {
+    const text = { id: 'confidence', name: 'Confidence', kind: 'text' } as const;
+    expect(overlayValueText(overlay, text, 'nominal')).toBe('medium');
+    expect(overlayValueText(overlay, text, 'Ephemeral')).toBe('dries out at times');
+    expect(overlayValueText(overlay, text, 'Polder')).toBe('Polder');
+  });
+
   it('leaves out a group only when none of its properties has a value', () => {
     const stations: OverlayInfo = testOverlay({
       properties: [

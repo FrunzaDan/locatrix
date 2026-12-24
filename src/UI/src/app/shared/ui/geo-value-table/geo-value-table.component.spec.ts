@@ -46,15 +46,15 @@ describe('GeoValueTableComponent', () => {
     expect(north.textContent).toContain('100 people');
     const flag = north.querySelector('lx-value-flag')!;
     expect(flag.textContent).toContain('provisional');
-    expect(flag.textContent).toContain('Source flag:'); // read by screen readers before the word
-    expect(flag.getAttribute('title')).toBe('Source flag “p”: provisional');
+    expect(flag.textContent).toContain('Flag:'); // read by screen readers before the word
+    expect(flag.getAttribute('title')).toBe('Flag “p”: provisional');
     expect(valueCell(el, 'West')!.querySelector('lx-value-flag')).toBeNull();
   });
 
   it('explains the flags shown, including a code the source did not describe', async () => {
     const el = await render(rows);
     expect(el.querySelector('.flag-legend')?.textContent).toContain(
-      'Flags set by the source: p = provisional; x = not described by the source.',
+      'Flags: p = provisional; x = not described by the source.',
     );
     expect(valueCell(el, 'South')!.textContent).toContain('flag “x”');
   });
@@ -152,7 +152,7 @@ describe('GeoValueTableComponent', () => {
         const lines = (await blobs[0].text()).replace('\uFEFF', '').split('\r\n');
         expect(lines[0]).toBe('id,name,value,value_label,unit,flag,flag_meaning,context');
         expect(lines).toContain('XX1,North,1,PSD,persons,,,');
-        expect(lines.some((l) => l.includes('An election result'))).toBe(true);
+        expect(lines.some((l) => l.includes('Election data'))).toBe(true);
       } finally {
         create.mockRestore();
         revoke.mockRestore();

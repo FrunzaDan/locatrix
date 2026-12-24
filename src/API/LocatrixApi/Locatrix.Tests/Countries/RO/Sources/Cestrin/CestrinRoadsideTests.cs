@@ -74,8 +74,10 @@ public class CestrinRoadsideTests
         Assert.Equal("383+490", station.Properties["kmText"]);
         Assert.Equal(383.49, station.Properties["km"]);
         Assert.Equal("ALTE CATEGORII", station.Properties["brand"]);
-        Assert.Equal("0", station.Properties["lpg"]);
-        Assert.Equal("DA", station.Properties["vignettePoint"]);
+        // The layer's codes ("0", "DA") in words.
+        Assert.Equal("no", station.Properties["lpg"]);
+        Assert.Equal("yes", station.Properties["vignettePoint"]);
+        Assert.DoesNotContain(issues.Issues, i => i.Code == "source.unknown_code");
         Assert.Equal("SUCEAVA", station.Properties["county"]);
         Assert.Null(station.Properties["remark"]);
         // A decommissioned station keeps the published remark: it is not hidden.
@@ -102,7 +104,7 @@ public class CestrinRoadsideTests
             Assert.Equal("cestrin-roadside", spec.Source);
             Assert.Equal("geojson", spec.Format.Type);
             Assert.StartsWith("https://services9.arcgis.com/HV2pGmqrtzvagcSy/arcgis/rest/services/", spec.Input.Url, StringComparison.Ordinal);
-            Assert.Contains(spec.Notes, n => n.StartsWith("Snapshot: layer '", StringComparison.Ordinal) && n.Contains("last edited 2020-", StringComparison.Ordinal));
+            Assert.Contains(spec.Notes, n => n.StartsWith("Snapshot: layer '", StringComparison.Ordinal) && n.Contains("last edited on ", StringComparison.Ordinal) && n.Contains(" 2020", StringComparison.Ordinal));
             Assert.Empty(spec.Columns.Select(c => c.Column).Intersect(never, StringComparer.Ordinal));
         }
 

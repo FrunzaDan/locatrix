@@ -19,8 +19,8 @@
       ],
       "texts": {
         "about": {
-          "en": "Stations, how busy each railway is, and where the timetables put trains and city transit.",
-          "ro": "Gările, cât de circulate sunt căile ferate și unde pun orarele trenurile și transportul urban."
+          "en": "Stations, how busy each railway is, and where trains and city transport should be, going by their timetables.",
+          "ro": "Gările, cât de circulate sunt căile ferate și unde se află, după orar, trenurile și mijloacele de transport în comun."
         }
       }
     },
@@ -77,7 +77,7 @@
       ],
       "texts": {
         "about": {
-          "en": "Rivers, lakes and the areas a 10-year flood would cover.",
+          "en": "Rivers, lakes and the areas that a flood expected about once in 10 years would cover.",
           "ro": "Râurile, lacurile și zonele acoperite de o inundație care revine o dată la 10 ani."
         }
       }
@@ -98,7 +98,7 @@
       "texts": {
         "about": {
           "en": "Main roads, roads planned or being built, and places to refuel or charge.",
-          "ro": "Drumurile principale, cele plănuite sau în lucru și unde puteți alimenta sau încărca."
+          "ro": "Drumurile principale, cele plănuite sau în lucru și unde puteți alimenta sau încărca mașina."
         }
       }
     },

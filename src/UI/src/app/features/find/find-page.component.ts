@@ -20,6 +20,7 @@ import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { creditLines, credits, datasetCredit } from '../../core/data/download-credits';
 import { formatNumber, formatPeriod, formatValue } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
+import { lowerFirst } from '../../core/i18n/text';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { ContentStore } from '../../core/stores/content-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
@@ -166,7 +167,7 @@ export class FindPageComponent {
   /** The address's problems in words, until dismissed (back when the address changes). */
   protected readonly notices = linkedSignal(() => {
     const parsed = this.parsed();
-    const level = this.catalog.levelPlural(this.shownLevel()).toLowerCase();
+    const level = lowerFirst(this.catalog.levelPlural(this.shownLevel()));
     return [
       ...(parsed?.problems ?? []).map((p) => problemText(p, level)),
       ...this.around.problems().map((p) => nearProblemText(p, level)),
@@ -177,7 +178,7 @@ export class FindPageComponent {
   private readonly parentLevel = computed(() => this.find.parentLevel(this.shownLevel()));
   private readonly words = computed<Omit<OpWords, 'direction'>>(() => ({
     country: this.geography.country()?.name ?? '',
-    parentLevel: this.parentLevel() ? this.catalog.levelName(this.parentLevel()).toLowerCase() : '',
+    parentLevel: this.parentLevel() ? lowerFirst(this.catalog.levelName(this.parentLevel())) : '',
   }));
   protected readonly country = computed(() => this.words().country);
   protected readonly parentWord = computed(() => this.words().parentLevel);

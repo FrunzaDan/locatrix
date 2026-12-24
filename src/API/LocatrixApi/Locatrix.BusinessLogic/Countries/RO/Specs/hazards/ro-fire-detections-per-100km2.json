@@ -61,8 +61,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Each year's detections are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Detecțiile din fiecare an se împart la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "Each year's detections are divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Detecțiile din fiecare an se împart la suprafața poligoanelor UAT de azi (singura perioadă din „Suprafața, pe localități (UAT)”)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true
@@ -98,8 +98,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Each year's detections are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Detecțiile din fiecare an se împart la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "Each year's detections are divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Detecțiile din fiecare an se împart la suprafața poligoanelor UAT de azi (singura perioadă din „Suprafața, pe localități (UAT)”)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true

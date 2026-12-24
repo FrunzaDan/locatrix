@@ -132,7 +132,7 @@ export class LiveNearbyComponent {
   /** "12 km away" or "inside" (the place's box). */
   protected distance(km: number): string {
     if (km === 0) {
-      return $localize`:A live event inside the bounding box of the selected place@@live.nearby.inside:inside the place's bounding box`;
+      return $localize`:A live event inside the bounding box of the selected place@@live.nearby.inside:inside the rectangle around the place`;
     }
     const n = formatNumber(km);
     return $localize`:Distance of a live event from the selected place@@live.nearby.away:${n}:km: km away`;

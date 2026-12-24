@@ -124,7 +124,7 @@ describe('ComparePanelComponent ranks', () => {
       ['2024', 1, 2],
     ]);
     // Rank 1 is the best with a direction.
-    expect(el.querySelector('.rank-note')?.textContent).toContain('Rank 1 is the best place');
+    expect(el.querySelector('.rank-note')?.textContent).toContain('Rank 1 is the best value');
 
     const movers = [...el.querySelectorAll('.mover')].map((m) =>
       m.textContent?.replace(/\s+/g, ' ').trim(),

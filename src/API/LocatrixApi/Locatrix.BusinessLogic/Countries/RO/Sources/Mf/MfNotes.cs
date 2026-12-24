@@ -3,7 +3,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mf;
 /// <summary>The published notes of the MF datasets (Romanian in Core/Localisation/ro/mf-firms.json).</summary>
 public static class MfNotes
 {
-    private const string Seat = "Seat is not place of activity: a firm counts where ANAF lists its seat today, so Bucharest, Ilfov and county seats carry firms that work across the country (their turnover and employees too).";
+    private const string Seat = "The seat does not show where a firm works: a firm counts where ANAF lists its seat today, so Bucharest, Ilfov and county seats include firms that work across the country (their turnover and employees too).";
 
     private const string Today = "Today's seat for every year: ANAF's identification file of June 2026 (updated July) places firms of every year; a firm that moved counts at its last seat, and a firm ANAF's file no longer lists counts in the national value only (the update report gives their number and turnover per year).";
 
@@ -13,7 +13,7 @@ public static class MfNotes
 
     private const string Money = "Lei at current prices (nominal), as filed; negative values are kept where the statements have them (equity, cash and a few others).";
 
-    private const string Private = "Counts and sums per place only: no firm's name, tax code or statement is published (Research 13).";
+    private const string Private = "Counts and sums per place only: no firm's name, tax code or statement is published.";
 
     private const string NoDirection = "No direction: more firms, turnover or profit is neither better nor worse here.";
 

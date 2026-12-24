@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>The distance searched</source>
-        <target>Distanța căutată</target>
+        <target>Zona în care se caută</target>
       </segment>
     </unit>
     <unit id="findNear.map.centre">
@@ -128,7 +128,7 @@
       </notes>
       <segment>
         <source>Nothing has its centre within <ph id="0" equiv="km" disp="km"/> km of <ph id="1" equiv="place" disp="place"/>. Try a larger distance.</source>
-        <target>Niciun centru nu este la cel mult <ph id="0" equiv="km"/> km de <ph id="1" equiv="place"/>. Încercați o distanță mai mare.</target>
+        <target>Nu există niciun rezultat cu centrul la cel mult <ph id="0" equiv="km"/> km de <ph id="1" equiv="place"/>. Încercați o distanță mai mare.</target>
       </segment>
     </unit>
     <unit id="findNear.unknown">

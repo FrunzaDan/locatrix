@@ -15,27 +15,27 @@ public sealed class AnpisVmgMonthlyBuilder : IDatasetBuilder, IRomaniaSpecific
 
     public static readonly IndicatorDefinition Paid = new(
         VmgSeries.MonthlyId(VmgColumn.Paid), "Minimum income beneficiaries paid",
-        "Families and single persons paid the minimum guaranteed income (ajutor social) for the month's current rights (ANPIS: \"Beneficiari plătiţi\").",
+        "Families and single persons paid the minimum guaranteed income (ajutor social) as that month's entitlement (ANPIS: \"Beneficiari plătiţi\").",
         "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], Direction: IndicatorDirection.LowerIsBetter);
 
     public static readonly IndicatorDefinition Suspended = new(
         VmgSeries.MonthlyId(VmgColumn.Suspended), "Minimum income beneficiaries suspended",
-        "Beneficiaries of the minimum guaranteed income whose right was suspended at the end of the month (ANPIS: \"Beneficiari suspendaţi la sfârşit de lună\"); ANPIS gives this column until November 2021.",
+        "Beneficiaries of the minimum guaranteed income whose entitlement was suspended at the end of the month (ANPIS: \"Beneficiari suspendaţi la sfârşit de lună\"); ANPIS gives this column until November 2021.",
         "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], Direction: IndicatorDirection.LowerIsBetter);
 
     public static readonly IndicatorDefinition Amount = new(
         VmgSeries.MonthlyId(VmgColumn.AmountPaid), "Minimum income paid",
-        "Lei paid for the month's current rights to minimum guaranteed income (ANPIS: \"Suma totală plătită drepturi curente\"), current prices.",
+        "Lei paid for the month's own entitlements to minimum guaranteed income (ANPIS: \"Suma totală plătită drepturi curente\"), current prices.",
         "lei", Aggregation.Sum, 0, [GeoLevels.Country], MoneyBasis: IndicatorMoneyBasis.Paid);
 
     public static readonly IndicatorDefinition Average = new(
         VmgSeries.MonthlyId(VmgColumn.AverageAmount), "Average minimum income paid per beneficiary",
-        "Lei paid per beneficiary for the month's current rights (ANPIS: \"Suma medie plătită drepturi curente\"), current prices, as ANPIS gives it; only in the months whose file names the column (January 2018 and from December 2021).",
+        "Lei paid per beneficiary for the month's own entitlements (ANPIS: \"Suma medie plătită drepturi curente\"), current prices, as ANPIS gives it; only in the months whose file names the column (January 2018 and from December 2021).",
         "lei", Aggregation.None, 2, [], MoneyBasis: IndicatorMoneyBasis.Paid);
 
     public static readonly IndicatorDefinition Other = new(
         VmgSeries.MonthlyId(VmgColumn.OtherPayments), "Other minimum income payments",
-        "Other payments of minimum guaranteed income in the month, besides the current rights (ANPIS: \"Alte plăţi\"), current prices; negative where corrections exceed payments. ANPIS gives this column in 2018 and 2019.",
+        "Other payments of minimum guaranteed income in the month, besides the month's own entitlements (ANPIS: \"Alte plăţi\"), current prices; negative where corrections exceed payments. ANPIS gives this column in 2018 and 2019.",
         "lei", Aggregation.Sum, 0, [GeoLevels.Country], MoneyBasis: IndicatorMoneyBasis.Paid);
 
     public string DatasetId => Id;

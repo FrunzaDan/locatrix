@@ -476,6 +476,9 @@ public class LocalBudgetTests
 
         // The national value of the county council datasets is labelled as computed by Locatrix (a derived level).
         Assert.All(LocalBudgetBuilder.HeadlineIndicators(LocalBudgetLevel.CountyCouncil), i => Assert.Equal([GeoLevels.Country], i.DerivedLevels));
+        // The county councils' lines say whose budget they are; the municipalities' keep the bare name.
+        Assert.All(LocalBudgetBuilder.HeadlineIndicators(LocalBudgetLevel.CountyCouncil), i => Assert.StartsWith("County council: ", i.Name, StringComparison.Ordinal));
+        Assert.DoesNotContain(LocalBudgetBuilder.HeadlineIndicators(LocalBudgetLevel.Uat), i => i.Name.StartsWith("County council", StringComparison.Ordinal));
 
         // Bucharest alone: no county council has a value, so no national value, and a report entry.
         var none = new LocalBudgetIssues();

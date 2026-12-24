@@ -329,7 +329,7 @@ export function changeInputs(name: string, from: string, a: string, to: string, 
 
 /** The source flags a computed value carries from its inputs, for the tooltip ("provisional, 2024"). */
 export function inputFlags(labels: string): string {
-  return $localize`:Tooltip line; the source flags of the values a computed value comes from@@data.correlationPanel.inputFlags:Source flags of the inputs: ${labels}:flags:`;
+  return $localize`:Tooltip line; the source flags of the values a computed value comes from@@data.correlationPanel.inputFlags:Flags of the values used: ${labels}:flags:`;
 }
 
 /** The note that the statistics are of the logarithms on log axes; axes such as "X" or "X and Y". */
@@ -377,5 +377,5 @@ export function withinGroupsSentence(opposite: number, plural: string, groups: s
 
 /** The CSV note of the paradox check, with each group's r. */
 export function withinGroupsCsvNote(same: number, groups: number, minSize: number): string {
-  return $localize`:CSV note of the paradox check@@residuals.within.csv:Within parent places with at least ${minSize}:min: places: r has the same sign as across all places in ${same}:same: of ${groups}:groups:`;
+  return $localize`:CSV note of the paradox check@@residuals.within.csv:Inside larger areas with at least ${minSize}:min: places: r has the same sign as across all places in ${same}:same: of ${groups}:groups:`;
 }

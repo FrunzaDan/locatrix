@@ -68,7 +68,7 @@ test('on a phone a value table shows its values and breaks no flag inside a word
   await flag.scrollIntoViewIfNeeded();
   // "provisional" is one line high: its words are never cut in two.
   const lines = await flag.evaluate((el) => {
-    // The last text in the flag: before it stands "Source flag:", for screen readers only.
+    // The last text in the flag: before it stands "Flag:", for screen readers only.
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let text: Node = el;
     while (walk.nextNode()) {

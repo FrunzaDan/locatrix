@@ -399,7 +399,7 @@ export class EmbedMapComponent {
   protected readonly mapLabel = computed(() => {
     const name = this.option()?.indicator.name ?? '';
     const level = lowerFirst(this.catalog.levelName(this.mapLevel()));
-    return $localize`:Accessible name of the embedded map; indicator is the indicator name, level a level name in lower case@@embed.map.label:Choropleth map of ${name}:indicator: by ${level}:level:`;
+    return $localize`:Accessible name of the embedded map; indicator is the indicator name, level a level name in lower case@@embed.map.label:Map of ${name}:indicator: by ${level}:level:`;
   });
   protected readonly legendPlaces = computed(() =>
     lowerFirst(this.catalog.levelPlural(this.mapLevel())),

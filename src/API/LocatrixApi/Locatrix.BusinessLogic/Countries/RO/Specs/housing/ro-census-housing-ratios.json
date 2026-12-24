@@ -32,8 +32,8 @@
         "ro": "Locuințe la 1.000 de rezidenți"
       },
       "description": {
-        "en": "Conventional dwellings (occupied or not) per 1,000 usually resident people (census, 1 December 2021).",
-        "ro": "Câte locuințe convenționale, ocupate sau nu, sunt la 1.000 de rezidenți (recensământ, 1 decembrie 2021)."
+        "en": "Conventional dwellings (occupied or not) per 1,000 usually resident people (census, 1 December 2021). Conventional dwellings are homes built or converted to be lived in, unlike huts and other makeshift shelters.",
+        "ro": "Câte locuințe convenționale, ocupate sau nu, sunt la 1.000 de rezidenți (recensământ, 1 decembrie 2021). Convenționale sunt locuințele construite sau transformate pentru a fi locuite, nu barăcile și alte adăposturi improvizate."
       },
       "unit": {
         "en": "per 1,000 residents",

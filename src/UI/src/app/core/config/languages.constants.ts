@@ -4,6 +4,8 @@ export interface AppLanguage {
   readonly code: string;
   /** The language's name in itself, as the language switch shows it. */
   readonly name: string;
+  /** The page's description in that language, for search engines: finish-build.mjs writes it into the built page. */
+  readonly description: string;
 }
 
 /**
@@ -11,8 +13,16 @@ export interface AppLanguage {
  * translation files in src/locale/; the root page (scripts/finish-build.mjs) reads the list from angular.json.
  */
 export const LANGUAGES: readonly AppLanguage[] = [
-  { code: 'en', name: 'English' },
-  { code: 'ro', name: 'Română' },
+  {
+    code: 'en',
+    name: 'English',
+    description: 'Explore, compare and combine public geographic and statistical data.',
+  },
+  {
+    code: 'ro',
+    name: 'Română',
+    description: 'Explorați, comparați și combinați date publice geografice și statistice.',
+  },
 ];
 
 /** The language the root page opens when the reader has not chosen one; one of `LANGUAGES`. */

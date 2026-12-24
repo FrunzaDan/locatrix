@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="chosen" disp="populationName(population.replaced, inputs)"/> is not published for these places; they are divided by their own <ph id="1" equiv="used" disp="populationName(ref, inputs)"/>.</source>
-        <target>Indicatorul <ph id="0" equiv="chosen"/> nu este publicat la acest nivel; valorile sunt împărțite la indicatorul propriu al nivelului, <ph id="1" equiv="used"/>.</target>
+        <target>Indicatorul <ph id="0" equiv="chosen"/> nu este publicat la acest nivel; valorile sunt împărțite la indicatorul publicat aici, <ph id="1" equiv="used"/>.</target>
       </segment>
     </unit>
   </file>

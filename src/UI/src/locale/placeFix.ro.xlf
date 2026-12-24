@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source> Loads the timetable (about 0.3 MB). Only places with a railway station have departures. </source>
-        <target> Încarcă orarul (circa 0,3 MB). Doar localitățile cu gară au plecări. </target>
+        <target> Încarcă mersul trenurilor (circa 0,3 MB). Doar localitățile cu gară au plecări. </target>
       </segment>
     </unit>
     <unit id="placeFix.departures.noStationWhy">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source> This place has no railway station with scheduled passenger trains, so no train leaves from here. </source>
-        <target> Aici nu există nicio gară cu trenuri de călători în orar, așa că niciun tren nu pleacă de aici. </target>
+        <target> Aici nu există nicio gară cu trenuri de călători programate, așa că niciun tren nu pleacă de aici. </target>
       </segment>
     </unit>
   </file>

@@ -180,7 +180,7 @@
         <note category="description">Heading of what the trip planner assumes</note>
       </notes>
       <segment>
-        <source> What this counts on </source>
+        <source> What this is based on </source>
         <target> Pe ce ne bazăm </target>
       </segment>
     </unit>
@@ -209,7 +209,7 @@
       </notes>
       <segment>
         <source> Trains only: no buses, not even those that replace a train, and no walking from one station of a city to another. </source>
-        <target> Doar trenuri: fără autobuze, nici cele care înlocuiesc un tren, și fără mers pe jos între gările aceluiași oraș. </target>
+        <target> Doar trenuri: fără autobuze, nici măcar cele care înlocuiesc un tren, și fără mers pe jos între gările aceluiași oraș. </target>
       </segment>
     </unit>
     <unit id="trainTrip.rules.listed">
@@ -218,7 +218,7 @@
       </notes>
       <segment>
         <source> We look <ph id="0" equiv="INTERPOLATION" disp="{{ hours }}"/> hours ahead (back, for “Arrive by”), for trips of up to <ph id="1" equiv="INTERPOLATION" disp="{{ hours }}"/> hours. A trip is left out when another one leaves no earlier, arrives no later and has no more trains. </source>
-        <target> Căutăm cu <ph id="0" equiv="INTERPOLATION"/> de ore înainte (înapoi, la „Sosire până la”), călătorii de cel mult <ph id="1" equiv="INTERPOLATION"/> de ore. O călătorie nu apare dacă alta nu pleacă mai devreme, nu ajunge mai târziu și nu are mai multe trenuri. </target>
+        <target> Căutăm călătorii de cel mult <ph id="0" equiv="INTERPOLATION"/> de ore, în cele <ph id="1" equiv="INTERPOLATION"/> de ore de după ora aleasă (dinaintea ei, la „Sosire până la”). O călătorie nu apare dacă alta nu pleacă mai devreme, nu ajunge mai târziu și nu are mai multe trenuri. </target>
       </segment>
     </unit>
     <unit id="trainTrip.rules.prices">
@@ -272,7 +272,7 @@
       </notes>
       <segment>
         <source>The timetable has no trip in the <ph id="0" equiv="hours" disp="TRIP_HOURS"/> hours before these.</source>
-        <target>Mersul trenurilor nu are nicio călătorie în cele <ph id="0" equiv="hours"/> de ore dinaintea acestora.</target>
+        <target>În mersul trenurilor nu apare nicio călătorie în cele <ph id="0" equiv="hours"/> de ore dinaintea acestora.</target>
       </segment>
     </unit>
     <unit id="trainTrip.status.noLater">
@@ -281,7 +281,7 @@
       </notes>
       <segment>
         <source>The timetable has no trip in the <ph id="0" equiv="hours" disp="TRIP_HOURS"/> hours after these.</source>
-        <target>Mersul trenurilor nu are nicio călătorie în cele <ph id="0" equiv="hours"/> de ore de după acestea.</target>
+        <target>În mersul trenurilor nu apare nicio călătorie în cele <ph id="0" equiv="hours"/> de ore de după acestea.</target>
       </segment>
     </unit>
     <unit id="trainTrip.status.leaving">
@@ -308,7 +308,7 @@
       </notes>
       <segment>
         <source>The timetable has no trip that leaves in the <ph id="0" equiv="hours" disp="TRIP_HOURS"/> hours after <ph id="1" equiv="time" disp="at"/> on <ph id="2" equiv="date" disp="on"/>.</source>
-        <target>Mersul trenurilor nu are nicio călătorie cu plecare în cele <ph id="0" equiv="hours"/> de ore de după ora <ph id="1" equiv="time"/>, pe <ph id="2" equiv="date"/>.</target>
+        <target>În mersul trenurilor nu apare nicio călătorie cu plecare în cele <ph id="0" equiv="hours"/> de ore de după ora <ph id="1" equiv="time"/>, pe <ph id="2" equiv="date"/>.</target>
       </segment>
     </unit>
     <unit id="trainTrip.status.noneBefore">
@@ -317,7 +317,7 @@
       </notes>
       <segment>
         <source>The timetable has no trip that arrives in the <ph id="0" equiv="hours" disp="TRIP_HOURS"/> hours before <ph id="1" equiv="time" disp="at"/> on <ph id="2" equiv="date" disp="on"/>.</source>
-        <target>Mersul trenurilor nu are nicio călătorie cu sosire în cele <ph id="0" equiv="hours"/> de ore dinainte de ora <ph id="1" equiv="time"/>, pe <ph id="2" equiv="date"/>.</target>
+        <target>În mersul trenurilor nu apare nicio călătorie cu sosire în cele <ph id="0" equiv="hours"/> de ore dinainte de ora <ph id="1" equiv="time"/>, pe <ph id="2" equiv="date"/>.</target>
       </segment>
     </unit>
     <unit id="trainTrip.map.someTrack">

@@ -112,7 +112,7 @@ test('a categorical map: qualitative legend with labels, no ranks, the note once
   const legend = page.locator('lx-map-legend').first();
   await expect(legend.locator('li')).toHaveText(['Party A', 'Party B', 'Independent', 'No data']);
   await expect(legend.locator('p.note')).toHaveText(
-    'An election result; shown in neutral colours, not ranked.',
+    'Election data; shown in neutral colours, not ranked.',
   );
   // No distribution strip, no better/worse groups.
   await expect(legend.locator('lx-distribution-strip')).toHaveCount(0);

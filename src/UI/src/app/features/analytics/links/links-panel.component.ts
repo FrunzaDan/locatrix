@@ -557,7 +557,7 @@ export class LinksPanelComponent {
     ];
     const notes = [
       this.caveat(),
-      $localize`:CSV note, what the list holds; LEVEL is a level name such as county@@links.panel.csv.what:Links found between published indicators, per ${this.catalog.levelName(level.level as GeoLevel)}:level:; ρ is Spearman's rank correlation, r Pearson's, n the places with a value on both sides; computed by ${this.appName}:app: from the published values, not published by the sources.`,
+      $localize`:CSV note, what the list holds; LEVEL is a level name such as county@@links.panel.csv.what:Links found between published indicators, per ${lowerFirst(this.catalog.levelName(level.level as GeoLevel))}:level:; ρ is Spearman's rank correlation, r Pearson's, n the places with a value on both sides; computed by ${this.appName}:app: from the published values, not published by the sources.`,
       this.counts(level),
       ...linksMethodNotes(this.appName),
       ...controlIds.map((id) => {

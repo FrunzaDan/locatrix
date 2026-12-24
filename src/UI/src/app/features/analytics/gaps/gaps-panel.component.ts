@@ -545,7 +545,9 @@ export class GapsPanelComponent {
       ? this.footer(catchTitleImage(o.indicator.name, this.from()!, this.end()!), [
           `ρ = ${chips.rho}; n = ${chips.n}`,
           ...(chips.partialN
-            ? [`ρ (size held fixed) = ${chips.partial}; n = ${chips.partialN}`]
+            ? [
+                $localize`:Note under a downloaded picture; Spearman's rho with the size control held fixed, n the places counted@@gaps.panel.partialNote:ρ with size held fixed = ${chips.partial}:rho:; n = ${chips.partialN}:n:`,
+              ]
             : []),
           ...this.catchNotesList(),
         ])

@@ -217,7 +217,7 @@ public sealed class OsmTransportStops(OsmPoiSource source, string countryCode) :
             OsmLayers.Period(snapshot),
             [
                 new OverlayProperty("kind", "Kind", OverlayPropertyKind.Text),
-                new OverlayProperty("routeRef", "Routes (as tagged)", OverlayPropertyKind.Text),
+                new OverlayProperty("routeRef", "Routes (from OpenStreetMap)", OverlayPropertyKind.Text),
                 new OverlayProperty("operator", "Operator", OverlayPropertyKind.Text),
                 OsmLayers.MunicipalityProperty,
                 OsmLayers.UatProperty,

@@ -187,7 +187,7 @@ describe('PlaceAirComponent (ADR-0108)', () => {
     ]);
     expect(words('[data-testid="air-pm25"] .latest')).toContain('12.0');
     expect(words('[data-testid="air-no2"] .far')).toContain(
-      'The nearest one that has is ST-3, in South, 44.5 km away.',
+      'The nearest one with a yearly mean is ST-3, in South, 44.5 km away.',
     );
     expect(words('[data-testid="air-no2"]')).not.toContain('31');
   });

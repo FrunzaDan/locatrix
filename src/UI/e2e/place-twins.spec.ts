@@ -125,7 +125,7 @@ test('Analytics links the first compared place to its twins, which open at once'
 }) => {
   const county = published.entity('nuts3', 'Cluj');
   await page.goto(`analytics?tab=compare&places=${county.id}`);
-  const link = page.getByRole('link', { name: /Places that started alike as the first place/ });
+  const link = page.getByRole('link', { name: /Places that started like the first place/ });
   await expect(link).toBeVisible();
   await link.click();
   await expect(page).toHaveURL(new RegExp(`/places/${county.id}\\?twins=1$`));

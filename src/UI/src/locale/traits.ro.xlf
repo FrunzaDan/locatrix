@@ -7,8 +7,8 @@
         <note category="description">Note under values of census ethnicity, mother tongue or religion (sensitive data, ADR-0048)</note>
       </notes>
       <segment>
-        <source>Self-declared at the census; shown in full, not ranked.</source>
-        <target>Declarat chiar de oameni la recensământ; afișat integral, fără clasament.</target>
+        <source>Self-declared at the census; shown as INS publishes it, not ranked.</source>
+        <target>Declarat chiar de oameni la recensământ; afișat așa cum îl publică INS, fără clasament.</target>
       </segment>
     </unit>
     <unit id="traits.note.civic">
@@ -16,8 +16,8 @@
         <note category="description">Note under values of election turnout or the mayor&apos;s party (sensitive data, ADR-0048)</note>
       </notes>
       <segment>
-        <source>An election result; shown in neutral colours, not ranked.</source>
-        <target>Rezultat electoral; afișat în culori neutre, fără clasament.</target>
+        <source>Election data; shown in neutral colours, not ranked.</source>
+        <target>Date electorale; afișate în culori neutre, fără clasament.</target>
       </segment>
     </unit>
     <unit id="traits.note.justice">

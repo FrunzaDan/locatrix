@@ -98,7 +98,7 @@ public sealed class RoadOpenedKmBuilder : IDatasetBuilder, IDeclaresChecks, IRom
             ["roads", "motorways", "expressways", "road construction", "infrastructure", "uat", "county"],
             [RoadProgrammeSource.SourceId, .. lowest.SourceIds],
             TemporalResolution.Annual,
-            "Each build (CESTRIN edits the programme continuously)",
+            "At every data update (CESTRIN edits the programme continuously)",
             [Indicator()],
             [RoadProgrammeSource.ItemUrl, RoadProgrammeSource.LayerUrl, lowest.SourceUrl],
             programme.RetrievedAt,
@@ -129,7 +129,7 @@ public sealed class RoadOpenedKmBuilder : IDatasetBuilder, IDeclaresChecks, IRom
             string.Create(CultureInfo.InvariantCulture,
                 $"Sections in use whose text states no year are in no year: {unknown.Km:0.0} km in {unknown.Sections.Count} sections ({unknown.Blank} blank, {unknown.Planned} with an estimate, {unknown.Other} with another text), listed in the update report. The series is therefore not the whole of the programme roads in use."),
             "Each section's line is clipped by the full-resolution UAT polygons of ANCPI and measured on the GRS 80 ellipsoid; a road drawn twice in the same stage counts once. County and national values are the sums of their UATs.",
-            "Neither better nor worse: a length of road has no direction here.",
+            "More or fewer km of road is neither better nor worse here.",
         ];
     }
 

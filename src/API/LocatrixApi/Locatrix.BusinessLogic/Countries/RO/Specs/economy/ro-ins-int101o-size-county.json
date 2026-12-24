@@ -104,8 +104,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101O; data unaltered. Where INS gives no value for a county and year the cell stays empty. The total over all classes is in ro-ins-int101o-enterprises-county.",
-      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT101O; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici. Totalul tuturor claselor este în setul de date ro-ins-int101o-enterprises-county."
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101O; data unaltered. Where INS gives no value for a county and year the cell stays empty. The total over all classes is in “Active enterprises by activity per county”. Banks, insurance companies and managers of private pension funds are not in the table, nor are sole traders, individual enterprises and family enterprises (INS note).",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT101O; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici. Totalul tuturor claselor este în setul de date „Întreprinderi active pe activități, pe județe”. Tabelul nu cuprinde băncile, societățile de asigurare-reasigurare și administratorii fondurilor de pensii private, nici persoanele fizice autorizate, întreprinderile individuale și întreprinderile familiale (nota INS)."
     }
   ],
   "checks": {

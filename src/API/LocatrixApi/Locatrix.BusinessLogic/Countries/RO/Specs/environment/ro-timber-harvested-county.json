@@ -31,7 +31,7 @@
       },
       "unit": {
         "en": "thousand m³",
-        "ro": "mii m³"
+        "ro": "mii de m³"
       },
       "aggregation": "sum",
       "decimals": 1
@@ -50,7 +50,7 @@
       },
       "unit": {
         "en": "thousand m³",
-        "ro": "mii m³"
+        "ro": "mii de m³"
       },
       "aggregation": "sum",
       "decimals": 1
@@ -69,7 +69,7 @@
       },
       "unit": {
         "en": "thousand m³",
-        "ro": "mii m³"
+        "ro": "mii de m³"
       },
       "aggregation": "sum",
       "decimals": 1
@@ -88,7 +88,7 @@
       },
       "unit": {
         "en": "thousand m³",
-        "ro": "mii m³"
+        "ro": "mii de m³"
       },
       "aggregation": "sum",
       "decimals": 1
@@ -107,7 +107,7 @@
       },
       "unit": {
         "en": "thousand m³",
-        "ro": "mii m³"
+        "ro": "mii de m³"
       },
       "aggregation": "sum",
       "decimals": 1
@@ -126,7 +126,7 @@
       },
       "unit": {
         "en": "thousand m³",
-        "ro": "mii m³"
+        "ro": "mii de m³"
       },
       "aggregation": "sum",
       "decimals": 1

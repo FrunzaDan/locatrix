@@ -179,7 +179,7 @@ describe('GodsEyeStopComponent', () => {
     expect(text('day')).toBeUndefined();
     await press('Tram T2');
     expect(rows().every((r) => r.includes('Tram T2'))).toBe(true);
-    expect(text('day')).toContain('Tram T2 from here between 03:00 on 14 Dec 2026');
+    expect(text('day')).toContain('Tram T2: from here between 03:00 on 14 Dec 2026');
     await press('All');
     expect(rows()[0]).toContain('Bus 1');
   });
@@ -252,7 +252,7 @@ describe('GodsEyeStopComponent', () => {
     };
     const { text } = await render(STATION, night, 28800, '2026-12-15');
     expect(text('day')).toBe(
-      'Bus 1 runs through the night here, so it has no first or last departure. Departures between 03:00 on 15 Dec 2026 and 03:00 on 16 Dec 2026: 2.',
+      'Bus 1: runs through the night here, so it has no first or last departure. Departures between 03:00 on 15 Dec 2026 and 03:00 on 16 Dec 2026: 2.',
     );
     expect(text('night')).toBe(
       'We say that a line runs through the night when its departures around 03:00 are at most 2 hours apart.',

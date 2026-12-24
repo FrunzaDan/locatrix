@@ -120,9 +120,9 @@ public sealed class RoAdaptClimateBuilder(RoAdaptParameter parameter) : IDataset
     /// <summary>The notes of this parameter's dataset: <see cref="CommonNotes"/>, then whether a side is better.</summary>
     public IReadOnlyList<string> Notes => [.. CommonNotes, Parameter.Direction is null ? NoDirectionNote : HeatNote];
 
-    private const string NoDirectionNote = "Neither better nor worse: a climate value has no direction here.";
+    private const string NoDirectionNote = "A higher or lower climate value is neither better nor worse here.";
 
-    private const string HeatNote = "Lower is better: more extreme heat or drought is drawn worse. The other climate values have no better side.";
+    private const string HeatNote = "Lower is better: more extreme heat or drought gets the colours for worse. For the other climate values, neither more nor less is better.";
 
     /// <summary>The notes every RO-ADAPT dataset carries (the same texts, so one translation each).</summary>
     public static IReadOnlyList<string> CommonNotes { get; } =

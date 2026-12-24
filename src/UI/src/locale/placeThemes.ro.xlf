@@ -58,8 +58,8 @@
                 place</note>
       </notes>
       <segment>
-        <source> No source here publishes this for the place. </source>
-        <target> Nicio sursă folosită pe acest site nu are această cifră aici. </target>
+        <source> None of the sources used on this site publishes this for this place. </source>
+        <target> Nicio sursă folosită pe acest site nu publică această cifră pentru acest loc. </target>
       </segment>
     </unit>
     <unit id="placeThemes.note.questions">

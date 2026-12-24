@@ -7,7 +7,7 @@
         <note category="description">Under the bivariate legend, with the count of places that have both values</note>
       </notes>
       <segment>
-        <source>{VAR_PLURAL, plural, =1 {Each variable is split into thirds over the 1 place that has both values.} other {Each variable is split into thirds over the <ph id="0" equiv="INTERPOLATION"/> places that have both values.}}</source>
+        <source>{VAR_PLURAL, plural, =1 {Each indicator is split into thirds over the 1 place that has both values.} other {Each indicator is split into thirds over the <ph id="0" equiv="INTERPOLATION"/> places that have both values.}}</source>
         <target>{VAR_PLURAL, plural, =1 {Fiecare indicator este împărțit în treimi pe baza singurului loc care are ambele valori.} few {Fiecare indicator este împărțit în treimi pe baza celor <ph id="0" equiv="INTERPOLATION"/> locuri care au ambele valori.} other {Fiecare indicator este împărțit în treimi pe baza celor <ph id="0" equiv="INTERPOLATION"/> de locuri care au ambele valori.}}</target>
       </segment>
     </unit>
@@ -214,7 +214,7 @@
         <note category="description">Tooltip of the map&apos;s compass button</note>
       </notes>
       <segment>
-        <source>Drag to rotate map, click to reset north</source>
+        <source>Drag to turn the map, click to put north back at the top</source>
         <target>Trageți pentru a roti harta, apăsați pentru a o readuce cu nordul în sus</target>
       </segment>
     </unit>
@@ -223,8 +223,8 @@
         <note category="description">Tooltip of the button that shows or hides the map&apos;s credits</note>
       </notes>
       <segment>
-        <source>Toggle attribution</source>
-        <target>Afișați sau ascundeți atribuirea</target>
+        <source>Show or hide the map&apos;s credits</source>
+        <target>Afișați sau ascundeți sursele hărții</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.mapFeedback">
@@ -242,7 +242,7 @@
       </notes>
       <segment>
         <source>Use Ctrl + scroll to zoom the map</source>
-        <target>Țineți apăsat Ctrl și derulați pentru a mări harta</target>
+        <target>Țineți apăsat Ctrl și derulați pentru a mări sau micșora harta</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.cooperativeMac">
@@ -251,7 +251,7 @@
       </notes>
       <segment>
         <source>Use ⌘ + scroll to zoom the map</source>
-        <target>Țineți apăsat ⌘ și derulați pentru a mări harta</target>
+        <target>Țineți apăsat ⌘ și derulați pentru a mări sau micșora harta</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.cooperativeMobile">
@@ -549,7 +549,7 @@
       </notes>
       <segment>
         <source>move</source>
-        <target>mutare</target>
+        <target>navigare</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.zoomDoes">
@@ -630,7 +630,7 @@
       </notes>
       <segment>
         <source>select the centre</source>
-        <target>selectare centru</target>
+        <target>selectarea centrului</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.nextDoes">
@@ -748,6 +748,141 @@
       <segment>
         <source>Counted in:</source>
         <target>Numărat în:</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.yes">
+      <notes>
+        <note category="description">Value of a map feature&apos;s property</note>
+      </notes>
+      <segment>
+        <source>yes</source>
+        <target>da</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.no">
+      <notes>
+        <note category="description">Value of a map feature&apos;s property</note>
+      </notes>
+      <segment>
+        <source>no</source>
+        <target>nu</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.permanent">
+      <notes>
+        <note category="description">A lake that always has water, or a dam&apos;s reservoir that is always filled</note>
+      </notes>
+      <segment>
+        <source>always has water</source>
+        <target>are apă tot timpul</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.nonPermanent">
+      <notes>
+        <note category="description">A dam&apos;s reservoir that is filled only at times</note>
+      </notes>
+      <segment>
+        <source>has water only at times</source>
+        <target>are apă doar uneori</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.ephemeral">
+      <notes>
+        <note category="description">A lake that dries out</note>
+      </notes>
+      <segment>
+        <source>dries out at times</source>
+        <target>seacă uneori</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.urban">
+      <notes>
+        <note category="description">Surroundings of an air quality station</note>
+      </notes>
+      <segment>
+        <source>urban</source>
+        <target>urbană</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.suburban">
+      <notes>
+        <note category="description">Surroundings of an air quality station</note>
+      </notes>
+      <segment>
+        <source>suburban</source>
+        <target>suburbană</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.rural">
+      <notes>
+        <note category="description">Surroundings of an air quality station</note>
+      </notes>
+      <segment>
+        <source>rural</source>
+        <target>rurală</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.low">
+      <notes>
+        <note category="description">How sure a satellite&apos;s fire detection is</note>
+      </notes>
+      <segment>
+        <source>low</source>
+        <target>scăzută</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.nominal">
+      <notes>
+        <note category="description">How sure a satellite&apos;s fire detection is</note>
+      </notes>
+      <segment>
+        <source>medium</source>
+        <target>medie</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.high">
+      <notes>
+        <note category="description">How sure a satellite&apos;s fire detection is</note>
+      </notes>
+      <segment>
+        <source>high</source>
+        <target>ridicată</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.day">
+      <notes>
+        <note category="description">When a satellite saw a fire</note>
+      </notes>
+      <segment>
+        <source>by day</source>
+        <target>ziua</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.night">
+      <notes>
+        <note category="description">When a satellite saw a fire</note>
+      </notes>
+      <segment>
+        <source>by night</source>
+        <target>noaptea</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.planned">
+      <notes>
+        <note category="description">State of a road&apos;s opening</note>
+      </notes>
+      <segment>
+        <source>planned</source>
+        <target>planificat</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.opened">
+      <notes>
+        <note category="description">State of a road&apos;s opening</note>
+      </notes>
+      <segment>
+        <source>opened</source>
+        <target>deschis</target>
       </segment>
     </unit>
   </file>

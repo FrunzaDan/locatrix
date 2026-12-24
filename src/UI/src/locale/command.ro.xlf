@@ -422,7 +422,7 @@
       </notes>
       <segment>
         <source>Reset the view</source>
-        <target>Resetați vederea</target>
+        <target>Afișați toată harta</target>
       </segment>
     </unit>
     <unit id="command.line.help">
@@ -467,7 +467,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="command" disp="words[problem.command][0]"/>” has nothing to act on in this view.</source>
-        <target>„<ph id="0" equiv="command" disp="words[problem.command][0]"/>” nu are ce schimba în această vedere.</target>
+        <target>„<ph id="0" equiv="command" disp="words[problem.command][0]"/>” nu are ce schimba pe harta afișată acum.</target>
       </segment>
     </unit>
     <unit id="command.coordinates.north">

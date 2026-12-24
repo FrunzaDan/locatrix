@@ -51,7 +51,7 @@ public sealed class SeapContractsBuilder(IComputeCache? cache = null) : IDataset
 
     public static readonly IndicatorDefinition InstitutionsValue = Money("seap_contract_value_institutions",
         "Procurement contract value, institutions funded by the town hall (SEAP)",
-        $"Value of the public procurement contracts signed in the year by the institutions whose principal credit ordinator is the town hall (schools, local services, municipal hospitals), seated in the UAT. {Basis} County and national values are sums of the UATs.") with
+        $"Value of the public procurement contracts signed in the year by the institutions whose budget comes through the town hall, their main authorising officer (schools, local services, municipal hospitals), seated in the UAT. {Basis} County and national values are sums of the UATs.") with
     {
         PartOf = "seap_contract_value_local",
     };
@@ -149,9 +149,9 @@ public sealed class SeapContractsBuilder(IComputeCache? cache = null) : IDataset
                 "Contract value at signing, not payments: a contract is paid over its years, and its value may change later (amendments are a separate SEAP file, not read). Nominal lei.",
                 "Counted: contracts on their own and contracts under a framework agreement (subsequent contracts). Left out: framework agreements themselves (their value is a ceiling), concessions and direct purchases (separate files, not read yet).",
                 "Each contract is counted once: the files repeat a contract once per winner of a consortium and again when a later quarter republishes its award notice (the later file's value is kept when it differs). The year is that of the contract date; a year is published when its four quarterly files are out (contracts dated in it may still appear in later files).",
-                $"Authorities are placed by their CUI through the Ministry of Finance's list of public entities of {directory.Snapshot}: the town hall (in Bucharest the general mayoralty and the six sectors), the institutions it funds (principal credit ordinator: the town hall), and the county council with the institutions it funds. Ministries, agencies and their county offices, state companies and authorities missing from the list are on no place; the update report gives their sums per year.",
+                $"Authorities are placed by their CUI through the Ministry of Finance's list of public entities of {directory.Snapshot}: the town hall (in Bucharest the general mayoralty and the six sectors), the institutions it funds (those whose main authorising officer is the town hall), and the county council with the institutions it funds. Ministries, agencies and their county offices, state companies and authorities missing from the list are not assigned to any place; the update report gives their sums per year.",
                 "A UAT whose town hall is in the list but signed no contract in the year shows 0 (none recorded in these files); small communes often buy only through direct purchases, which are not included.",
-                "Money, neither better nor worse; per inhabitant from the browser view (small communes vary a lot from year to year).",
+                "Sums of money, neither better nor worse. Values per inhabitant are in the app's \"per inhabitant\" view; in small communes they vary a lot from year to year.",
             ]);
         return new DatasetBuildOutput(draft, observations);
     }

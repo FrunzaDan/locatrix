@@ -228,7 +228,7 @@ describe('RelationsPanelComponent', () => {
       new RelationsData(relationsCatalog(file), file),
     );
     expect(element.querySelector('lx-relations-explain .problem')!.textContent).toContain(
-      'repeats the indicators before it',
+      'Adds nothing to the indicators before it',
     );
   });
 
@@ -241,7 +241,9 @@ describe('RelationsPanelComponent', () => {
     const boxes = element.querySelectorAll<HTMLInputElement>('.options input[type="checkbox"]');
     expect(boxes[1].checked).toBe(false);
     expect(boxes[1].disabled).toBe(true);
-    expect(element.querySelector('.options')!.textContent).toContain('without parent places');
+    expect(element.querySelector('.options')!.textContent).toContain(
+      'without the larger area each is in',
+    );
     expect(last().state.within).toBe(false);
   });
 

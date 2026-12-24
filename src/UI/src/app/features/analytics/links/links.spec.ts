@@ -35,7 +35,13 @@ describe('controlVerdict', () => {
   it('weakens when the sign stays, the floor is passed, but under half of ρ is left', () => {
     expect(controlVerdict(0.9, 0.35)).toBe('weakens');
   });
-  it('vanishes under the floor, whatever the sign', () => {
+  it('weakens, not vanishes, under the floor while at least half of ρ is left', () => {
+    expect(controlVerdict(0.31, 0.29)).toBe('weakens');
+    expect(controlVerdict(-0.5, -0.25)).toBe('weakens');
+    expect(controlVerdict(0.5, 0.24)).toBe('vanishes');
+  });
+  it('vanishes under the floor and under half of ρ, or with the other sign', () => {
+    expect(controlVerdict(0.31, -0.29)).toBe('vanishes');
     expect(controlVerdict(0.8, 0.29)).toBe('vanishes');
     expect(controlVerdict(0.8, -0.1)).toBe('vanishes');
     expect(controlVerdict(0.8, Number.NaN)).toBe('vanishes');
@@ -107,6 +113,8 @@ describe('survivesControls', () => {
   it('needs every control to keep |partial ρ| ≥ 0.3 with the sign of ρ', () => {
     expect(survivesControls(link(0.7, [0.6, 0.35]))).toBe(true);
     expect(survivesControls(link(0.7, [0.6, 0.2]))).toBe(false);
+    // Weakened, but under the floor of 0.3 the filter promises.
+    expect(survivesControls(link(0.31, [0.29]))).toBe(false);
     expect(survivesControls(link(0.7, [0.6, -0.5]))).toBe(false);
   });
   it('does not qualify a link without controls', () => {

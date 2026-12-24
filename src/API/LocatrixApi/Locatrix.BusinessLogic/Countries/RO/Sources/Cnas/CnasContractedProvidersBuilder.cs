@@ -36,13 +36,13 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IR
         (Type("paraclinical", "Laboratories and imaging (paraclinical) under health insurance contract", "Providers of paraclinical services: laboratory tests and medical imaging (\"paraclinic\")"), ["PARA", "PARACLINIC"]),
         (Type("dental", "Dental practices under health insurance contract", "Dental care providers (\"stomatologie\")"), ["STOM", "STOMATOLOGII"]),
         (Type("pharmacies", "Pharmacy companies under health insurance contract", "Pharmacy companies (one per fiscal code, however many pharmacies each runs)"), ["FARM", "FARMACII"]),
-        (Type("primary_care", "Family medicine practices under health insurance contract", "Primary care (family medicine) providers, practices rather than doctors"), ["MF", "MEDICINA DE FAMILIE"]),
+        (Type("primary_care", "Family medicine practices under health insurance contract", "Primary care (family medicine) providers (practices, not doctors)"), ["MF", "MEDICINA DE FAMILIE"]),
         (Type("medical_devices", "Medical device suppliers under health insurance contract", "Suppliers of medical devices (\"dispozitive medicale\")"), ["DISPO", "DISPOZITIVE", "DISPOZITIVE MEDICALE"]),
         (Type("home_care", "Home care providers under health insurance contract", "Home care providers (\"îngrijiri la domiciliu\")"), ["INGRIJIRI", "INGRIJIRI LA DOMICILIU"]),
         (Type("ambulance", "Ambulance services under health insurance contract", "Pre-hospital emergency care and medical transport providers (\"ambulanță\")"), ["AMB", "AMBULANTE"]),
         (Type("rehabilitation", "Outpatient rehabilitation providers under health insurance contract", "Outpatient medical rehabilitation providers (\"recuperare ambulatorii\")"), ["RECA", "RECUPERARE SANATORII"]),
         (Type("sanatoria", "Sanatoria and preventoria under health insurance contract", "Sanatoria (including spa sanatoria) and preventoria"), ["SANATORII", "SANATORII PREVENTORII"]),
-        (Type("national_programmes", "Providers of national health programmes under contract", "Providers under contract for national health programmes (dialysis, radiotherapy and others; \"PNS\")"), ["PNS"]),
+        (Type("national_programmes", "Providers of national health programmes under contract", "Providers of national health programmes (dialysis, radiotherapy and others; \"PNS\")"), ["PNS"]),
     ];
 
     /// <summary>
@@ -195,7 +195,7 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IR
             urls, retrievedAt, updated,
             [
                 "One list per type of contract and year, as on 31 March (2024, 2025, 2026). A provider is counted once per county house and type, by its fiscal code: a company running several pharmacies or clinics in a county counts once, and a provider with contracts in two counties counts in both. The national value is the sum of the counties.",
-                "These are providers (practices, companies, hospitals), not doctors: the doctors under contract are in ro-cnas-outpatient-doctors and ro-cnas-family-doctors.",
+                "These are providers (practices, companies, hospitals), not doctors: the doctors under contract are in “Outpatient specialist doctors under health insurance contract, by county” and “Family doctors under health insurance contract and their average income, by county”.",
                 "A county missing from a national list has no provider of that type under contract (0). No sanatoria list was published for 2025.",
                 "The 2024 list named \"recuperare sanatorii\" holds outpatient rehabilitation providers (almost all of them are in the 2025 and 2026 outpatient rehabilitation lists); it is read as outpatient rehabilitation.",
                 "Lists published without a date (2022, 2023) are not used.",

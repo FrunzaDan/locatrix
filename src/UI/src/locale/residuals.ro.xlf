@@ -98,7 +98,7 @@
         <note category="description">Note under the residual map on its classes</note>
       </notes>
       <segment>
-        <source> SD: the standard deviation of all places' distances from the line, roughly how far they usually are from it. The colours are in those units, so they say how unusual a place is among these places, not by how much in the indicator's unit. </source>
+        <source> SD: the standard deviation of all places&apos; distances from the line, roughly how far they usually are from it. The colours are in those units, so they say how unusual a place is among these places, not by how much in the indicator&apos;s unit. </source>
         <target> AS (abaterea standard) arată, în linii mari, distanța obișnuită a tuturor locurilor față de linie. Culorile spun deci cât de neobișnuit este un loc printre celelalte, nu cu cât diferă în unitatea indicatorului. </target>
       </segment>
     </unit>
@@ -194,8 +194,8 @@
         <note category="description">Legend entry of the residual map for places without both values</note>
       </notes>
       <segment>
-        <source>No value for both indicators</source>
-        <target>Fără valori pentru ambii indicatori</target>
+        <source>At least one of the two values is missing</source>
+        <target>Lipsește cel puțin una dintre cele două valori</target>
       </segment>
     </unit>
     <unit id="residuals.panel.csvTrend">
@@ -266,7 +266,7 @@
         <note category="description">CSV note of the paradox check</note>
       </notes>
       <segment>
-        <source>Within parent places with at least <ph id="0" equiv="min" disp="minSize"/> places: r has the same sign as across all places in <ph id="1" equiv="same" disp="same"/> of <ph id="2" equiv="groups" disp="groups"/></source>
+        <source>Inside larger areas with at least <ph id="0" equiv="min" disp="minSize"/> places: r has the same sign as across all places in <ph id="1" equiv="same" disp="same"/> of <ph id="2" equiv="groups" disp="groups"/></source>
         <target>În zonele mai mari cu cel puțin <ph id="0" equiv="min"/> locuri, r are același semn ca pentru toate locurile în <ph id="1" equiv="same"/> din <ph id="2" equiv="groups"/></target>
       </segment>
     </unit>
@@ -383,8 +383,8 @@
         <note category="description">Tooltip of a place without both values on the residual map</note>
       </notes>
       <segment>
-        <source>No value for both indicators</source>
-        <target>Fără valori pentru ambii indicatori</target>
+        <source>At least one of the two values is missing</source>
+        <target>Lipsește cel puțin una dintre cele două valori</target>
       </segment>
     </unit>
     <unit id="residuals.text.values">
@@ -394,6 +394,15 @@
       <segment>
         <source>Y <ph id="0" equiv="y" disp="format.y(place.y)"/>; the trend predicts <ph id="1" equiv="expected" disp="format.y(place.expected)"/></source>
         <target>Y <ph id="0" equiv="y"/>; după tendință era de așteptat <ph id="1" equiv="expected"/></target>
+      </segment>
+    </unit>
+    <unit id="residuals.text.sideSd">
+      <notes>
+        <note category="description">Tooltip line of the residual map; side such as Above the trend, sd the distance from the trend in standard deviations</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="side" disp="residualSideText(cls.sense)"/> (<ph id="1" equiv="sd" disp="format.sd(place.sd)"/> SD)</source>
+        <target><ph id="0" equiv="side"/> (<ph id="1" equiv="sd"/> AS)</target>
       </segment>
     </unit>
     <unit id="residuals.text.mapLabel">

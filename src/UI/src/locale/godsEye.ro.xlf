@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source> The table lists both indicators; “Map colour” says which third of each a place is in, as the map&apos;s 3 × 3 colours do. Ranks follow <ph id="0" equiv="INTERPOLATION" disp="{{ bivariateLabels().x }}"/>. </source>
-        <target> Tabelul conține ambii indicatori; coloana „Culoarea pe hartă” arată în ce treime a fiecărui indicator se află rândul, la fel ca cele 3 × 3 culori ale hărții. Clasamentul se face după <ph id="0" equiv="INTERPOLATION"/>. </target>
+        <target> Tabelul conține ambii indicatori; coloana „Culoarea pe hartă” arată în ce treime a fiecărui indicator se află localitatea sau județul, la fel ca cele 3 × 3 culori ale hărții. Clasamentul se face după <ph id="0" equiv="INTERPOLATION"/>. </target>
       </segment>
     </unit>
     <unit id="godsEye.table.noIndicator">
@@ -197,7 +197,7 @@
         <note category="description">Shown while the mapped dataset loads</note>
       </notes>
       <segment>
-        <source>Loading observations…</source>
+        <source>Loading the values…</source>
         <target>Se încarcă valorile…</target>
       </segment>
     </unit>
@@ -206,7 +206,7 @@
         <note category="description">The mapped dataset failed to load</note>
       </notes>
       <segment>
-        <source>Observations for this dataset could not be loaded.</source>
+        <source>The values of this dataset could not be loaded.</source>
         <target>Valorile acestui set de date nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -675,7 +675,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="fineLevel" disp="this.levelName(fine)"/> boundaries could not be loaded; showing <ph id="1" equiv="shownLevel" disp="lowerFirst(this.fillLevelName())"/>.</source>
-        <target>Limitele la nivel de <ph id="0" equiv="fineLevel"/> nu au putut fi încărcate; se afișează harta la nivel de <ph id="1" equiv="shownLevel"/>.</target>
+        <target>Limitele nu au putut fi încărcate la nivelul „<ph id="0" equiv="fineLevel"/>”; se afișează harta la nivel de <ph id="1" equiv="shownLevel"/>.</target>
       </segment>
     </unit>
     <unit id="godsEye.layers.onlyLevel">
@@ -810,7 +810,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="view" disp="quoted(view)"/> is not a map view (longitude,latitude,zoom); showing the whole map.</source>
-        <target><ph id="0" equiv="view"/> nu este o vedere a hărții (longitudine,latitudine,zoom); se afișează toată harta.</target>
+        <target><ph id="0" equiv="view"/> nu este o poziție a hărții (longitudine,latitudine,zoom); se afișează toată harta.</target>
       </segment>
     </unit>
     <unit id="godsEye.link.badOverlay">

@@ -41,4 +41,12 @@ describe('range text', () => {
     expect(longSharedUnit(['1 thousand persons', '2 million persons'])).toBe('');
     expect(withoutUnit('7 km', '')).toBe('7 km');
   });
+
+  it('knows a Romanian unit with and without "de" as one unit', () => {
+    const texts = ['8 milioane de lei', '25 de milioane de lei', '101 milioane de lei'];
+    const unit = longSharedUnit(texts);
+    expect(unit).toBe(' milioane de lei');
+    expect(texts.map((t) => withoutUnit(t, unit))).toEqual(['8', '25', '101']);
+    expect(rangeText(texts[1], texts[2])).toBe('25 – 101 milioane de lei');
+  });
 });

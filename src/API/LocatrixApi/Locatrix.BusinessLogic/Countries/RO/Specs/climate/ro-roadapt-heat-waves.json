@@ -7,8 +7,8 @@
     "ro": "Cel mai lung val de căldură, proiecție (RO-ADAPT)"
   },
   "description": {
-    "en": "The length of the year's longest heat wave projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 and RCP8.5: 30-year averages per municipality, county and development region, with a range that shows how far the models differ.",
-    "ro": "Câte zile ține cel mai lung val de căldură din an. Estimări ale modelelor climatice regionale RO-ADAPT pentru scenariile RCP4.5 și RCP8.5: medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, împreună cu intervalul care arată cât diferă modelele între ele."
+    "en": "The length of the year's longest heat wave projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 (emissions stabilised) and RCP8.5 (high emissions): 30-year averages per municipality, county and development region, with a range that shows how far the models differ.",
+    "ro": "Câte zile ține cel mai lung val de căldură din an. Estimări ale modelelor climatice regionale RO-ADAPT pentru scenariile RCP4.5 (emisii stabilizate) și RCP8.5 (emisii ridicate): medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, împreună cu intervalul care arată cât diferă modelele între ele."
   },
   "category": "climate",
   "tags": [

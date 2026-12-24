@@ -150,7 +150,7 @@ export class DatasetSpreadComponent {
     const low = this.format()(b.low ?? 0);
     const high = this.format()(b.high ?? b.low ?? 0);
     return b.low === b.high
-      ? $localize`:Accessible name part of a column of the values' spread holding one value, e.g. "all 1,200"@@datasetOverview.spread.one:all ${low}:value:`
+      ? $localize`:Accessible name part of a column of the values' spread holding one value, after how many places, e.g. "at 1,200"@@datasetOverview.spread.one:at ${low}:value:`
       : $localize`:Accessible name part of a column of the values' spread, its lowest and highest published value@@datasetOverview.spread.range:from ${low}:low: to ${high}:high:`;
   }
 }

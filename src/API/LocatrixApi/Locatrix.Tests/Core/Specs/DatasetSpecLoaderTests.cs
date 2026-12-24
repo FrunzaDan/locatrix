@@ -392,6 +392,33 @@ public class DatasetSpecLoaderTests
     }
 
     [Fact]
+    public void Reads_the_flags_of_single_places_and_rejects_bad_ones()
+    {
+        static JsonObject Flag(string code, int from, int to, params string[] places) => new()
+        {
+            ["places"] = new JsonArray([.. places.Select(p => (JsonNode)p)]),
+            ["years"] = new JsonArray(new JsonObject { ["from"] = from, ["to"] = to }),
+            ["code"] = code,
+            ["label"] = new JsonObject { ["en"] = "includes B", ["ro"] = "cuprinde B" },
+        };
+        string Bad(params JsonNode[] flags) => Problem(TempoPath, Edit(Tempo, o => o["placeFlags"] = new JsonArray(flags)));
+
+        var spec = Assert.Single(Load((TempoPath, Edit(Tempo, o => o["placeFlags"] = new JsonArray(Flag("includes_b", 2000, 2016, "AA_1"))))).Of<TempoLocalitySpec>());
+        var flag = Assert.Single(spec.PlaceFlags!);
+        Assert.Equal(("includes_b", "includes B", "AA_1", new YearSpan(2000, 2016)), (flag.Code, flag.Label, Assert.Single(flag.Places), Assert.Single(flag.Years)));
+
+        Assert.Contains("'placeFlags' is empty", Bad(), StringComparison.Ordinal);
+        Assert.Contains("'years' needs spans", Bad(Flag("includes_b", 2016, 2000, "AA_1")), StringComparison.Ordinal);
+        Assert.Contains("'places' needs place ids", Bad(Flag("includes_b", 2000, 2016)), StringComparison.Ordinal);
+        Assert.Contains("must be lower_snake_case", Bad(Flag("Includes", 2000, 2016, "AA_1")), StringComparison.Ordinal);
+        Assert.Contains("is also the code of a series break", Problem(TempoPath, Edit(Tempo, o =>
+        {
+            o["seriesBreaks"] = new JsonArray(new JsonObject { ["year"] = 2011, ["code"] = "both", ["label"] = new JsonObject { ["en"] = "x", ["ro"] = "y" } });
+            o["placeFlags"] = new JsonArray(Flag("both", 2000, 2016, "AA_1"));
+        })), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Rejects_one_dataset_id_in_two_files_and_one_english_text_translated_two_ways()
     {
         var twice = Assert.Throws<InvalidDataException>(() => Load(

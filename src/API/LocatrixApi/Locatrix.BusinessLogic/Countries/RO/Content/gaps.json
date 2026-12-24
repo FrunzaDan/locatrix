@@ -50,8 +50,8 @@
       },
       "caveats": [
         {
-          "en": "An allocation is a list at one date and a payment is made later; the two are never the same lei, and a place missing from the source has no value, not zero.",
-          "ro": "Alocarea este o listă de la o anumită dată, iar plata vine mai târziu, deci nu sunt aceiași bani. O localitate care lipsește din sursă nu are valoare, ceea ce nu înseamnă zero."
+          "en": "These are sums paid, not the sums on the programme's allocation lists, which are decided earlier. A county missing from the source has no value, not zero.",
+          "ro": "Sunt sume plătite, nu cele din listele de alocare ale programului, stabilite mai devreme. Un județ care lipsește din sursă nu are valoare, ceea ce nu înseamnă zero."
         }
       ]
     },
@@ -112,8 +112,8 @@
           "ro": "Lemnul recoltat se împarte la suprafața pădurilor județului din același an. Într-un județ cu puțină pădure, cifra se poate schimba mult de la un an la altul."
         },
         {
-          "en": "The harvest counts wood cut under the forest rules where it was recorded; it does not tell legal from illegal cutting.",
-          "ro": "Se numără lemnul tăiat conform regulilor silvice, acolo unde a fost înregistrat. Cifra nu deosebește tăierile legale de cele ilegale."
+          "en": "The harvest counts only the wood recorded from the year's cutting areas; it says nothing about illegal cutting.",
+          "ro": "Se numără doar lemnul recoltat din parchetele de exploatare ale anului, așa cum a fost înregistrat. Cifra nu spune nimic despre tăierile ilegale."
         }
       ]
     },
@@ -125,8 +125,8 @@
         "ro": "Recuperează județele mai sărace?"
       },
       "question": {
-        "en": "Did the counties with the lowest GDP per inhabitant in the first year gain more euros per inhabitant by the latest year than the counties that started highest?",
-        "ro": "Județele cu cel mai mic PIB pe locuitor în primul an au câștigat până în ultimul an mai mulți euro pe locuitor decât cele care au pornit de sus?"
+        "en": "Did GDP per inhabitant rise by more euros, from the first year to the latest, in the counties where it was lowest than in the counties that started highest?",
+        "ro": "A crescut PIB-ul pe locuitor, din primul an până în ultimul, cu mai mulți euro în județele unde era cel mai mic decât în cele care au pornit de sus?"
       },
       "indicator": {
         "datasetId": "ro-gdp-nuts3",
@@ -170,7 +170,7 @@
       "change": "pct",
       "lookFor": {
         "en": "Whether the dots slope down and stay that way with size held fixed; how many places sit far above the rest (a small start makes a large % change easy); then the Gini line over the years (higher means more unequal).",
-        "ro": "Dacă punctele coboară spre dreapta și rămân așa când mărimea este ținută egală; câte localități sunt mult deasupra celorlalte (cine pornește de la puțin crește ușor mult în procente); apoi linia coeficientului Gini de-a lungul anilor (mai sus înseamnă mai inegal)."
+        "ro": "Dacă punctele coboară spre dreapta și rămân așa când mărimea este ținută egală; câte localități sunt mult deasupra celorlalte (când suma de pornire este mică, procentul de creștere iese ușor foarte mare); apoi linia coeficientului Gini de-a lungul anilor (mai sus înseamnă mai inegal)."
       },
       "caveats": [
         {
@@ -246,8 +246,8 @@
         "ro": "Sunt firmele împărțite uniform între localități?"
       },
       "question": {
-        "en": "How far apart are the municipalities in firms in operation per 1,000 inhabitants: do a few places hold most of the firms for their size?",
-        "ro": "Cât diferă localitățile între ele la firmele în funcțiune la 1.000 de locuitori: au câteva dintre ele cele mai multe firme pentru mărimea lor?"
+        "en": "How far apart are the municipalities in firms in operation per 1,000 inhabitants: do a few places have far more firms for their population than the rest?",
+        "ro": "Cât diferă localitățile între ele la firmele în funcțiune la 1.000 de locuitori: au câteva dintre ele mult mai multe firme decât restul, față de câți oameni au?"
       },
       "indicator": {
         "datasetId": "ro-onrc-firms-per-1000",
@@ -266,7 +266,7 @@
         },
         {
           "en": "One date only: the trade register on its date in 2026, so there is no line over the years; each municipality counts once, whatever its population.",
-          "ro": "Datele sunt de la o singură dată, cea a registrului comerțului din 2026, deci nu există o linie de-a lungul anilor. Fiecare localitate contează la fel, oricare i-ar fi populația."
+          "ro": "Există o singură situație a registrului comerțului, cea din 2026, deci nu avem o linie de-a lungul anilor. Fiecare localitate contează la fel, oricare i-ar fi populația."
         }
       ]
     },
@@ -357,7 +357,7 @@
       "change": "pct",
       "lookFor": {
         "en": "Whether the dots slope down and stay that way with size held fixed; how many places sit far above the rest (a small start makes a large % change easy); then the Gini line over the years (higher means more unequal).",
-        "ro": "Dacă punctele coboară spre dreapta și rămân așa când mărimea este ținută egală; câte localități sunt mult deasupra celorlalte (cine pornește de la puțin crește ușor mult în procente); apoi linia coeficientului Gini de-a lungul anilor (mai sus înseamnă mai inegal)."
+        "ro": "Dacă punctele coboară spre dreapta și rămân așa când mărimea este ținută egală; câte localități sunt mult deasupra celorlalte (când suma de pornire este mică, procentul de creștere iese ușor foarte mare); apoi linia coeficientului Gini de-a lungul anilor (mai sus înseamnă mai inegal)."
       },
       "caveats": [
         {
@@ -374,8 +374,8 @@
       "id": "average-pension-counties-catch-up",
       "theme": "economy",
       "title": {
-        "en": "Are the pensions of the poorer counties catching up?",
-        "ro": "Recuperează pensiile din județele mai sărace?"
+        "en": "Are the counties with the lowest pensions catching up?",
+        "ro": "Recuperează județele cu cele mai mici pensii?"
       },
       "question": {
         "en": "Did the counties with the lowest average state-insurance pension in the first year gain more, as a % change, than the counties that started highest?",
@@ -390,7 +390,7 @@
       "change": "pct",
       "lookFor": {
         "en": "Whether the dots slope down or up, and whether the gap between the top and bottom fifth narrows or widens over the years.",
-        "ro": "Dacă punctele coboară spre dreapta sau urcă și dacă diferența dintre cele mai mari 20 la sută dintre valori și cele mai mici 20 la sută scade sau crește de-a lungul anilor."
+        "ro": "Dacă punctele coboară spre dreapta sau urcă și dacă diferența dintre cele mai mari și cele mai mici 20 la sută dintre valori scade sau crește de-a lungul anilor."
       },
       "caveats": [
         {
@@ -424,7 +424,7 @@
       "change": "diff",
       "lookFor": {
         "en": "The gap between the top and bottom fifth over the years, and where the regions sit on the catching-up chart.",
-        "ro": "Diferența de-a lungul anilor dintre cele mai mari 20 la sută dintre valori și cele mai mici 20 la sută și unde se află regiunile pe graficul recuperării."
+        "ro": "Cum se schimbă de-a lungul anilor diferența dintre cele mai mari și cele mai mici 20 la sută dintre valori și unde se află regiunile pe graficul recuperării."
       },
       "caveats": [
         {
@@ -457,8 +457,8 @@
       "catchUp": true,
       "change": "pct",
       "lookFor": {
-        "en": "How the line changes over the quarters, and whether the counties with the fewest at the start gained more.",
-        "ro": "Cum se schimbă linia de la un trimestru la altul și dacă județele cu cei mai puțini medici la început au câștigat mai mult."
+        "en": "How the line changes over the quarters, and whether the counties with the fewest at the start gained more, as a % change.",
+        "ro": "Cum se schimbă linia de la un trimestru la altul și dacă numărul medicilor a crescut mai mult, în procente, în județele cu cei mai puțini la început."
       },
       "caveats": [
         {
@@ -479,8 +479,8 @@
         "ro": "Au câștigat paturi județele cu puține paturi de spital?"
       },
       "question": {
-        "en": "Did the counties with the fewest hospital beds per 1,000 residents in the first year gain more beds than the counties that started highest?",
-        "ro": "Județele cu cele mai puține paturi de spital la 1.000 de locuitori în primul an au câștigat mai multe paturi decât cele care au pornit de sus?"
+        "en": "Did the counties with the fewest hospital beds per 1,000 residents in the first year gain more beds per resident than the counties that started highest?",
+        "ro": "Județele cu cele mai puține paturi de spital la 1.000 de locuitori în primul an au câștigat mai multe paturi la mia de locuitori decât cele care au pornit de sus?"
       },
       "indicator": {
         "datasetId": "ro-ms-hospital-beds-per-1000",
@@ -525,7 +525,7 @@
       "change": "diff",
       "lookFor": {
         "en": "The gap between the top and bottom fifth over the years, and whether the dots slope down with size held fixed.",
-        "ro": "Diferența de-a lungul anilor dintre cele mai mari 20 la sută dintre valori și cele mai mici 20 la sută și dacă punctele coboară spre dreapta când mărimea este ținută egală."
+        "ro": "Cum se schimbă de-a lungul anilor diferența dintre cele mai mari și cele mai mici 20 la sută dintre valori și dacă punctele coboară spre dreapta când mărimea este ținută egală."
       },
       "caveats": [
         {
@@ -542,12 +542,12 @@
       "id": "evaluation-score-counties-catch-up",
       "theme": "education",
       "title": {
-        "en": "Did the counties with the lowest grade 8 averages catch up?",
-        "ro": "Au recuperat județele cu cele mai mici medii la clasa a VIII-a?"
+        "en": "Did the counties with the lowest grade 8 exam averages catch up?",
+        "ro": "Au recuperat județele cu cele mai mici medii la Evaluarea Națională?"
       },
       "question": {
         "en": "Did the counties with the lowest mean final average at the national evaluation in the first year gain more points than the counties that started highest?",
-        "ro": "Județele cu cea mai mică medie finală la evaluarea națională în primul an au câștigat mai multe puncte decât cele care au pornit de sus?"
+        "ro": "Județele cu cea mai mică medie finală la Evaluarea Națională în primul an au câștigat mai multe puncte decât cele care au pornit de sus?"
       },
       "indicator": {
         "datasetId": "ro-national-evaluation",
@@ -559,7 +559,7 @@
       "change": "diff",
       "lookFor": {
         "en": "Whether the dots slope down or up, and how wide the gap between the top and bottom fifth is year by year.",
-        "ro": "Dacă punctele coboară spre dreapta sau urcă și cât de mare este, an de an, diferența dintre cele mai mari 20 la sută dintre valori și cele mai mici 20 la sută."
+        "ro": "Dacă punctele coboară spre dreapta sau urcă și cât de mare este, an de an, diferența dintre cele mai mari și cele mai mici 20 la sută dintre valori."
       },
       "caveats": [
         {
@@ -644,7 +644,7 @@
         "ro": "Cât de diferit cheltuiesc localitățile pentru un elev?"
       },
       "question": {
-        "en": "How different are the municipalities' local-budget education spending per pupil, year by year, and did those that spent least in the first year catch up?",
+        "en": "How much does local-budget education spending per pupil differ between municipalities, year by year, and did those that spent least in the first year catch up?",
         "ro": "Cât diferă între localități, an de an, banii cheltuiți din bugetul local pentru educația unui elev și au recuperat cele care au cheltuit cel mai puțin în primul an?"
       },
       "indicator": {

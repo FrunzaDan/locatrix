@@ -81,7 +81,9 @@ test.describe('points nearby', () => {
     await mapReady(page);
     const nearby = dossier(page).getByTestId('nearby-points');
     await expect(nearby).toBeVisible();
-    await expect(nearby).toContainText('Straight-line distance from the place');
+    await expect(nearby).toContainText(
+      'Straight-line distance from the rectangle around the place',
+    );
 
     const within10 = stationsWithin(10);
     expect(within10.length).toBeGreaterThan(0);
@@ -91,7 +93,7 @@ test.describe('points nearby', () => {
     });
     await expect(layer).toContainText(countText(within10.length, 10));
     await expect(layer.locator('li').first()).toHaveText(
-      "Sighișoara · inside the place's bounding box",
+      'Sighișoara · inside the rectangle around the place',
     );
     // The layer's credit: every source by name, with a licence link.
     for (const id of published.overlay(RAIL).sourceIds) {
@@ -150,7 +152,7 @@ test.describe('points nearby', () => {
     });
     await expect(layer).toContainText(countText(stationsWithin(10).length, 10));
     await expect(layer.locator('li').first()).toHaveText(
-      "Sighișoara · inside the place's bounding box",
+      'Sighișoara · inside the rectangle around the place',
     );
     for (const id of published.overlay(RAIL).sourceIds) {
       await expect(layer).toContainText(published.attribution(id));

@@ -98,8 +98,8 @@
         "ro": "Personalul unităților locale (industrie, construcții, comerț și alte servicii) la 1.000 de locuitori"
       },
       "description": {
-        "en": "Staff of active local units in industry, construction, trade and other services (INS aggregate line of INT102D, which has no county total of all activities) per 1,000 inhabitants by domicile (INS POP107D, 1 January), computed by Clar from INS's own counts. Counts of the county's registered enterprises or local units against its legal residents, not a measure of business density per area.",
-        "ro": "Câți oameni lucrează în unitățile locale active din industrie, construcții, comerț și alte servicii, la 1.000 de locuitori. Este un total parțial din tabelul INS INT102D, care nu are pe județe un total al tuturor activităților. Clar împarte cifrele INS la populația după domiciliu (INS POP107D, 1 ianuarie). Valoarea compară ce este înregistrat în județ cu locuitorii care au domiciliul acolo; nu arată câte sunt pe kilometru pătrat."
+        "en": "Staff of active local units in industry, construction, trade and other services (INS aggregate line of INT102D, which has no county total of all activities) per 1,000 inhabitants by domicile (INS POP107D, 1 January), computed by Clar from INS's own counts. It compares the people who work in the county's local units, wherever they live, with the county's legal residents.",
+        "ro": "Câți oameni lucrează în unitățile locale active din industrie, construcții, comerț și alte servicii, la 1.000 de locuitori. Este un total parțial din tabelul INS INT102D, care nu are pe județe un total al tuturor activităților. Clar împarte cifrele INS la populația după domiciliu (INS POP107D, 1 ianuarie). Valoarea compară oamenii care lucrează în unitățile din județ, oriunde ar locui, cu locuitorii care au domiciliul acolo."
       },
       "unit": {
         "en": "persons per 1,000 inhabitants",
@@ -128,8 +128,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS (www.insse.ro), TEMPO-Online: matrices INT101O, INT101R and INT102D and POP107D; the ratios are Clar's own computation. Staff of a local unit is counted where the unit is, residents where they are registered, so a county that employs people living elsewhere (Bucharest, for example) can show a value above what its residents alone would give.",
-      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelele INT101O, INT101R, INT102D și POP107D; împărțirea la populație este făcută de Clar. Oamenii care lucrează într-o unitate locală sunt numărați unde se află unitatea, iar locuitorii unde au domiciliul. De aceea un județ în care vin la lucru oameni din altă parte (de exemplu București) poate avea o valoare mai mare decât ar da doar locuitorii săi."
+      "en": "Source: INS (www.insse.ro), TEMPO-Online: matrices INT101O, INT101R and INT102D and POP107D; the ratios are Clar's own computation. Staff of a local unit is counted where the unit is, residents where they are registered, so a county that employs people living elsewhere (Bucharest, for example) can show a value above what its residents alone would give. Banks, insurance companies and managers of private pension funds are not among the enterprises and local units, nor are sole traders, individual enterprises and family enterprises (INS note).",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelele INT101O, INT101R, INT102D și POP107D; împărțirea la populație este făcută de Clar. Oamenii care lucrează într-o unitate locală sunt numărați unde se află unitatea, iar locuitorii unde au domiciliul. De aceea un județ în care vin la lucru oameni din altă parte (de exemplu București) poate avea o valoare mai mare decât ar da doar locuitorii săi. Printre întreprinderi și unități locale nu sunt băncile, societățile de asigurare-reasigurare și administratorii fondurilor de pensii private, nici persoanele fizice autorizate, întreprinderile individuale și întreprinderile familiale (nota INS)."
     }
   ]
 }

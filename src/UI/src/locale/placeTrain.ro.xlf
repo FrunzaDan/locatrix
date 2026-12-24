@@ -7,8 +7,8 @@
         <note category="description">First line of the view about direct trains to places with more jobs, on a place&apos;s page</note>
       </notes>
       <segment>
-        <source> Direct trains from here to localities where jobs are many for their size, or clearly more than here, and the trains back. </source>
-        <target> Trenurile directe de aici spre localități cu multe locuri de muncă la mărimea lor sau cu clar mai multe decât aici, și trenurile de întoarcere. </target>
+        <source> Direct trains from here to localities with many jobs for their size, or clearly more for their size than here, and the trains back. </source>
+        <target> Trenurile directe de aici spre localități care au multe locuri de muncă raportat la mărimea lor sau clar mai multe decât aici, tot raportat la mărime, și trenurile de întoarcere. </target>
       </segment>
     </unit>
     <unit id="placeTrain.day.label">
@@ -116,7 +116,7 @@
       </notes>
       <segment>
         <source>On this day the timetable has no direct trains from here that suit a working day in such a locality: there in the morning, back in the afternoon.</source>
-        <target>În această zi, mersul trenurilor nu are trenuri directe de aici potrivite pentru o zi de lucru într-o astfel de localitate: dus dimineața, întors după-amiaza.</target>
+        <target>În această zi, în mersul trenurilor nu apar trenuri directe de aici potrivite pentru o zi de lucru într-o astfel de localitate: dus dimineața, întors după-amiaza.</target>
       </segment>
     </unit>
     <unit id="placeTrain.none.back">

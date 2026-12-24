@@ -101,6 +101,6 @@ export function noFitReason(n: number, reason?: NoFitReason): string {
 /** The heading of a list of the places furthest from the fit. */
 export function listHeading(side: 'above' | 'below'): string {
   return side === 'above'
-    ? $localize`:Heading of the places furthest above the fit in the Stand-outs tab@@standouts.panel.furthestAbove:Furthest above`
-    : $localize`:Heading of the places furthest below the fit in the Stand-outs tab@@standouts.panel.furthestBelow:Furthest below`;
+    ? $localize`:Heading of the places furthest above the fit in the Stand-outs tab@@standouts.panel.furthestAbove:Furthest above what is expected`
+    : $localize`:Heading of the places furthest below the fit in the Stand-outs tab@@standouts.panel.furthestBelow:Furthest below what is expected`;
 }

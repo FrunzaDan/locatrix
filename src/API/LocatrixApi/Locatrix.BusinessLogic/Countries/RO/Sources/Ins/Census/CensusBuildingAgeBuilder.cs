@@ -49,10 +49,10 @@ public sealed class CensusBuildingAgeBuilder : IDatasetBuilder, IRomaniaSpecific
     /// <summary>The four building types of table 7.8 in row order: indicator id, name and INS's term.</summary>
     public static readonly IReadOnlyList<(string Id, string Name, string Term)> TypeRows =
     [
-        ("residential_buildings_house", "Residential buildings: individual houses (census 2021)", "casă individuală"),
-        ("residential_buildings_duplex", "Residential buildings: duplex houses (census 2021)", "casă cuplată (duplex)"),
-        ("residential_buildings_row", "Residential buildings: row houses (census 2021)", "casă însiruită (alipită)"),
-        ("residential_buildings_block", "Residential buildings: apartment blocks (census 2021)", "bloc de apartamente"),
+        ("residential_buildings_house", "Residential buildings: individual houses (census 2021)", "individual house (casă individuală)"),
+        ("residential_buildings_duplex", "Residential buildings: duplex houses (census 2021)", "duplex house (casă cuplată)"),
+        ("residential_buildings_row", "Residential buildings: row houses (census 2021)", "row house (casă însiruită, alipită)"),
+        ("residential_buildings_block", "Residential buildings: apartment blocks (census 2021)", "apartment block (bloc de apartamente)"),
     ];
 
     public static readonly IndicatorDefinition Total = new(
@@ -88,7 +88,7 @@ public sealed class CensusBuildingAgeBuilder : IDatasetBuilder, IRomaniaSpecific
             p.Suffix == "unknown" ? $"{t.Name[..^14]}, construction period not available (census 2021)" : $"{t.Name[..^14]} built {p.Label} (census 2021)",
             p.Suffix == "unknown"
                 ? $"Residential buildings of the type {t.Term} on 1 December 2021 whose period of construction INS has no information on."
-                : $"Residential buildings of the type {t.Term} on 1 December 2021 built {p.Label} (INS: tipul clădirii rezidențiale by perioada construirii).",
+                : $"Residential buildings of the type {t.Term} on 1 December 2021 built {p.Label} (INS: tipul clădirii rezidențiale, perioada construirii).",
             "buildings", Aggregation.Sum, 0, []))),
     ];
 

@@ -169,7 +169,7 @@ describe('PlaceBudgetComponent', () => {
   it('says how many of a hundred go where, with the amounts, the years and the source', async () => {
     const { el, source } = await render();
     expect(text(by(el, 'budget-intro')[0])).toBe(
-      'How every 100 crowns spent from the local budget in 2023, 2024 and 2025 were split.',
+      'How every 100 crowns spent from the local budget in 2023, 2024 and 2025 was split.',
     );
     expect(by(el, 'budget-part').map(text)).toEqual([
       'Roads 50 crowns500 crowns',
@@ -188,7 +188,7 @@ describe('PlaceBudgetComponent', () => {
 
   it('names a year whose total is withheld, and counts the others', async () => {
     const { el } = await render(placeFile({ ...BUDGET, total: [100, null, 700] }));
-    expect(text(by(el, 'budget-intro')[0])).toContain('in 2023 and 2025 were split');
+    expect(text(by(el, 'budget-intro')[0])).toContain('in 2023 and 2025 was split');
     expect(text(by(el, 'budget-left-out')[0])).toContain('2024 is not counted: the total');
   });
 
@@ -219,7 +219,7 @@ describe('PlaceBudgetComponent', () => {
     button(el).click();
     await settle(fixture);
     expect([...source.asked]).toEqual(['xx-budget']);
-    expect(text(by(el, 'budget-intro')[0])).toContain('in 2025 were split');
+    expect(text(by(el, 'budget-intro')[0])).toContain('in 2025 was split');
     expect(text(by(el, 'budget-compared')[0])).toContain('Compared with 1 region.');
     expect(by(el, 'budget-part').map(text)).toEqual([
       'Roads 57 crowns400 crownsOther regions: 20 crowns',

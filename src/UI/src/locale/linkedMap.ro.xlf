@@ -198,8 +198,8 @@
         <note category="description">Tooltip of a place of the linked map without both values</note>
       </notes>
       <segment>
-        <source>Not on the chart: no value for both indicators.</source>
-        <target>Nu apare pe grafic: nu are valori pentru ambii indicatori.</target>
+        <source>Not on the chart: at least one of the two values is missing.</source>
+        <target>Nu apare pe grafic: lipsește cel puțin una dintre cele două valori.</target>
       </segment>
     </unit>
     <unit id="linkedMap.legend.noValue">
@@ -207,8 +207,8 @@
         <note category="description">Legend entry of the linked map for places without both values</note>
       </notes>
       <segment>
-        <source>No value for both indicators</source>
-        <target>Fără valori pentru ambii indicatori</target>
+        <source>At least one of the two values is missing</source>
+        <target>Lipsește cel puțin una dintre cele două valori</target>
       </segment>
     </unit>
     <unit id="linkedMap.legend.notPicked">

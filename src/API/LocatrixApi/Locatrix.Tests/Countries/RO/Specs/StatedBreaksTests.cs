@@ -1,6 +1,7 @@
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
+using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
 
@@ -58,5 +59,38 @@ public class StatedBreaksTests
             null, [Indicator("health_centres", new SeriesBreak(2022, "moved", "x"))], issues);
         Assert.Equal([null, "moved", null], observations.Select(o => o.Flag));
         Assert.Contains(issues.Issues, i => i.Code == "value.series_break_moved" && i.Message.Contains("the values of 2024", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Pensions_break_in_2011_and_entrepreneurs_in_2008_for_every_indicator_of_the_file()
+    {
+        int[] Years(string dataset) => [.. Specs.Of<TempoCountySpec>().Single(s => s.DatasetId == dataset).SeriesBreaks!.Select(b => b.Year)];
+        Assert.Equal([2011], Years("ro-average-pension-county"));
+        Assert.Equal([2008], Years("ro-ins-int101y-entrepreneurs-county"));
+    }
+
+    [Fact]
+    public void Bucharests_public_transport_vehicles_say_they_include_ilfov_in_the_years_ins_names()
+    {
+        // INS, GOS112B: "Municipiului Bucuresti cuprinde si datele judetului Ilfov pentru anii 1990 - 1996 si 2000 - 2016".
+        var flags = Specs.Of<TempoLocalitySpec>().Single(s => s.DatasetId == "ro-public-transport-vehicles-uat").PlaceFlags;
+        var issues = new IssueLog();
+        Observation Buses(string place, string year, string? flag = null) => new("pt_buses", place, year, 1) { Flag = flag };
+
+        var flagged = TempoLocalityBuilder.FlagPlaces(
+            [
+                Buses("RO_179132", "1996"), Buses("RO_179132", "1997"), Buses("RO_179132", "2000"), Buses("RO321", "2016"),
+                Buses("RO321", "2017"), Buses("RO", "2010"), Buses("RO_1017", "2010"), Buses("RO321", "2005", "other"),
+            ], flags, issues);
+
+        const string Code = "includes_ilfov";
+        Assert.Equal([Code, null, Code, Code, null, null, null, "other"], flagged.Select(o => o.Flag));
+        Assert.All(flagged, o => Assert.Equal(1, o.Value));
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal(IssueSeverity.Info, issue.Severity);
+        Assert.Equal($"3 values of RO321, RO_179132 in 1990–1996, 2000–2016 carry the flag '{Code}' (includes the vehicles of Ilfov county). 1 more keep the flag they already have.", issue.Message);
+
+        TempoLocalityBuilder.FlagPlaces([Buses("RO", "2010")], flags, issues);
+        Assert.Equal(IssueSeverity.Warning, issues.Issues[^1].Severity);
     }
 }

@@ -41,7 +41,7 @@ export class GodsEyeLayerChoice {
     for (const o of this.layerOptions()) {
       const label =
         fine && o.dataset.geoLevels.includes(fine)
-          ? $localize`:Group of indicators in the layer list, for a dataset also published at the finer level (e.g. municipalities)@@godsEye.layers.datasetByLevel:${o.dataset.title}:dataset: · by ${this.levels.levelName(fine)}:level:`
+          ? $localize`:Group of indicators in the layer list, for a dataset also published at the finer level (e.g. municipalities)@@godsEye.layers.datasetByLevel:${o.dataset.title}:dataset: · by ${this.levels.levelNoun(fine)}:level:`
           : o.dataset.title;
       const group = groups.get(o.dataset.id) ?? { label, items: [] };
       group.items.push({ label: o.indicator.name, value: o.key });

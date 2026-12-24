@@ -143,7 +143,7 @@ public static class AepElections
             new("r1", "2014", "2014-11-02", "presidential election of 2 November 2014, first round", "alegeri-prezidentiale-2014", "siap2014-stat-statistica-la-nivel-de-sectie-de-votare.xls", Presidential2014),
             new("r2", "2014", "2014-11-16", "presidential election of 16 November 2014, second round", "alegeri-prezidentiale-2014", "siap2014-stat-statistica-la-nivel-de-sectie-de-votare1.xls", Presidential2014),
             new("r1", "2019", "2019-11-10", "presidential election of 10 November 2019, first round", null, PresenceFile("prezidentiale10112019"), Presence2019,
-                "2019: AEP's presence file (prezenta.roaep.ro), the count of voters at the polling stations' electronic check-in (SIMPV); data.gov.ro has no 2019 presidential package."),
+                "2019: AEP's turnout file (prezenta.roaep.ro), the count of voters at the polling stations' electronic check-in (SIMPV); data.gov.ro has no 2019 presidential package."),
             new("r2", "2019", "2019-11-24", "presidential election of 24 November 2019, second round", null, PresenceFile("prezidentiale24112019"), Presence2019),
             new("r1", "2024", "2024-11-24", "presidential election of 24 November 2024, first round", null, Prezenta + "prezidentiale24112024/data/csv/simpv/presence_now.csv", Presence,
                 "The first round of 24 November 2024 was annulled by the Constitutional Court on 6 December 2024 (the election was run again in 2025); its turnout is shown as AEP recorded it."),
@@ -169,12 +169,12 @@ public static class AepElections
         ["local"] =
         [
             new("", "2012", "2012-06-10", "local elections of 10 June 2012 (mayor ballot)", Local2012Package, Local2012Files[0], Local2012,
-                "2012: the mayor ballot's totals per circumscription (one per UAT; Bucharest's sectors added up into Bucharest), matched to UATs by name (unmatched names are in the update report); the rounds run again on 24 June 2012 are not merged.")
+                "2012: the mayor ballot's totals per constituency (one per UAT; Bucharest's sectors added up into Bucharest), matched to UATs by name (unmatched names are in the update report); the rounds run again on 24 June 2012 are not merged.")
             {
                 MoreFiles = [.. Local2012Files.Skip(1)],
             },
             new("", "2016", "2016-06-05", "local elections of 5 June 2016 (mayor ballot)", Local2016Package, "exportpvpag1.csv", Local2016,
-                "2016: the mayor ballot's totals per circumscription (one per UAT; Bucharest's sectors added up into Bucharest), by SIRUTA code. The Central Electoral Bureau's 48.17 % divides the voters by every list (permanent, complementary, supplementary, special ballot box: 18,462,456); here, as for the other years, by the permanent lists. The mayoral rounds run again on 19 June 2016 are not merged."),
+                "2016: the mayor ballot's totals per constituency (one per UAT; Bucharest's sectors added up into Bucharest), by SIRUTA code. The Central Electoral Bureau's 48.17 % divides the voters by every list (permanent, complementary, supplementary, special ballot box: 18,462,456); here, as for the other years, by the permanent lists. The mayoral rounds run again on 19 June 2016 are not merged."),
             new("", "2020", "2020-09-27", "local elections of 27 September 2020 (mayor ballot)", "alegeri-pentru-autoritatile-administratiei-publice-locale-2020", "bd_sectii_27.09.202024.01.2021.csv", Local2020,
                 "Read from the mayor ballot (in Bucharest, the sector mayor's) of each polling station."),
             new("", "2024", "2024-06-09", "local elections of 9 June 2024", null, Prezenta + "locale09062024v2/data/csv/simpv/presence_now.csv", Presence),

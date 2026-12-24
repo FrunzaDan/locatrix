@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="features" disp="text"/> (+ tiled layers not counted)</source>
-        <target><ph id="0" equiv="features"/> (fără straturile din dale, care nu se numără)</target>
+        <target><ph id="0" equiv="features"/> (fără straturile încărcate pe bucăți, care nu se numără)</target>
       </segment>
     </unit>
     <unit id="statusStrip.inView.notCounted">

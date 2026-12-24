@@ -4,7 +4,7 @@
   "id": "ro-cestrin-fuel",
   "title": {
     "en": "Fuel stations along national roads and motorways (CESTRIN, 2020 snapshot)",
-    "ro": "Benzinării de pe drumurile naționale și autostrăzi (CESTRIN, situația din 2020)"
+    "ro": "Benzinării de pe drumurile naționale și de pe autostrăzi (CESTRIN, situația din 2020)"
   },
   "description": {
     "en": "Fuel stations beside national roads with the road, kilometre position, the brand group, whether they sell LPG, offer electric charging and whether a vignette or toll payment point is there, as CESTRIN published them for CNAIR. 493 points, not updated since April 2020.",
@@ -68,37 +68,41 @@
       "column": "peco_gpl",
       "id": "lpg",
       "name": {
-        "en": "Sells LPG (1 yes, 0 no)",
-        "ro": "Vinde GPL (1 da, 0 nu)"
+        "en": "Sells LPG",
+        "ro": "Vinde GPL"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "1": "yes", "0": "no" }
     },
     {
       "column": "incarcare_electrica",
       "id": "evCharging",
       "name": {
-        "en": "Electric charging (DA/NU)",
-        "ro": "Încărcare electrică (DA/NU)"
+        "en": "Electric charging",
+        "ro": "Încărcare electrică"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "DA": "yes", "NU": "no" }
     },
     {
       "column": "punct_plata_rovinieta",
       "id": "vignettePoint",
       "name": {
-        "en": "Vignette payment point (DA/NU)",
-        "ro": "Punct de plată a rovinietei (DA/NU)"
+        "en": "Vignette payment point",
+        "ro": "Punct de plată a rovinietei"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "DA": "yes", "NU": "no" }
     },
     {
       "column": "punct_plata_peaj",
       "id": "tollPoint",
       "name": {
-        "en": "Toll payment point (DA/NU)",
-        "ro": "Punct de plată a peajului (DA/NU)"
+        "en": "Toll payment point",
+        "ro": "Punct de plată a peajului"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "DA": "yes", "NU": "no" }
     },
     {
       "column": "acostament",
@@ -149,12 +153,12 @@
   },
   "notes": [
     {
-      "en": "Snapshot: layer 'BezinariiPublic' last edited 2020-04-23 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
-      "ro": "Date dintr-un singur moment: stratul „BezinariiPublic” a fost modificat ultima dată la 2020-04-23 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+      "en": "Snapshot: layer 'BezinariiPublic' last edited on 23 April 2020 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Date dintr-un singur moment: stratul „BezinariiPublic” a fost modificat ultima dată la 23 aprilie 2020 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
     },
     {
-      "en": "Name = the road's designation; the brand group is 'Brand group' (ALTE CATEGORII = other). The layer was published as 'BezinariiPublic' (a misspelling that the search by owner finds; 'BenzinariiPublic' answers 'Invalid URL'). 'Remark' is the published text and marks 22 rows 'DEZAFECTATA' (decommissioned), 37 'DOAR GPL' (LPG only) and 12 'DOAR DIESEL' (diesel only); the decommissioned ones are still shown. Not published: the station's trade name and operator company (some are people's names), and the permit references.",
-      "ro": "Numele punctului este denumirea drumului; marca este în „Grupul de marcă” (ALTE CATEGORII = altele). Stratul a fost publicat cu numele „BezinariiPublic”, o greșeală de scriere: îl găsește căutarea după proprietar, iar „BenzinariiPublic” răspunde „Invalid URL”. „Observații” este textul publicat: 22 de rânduri sunt marcate „DEZAFECTATA”, 37 „DOAR GPL” și 12 „DOAR DIESEL”; benzinăriile dezafectate sunt totuși afișate. Nu sunt publicate: denumirea comercială a stației și firma care o administrează (unele sunt nume de persoane), nici numerele autorizațiilor."
+      "en": "Name = the road's designation; the brand is in 'Brand group' (ALTE CATEGORII = other). LPG is published as 1 or 0, without a legend: Clar reads 1 as yes and 0 as no. The layer was published as 'BezinariiPublic', misspelled; with the correct spelling, 'BenzinariiPublic', the server answers 'Invalid URL'. 'Remark' is the published text and marks 22 rows 'DEZAFECTATA' (decommissioned), 37 'DOAR GPL' (LPG only) and 12 'DOAR DIESEL' (diesel only); the decommissioned ones are still shown. Not published: the station's trade name and operator company (some are people's names), and the permit references.",
+      "ro": "Numele punctului este denumirea drumului; marca este în „Grupul de marcă” (ALTE CATEGORII = altele). Vânzarea de GPL este publicată ca 1 sau 0, fără legendă: Clar citește 1 ca „da” și 0 ca „nu”. Stratul a fost publicat cu numele „BezinariiPublic”, scris greșit; la numele corect, „BenzinariiPublic”, serverul răspunde „Invalid URL”. „Observații” este textul publicat: 22 de rânduri sunt marcate „DEZAFECTATA”, 37 „DOAR GPL” și 12 „DOAR DIESEL”; benzinăriile dezafectate sunt totuși afișate. Nu sunt publicate: denumirea comercială a stației și firma care o administrează (unele sunt nume de persoane), nici numerele autorizațiilor."
     },
     {
       "en": "Each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",

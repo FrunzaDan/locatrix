@@ -41,7 +41,8 @@ export type EvidenceStatus = 'pass' | 'warn' | 'fail' | 'info' | 'na';
  *   between parents.
  * - `denominator`: both per inhabitant: ρ expected from the shared population alone (numerators shuffled, populations
  *   kept), against the ρ seen.
- * - `definition`: same dataset, same family or a shared input: true by definition, not a finding.
+ * - `definition`: same family or a shared input: true by definition, not a finding (fail); same dataset: may share
+ *   how the two are counted (warn).
  * - `register`: places whose population by domicile is far above the census residents, where per-inhabitant values
  *   divide by people who live elsewhere; ρ without them.
  * - `earlier`: ρ of the same pair at earlier periods (held, weaker, flipped).
@@ -95,6 +96,7 @@ export interface EvidenceCheck {
  * The computed grade, from the checks only ({@link GRADE_RULES}, first rule that applies):
  * - `too-few`: under the places a reading needs, or no variation.
  * - `definition`: true by definition, or the seen ρ lies inside what the shared denominator alone gives.
+ * - `same-dataset`: both come from one dataset, so part of it may come from how they are counted.
  * - `fragile`: the interval includes 0, chance alone gives pairs this strong among those scanned, one place carries
  *   it, it flips within most parents, or it had the other sign at the earlier period.
  * - `explained`: it vanishes or flips under a control (`gradeControl` names which).
@@ -106,7 +108,7 @@ export interface EvidenceCheck {
  *   without its most influential place, and is not true by definition or a shared-denominator effect.
  */
 export type EvidenceGrade =
-  'robust' | 'partly' | 'explained' | 'fragile' | 'definition' | 'too-few';
+  'robust' | 'partly' | 'explained' | 'fragile' | 'same-dataset' | 'definition' | 'too-few';
 
 /** Which rule of {@link GRADE_RULES} produced the grade (for the one-line explanation under the chip). */
 export type EvidenceGradeReason =
@@ -114,6 +116,7 @@ export type EvidenceGradeReason =
   | 'no-variation'
   | 'by-definition'
   | 'shared-denominator'
+  | 'same-dataset'
   | 'interval-includes-zero'
   | 'chance'
   | 'control-vanishes'

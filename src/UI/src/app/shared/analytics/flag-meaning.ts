@@ -17,5 +17,5 @@ export function flagMeaning(flag: {
   if (flag.seriesBreak) {
     return $localize`:What a flag that marks a break in the time series means@@valueDetails.flag.seriesBreak:Values from this period on are not fully comparable with earlier ones: trend charts break the line here, and no change is worked out across it.`;
   }
-  return $localize`:What a source's status flag (estimated, provisional) means for reading the value@@valueDetails.flag.status:The source's own note on the value. It is shown as published, and ranked and compared like any other.`;
+  return $localize`:What a status flag (estimated, provisional, a doubtful station) means for reading the value@@valueDetails.flag.status:A note on the value, from the source or from Clar. The value is shown as published, and ranked and compared like any other.`;
 }

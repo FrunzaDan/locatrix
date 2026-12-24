@@ -33,13 +33,13 @@ public sealed partial class MipeProjectsBuilder : IDatasetBuilder, IRomaniaSpeci
 
     public static readonly IndicatorDefinition Funds = new IndicatorDefinition(
         "eu_projects_funds", "EU funds in contracted projects (lei)",
-        "EU funds (the \"Fonduri UE\" part of the eligible value) of the contracted projects placed in this municipality, town or commune, in nominal lei, at the list's cut-off date. A contract value signed over several years, not a payment and not budget execution; county and national values are sums of the UAT values.",
+        "EU funds (the \"Fonduri UE\" part of the eligible value) of the contracted projects placed in this municipality, town or commune, in nominal lei, at the list's cut-off date. A contract value signed over several years, not a payment and not budget execution, and only the EU part: the national contribution signed for the same projects is not in it; county and national values are sums of the UAT values.",
         "lei", Aggregation.Sum, 0, CountyAndCountry) with
     { MoneyBasis = IndicatorMoneyBasis.Contracted };
 
     public static readonly IndicatorDefinition Paid = new IndicatorDefinition(
-        "eu_projects_paid", "Paid to beneficiaries of EU-funded projects (lei)",
-        "Payments made to the beneficiaries of the contracted projects placed in this municipality, town or commune, cumulative from each project's start to the list's cut-off date, in nominal lei (the EU funds and the national contribution paid, as the list gives them). County and national values are sums of the UAT values.",
+        "eu_projects_paid", "Paid to beneficiaries of EU-funded projects, EU and national money (lei)",
+        "Payments made to the beneficiaries of the contracted projects placed in this municipality, town or commune, cumulative from each project's start to the list's cut-off date, in nominal lei (the EU funds and the national contribution paid, as the list gives them). The contracted figure beside it holds only the EU part, so payments can be higher than it. County and national values are sums of the UAT values.",
         "lei", Aggregation.Sum, 0, CountyAndCountry) with
     { MoneyBasis = IndicatorMoneyBasis.Paid };
 
@@ -77,6 +77,7 @@ public sealed partial class MipeProjectsBuilder : IDatasetBuilder, IRomaniaSpeci
 
             files.Add(new ProgrammeFile(programme, pick.CutOff, pick.Url, sheet));
             context.RowsRead += sheet.Rows.Count;
+            ReportPaidAboveContract(files[^1], context.Issues);
         }
 
         var localities = await UatLocalities.LoadAsync(context.Raw, context.Geography, ct);
@@ -92,7 +93,7 @@ public sealed partial class MipeProjectsBuilder : IDatasetBuilder, IRomaniaSpeci
             DraftIndicators, files.Select(f => f.Url).ToList(), DateTimeOffset.UtcNow, package.MetadataModified?[..10],
             [
                 $"One snapshot, named for the latest cut-off ({period}). Files read, one per programme, the latest each: {cutOffs}. The lists are cumulative to their cut-off date, so a programme's older files are not used and nothing is counted twice.",
-                "Money, nominal lei: EU funds are the contract value of the EU part (what was signed for the project, over several years); payments are what the beneficiaries had received by the cut-off. The two are never added; neither is budget execution of the place, and a project's money says nothing about need or about wrongdoing.",
+                "Money, nominal lei: EU funds are the contract value of the EU part (what was signed for the project, over several years); payments are what the beneficiaries had received by the cut-off. They do not count the same money: contracted is the EU part only, paid is the EU funds and the national contribution together, so in many places paid is higher than contracted. The two are never added; neither is budget execution of the place, and a project's money says nothing about need or about wrongdoing. In the Ministry's list some projects have payments above everything contracted for them, EU and national; the list does not say why. Clar publishes them as given and lists them in the update report.",
                 "A project (one SMIS code once per file) is placed on a UAT when its county is one county and its locality is a UAT of it (municipality, town or commune, matched by name). Projects in several counties or localities, regional and national projects, villages that are no UAT, and the POIM and POAT lists, which carry no usable locality, are not on any place: the update report lists their counts and sums per programme. POIM's projects in one county are published per county in a dataset of their own.",
                 "County and national values are sums of the UAT values, so they leave out the projects that no UAT was found for; a UAT's value is the money of projects that name it, not the money spent in it (a project can serve other places).",
                 "Counts and money, neither better nor worse.",

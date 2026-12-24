@@ -28,11 +28,24 @@ public class UnitFormTableTests
         Assert.Equal("de lei", ro["lei"]["other"]);
         Assert.Equal(catalog.UnitForms.Keys, ro.Keys);
         Assert.Contains(issues.Issues, i => i.Code == UnitFormTable.CountCode);
-        // Counts only: no rate, symbol or multiplier unit, and never the units the app words itself.
+        // Romanian inflects a multiplier ("1 milion de lei", "25,3 milioane de lei", "25 de milioane de lei"); English does not.
+        Assert.All(Published.Value.Datasets.SelectMany(d => d.Indicators).Select(i => i.Unit).Distinct()
+            .Where(u => u.StartsWith("million ", StringComparison.Ordinal) || u.StartsWith("thousand ", StringComparison.Ordinal)), unit =>
+        {
+            Assert.Equal(unit, catalog.UnitForms[unit]["one"]);
+            Assert.Matches("^(milion|mie) ", ro[unit]["one"]);
+            Assert.Matches("^(milioane|mii) ", ro[unit]["few"]);
+        });
+        Assert.Equal(
+            new Dictionary<string, string> { ["few"] = "milioane de lei", ["one"] = "milion de lei", ["other"] = "de milioane de lei" }, ro["million lei"]);
+        Assert.Equal(
+            new Dictionary<string, string> { ["few"] = "mii de persoane", ["one"] = "mie de persoane", ["other"] = "de mii de persoane" }, ro["thousand persons"]);
+        // No rate, share or symbol, and never the units the app words itself.
         Assert.All(catalog.UnitForms.Keys, unit =>
         {
             Assert.DoesNotContain(" per ", $" {unit} ", StringComparison.Ordinal);
-            Assert.DoesNotContain(unit, (string[])["km", "ha", "%", "million lei", "thousand persons", "persons", "percent"]);
+            Assert.DoesNotContain("%", unit, StringComparison.Ordinal);
+            Assert.DoesNotContain(unit, (string[])["km", "ha", "m³", "°C", "%", "persons", "percent"]);
         });
         Assert.All(ro.Values, forms => Assert.Equal("de " + forms["few"], forms["other"]));
     }

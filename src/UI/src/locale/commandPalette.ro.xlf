@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>move</source>
-        <target>mutare</target>
+        <target>navigare</target>
       </segment>
     </unit>
     <unit id="commandPalette.keys.open">

@@ -27,8 +27,8 @@
   },
   "notes": [
     {
-      "en": "The counts are divided by the total of the same table (ethnicity_total, mother_tongue_total, religion_total; equal to the census resident population). The population by domicile is not used: where more people keep a legal address in a place than live there (see ro-absent-population-share), it would understate every share.",
-      "ro": "Populația la care se împarte este totalul aceluiași tabel (ethnicity_total, mother_tongue_total, religion_total; egal cu populația rezidentă de la recensământ). Populația după domiciliu nu este folosită: unde mai multe persoane au domiciliul legal într-o localitate decât locuiesc în ea (vezi ro-absent-population-share), fiecare pondere ar ieși prea mică."
+      "en": "The counts are divided by the total of the same table (ethnicity, mother tongue or religion), equal to the census resident population. The population by domicile is not used: where more people keep a legal address in a place than live there (see the dataset \"Absent population: domicile population not counted as resident by the 2021 census\"), it would understate every share.",
+      "ro": "Populația la care se împarte este totalul aceluiași tabel (etnie, limbă maternă sau religie), egal cu populația rezidentă de la recensământ. Populația după domiciliu nu este folosită: unde mai multe persoane au domiciliul legal într-o localitate decât locuiesc în ea (vezi setul de date „Populația absentă: persoane cu domiciliul în localitate, dar care nu apar ca rezidente la recensământul din 2021”), fiecare pondere ar ieși prea mică."
     },
     {
       "en": "Confidential cells: INS hides some small counts (\"*\"), usually one small group and a second cell (often \"information not available\") so that the first cannot be worked out. Those places have no share for the hidden groups; the shares of a place may therefore add up to less than 100 %. County and national shares use INS's own county and national rows, which include the persons hidden in the UAT rows.",
@@ -778,7 +778,7 @@
     {
       "id": "ethnicity_other_share",
       "name": {
-        "en": "Share of residents, ethnicity other ethnicity (census 2021)",
+        "en": "Share of residents of another ethnicity (census 2021)",
         "ro": "Ponderea rezidenților de altă etnie (recensământ 2021)"
       },
       "description": {
@@ -791,7 +791,7 @@
       },
       "decimals": 2,
       "formula": {
-        "en": "ethnicity other ethnicity ÷ residents counted by ethnicity (the table total) × 100",
+        "en": "residents of another ethnicity ÷ residents counted by ethnicity (the table total) × 100",
         "ro": "rezidenți de altă etnie ÷ populația rezidentă după etnie (totalul tabelului) × 100"
       },
       "numerator": {
@@ -813,7 +813,7 @@
     {
       "id": "ethnicity_unknown_share",
       "name": {
-        "en": "Share of residents, ethnicity information not available (census 2021)",
+        "en": "Share of residents with no information on ethnicity (census 2021)",
         "ro": "Ponderea rezidenților fără informații despre etnie (recensământ 2021)"
       },
       "description": {
@@ -826,7 +826,7 @@
       },
       "decimals": 2,
       "formula": {
-        "en": "ethnicity information not available ÷ residents counted by ethnicity (the table total) × 100",
+        "en": "residents with no information on ethnicity ÷ residents counted by ethnicity (the table total) × 100",
         "ro": "rezidenți fără informații despre etnie ÷ populația rezidentă după etnie (totalul tabelului) × 100"
       },
       "numerator": {
@@ -852,7 +852,7 @@
         "ro": "Ponderea rezidenților cu limba maternă română (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Romanian as their mother tongue at the census of 1 December 2021 (INS: limba maternă română), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Romanian as their mother tongue at the census of 1 December 2021 (INS: Română), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba română ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Română). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -887,7 +887,7 @@
         "ro": "Ponderea rezidenților cu limba maternă maghiară (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Hungarian as their mother tongue at the census of 1 December 2021 (INS: limba maternă maghiară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Hungarian as their mother tongue at the census of 1 December 2021 (INS: Maghiară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba maghiară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Maghiară). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -922,7 +922,7 @@
         "ro": "Ponderea rezidenților cu limba maternă romani (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Romani as their mother tongue at the census of 1 December 2021 (INS: limba maternă romani), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Romani as their mother tongue at the census of 1 December 2021 (INS: Romani), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba romani ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Romani). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -957,7 +957,7 @@
         "ro": "Ponderea rezidenților cu limba maternă ucraineană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Ukrainian as their mother tongue at the census of 1 December 2021 (INS: limba maternă ucraineană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Ukrainian as their mother tongue at the census of 1 December 2021 (INS: Ucraineană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba ucraineană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Ucraineană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -992,7 +992,7 @@
         "ro": "Ponderea rezidenților cu limba maternă germană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared German as their mother tongue at the census of 1 December 2021 (INS: limba maternă germană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared German as their mother tongue at the census of 1 December 2021 (INS: Germană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba germană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Germană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1027,7 +1027,7 @@
         "ro": "Ponderea rezidenților cu limba maternă turcă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Turkish as their mother tongue at the census of 1 December 2021 (INS: limba maternă turcă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Turkish as their mother tongue at the census of 1 December 2021 (INS: Turcă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba turcă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Turcă). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1062,7 +1062,7 @@
         "ro": "Ponderea rezidenților cu limba maternă rusă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Russian as their mother tongue at the census of 1 December 2021 (INS: limba maternă rusă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Russian as their mother tongue at the census of 1 December 2021 (INS: Rusă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba rusă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Rusă). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1097,7 +1097,7 @@
         "ro": "Ponderea rezidenților cu limba maternă tătară (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Tatar as their mother tongue at the census of 1 December 2021 (INS: limba maternă tătară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Tatar as their mother tongue at the census of 1 December 2021 (INS: Tătară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba tătară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Tătară). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1132,7 +1132,7 @@
         "ro": "Ponderea rezidenților cu limba maternă sârbă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Serbian as their mother tongue at the census of 1 December 2021 (INS: limba maternă sârbă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Serbian as their mother tongue at the census of 1 December 2021 (INS: Sârbă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba sârbă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Sârbă). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1167,7 +1167,7 @@
         "ro": "Ponderea rezidenților cu limba maternă slovacă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Slovak as their mother tongue at the census of 1 December 2021 (INS: limba maternă slovacă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Slovak as their mother tongue at the census of 1 December 2021 (INS: Slovacă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba slovacă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Slovacă). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1202,7 +1202,7 @@
         "ro": "Ponderea rezidenților cu limba maternă bulgară (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Bulgarian as their mother tongue at the census of 1 December 2021 (INS: limba maternă bulgară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Bulgarian as their mother tongue at the census of 1 December 2021 (INS: Bulgară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba bulgară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Bulgară). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1237,7 +1237,7 @@
         "ro": "Ponderea rezidenților cu limba maternă croată (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Croatian as their mother tongue at the census of 1 December 2021 (INS: limba maternă croată), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Croatian as their mother tongue at the census of 1 December 2021 (INS: Croată), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba croată ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Croată). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1272,7 +1272,7 @@
         "ro": "Ponderea rezidenților cu limba maternă italiană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Italian as their mother tongue at the census of 1 December 2021 (INS: limba maternă italiană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Italian as their mother tongue at the census of 1 December 2021 (INS: Italiană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba italiană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Italiană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1307,7 +1307,7 @@
         "ro": "Ponderea rezidenților cu limba maternă greacă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Greek as their mother tongue at the census of 1 December 2021 (INS: limba maternă greacă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Greek as their mother tongue at the census of 1 December 2021 (INS: Greacă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba greacă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Greacă). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1342,7 +1342,7 @@
         "ro": "Ponderea rezidenților cu limba maternă cehă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Czech as their mother tongue at the census of 1 December 2021 (INS: limba maternă cehă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Czech as their mother tongue at the census of 1 December 2021 (INS: Cehă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba cehă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Cehă). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1377,7 +1377,7 @@
         "ro": "Ponderea rezidenților cu limba maternă poloneză (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Polish as their mother tongue at the census of 1 December 2021 (INS: limba maternă poloneză), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Polish as their mother tongue at the census of 1 December 2021 (INS: Poloneză), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba poloneză ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Poloneză). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1412,7 +1412,7 @@
         "ro": "Ponderea rezidenților cu limba maternă ruteană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Ruthenian as their mother tongue at the census of 1 December 2021 (INS: limba maternă ruteană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Ruthenian as their mother tongue at the census of 1 December 2021 (INS: Ruteană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba ruteană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Ruteană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1447,7 +1447,7 @@
         "ro": "Ponderea rezidenților cu limba maternă armeană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Armenian as their mother tongue at the census of 1 December 2021 (INS: limba maternă armeană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Armenian as their mother tongue at the census of 1 December 2021 (INS: Armeană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba armeană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Armeană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1482,7 +1482,7 @@
         "ro": "Ponderea rezidenților cu limba maternă albaneză (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Albanian as their mother tongue at the census of 1 December 2021 (INS: limba maternă albaneză), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Albanian as their mother tongue at the census of 1 December 2021 (INS: Albaneză), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba albaneză ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Albaneză). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1517,7 +1517,7 @@
         "ro": "Ponderea rezidenților cu limba maternă macedoneană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Macedonian as their mother tongue at the census of 1 December 2021 (INS: limba maternă macedoneană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Macedonian as their mother tongue at the census of 1 December 2021 (INS: Macedoneană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba macedoneană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Macedoneană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1552,7 +1552,7 @@
         "ro": "Ponderea rezidenților cu limba maternă idiș (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared Yiddish as their mother tongue at the census of 1 December 2021 (INS: limba maternă idiș), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared Yiddish as their mother tongue at the census of 1 December 2021 (INS: Idiș), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat limba idiș ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Idiș). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.03), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1583,7 +1583,7 @@
     {
       "id": "mother_tongue_other_share",
       "name": {
-        "en": "Share of residents, mother tongue other mother tongue (census 2021)",
+        "en": "Share of residents with another mother tongue (census 2021)",
         "ro": "Ponderea rezidenților cu altă limbă maternă (recensământ 2021)"
       },
       "description": {
@@ -1596,7 +1596,7 @@
       },
       "decimals": 2,
       "formula": {
-        "en": "mother tongue other mother tongue ÷ residents counted by mother tongue (the table total) × 100",
+        "en": "residents with another mother tongue ÷ residents counted by mother tongue (the table total) × 100",
         "ro": "rezidenți cu altă limbă maternă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
       },
       "numerator": {
@@ -1618,7 +1618,7 @@
     {
       "id": "mother_tongue_unknown_share",
       "name": {
-        "en": "Share of residents, mother tongue information not available (census 2021)",
+        "en": "Share of residents with no information on mother tongue (census 2021)",
         "ro": "Ponderea rezidenților fără informații despre limba maternă (recensământ 2021)"
       },
       "description": {
@@ -1631,7 +1631,7 @@
       },
       "decimals": 2,
       "formula": {
-        "en": "mother tongue information not available ÷ residents counted by mother tongue (the table total) × 100",
+        "en": "residents with no information on mother tongue ÷ residents counted by mother tongue (the table total) × 100",
         "ro": "rezidenți fără informații despre limba maternă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
       },
       "numerator": {
@@ -1657,7 +1657,7 @@
         "ro": "Ponderea rezidenților de religie ortodoxă (Biserica Ortodoxă Română) (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Orthodox (Romanian Orthodox Church) religion at the census of 1 December 2021 (INS: religia ortodoxă (Biserica Ortodoxă Română)), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Orthodox (Romanian Orthodox Church) religion at the census of 1 December 2021 (INS: Ortodoxă (Biserica Ortodoxă Română)), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia ortodoxă (Biserica Ortodoxă Română) la recensământul din 1 decembrie 2021 (INS: Ortodoxă (Biserica Ortodoxă Română)). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1692,7 +1692,7 @@
         "ro": "Ponderea rezidenților de religie romano-catolică (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Roman Catholic religion at the census of 1 December 2021 (INS: religia romano-Catolică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Roman Catholic religion at the census of 1 December 2021 (INS: Romano-Catolică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia romano-catolică la recensământul din 1 decembrie 2021 (INS: Romano-Catolică). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1727,7 +1727,7 @@
         "ro": "Ponderea rezidenților de religie reformată (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Reformed religion at the census of 1 December 2021 (INS: religia reformată), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Reformed religion at the census of 1 December 2021 (INS: Reformată), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia reformată la recensământul din 1 decembrie 2021 (INS: Reformată). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1762,7 +1762,7 @@
         "ro": "Ponderea rezidenților de religie penticostală (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Pentecostal religion at the census of 1 December 2021 (INS: religia penticostală), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Pentecostal religion at the census of 1 December 2021 (INS: Penticostală), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia penticostală la recensământul din 1 decembrie 2021 (INS: Penticostală). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1797,7 +1797,7 @@
         "ro": "Ponderea rezidenților de religie greco-catolică (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Greek Catholic religion at the census of 1 December 2021 (INS: religia greco-Catolică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Greek Catholic religion at the census of 1 December 2021 (INS: Greco-Catolică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia greco-catolică la recensământul din 1 decembrie 2021 (INS: Greco-Catolică). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1832,7 +1832,7 @@
         "ro": "Ponderea rezidenților de religie baptistă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Baptist religion at the census of 1 December 2021 (INS: religia baptistă), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Baptist religion at the census of 1 December 2021 (INS: Baptistă), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia baptistă la recensământul din 1 decembrie 2021 (INS: Baptistă). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1867,7 +1867,7 @@
         "ro": "Ponderea rezidenților de religie adventistă de Ziua a Șaptea (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Seventh-day Adventist religion at the census of 1 December 2021 (INS: religia adventistă de Ziua a Șaptea), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Seventh-day Adventist religion at the census of 1 December 2021 (INS: Adventistă de Ziua a Șaptea), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia adventistă de Ziua a Șaptea la recensământul din 1 decembrie 2021 (INS: Adventistă de Ziua a Șaptea). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1902,7 +1902,7 @@
         "ro": "Ponderea rezidenților de religie musulmană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Muslim religion at the census of 1 December 2021 (INS: religia musulmană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Muslim religion at the census of 1 December 2021 (INS: Musulmană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia musulmană la recensământul din 1 decembrie 2021 (INS: Musulmană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -1937,7 +1937,7 @@
         "ro": "Ponderea rezidenților de religie unitariană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Unitarian religion at the census of 1 December 2021 (INS: religia unitariană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Unitarian religion at the census of 1 December 2021 (INS: Unitariană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia unitariană la recensământul din 1 decembrie 2021 (INS: Unitariană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2007,7 +2007,7 @@
         "ro": "Ponderea rezidenților de religie creștină după Evanghelie (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Christian according to the Gospel religion at the census of 1 December 2021 (INS: religia creștină după Evanghelie), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the religion \"Christian according to the Gospel\" at the census of 1 December 2021 (INS: Creștină după Evanghelie), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia creștină după Evanghelie la recensământul din 1 decembrie 2021 (INS: Creștină după Evanghelie). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2042,7 +2042,7 @@
         "ro": "Ponderea rezidenților de religie creștină de rit vechi (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Old-Rite Christian religion at the census of 1 December 2021 (INS: religia creștină de Rit Vechi), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Old-Rite Christian religion at the census of 1 December 2021 (INS: Creștină de Rit Vechi), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia creștină de rit vechi la recensământul din 1 decembrie 2021 (INS: Creștină de Rit Vechi). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2077,7 +2077,7 @@
         "ro": "Ponderea rezidenților de religie evanghelică luterană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Evangelical Lutheran religion at the census of 1 December 2021 (INS: religia evanghelică Luterană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Evangelical Lutheran religion at the census of 1 December 2021 (INS: Evanghelică Luterană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia evanghelică luterană la recensământul din 1 decembrie 2021 (INS: Evanghelică Luterană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2112,7 +2112,7 @@
         "ro": "Ponderea rezidenților de religie ortodoxă sârbă (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Serbian Orthodox religion at the census of 1 December 2021 (INS: religia ortodoxă Sârbă), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Serbian Orthodox religion at the census of 1 December 2021 (INS: Ortodoxă Sârbă), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia ortodoxă sârbă la recensământul din 1 decembrie 2021 (INS: Ortodoxă Sârbă). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2147,7 +2147,7 @@
         "ro": "Ponderea rezidenților de religie evanghelică (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Evangelical religion at the census of 1 December 2021 (INS: religia evanghelică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Evangelical religion at the census of 1 December 2021 (INS: Evanghelică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia evanghelică la recensământul din 1 decembrie 2021 (INS: Evanghelică). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2182,7 +2182,7 @@
         "ro": "Ponderea rezidenților de religie evanghelică de confesiune augustană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Evangelical of the Augsburg Confession religion at the census of 1 December 2021 (INS: religia evanghelică de Confesiune Augustană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the religion \"Evangelical of the Augsburg Confession\" at the census of 1 December 2021 (INS: Evanghelică de Confesiune Augustană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia evanghelică de confesiune augustană la recensământul din 1 decembrie 2021 (INS: Evanghelică de Confesiune Augustană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2217,7 +2217,7 @@
         "ro": "Ponderea rezidenților de religie mozaică (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Mosaic (Jewish) religion at the census of 1 December 2021 (INS: religia mozaică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Mosaic (Jewish) religion at the census of 1 December 2021 (INS: Mozaică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia mozaică la recensământul din 1 decembrie 2021 (INS: Mozaică). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2252,7 +2252,7 @@
         "ro": "Ponderea rezidenților de religie armeană (recensământ 2021)"
       },
       "description": {
-        "en": "Residents who declared the Armenian religion at the census of 1 December 2021 (INS: religia armeană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "en": "Residents who declared the Armenian religion at the census of 1 December 2021 (INS: Armeană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
         "ro": "Cât la sută din rezidenți au declarat religia armeană la recensământul din 1 decembrie 2021 (INS: Armeană). Procentul se calculează din totalul aceluiași tabel al recensământului (tabelul 2.04), nu din populația după domiciliu. Unde INS a ascuns numărul ca fiind confidențial („*”), valoarea lipsește; un număr ascuns nu este zero."
       },
       "unit": {
@@ -2283,7 +2283,7 @@
     {
       "id": "religion_other_share",
       "name": {
-        "en": "Share of residents, religion other religion (census 2021)",
+        "en": "Share of residents of another religion (census 2021)",
         "ro": "Ponderea rezidenților de altă religie (recensământ 2021)"
       },
       "description": {
@@ -2296,7 +2296,7 @@
       },
       "decimals": 2,
       "formula": {
-        "en": "religion other religion ÷ residents counted by religion (the table total) × 100",
+        "en": "residents of another religion ÷ residents counted by religion (the table total) × 100",
         "ro": "rezidenți de altă religie ÷ populația rezidentă după religie (totalul tabelului) × 100"
       },
       "numerator": {
@@ -2318,7 +2318,7 @@
     {
       "id": "religion_none_share",
       "name": {
-        "en": "Share of residents, religion no religion (census 2021)",
+        "en": "Share of residents with no religion (census 2021)",
         "ro": "Ponderea rezidenților fără religie (recensământ 2021)"
       },
       "description": {
@@ -2331,7 +2331,7 @@
       },
       "decimals": 2,
       "formula": {
-        "en": "religion no religion ÷ residents counted by religion (the table total) × 100",
+        "en": "residents with no religion ÷ residents counted by religion (the table total) × 100",
         "ro": "rezidenți fără religie ÷ populația rezidentă după religie (totalul tabelului) × 100"
       },
       "numerator": {
@@ -2423,7 +2423,7 @@
     {
       "id": "religion_unknown_share",
       "name": {
-        "en": "Share of residents, religion information not available (census 2021)",
+        "en": "Share of residents with no information on religion (census 2021)",
         "ro": "Ponderea rezidenților fără informații despre religie (recensământ 2021)"
       },
       "description": {
@@ -2436,7 +2436,7 @@
       },
       "decimals": 2,
       "formula": {
-        "en": "religion information not available ÷ residents counted by religion (the table total) × 100",
+        "en": "residents with no information on religion ÷ residents counted by religion (the table total) × 100",
         "ro": "rezidenți fără informații despre religie ÷ populația rezidentă după religie (totalul tabelului) × 100"
       },
       "numerator": {

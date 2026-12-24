@@ -92,7 +92,7 @@ const issueText = (li: Element | null) => [...(li?.children ?? [])].map(text).jo
 describe('AdminComponent build report', () => {
   it('counts the issues of a step kept in its own file without loading it', async () => {
     const { el, source } = await render({ [FILE_URL]: FILE });
-    expect(text(stepButton(el, 'xx-big'))).toBe('2 warnings, 1 info');
+    expect(text(stepButton(el, 'xx-big'))).toBe('2 warnings, 1 note');
     expect(text(stepButton(el, 'xx-small'))).toBe('1 error');
     const summary = text(el.querySelector('.summary'));
     expect(summary).toContain('× 1'); // the error

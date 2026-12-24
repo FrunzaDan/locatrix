@@ -76,16 +76,20 @@ export const WEAKEN_SHARE = 0.5;
 /** The share of parent places a sign must hold in (links.ts WITHIN_SHARE). */
 export const WITHIN_SHARE = 2 / 3;
 
-/** The links' verdict: holds, weakens (under half of |ρ|), vanishes (under the floor) or flips (links.ts). */
+/**
+ * The links' verdict (links.ts): holds, weakens (under half of |ρ| or under the floor), vanishes (under both, or under
+ * the floor with the other sign) or flips.
+ */
 function linksVerdict(rho: number, partial: number): 'holds' | 'weakens' | 'vanishes' | 'flips' {
-  const size = Math.abs(partial);
-  if (!Number.isFinite(partial) || size < PARTIAL_FLOOR) {
+  if (!Number.isFinite(partial)) {
     return 'vanishes';
   }
+  const aboveFloor = Math.abs(partial) >= PARTIAL_FLOOR;
   if (Math.sign(partial) !== Math.sign(rho)) {
-    return 'flips';
+    return aboveFloor ? 'flips' : 'vanishes';
   }
-  return size >= WEAKEN_SHARE * Math.abs(rho) ? 'holds' : 'weakens';
+  const aboveHalf = Math.abs(partial) >= WEAKEN_SHARE * Math.abs(rho);
+  return aboveFloor && aboveHalf ? 'holds' : aboveFloor || aboveHalf ? 'weakens' : 'vanishes';
 }
 
 /**
@@ -160,6 +164,12 @@ export const GRADE_RULES: readonly GradeRule[] = [
     grade: 'definition',
     reason: 'shared-denominator',
     applies: (v) => v.status('denominator') === 'fail',
+  },
+  // One dataset is not one definition: the two may only share how they are counted (the check says so with a caution).
+  {
+    grade: 'same-dataset',
+    reason: 'same-dataset',
+    applies: (v) => v.status('definition') === 'warn',
   },
   {
     grade: 'fragile',

@@ -78,12 +78,12 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
         "Temperatures are the year's mean of each cell's daily maximum or minimum; precipitation is each cell's total for the year. Hot days (maximum of 30 °C or more) and frost days (minimum below 0 °C) are counted in each cell and then averaged, so a value such as 12.4 days is the average over the place's cells.",
         "ANM's files are not all on the same grid, and the window of the observation day differs between the older and the newer files (the update report lists both by year). Each year is averaged over the cells of its own grid; a cell with values on some days only is left out of that year and reported.",
         "The year in progress is left out until it is complete.",
-        "Fewer hot days are better; the other climate values have no better side.",
+        "Fewer hot days are better; for the other climate values, neither more nor less is better.",
     ];
 
     /// <summary>The break ANM's files show (build report: grid and day window by year): 2023 is the first year of the new series (ADR-0009 amendment).</summary>
     public static SeriesBreak GridBreak { get; } = new(2023, "grid_and_day_changed",
-        "break in series: from 2023 ANM's files use another grid and another observation day (06–18 UTC for the maximum, 18–06 UTC for the minimum, 06–06 UTC for precipitation, from 18–18 UTC)");
+        "break in series: from 2023 ANM's files use another grid and another observation day (06–18 UTC for the maximum, 18–06 UTC for the minimum, 06–06 UTC for precipitation, instead of 18–18 UTC)");
 
     public string DatasetId => Id;
 

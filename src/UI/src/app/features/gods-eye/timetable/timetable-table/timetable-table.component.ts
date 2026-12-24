@@ -50,7 +50,7 @@ export class TimetableTableComponent {
 
   protected readonly when = computed(
     () =>
-      $localize`:Under the heading of the scheduled trains table; date and time chosen@@timetable.table.when:Scheduled under way on ${formatUtcDate(this.clock.date() ?? '')}:date: at ${this.clock.timeText()}:time:, from the timetable, not live.`,
+      $localize`:Under the heading of the scheduled trains table; date and time chosen@@timetable.table.when:Trains under way on ${formatUtcDate(this.clock.date() ?? '')}:date: at ${this.clock.timeText()}:time:, by the timetable, not live.`,
   );
   protected readonly count = computed(() => {
     const n = this.clock.rows().length;

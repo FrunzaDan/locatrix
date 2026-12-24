@@ -46,13 +46,13 @@
 @if (loadError()) {
   <lx-view-state
     kind="error"
-    message="Observations for this dataset could not be loaded."
+    message="The values of this dataset could not be loaded."
     i18n-message="Error in the time comparison@@data.comparePanel.loadError"
   />
 } @else if (loading()) {
   <lx-view-state
     kind="loading"
-    message="Loading observations…"
+    message="Loading the values…"
     i18n-message="Shown while the time comparison loads@@data.comparePanel.loading"
   />
 } @else if (series().length === 0) {
@@ -148,7 +148,7 @@
     @if (rankError()) {
       <lx-view-state
         kind="error"
-        message="Observations for this dataset could not be loaded."
+        message="The values of this dataset could not be loaded."
         i18n-message="Error in the rank view of the comparison@@compareUx.rank.loadError"
       />
     } @else if (rankLoading() || (rankIndex.isLoading() && history().length === 0)) {
@@ -406,7 +406,7 @@
         Below the time comparison table; legend is a list such as p =
         provisional@@data.comparePanel.flagLegend"
     >
-      Flags set by the source: {{ legend }}.
+      Flags: {{ legend }}.
     </p>
   }
 }

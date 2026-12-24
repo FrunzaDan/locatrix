@@ -81,44 +81,50 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
 
     public LocalBudgetDatasetSpec Spec => spec;
 
+    /// <summary>
+    /// A line's name in the datasets of a level: the county councils' names say whose budget it is ("County council: Capital
+    /// expenditure"), so they are told apart from the same line of the municipalities wherever names stand without their dataset.
+    /// </summary>
+    private static string NameOf(LocalBudgetLevel level, string line) => level == LocalBudgetLevel.CountyCouncil ? $"County council: {line}" : line;
+
     public static IndicatorDefinition Revenue(LocalBudgetLevel level) => new(
-        "local_budget_revenue", "Local budget revenue",
+        "local_budget_revenue", NameOf(level, "Local budget revenue"),
         "Revenue of the budget collected in the year (execution on 31 December): \"Venituri totale\" in the Ministry's table, own revenue plus amounts shared from income tax and VAT, subsidies, transfers and EU or donor funds. 1999–2025.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition OwnRevenue(LocalBudgetLevel level) => new(
-        "local_budget_own_revenue", "Own revenue (venituri proprii)",
+        "local_budget_own_revenue", NameOf(level, "Own revenue (venituri proprii)"),
         "Own revenue as the Ministry reports it (\"Venituri proprii\"): local taxes and fees, other own revenue, capital revenue, and the shares of income tax the budget receives (cote and sume defalcate), as Law 273/2006 art. 5(1)(a) defines own revenue. 2004–2025; the 1999–2003 tables count own revenue without the shares of income and wage tax, so those years are published only in the 1999–2005 dataset (own_revenue_1999_2003).",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition OwnRevenueExclIncomeTax(LocalBudgetLevel level) => new(
-        "local_budget_own_revenue_excl_income_tax", "Own revenue without the income-tax shares",
+        "local_budget_own_revenue_excl_income_tax", NameOf(level, "Own revenue without the income-tax shares"),
         "Own revenue minus the shares and amounts of tax on personal income the table lists within it. 2006–2025: every line of budget chapter 04.02, \"Cote și sume defalcate din impozitul pe venit\" (04.02.01 cote defalcate, 04.02.04 amounts for equalisation and the amounts allocated through the county council the table lists: 04.02.05 from 2019, 04.02.06 from 2023, 04.02.07 in 2024–2025). 2004–2005 (old classification): 31.02.01 cote defalcate din impozitul pe venit, 31.02.03 amounts the county council allocated for equalisation, and 32.02 cote defalcate din impozitul pe salarii (shares of the tax on wages, a line of its own with small amounts: 2.05 million lei nationwide in 2004); in 2004 the result equals the table's current plus capital revenue (00.02 + 30.00). What is left is mainly the taxes, fees and other revenue the local authority collects itself. 2004–2025 (the 1999–2003 tables count own revenue without the shares).",
         Lei, Aggregation.Sum, 0, DerivedOf(level),
         "own revenue − the income-tax lines within it: 04.02.01, 04.02.04, 04.02.05, 04.02.06, 04.02.07 where listed (2006 on); 31.02.01, 31.02.03 and 32.02 (2004–2005)");
 
     public static IndicatorDefinition Expenditure(LocalBudgetLevel level) => new(
-        "local_budget_expenditure", "Local budget expenditure",
+        "local_budget_expenditure", NameOf(level, "Local budget expenditure"),
         "Expenditure paid from the budget in the year (execution on 31 December), \"Cheltuieli totale\", net of payments of earlier years recovered in the year. 1999–2025.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition Personnel(LocalBudgetLevel level) => new(
-        "local_budget_personnel_expenditure", "Personnel expenditure",
+        "local_budget_personnel_expenditure", NameOf(level, "Personnel expenditure"),
         "Salaries and related contributions paid from the budget in the year: \"Cheltuieli de personal\" (title 10 since 2006). 1999–2025.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition Capital(LocalBudgetLevel level) => new(
-        "local_budget_capital_expenditure", "Capital expenditure",
+        "local_budget_capital_expenditure", NameOf(level, "Capital expenditure"),
         "\"Cheltuieli de capital\" (title 70 since 2006): investments paid from the budget. From 2009 projects financed from EU funds (title 56, and from 2016 title 58) and from 2022 the PNRR (titles 60 and 61) are reported under their own titles, investments included, so they are not in this amount. 1999–2025.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition EuProjects(LocalBudgetLevel level) => new(
-        "local_budget_eu_projects_expenditure", "Expenditure on projects with non-reimbursable external (EU) funds",
+        "local_budget_eu_projects_expenditure", NameOf(level, "Expenditure on projects with non-reimbursable external (EU) funds"),
         "Title 56 \"Proiecte cu finanțare din fonduri externe nerambursabile\" and, from 2016, title 58 (the same for the 2014–2020 financial framework), which the tables do not list before (the 2015 table has title 56 only); the sum of the two titles is made by Clar. 2009–2025.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition PnrrProjects(LocalBudgetLevel level) => new(
-        "local_budget_pnrr_projects_expenditure", "Expenditure on PNRR projects",
+        "local_budget_pnrr_projects_expenditure", NameOf(level, "Expenditure on PNRR projects"),
         "Titles 60 and 61: projects financed from the grant and the loan component of Romania's Recovery and Resilience Plan (PNRR); the sum of the two titles is made by Clar. 2022–2025.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
@@ -127,7 +133,7 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
 
     /// <summary>The indicator of one line of the table.</summary>
     public static IndicatorDefinition LineIndicator(BudgetLine line, LocalBudgetLevel level) => new(
-        line.Id, line.Name,
+        line.Id, NameOf(level, line.Name),
         $"\"{line.Heading}\"{(line.Code is null ? "" : $" ({line.Code})")} in the Ministry's table, {LocalBudgetLayouts.YearsOf(line.Id)}." +
         (line.Within ? " Part of own revenue (\"din care\"), not added to total revenue again." : "") +
         (line.Id == "recovered_payments" ? " Recovered payments are negative amounts that reduce total expenditure." : "") +

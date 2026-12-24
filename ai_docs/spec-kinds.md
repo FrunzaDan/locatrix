@@ -20,7 +20,8 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   marks a count whose source gives only totals (`SpecFileChecker.ListingOf`); the catalog drops a related list that is
   not published (`items.related-missing`).
 - `tempo-locality` / `tempo-county`: TEMPO matrices by locality or county; `indicators[].seriesBreaks` for one
-  indicator (moved to the next year with values). `tempo-county` sums regions from complete counties, maps odd labels with `places` (with a published note), takes `fixed` (dimension → one option; one category
+  indicator (moved to the next year with values). `placeFlags` (`tempo-locality` only, ADR-0129): what INS says of some
+  places in some years stands on those values ("includes Ilfov"). `tempo-county` sums regions from complete counties, maps odd labels with `places` (with a published note), takes `fixed` (dimension → one option; one category
   dimension per file). `yearOption: "Anul"` reads only yearly options of a mixed period dimension. Only the first
   unit option is read.
 - `tempo-national`: TEMPO matrices without a place dimension (country only). Each indicator's `at` names one option per

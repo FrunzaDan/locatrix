@@ -91,7 +91,7 @@ describe('NearbyPointsComponent', () => {
     const { el } = await render([layer()]);
     expect(el.textContent).toContain('Points nearby');
     expect(el.textContent).toContain('Straight-line distance');
-    expect(items(el)).toEqual(["Hilltop · Synoptic · inside the place's bounding box"]);
+    expect(items(el)).toEqual(['Hilltop · Synoptic · inside the rectangle around the place']);
     expect(el.textContent).toContain('1 point within 10 km (straight-line)');
     // The overlay's source with its licence link.
     expect(el.textContent).toContain('Source: Test office');
@@ -116,7 +116,7 @@ describe('NearbyPointsComponent', () => {
     radiusButton(el, '25 km').click();
     await detect();
     expect(items(el)).toEqual([
-      "Hilltop · Synoptic · inside the place's bounding box",
+      'Hilltop · Synoptic · inside the rectangle around the place',
       'Valley · 24.9 km straight-line',
     ]);
     expect(el.textContent).toContain('2 points within 25 km (straight-line)');
@@ -283,7 +283,7 @@ describe('PlaceNearbyComponent', () => {
     tick(el);
     await detect();
     expect(source.asked).toEqual(['xx-stations']);
-    expect(items(el)).toEqual(["Hilltop · Synoptic · inside the place's bounding box"]);
+    expect(items(el)).toEqual(['Hilltop · Synoptic · inside the rectangle around the place']);
     expect(el.querySelector('[role="heading"]')?.getAttribute('aria-level')).toBe('3');
   });
 

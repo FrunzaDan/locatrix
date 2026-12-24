@@ -56,8 +56,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Hospitals mapped in the extract of a year (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
-        "ro": "Spitalele din extrasul OpenStreetMap al unui an (data lui este în notele setului ro-osm-health-facilities) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
+        "en": "Hospitals mapped in the extract of a year (its date is in the notes of the dataset \"Hospitals, clinics and doctors' practices mapped in OpenStreetMap per municipality (UAT)\") are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Spitalele din extrasul OpenStreetMap al unui an (data lui este în notele setului de date „Spitale, clinici și cabinete medicale cartografiate în OpenStreetMap, pe localități (UAT)”) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"
@@ -93,8 +93,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Clinics mapped in the extract of a year (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
-        "ro": "Clinicile din extrasul OpenStreetMap al unui an (data lui este în notele setului ro-osm-health-facilities) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
+        "en": "Clinics mapped in the extract of a year (its date is in the notes of the dataset \"Hospitals, clinics and doctors' practices mapped in OpenStreetMap per municipality (UAT)\") are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Clinicile din extrasul OpenStreetMap al unui an (data lui este în notele setului de date „Spitale, clinici și cabinete medicale cartografiate în OpenStreetMap, pe localități (UAT)”) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"
@@ -130,8 +130,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Doctors' practices mapped in the extract of a year (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
-        "ro": "Cabinetele medicale din extrasul OpenStreetMap al unui an (data lui este în notele setului ro-osm-health-facilities) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
+        "en": "Doctors' practices mapped in the extract of a year (its date is in the notes of the dataset \"Hospitals, clinics and doctors' practices mapped in OpenStreetMap per municipality (UAT)\") are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Cabinetele medicale din extrasul OpenStreetMap al unui an (data lui este în notele setului de date „Spitale, clinici și cabinete medicale cartografiate în OpenStreetMap, pe localități (UAT)”) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"

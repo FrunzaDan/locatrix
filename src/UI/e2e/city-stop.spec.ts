@@ -92,7 +92,9 @@ test('a time the publisher does not give is marked, and the card says why', asyn
   await card(page).getByRole('button', { name: 'Metro M3', exact: true }).click();
   await expect(rows(page).first()).toContainText('about 07:48');
   await expect(rows(page).filter({ hasText: 'Metro M1' })).toHaveCount(0);
-  await expect(card(page).getByTestId('city-stop-day')).toContainText('Metro M3 from here between');
+  await expect(card(page).getByTestId('city-stop-day')).toContainText(
+    'Metro M3: from here between',
+  );
 });
 
 test('a stop is found by its name with the keyboard alone, and its vehicle followed', async ({
@@ -143,7 +145,7 @@ test('the last day of a timetable and a line that runs all night are said', asyn
   await mapReady(page);
   await card(page).getByRole('button', { name: 'Bus N1', exact: true }).click();
   await expect(card(page).getByTestId('city-stop-day')).toContainText(
-    'Bus N1 runs through the night here',
+    'Bus N1: runs through the night here',
   );
   await expect(card(page).getByTestId('city-stop-night')).toContainText('at most 2 hours apart');
 });

@@ -1,4 +1,4 @@
-import { fold, lowerFirst } from './text';
+import { fold, lowerFirst, nameWithLevel } from './text';
 
 describe('fold', () => {
   it('ignores case and diacritics, including both cedilla and comma forms', () => {
@@ -19,5 +19,12 @@ describe('lowerFirst', () => {
     expect(lowerFirst('NUTS 3 region')).toBe('NUTS 3 region');
     expect(lowerFirst('Județ')).toBe('județ');
     expect(lowerFirst('A')).toBe('a');
+  });
+});
+
+describe('nameWithLevel', () => {
+  it('adds the level in brackets, and leaves the country its name alone', () => {
+    expect(nameWithLevel('Sibiu', 'Județ')).toBe('Sibiu (județ)');
+    expect(nameWithLevel('România', undefined)).toBe('România');
   });
 });

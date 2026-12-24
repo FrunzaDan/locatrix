@@ -117,7 +117,7 @@ describe('DatasetOverviewComponent', () => {
     expect(filled).toHaveLength(2);
     // Named by its text (a hidden label); the drawn count is aria-hidden.
     expect(filled[0].querySelector('.lx-visually-hidden')?.textContent?.trim()).toBe(
-      '1 region, all 100 people',
+      '1 region, at 100 people',
     );
     filled[1].click();
     fixture.detectChanges();

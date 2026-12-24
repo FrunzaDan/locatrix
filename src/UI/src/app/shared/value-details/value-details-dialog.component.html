@@ -82,7 +82,7 @@
                 In a value's details, the counts behind a percentage or rate, e.g. 3 of 11
                 candidates@@smallGroups.details.madeOf"
             >
-              Made of
+              Worked out from
             </dt>
             <dd data-testid="value-details-counts">{{ text }}</dd>
           </div>
@@ -123,7 +123,7 @@
               In a value's details, who made the value, the source or
               Clar@@valueDetails.value.madeBy"
           >
-            Made by
+            How it was made
           </dt>
           <dd data-testid="value-details-maker">
             @switch (maker()) {
@@ -134,8 +134,9 @@
                     name, FORMULA the formula in words@@valueDetails.value.formula"
                   >Computed by
                   {{
-                    appName  // i18n(ph="app")
-                  }}:
+                    appName // i18n(ph="app")
+                  }}
+                  as:
                   {{
                     option()?.indicator?.formula // i18n(ph="formula")
                   }}</ng-container
@@ -150,7 +151,8 @@
                   {{
                     appName // i18n(ph="app")
                   }}
-                  by adding up the values of the smaller areas inside the place</ng-container
+                  from the smaller areas inside the place: a total by adding them up, a rate from
+                  the sums of its parts</ng-container
                 >
               }
               @default {

@@ -26,8 +26,8 @@
         "ro": "Persoane condamnate definitiv"
       },
       "description": {
-        "en": "People with a final conviction for a criminal offence in the year; a person convicted of several offences is recorded under the most serious one. Natural and legal persons, counted where the court that gave the final conviction sits (INS).",
-        "ro": "Persoanele condamnate definitiv pentru infracțiuni în acel an. Cine a fost condamnat pentru mai multe infracțiuni este înregistrat la cea mai gravă. Sunt numărate persoane fizice și juridice, acolo unde se află instanța care a dat condamnarea definitivă (INS)."
+        "en": "People with a final conviction for a criminal offence in the year; a person convicted of several offences is recorded under the most serious one. Individuals and legal persons (such as companies), counted where the court that gave the final conviction sits (INS).",
+        "ro": "Persoanele condamnate definitiv pentru infracțiuni în acel an. Cine a fost condamnat pentru mai multe infracțiuni este înregistrat la cea mai gravă. Sunt numărate persoane fizice și juridice, acolo unde se află instanța care a pronunțat condamnarea definitivă (INS)."
       },
       "unit": {
         "en": "persons",
@@ -88,7 +88,7 @@
     },
     {
       "en": "Stages of justice are separate datasets and are never added up: offences solved by the police (INS's table or the Eurostat table by type), people convicted by the courts, victims of domestic violence reported to the police.",
-      "ro": "Etapele justiției sunt seturi de date separate și nu se adună niciodată între ele: infracțiuni soluționate de poliție (tabelul INS sau tabelul Eurostat pe tipuri), persoane condamnate de instanțe, victime ale violenței domestice sesizate poliției."
+      "ro": "Etapele justiției sunt seturi de date separate și nu se adună niciodată între ele: infracțiuni soluționate de poliție (tabelul INS sau tabelul Eurostat pe tipuri), persoane condamnate de instanțe, victime ale infracțiunilor de violență domestică sesizate poliției."
     }
   ],
   "places": [

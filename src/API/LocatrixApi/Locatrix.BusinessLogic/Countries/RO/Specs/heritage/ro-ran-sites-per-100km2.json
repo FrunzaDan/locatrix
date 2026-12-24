@@ -7,8 +7,8 @@
     "ro": "Situri arheologice din repertoriul național (RAN) la 100 km²"
   },
   "description": {
-    "en": "Archaeological sites listed in the National Archaeological Repertory per 100 km² of area for every municipality (UAT), county and the country. Computed by Clar from ro-ran-sites-uat and the area of ANCPI's UAT polygons (ro-uat-area).",
-    "ro": "Câte situri din Repertoriul Arheologic Național sunt la 100 km² în fiecare localitate (UAT), județ și în toată țara. Calculat de Clar din ro-ran-sites-uat și din suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+    "en": "Archaeological sites listed in the National Archaeological Repertory per 100 km² of area for every municipality (UAT), county and the country. Computed by Clar from the number of sites listed in each UAT and the area of ANCPI's UAT polygons.",
+    "ro": "Câte situri din Repertoriul Arheologic Național sunt la 100 km² în fiecare localitate (UAT), județ și în toată țara. Calculat de Clar din numărul de situri din fiecare UAT și din suprafața poligoanelor UAT ale ANCPI."
   },
   "category": "heritage",
   "tags": [
@@ -41,7 +41,7 @@
       "decimals": 1,
       "formula": {
         "en": "sites listed in the repertory ÷ area (km²) × 100",
-        "ro": "situri listate în repertoriu ÷ suprafața (km²) × 100"
+        "ro": "situri din repertoriu ÷ suprafața (km²) × 100"
       },
       "numerator": {
         "dataset": "ro-ran-sites-uat",
@@ -54,8 +54,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "The sites of the repertory edition of a year are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Siturile din ediția dintr-un an a repertoriului se împart la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The sites of the repertory edition of a year are divided by the area of today's UAT polygons (the only area available).",
+        "ro": "Siturile din ediția dintr-un an a repertoriului se împart la suprafața poligoanelor UAT de azi (singura suprafață disponibilă)."
       },
       "snapshotDenominator": true,
       "carriedFlags": [

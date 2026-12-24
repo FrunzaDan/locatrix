@@ -131,7 +131,7 @@ describe('a railway station on God’s Eye', () => {
     ]);
     reached[0].click();
     await page.stable();
-    expect(text(get(page.el, 'station-way'))).toContain('Way to Beta');
+    expect(text(get(page.el, 'station-way'))).toContain('Route to Beta');
     expect(text(get(page.el, 'station-way'))).toContain(
       '01:00 Alpha → 02:00 Beta R 100 · Rail One',
     );

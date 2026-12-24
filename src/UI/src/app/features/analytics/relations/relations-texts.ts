@@ -13,7 +13,7 @@ import { Definition } from './relations-data';
 export function relationNotes(appName: string): string[] {
   return [
     $localize`:Note of the Relations tab@@relations.note.places:These are patterns across places, not causes, and they say nothing about the people in them.`,
-    $localize`:Note of the Relations tab; Spearman's rho computed on ranks@@relations.note.ranks:ρ is Spearman's rank correlation, from −1 to 1: it compares the order of the places on each indicator. Near 1 the two rise together, near −1 one rises as the other falls, near 0 there is no steady rise or fall. A few extreme places hardly pull it.`,
+    $localize`:Note of the Relations tab; Spearman's rho computed on ranks@@relations.note.ranks:ρ is Spearman's rank correlation, from −1 to 1: it compares the order of the places on each indicator. Near 1, places high on one are usually high on the other too; near −1, places high on one are usually low on the other; near 0, neither. A few extreme places hardly pull it.`,
     $localize`:Note of the Relations tab on multiple comparisons@@relations.note.chance:A list made from many comparisons holds some strong-looking pairs by chance alone; the chance check of each row says how many to expect.`,
     $localize`:Note of the Relations tab; APP is the app's name@@relations.note.computed:Computed by ${appName}:app: in your browser from the published values; not published by the sources.`,
   ];
@@ -23,7 +23,7 @@ export function relationNotes(appName: string): string[] {
 export function controlName(id: string): string {
   switch (id) {
     case 'size':
-      return $localize`:Name of the size control of the Relations tab@@relations.control.size:Size`;
+      return $localize`:Name of the size control of the Relations tab@@relations.control.size:Size (population density)`;
     case 'wealth':
       return $localize`:Name of the wealth control of the Relations tab@@relations.control.wealth:Wealth`;
     case 'age':

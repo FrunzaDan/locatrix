@@ -168,10 +168,7 @@ describe('standOuts', () => {
       series: [{ period: '2024', value: 1, flag: null }],
     };
     const [csv] = placeCsvRows(file, [party]);
-    expect(csv.slice(-2)).toEqual([
-      'PSD',
-      'An election result; shown in neutral colours, not ranked.',
-    ]);
+    expect(csv.slice(-2)).toEqual(['PSD', 'Election data; shown in neutral colours, not ranked.']);
   });
 
   it('leaves out a value more than a quarter of the peers hold (owner, 2026-12-15)', () => {

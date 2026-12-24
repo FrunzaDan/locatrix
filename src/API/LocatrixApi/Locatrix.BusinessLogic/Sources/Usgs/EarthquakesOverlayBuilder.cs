@@ -31,7 +31,7 @@ public sealed class EarthquakesOverlayBuilder(LowestLevelPlacing placing, string
     [
         new OverlayProperty("magnitude", "Magnitude", OverlayPropertyKind.Number, Decimals: 1),
         new OverlayProperty("magnitudeType", "Magnitude type", OverlayPropertyKind.Text),
-        new OverlayProperty("time", "Time (UTC)", OverlayPropertyKind.Date),
+        new OverlayProperty("time", "Date and time (UTC)", OverlayPropertyKind.Date),
         new OverlayProperty("depthKm", "Depth", OverlayPropertyKind.Number, "km", 0),
         new OverlayProperty("place", "Location (USGS)", OverlayPropertyKind.Text),
         new OverlayProperty("url", "USGS event page", OverlayPropertyKind.Url),
@@ -141,7 +141,7 @@ public sealed class EarthquakesOverlayBuilder(LowestLevelPlacing placing, string
                 "The catalogue is not equally complete over time: before the 1970s only large events are listed, and small events are better recorded in recent decades.",
                 $"Each event's municipality (UAT) is found by Clar in {context.Country.LowestLevelPolygonsName}; events outside every UAT (abroad, the sea) have none.",
                 "Magnitudes are of different types (Mw, mb, ML…), as reported by USGS.",
-                "Events whose preferred solution comes from other catalogues (for example ISC-GEM, licensed CC BY-SA 3.0) are not shown; see the update report.",
+                "Events whose main entry in ComCat (the \"preferred origin\") comes from another catalogue (for example ISC-GEM, licensed CC BY-SA 3.0) are not shown; see the update report.",
                 "The map shows one year at a time, by the year of each event's time (UTC).",
             ],
             Decimals: 3,

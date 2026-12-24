@@ -109,7 +109,7 @@
         "ro": "Decese din tumori la 100.000 de rezidenți"
       },
       "description": {
-        "en": "Deaths of residents from neoplasms, per 100,000 residents. A crude rate (not age-standardised): it does not allow for how old the population is.",
+        "en": "Deaths of residents from neoplasms (tumours), per 100,000 residents. A crude rate (not age-standardised): it does not allow for how old the population is.",
         "ro": "Câți rezidenți au murit din cauza unor tumori, la 100.000 de rezidenți. Rată brută (nestandardizată pe vârstă): nu ține cont de vârsta populației."
       },
       "unit": {
@@ -397,7 +397,7 @@
         "ro": "Decese din complicații ale sarcinii, nașterii și lăuziei la 100.000 de rezidenți"
       },
       "description": {
-        "en": "Deaths of residents from complications of pregnancy, childbirth and the puerperium, per 100,000 residents. A crude rate (not age-standardised): it does not allow for how old the population is.",
+        "en": "Deaths of residents from complications of pregnancy, childbirth and the puerperium (the weeks after birth), per 100,000 residents. A crude rate (not age-standardised): it does not allow for how old the population is.",
         "ro": "Câți rezidenți au murit din cauza unor complicații ale sarcinii, nașterii sau lăuziei, la 100.000 de rezidenți. Rată brută (nestandardizată pe vârstă): nu ține cont de vârsta populației."
       },
       "unit": {
@@ -433,7 +433,7 @@
         "ro": "Decese din afecțiuni ale perioadei perinatale la 100.000 de rezidenți"
       },
       "description": {
-        "en": "Deaths of residents from conditions of the perinatal period, per 100,000 residents. A crude rate (not age-standardised): it does not allow for how old the population is.",
+        "en": "Deaths of residents from conditions of the perinatal period (around birth), per 100,000 residents. A crude rate (not age-standardised): it does not allow for how old the population is.",
         "ro": "Câți rezidenți au murit din cauza unor afecțiuni apărute în perioada perinatală (în jurul nașterii), la 100.000 de rezidenți. Rată brută (nestandardizată pe vârstă): nu ține cont de vârsta populației."
       },
       "unit": {

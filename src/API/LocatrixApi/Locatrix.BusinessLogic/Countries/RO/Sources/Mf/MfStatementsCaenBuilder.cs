@@ -89,7 +89,7 @@ public sealed class MfStatementsCaenBuilder(IComputeCache? cache = null) : IData
         var draft = new DatasetDraft(
             Id,
             "Firms' financial statements per place by CAEN section (Ministry of Finance)",
-            "Firms filing annual financial statements, their average employees and net turnover per municipality (UAT), county and the country, by the CAEN Rev.2 section of their main activity, 2008–2025, by the firm's seat. Counts and sums only.",
+            "Number of firms filing annual financial statements, the sum of their average numbers of employees and the sum of their net turnover, per municipality (UAT), county and the country, by the CAEN Rev.2 section of their main activity, 2008–2025, by the firm's seat. Counts and sums only.",
             Categories.Economy, ["economy", "firms", "financial statements", "CAEN", "sectors", "uat"],
             [MfModule.StatementsSourceId, MfModule.StatementsOglSourceId, MfModule.AnafSourceId, CaenSourceId], TemporalResolution.Annual,
             "Yearly (MF publishes a year's statements about six months after it ends, and updates them a year later)",

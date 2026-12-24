@@ -28,8 +28,8 @@
       "ro": "Ambele grupe de vârstă sunt numărate la aceeași dată, 1 ianuarie a fiecărui an, după domiciliu. Sunt numărate și persoanele care locuiesc în străinătate, dar își păstrează domiciliul, ceea ce poate ridica sau coborî indicele acolo unde au plecat mulți."
     },
     {
-      "en": "Computed from the 5-year age groups (65–69 to 85 and over, and 0–4 to 10–14), not from the rounded shares, so it matches the shares of ro-population-age-structure without their rounding.",
-      "ro": "Calculat din grupele de vârstă de 5 ani (de la 65–69 până la 85 de ani și peste, respectiv de la 0–4 până la 10–14 ani), nu din ponderi rotunjite. Corespunde deci ponderilor din ro-population-age-structure, dar fără rotunjirea lor."
+      "en": "Computed from the 5-year age groups (65–69 to 85 and over, and 0–4 to 10–14), not from the rounded shares, so it matches the shares in the \"Age structure\" dataset without their rounding.",
+      "ro": "Calculat din grupele de vârstă de 5 ani (de la 65–69 până la 85 de ani și peste, respectiv de la 0–4 până la 10–14 ani), nu din ponderi rotunjite. Corespunde deci ponderilor din setul „Structura pe vârste”, dar fără rotunjirea lor."
     }
   ],
   "ratios": [

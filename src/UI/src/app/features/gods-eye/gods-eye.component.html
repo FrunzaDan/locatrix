@@ -482,13 +482,13 @@
         ) {
           <lx-view-state
             kind="loading"
-            message="Loading observations…"
+            message="Loading the values…"
             i18n-message="Shown while the mapped dataset loads@@godsEye.layers.loadingObservations"
           />
         } @else if (valueState.outline.error() || valueState.index.error()) {
           <lx-view-state
             kind="error"
-            message="Observations for this dataset could not be loaded."
+            message="The values of this dataset could not be loaded."
             i18n-message="The mapped dataset failed to load@@godsEye.layers.observationsFailed"
           />
         }

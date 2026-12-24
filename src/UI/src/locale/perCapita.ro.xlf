@@ -142,8 +142,8 @@
         <note category="description">Note when some places have no denominator for the period most places use and their own latest earlier one is used; N is the count, P that period, OLDEST the oldest period used</note>
       </notes>
       <segment>
-        <source>Places with no value for <ph id="0" equiv="p" disp="formatPeriod(denominator.period)"/>, divided by their own latest earlier one (the oldest <ph id="1" equiv="oldest" disp="formatPeriod([...earlier].sort()[0])"/>): <ph id="2" equiv="n" disp="formatNumber(earlier.length)"/>.</source>
-        <target>Fără valoare pentru <ph id="0" equiv="p"/>, împărțite la propria valoare anterioară cea mai recentă (cea mai veche: <ph id="1" equiv="oldest"/>): <ph id="2" equiv="n"/>.</target>
+        <source>Places with no population or area published for <ph id="0" equiv="p" disp="formatPeriod(denominator.period)"/>, so their latest earlier one is used (the oldest is from <ph id="1" equiv="oldest" disp="formatPeriod([...earlier].sort()[0])"/>): <ph id="2" equiv="n" disp="formatNumber(earlier.length)"/>.</source>
+        <target>Fără populație sau suprafață publicată pentru <ph id="0" equiv="p"/>, așa că se folosește cea mai recentă dinainte (cea mai veche este din <ph id="1" equiv="oldest"/>): <ph id="2" equiv="n"/>.</target>
       </segment>
     </unit>
     <unit id="perCapita.values.inputs">

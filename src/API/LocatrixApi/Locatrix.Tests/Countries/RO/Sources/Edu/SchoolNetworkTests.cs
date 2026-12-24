@@ -90,7 +90,7 @@ public class SchoolNetworkTests
         var kindergarten = aiud[1];
         Assert.Equal("GRĂDINIȚA CU PROGRAM PRELUNGIT NR. 4 AIUD", kindergarten.Name);
         Assert.Equal("COLEGIUL NAȚIONAL \"BETHLEN GABOR\" AIUD", kindergarten.Fields!["operator"]);
-        Assert.Equal("AR", kindergarten.Fields["status"]);
+        Assert.Equal("attached structure", kindergarten.Fields["status"]);
         Assert.Equal("AIUD", kindergarten.Fields["locality"]);
         Assert.Equal("CUZA VODĂ 38", kindergarten.Fields["address"]);
         Assert.False(aiud[0].Fields!.ContainsKey("operator")); // a legal entity is its own

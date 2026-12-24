@@ -117,7 +117,7 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
             DraftIndicators, [resource.Url], file.RetrievedAt, package.MetadataModified,
             [
                 $"data.gov.ro package {package.Name}, school year {year}.",
-                "Only rows of type \"Unitate de învățământ\" are counted; clubs, sports clubs, inspectorates, teacher-training houses and resource centres are not.",
+                "Only rows of type \"Unitate de învățământ\" are counted; children's clubs, school sports clubs, school inspectorates, teacher-training houses and resource centres are not.",
                 "Units are mapped to their UAT through the SIRUTA code of their locality.",
                 "A UAT with no unit in the register has the value 0.",
                 "Each count lists its units as the network names them, with the legal entity (\"PJ\") an attached structure (\"AR\") belongs to, its status, form of ownership, locality and street address; telephone, fax and e-mail are not published.",
@@ -164,8 +164,8 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
 
     /// <summary>
     /// A unit as the list behind a count shows it: the network's long name (an institution's), the legal entity it is
-    /// attached to (only for an attached structure, "AR"), its status ("PJ"/"AR") and form of ownership as written, its
-    /// locality and street address; <c>Ref</c> = its SIIIR code.
+    /// attached to (only for an attached structure, "AR"), its status in words (<see cref="StatusWord"/>), its form of
+    /// ownership as written, its locality and street address; <c>Ref</c> = its SIIIR code.
     /// </summary>
     public static CountedItem Item(SchoolUnit unit)
     {
@@ -181,7 +181,7 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
 
         var name = Text(unit.Name);
         Set(ItemFields.Category, unit.Ownership);
-        Set(ItemFields.Status, unit.Status);
+        Set(ItemFields.Status, StatusWord(unit.Status));
         if (Key(unit.Status) != "PJ" && Text(unit.LegalEntity) is { } legalEntity && legalEntity != name)
         {
             Set(ItemFields.Operator, legalEntity);
@@ -191,6 +191,14 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
         Set(ItemFields.Address, string.Join(' ', new[] { Text(unit.Street), Text(unit.Number) }.OfType<string>()));
         return new CountedItem(name, fields.Count > 0 ? fields : null, Ref: Text(unit.UnitId));
     }
+
+    /// <summary>The network's status codes in words the web app has in both languages; another status stays as written.</summary>
+    private static string StatusWord(string status) => Key(status) switch
+    {
+        "PJ" => "legal entity",
+        "AR" => "attached structure",
+        _ => status,
+    };
 
     /// <summary>A cell's text, trimmed; null when it is blank or a placeholder ("-").</summary>
     private static string? Text(string? cell) => string.IsNullOrWhiteSpace(cell) || cell.Trim() == "-" ? null : cell.Trim();

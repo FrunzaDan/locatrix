@@ -11,7 +11,7 @@
       },
       "steps": [
         { "concept": "children", "ask": { "en": "How many of the people here are children?", "ro": "Câți dintre oamenii de aici sunt copii?" } },
-        { "concept": "births", "ask": { "en": "How many children are born here?", "ro": "Câți copii se nasc aici?" } },
+        { "concept": "births", "ask": { "en": "How many children are born to people who live here?", "ro": "Câți copii se nasc în familiile de aici?" } },
         { "concept": "pupils", "ask": { "en": "How many children go to school here?", "ro": "Câți copii merg la școală aici?" } },
         { "concept": "kindergartens-and-schools", "ask": { "en": "How many kindergartens and schools are there?", "ro": "Câte grădinițe și școli sunt?" } },
         { "concept": "teachers", "ask": { "en": "How many teachers do the schools have?", "ro": "Câți profesori au școlile?" } },

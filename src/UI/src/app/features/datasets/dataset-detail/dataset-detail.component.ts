@@ -63,7 +63,7 @@ import {
 import { categoryIcon } from '../../../shared/indicators/data-icons';
 import { levelSegments, periodTicks } from '../dataset-strips';
 import { versionDate } from '../../../core/stores/whats-new';
-import { pluralCategory } from '../../../core/i18n/locale';
+import { appLanguage, pluralCategory, SOURCE_LANGUAGE } from '../../../core/i18n/locale';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import {
   compareLink,
@@ -137,6 +137,8 @@ const CSV_HEADER = [
   styleUrl: './dataset-detail.component.scss',
 })
 export class DatasetDetailComponent {
+  /** The catalog's tags are English words with no translation: the other languages' pages leave them out. */
+  protected readonly showTags = appLanguage() === SOURCE_LANGUAGE;
   protected readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
@@ -344,7 +346,7 @@ export class DatasetDetailComponent {
       downloadText(`${d.id}-${d.version}.json`, JSON.stringify(file), 'application/json');
     } catch {
       this.csvError.set(
-        $localize`:Error when the JSON download failed to load the data@@datasets.datasetDetail.jsonError:The observations could not be loaded, so the JSON was not created.`,
+        $localize`:Error when the JSON download failed to load the data@@datasets.datasetDetail.jsonError:The values could not be loaded, so the JSON was not created.`,
       );
     } finally {
       this.jsonBusy.set(false);
@@ -397,7 +399,7 @@ export class DatasetDetailComponent {
       index = await firstValueFrom(this.observations.index(d.id));
     } catch {
       this.csvError.set(
-        $localize`:Error when the CSV download failed to load the data@@datasets.datasetDetail.csvLoadError:The observations could not be loaded, so the CSV was not created.`,
+        $localize`:Error when the CSV download failed to load the data@@datasets.datasetDetail.csvLoadError:The values could not be loaded, so the CSV was not created.`,
       );
       this.csvBusy.set(false);
       return;

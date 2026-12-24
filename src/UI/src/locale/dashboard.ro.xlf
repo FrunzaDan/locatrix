@@ -109,7 +109,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="level" disp="level"/>: <ph id="1" equiv="have" disp="formatNumber(have)"/> of <ph id="2" equiv="total" disp="formatNumber(total)"/> datasets</source>
-        <target><ph id="0" equiv="level"/>: <ph id="1" equiv="have"/> din <ph id="2" equiv="total"/> seturi de date</target>
+        <target><ph id="0" equiv="level"/>: <ph id="1" equiv="have"/> din <ph id="2" equiv="total"/> (seturi de date)</target>
       </segment>
     </unit>
     <unit id="dashboard.movers.subtitle">

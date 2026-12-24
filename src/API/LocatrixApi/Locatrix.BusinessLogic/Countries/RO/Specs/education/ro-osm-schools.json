@@ -80,8 +80,8 @@
       "ro": "Valoarea 0 înseamnă că pe harta OpenStreetMap nu apare nicio unitate, ceea ce nu dovedește că nu există niciuna. Aceste valori au marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și nu intră nici în clasele de culoare ale hărții, nici în clasamente."
     },
     {
-      "en": "These are not the official school network: the Ministry of Education's units and their sites per UAT are in ro-school-network. OpenStreetMap often maps a school's separate buildings or sites as separate elements.",
-      "ro": "Aceasta nu este rețeaua școlară oficială: unitățile Ministerului Educației și structurile lor, pe UAT-uri, sunt în ro-school-network. În OpenStreetMap, clădirile sau amplasamentele separate ale unei școli apar adesea ca elemente separate."
+      "en": "These are not the official school network: the Ministry of Education's units and their sites per UAT are in \"School network: education units per municipality (UAT)\". OpenStreetMap often maps a school's separate buildings or sites as separate elements.",
+      "ro": "Aceasta nu este rețeaua școlară oficială: unitățile Ministerului Educației și structurile lor, pe UAT-uri, sunt în setul „Rețeaua școlară: unități de învățământ pe localități (UAT)”. În OpenStreetMap, clădirile sau amplasamentele separate ale unei școli apar adesea ca elemente separate."
     }
   ],
   "mergeNested": true

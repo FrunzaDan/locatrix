@@ -7,8 +7,8 @@
     "ro": "Cheltuielile bugetelor locale cu învățământul, pe elev"
   },
   "description": {
-    "en": "Education spending of the budget of every municipality, town and commune (UAT) per child in kindergarten and pupil in pre-university education, with county and national values, in nominal lei, 2000–2024. Computed by Clar from MDLPA's local budget execution and INS's school population; local-budget spending only.",
-    "ro": "Cât cheltuie cu învățământul bugetul fiecărei localități (municipiu, oraș sau comună, UAT) pentru un copil din grădiniță sau un elev din învățământul preuniversitar, cu valori pe județe și pe țară, în lei nominali, 2000–2024. Calculat de Clar din execuția bugetelor locale (MDLPA) și din populația școlară (INS); sunt cuprinse numai cheltuielile bugetelor locale."
+    "en": "Education spending of the budget of every municipality, town and commune (UAT) per child in kindergarten and pupil in pre-university education, with county and national values, in nominal lei, from 2000. Computed by Clar from MDLPA's local budget execution and INS's school population; local-budget spending only.",
+    "ro": "Cât cheltuie cu învățământul bugetul fiecărei localități (municipiu, oraș sau comună, UAT) pentru un copil din grădiniță sau un elev din învățământul preuniversitar, cu valori pe județe și pe țară, în lei nominali, din 2000. Calculat de Clar din execuția bugetelor locale (MDLPA) și din populația școlară (INS); sunt cuprinse numai cheltuielile bugetelor locale."
   },
   "category": "education",
   "tags": [

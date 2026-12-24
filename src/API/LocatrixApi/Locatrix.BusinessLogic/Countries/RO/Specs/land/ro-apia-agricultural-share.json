@@ -7,8 +7,8 @@
     "ro": "Terenul agricol din straturile APIA: pondere în suprafața localității"
   },
   "description": {
-    "en": "The area of APIA's reference parcels (physical blocks, 2025 and 2026) and of the parcels farmers declared to APIA (2025) as percentages of the area of every municipality (UAT), county and the country. Computed by Clar from the published datasets ro-apia-reference-blocks, ro-apia-declared-parcels and ro-uat-area.",
-    "ro": "Cât la sută din suprafața fiecărei localități (UAT), a fiecărui județ și a țării este în parcelele de referință APIA (blocuri fizice, 2025 și 2026) și cât la sută este în parcelele declarate de fermieri la APIA (2025). Calculat de Clar din seturile de date publicate ro-apia-reference-blocks, ro-apia-declared-parcels și ro-uat-area."
+    "en": "The area of APIA's reference parcels (physical blocks, 2025 and 2026) and of the parcels farmers declared to APIA (2025) as percentages of the area of every municipality (UAT), county and the country. Computed by Clar from the published datasets “Agricultural land in APIA's reference parcels, per municipality”, “Agricultural parcels declared to APIA, per municipality” and “Area per municipality (UAT)”.",
+    "ro": "Cât la sută din suprafața fiecărei localități (UAT), a fiecărui județ și a țării este în parcelele de referință APIA (blocuri fizice, 2025 și 2026) și cât la sută este în parcelele declarate de fermieri la APIA (2025). Calculat de Clar din seturile de date publicate „Terenul agricol din parcelele de referință APIA, pe localități”, „Parcele agricole declarate la APIA, pe localități” și „Suprafața, pe localități (UAT)”."
   },
   "category": "land",
   "tags": [
@@ -25,8 +25,8 @@
   },
   "notes": [
     {
-      "en": "The area of the place is the area of ANCPI's UAT polygon (ro-uat-area, today's boundaries), not INS's official area. APIA's areas are in hectares and the polygon's in km² (1 km² = 100 ha). A share can pass 100 % where APIA's blocks and ANCPI's boundary do not agree.",
-      "ro": "Suprafața localității este cea din interiorul limitelor UAT trasate de ANCPI (ro-uat-area, limitele de azi), nu suprafața oficială INS. Suprafețele APIA sunt în hectare, iar cele ale localităților în km² (1 km² = 100 ha). O pondere poate depăși 100 % acolo unde blocurile APIA nu se potrivesc cu limita ANCPI."
+      "en": "The area of the place is the area of ANCPI's UAT polygon (“Area per municipality (UAT)”, today's boundaries), not INS's official area. APIA's areas are in hectares and the polygon's in km² (1 km² = 100 ha). A share can pass 100 % where APIA's blocks and ANCPI's boundary do not agree.",
+      "ro": "Suprafața localității este cea din interiorul limitelor UAT trasate de ANCPI („Suprafața, pe localități (UAT)”, limitele de azi), nu suprafața oficială INS. Suprafețele APIA sunt în hectare, iar cele ale localităților în km² (1 km² = 100 ha). O pondere poate depăși 100 % acolo unde blocurile APIA nu se potrivesc cu limita ANCPI."
     }
   ],
   "ratios": [
@@ -57,8 +57,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Each year of APIA's layer is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Suprafețele APIA din fiecare an sunt împărțite la suprafața UAT după limitele de azi (ro-uat-area are o singură perioadă)."
+        "en": "Each year of APIA's layer is divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Suprafețele APIA din fiecare an sunt împărțite la suprafața UAT după limitele de azi („Suprafața, pe localități (UAT)” are o singură perioadă)."
       },
       "snapshotDenominator": true
     },
@@ -89,8 +89,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "The year of the declarations is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Suprafețele din anul declarațiilor sunt împărțite la suprafața UAT după limitele de azi (ro-uat-area are o singură perioadă)."
+        "en": "The year of the declarations is divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Suprafețele din anul declarațiilor sunt împărțite la suprafața UAT după limitele de azi („Suprafața, pe localități (UAT)” are o singură perioadă)."
       },
       "snapshotDenominator": true
     }

@@ -23,7 +23,7 @@ public sealed record SiturListFile(SiturList List, SiturSheet Sheet, DateTimeOff
 /// INS statistician by phone, 2026-12-08, Research 06), commercial use unconfirmed. Each row is placed on a UAT by its
 /// county and locality names (<see cref="SiturPlacer"/>); every UAT gets a value (0 where the list has none) and county
 /// and national values are their sums. Rows on no place are reported per list and county, never spread. The period is
-/// the year of the lists' "actualizată la" date: one snapshot per build.
+/// the year of the lists' "actualizată la" date: each data update takes that day's lists.
 /// </summary>
 public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder, IRomaniaSpecific, IDeclaresChecks
 {
@@ -77,7 +77,7 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
             dataset.Tags,
             [SiturLists.SourceId, SirutaRegister.Source.Id],
             TemporalResolution.Snapshot,
-            "Daily (each export carries the date it was updated); one snapshot per build",
+            "Daily (each export carries the date it was updated); each data update takes that day's lists",
             [.. dataset.Measures.Select(m => m.Indicator)],
             [.. files.Select(f => f.List.Url)],
             files.Max(f => f.RetrievedAt),

@@ -114,13 +114,13 @@ export class ExploreWords {
       : $localize`:Part of the Explore subtitle when the catalog has no boundary level@@places.explore.byPlace:by place`;
     return $localize`:Subtitle of the Explore page; where is e.g. by county or, where the data exists, by municipality@@places.explore.subtitle:Choose an indicator and a period to map it ${where}:where:. Select a place for its trend.`;
   });
-  /** What the map says to screen readers: "Choropleth map of Population by county". */
+  /** What the map says to screen readers: "Map of Population by county". */
   readonly mapLabel = computed(() => {
     const name =
       this.selection.option()?.indicator?.name ??
       $localize`:Stands in for the indicator name in the map's accessible name@@places.explore.mapLabelIndicator:indicator`;
     const level = this.levelNoun();
-    return $localize`:Accessible name of the map; level is a level name in lower case@@places.explore.mapLabel:Choropleth map of ${name}:indicator: by ${level}:level:`;
+    return $localize`:Accessible name of the map; level is a level name in lower case@@places.explore.mapLabel:Map of ${name}:indicator: by ${level}:level:`;
   });
   /**
    * The drill-down tab and table: "Municipalities in Cluj", or before a county is chosen "Municipalities (select a

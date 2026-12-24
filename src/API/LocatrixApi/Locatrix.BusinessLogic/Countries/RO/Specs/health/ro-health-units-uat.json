@@ -7,7 +7,7 @@
     "ro": "Unități sanitare, pe localități (UAT)"
   },
   "description": {
-    "en": "Health units of every category INS counts (hospitals, family-doctor and dental practices, pharmacies, policlinics, laboratories and more) in every municipality, town and commune (UAT), public and private sector, from 1995, with INS's county and national totals.",
+    "en": "Health units of every category INS counts (hospitals, family-doctor and dental practices, pharmacies, polyclinics, laboratories and more) in every municipality, town and commune (UAT), public and private sector, from 1995, with INS's county and national totals.",
     "ro": "Câte unități sanitare din fiecare categorie urmărită de INS (spitale, cabinete de medicină de familie și stomatologice, farmacii, policlinici, laboratoare și altele) sunt în fiecare municipiu, oraș și comună (UAT), în sectorul public și privat, din 1995, cu totalurile INS pe județe și pe țară."
   },
   "category": "health",
@@ -124,11 +124,11 @@
       "option": "Policlinici",
       "id": "policlinics",
       "name": {
-        "en": "Policlinics",
+        "en": "Polyclinics",
         "ro": "Policlinici"
       },
       "description": {
-        "en": "Policlinics: specialist outpatient care, public or private.",
+        "en": "Polyclinics: specialist outpatient care, public or private.",
         "ro": "Policlinici: asistență ambulatorie de specialitate, publică sau privată."
       },
       "unit": {
@@ -508,7 +508,7 @@
         "ro": "Cabinete de medicină de familie"
       },
       "description": {
-        "en": "Family-doctor practices (cabinete medicale de familie), each led by a family doctor. Practices inside other units (policlinics, civil medical societies, diagnosis and treatment centres) are not included.",
+        "en": "Family-doctor practices (cabinete medicale de familie), each led by a family doctor. Practices inside other units (polyclinics, civil medical societies, diagnosis and treatment centres) are not included.",
         "ro": "Cabinete medicale de familie, fiecare condus de un medic de familie. Cabinetele din cadrul altor unități (policlinici, societăți civile medicale, centre de diagnostic și tratament) nu sunt incluse."
       },
       "unit": {
@@ -548,7 +548,7 @@
         "ro": "Cabinete stomatologice"
       },
       "description": {
-        "en": "Dental practices (cabinete stomatologice). Practices inside other units (policlinics, civil medical societies) are not included.",
+        "en": "Dental practices (cabinete stomatologice). Practices inside other units (polyclinics, civil medical societies) are not included.",
         "ro": "Cabinete stomatologice. Cabinetele din cadrul altor unități (policlinici, societăți civile medicale) nu sunt incluse."
       },
       "unit": {

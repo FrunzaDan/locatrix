@@ -234,7 +234,7 @@
       </notes>
       <segment>
         <source>Higher in <ph id="0" equiv="y" disp="yName"/> than in <ph id="1" equiv="x" disp="xName"/></source>
-        <target>Mai mare în <ph id="0" equiv="y"/> decât în <ph id="1" equiv="x"/></target>
+        <target>Mai mare la „<ph id="0" equiv="y"/>” decât la „<ph id="1" equiv="x"/>”</target>
       </segment>
     </unit>
     <unit id="analyticsUx.extremes.lowerIn">
@@ -243,7 +243,7 @@
       </notes>
       <segment>
         <source>Lower in <ph id="0" equiv="y" disp="yName"/> than in <ph id="1" equiv="x" disp="xName"/></source>
-        <target>Mai mic în <ph id="0" equiv="y"/> decât în <ph id="1" equiv="x"/></target>
+        <target>Mai mic la „<ph id="0" equiv="y"/>” decât la „<ph id="1" equiv="x"/>”</target>
       </segment>
     </unit>
     <unit id="analyticsUx.extremes.furthestAbove">

@@ -1,7 +1,8 @@
 <p class="lx-muted">
   <ng-container
     i18n="What the reach by train shows, over its button; the number of hours@@station.reach.intro"
-    >The stations you can get to within {{ maxHours }} hours by train, with changes.</ng-container
+    >The stations you can get to within {{ maxHours }} hours by train, direct or with
+    changes.</ng-container
   >
 </p>
 <button
@@ -86,12 +87,12 @@
       <section class="way" aria-labelledby="station-way-title" data-testid="station-way">
         <header>
           <h4 id="station-way-title" i18n="Heading of the trains to one station@@station.reach.way">
-            Way to {{ to.name }}
+            Route to {{ to.name }}
           </h4>
           <button
             matIconButton
             type="button"
-            aria-label="Close the way"
+            aria-label="Close the route"
             i18n-aria-label="Button that closes the trains to one station@@station.reach.closeWay"
             (click)="state.toggleWay(to.code)"
           >

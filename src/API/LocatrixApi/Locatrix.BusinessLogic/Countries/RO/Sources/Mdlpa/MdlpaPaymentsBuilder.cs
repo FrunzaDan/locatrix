@@ -335,11 +335,11 @@ public abstract class MdlpaPaymentsBuilder : IDatasetBuilder, IRomaniaSpecific
         IReadOnlyList<string> country = [GeoLevels.Country];
         return (
             new IndicatorDefinition($"{prefix}_paid", $"{programme}: paid by MDLPA (UAT)",
-                $"Lei MDLPA paid to the municipality, town or commune itself under {programme} in the calendar year, from its payment lists; payments listed, not allocations or contract values. County and national values are sums of the UATs; county councils are a separate indicator.",
+                $"Lei MDLPA paid to the municipality, town or commune itself under the {programme} in the calendar year, from its payment lists; payments listed, not allocations or contract values. County and national values are sums of the UATs; county councils are a separate indicator.",
                 "lei", Aggregation.Sum, 0, countyAndCountry)
             { MoneyBasis = IndicatorMoneyBasis.Paid },
             new IndicatorDefinition($"{prefix}_paid_county_council", $"{programme}: paid by MDLPA (county council)",
-                $"Lei MDLPA paid to the county council under {programme} in the calendar year, from its payment lists. The national value is the sum of the counties.",
+                $"Lei MDLPA paid to the county council under the {programme} in the calendar year, from its payment lists. The national value is the sum of the counties.",
                 "lei", Aggregation.Sum, 0, country)
             { MoneyBasis = IndicatorMoneyBasis.Paid });
     }
@@ -348,7 +348,7 @@ public abstract class MdlpaPaymentsBuilder : IDatasetBuilder, IRomaniaSpecific
     protected static IReadOnlyList<string> CommonNotes =>
     [
         "Paid in the period: the sums of MDLPA's payment lists by calendar year of the payment date, in nominal lei; not allocations, not contract values, and not a measure of need or of wrongdoing.",
-        "A payment to an association of municipalities, a partnership or a name that matches no UAT of its county is on no place; the update report lists each with its lei, and gives every file's rows and lei (on UATs, to county councils, on no place). Bucharest's sectors are added up into Bucharest.",
+        "A payment to an association of municipalities, a partnership or a name that matches no UAT of its county is not assigned to any place; the update report lists each with its lei, and gives every file's rows and lei (for UATs, for county councils, not assigned to a place). Bucharest's sectors are added up into Bucharest.",
         "MDLPA's lists name beneficiaries, not SIRUTA codes: Clar matches each name inside its county. A payment repeated in a later list is counted once.",
     ];
 }

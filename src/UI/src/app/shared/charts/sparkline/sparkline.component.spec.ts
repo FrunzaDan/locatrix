@@ -101,11 +101,9 @@ describe('SparklineComponent', () => {
     const x = Number(tick.getAttribute('x1'));
     expect(x).toBeGreaterThan(Math.max(...xs(lines[0])));
     expect(x).toBeLessThan(Math.min(...xs(lines[1])));
-    expect(tick.querySelector('title')?.textContent).toBe(
-      'Break in the series in 2021: break in time series',
-    );
+    expect(tick.querySelector('title')?.textContent).toBe('In 2021, break in time series');
     expect(el.querySelector('.lx-visually-hidden')?.textContent?.trim()).toBe(
-      '2019: 1 → 2022: 6. Break in the series in 2021: break in time series',
+      '2019: 1 → 2022: 6. In 2021, break in time series',
     );
   });
 
@@ -141,7 +139,7 @@ describe('SparklineComponent', () => {
     );
     expect(el.querySelectorAll('circle.dot')).toHaveLength(1);
     const hollow = el.querySelector('circle.flagged')!;
-    expect(hollow.querySelector('title')?.textContent).toBe('Source flag in 2021: provisional');
+    expect(hollow.querySelector('title')?.textContent).toBe('Flag in 2021: provisional');
     // The last value is flagged: its hollow point marks it, no filled end over it.
     expect(el.querySelector('circle.end')).toBeNull();
     expect(el.querySelector('.note')).toBeNull();

@@ -205,8 +205,8 @@
       "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 5.29, „Populația rezidentă activă și inactivă pe județe, medii de rezidență și localități, la 1 decembrie 2021”."
     },
     {
-      "en": "The census's unemployed are not the unemployed registered with ANOFM (dataset ro-registered-unemployment).",
-      "ro": "Șomerii numărați la recensământ nu sunt aceiași cu șomerii înregistrați la ANOFM (setul de date ro-registered-unemployment)."
+      "en": "The census's unemployed are not the unemployed registered with ANOFM (dataset “Registered unemployment by county”).",
+      "ro": "Șomerii numărați la recensământ nu sunt aceiași cu șomerii înregistrați la ANOFM (setul de date „Șomajul înregistrat pe județe”)."
     },
     {
       "en": "Clar also checks INS's urban and rural rows: the towns add up to the urban row and the communes to the rural row of each county.",

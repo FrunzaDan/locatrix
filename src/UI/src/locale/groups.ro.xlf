@@ -83,7 +83,7 @@
       </notes>
       <segment>
         <source>Compare within the same size band</source>
-        <target>Comparați doar locuri de mărime asemănătoare</target>
+        <target>Comparați și între locuri de mărime asemănătoare</target>
       </segment>
     </unit>
     <unit id="groups.panel.places">
@@ -127,7 +127,7 @@
         <note category="description">Error in the Groups tab</note>
       </notes>
       <segment>
-        <source>Observations could not be loaded.</source>
+        <source>The values could not be loaded.</source>
         <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -136,7 +136,7 @@
         <note category="description">Shown while the Groups tab loads</note>
       </notes>
       <segment>
-        <source>Loading observations…</source>
+        <source>Loading the values…</source>
         <target>Se încarcă valorile…</target>
       </segment>
     </unit>
@@ -191,7 +191,7 @@
         <note category="description">Key under the strip chart of the Groups tab</note>
       </notes>
       <segment>
-        <source> Each dot is a place. The box spans the middle half of a group's places (first to third quartile). The thick line is the median: half of the places are above it, half below. </source>
+        <source> Each dot is a place. The box spans the middle half of a group&apos;s places (first to third quartile). The thick line is the median: half of the places are above it, half below. </source>
         <target>Fiecare punct este un loc (o localitate, un județ sau o regiune). Caseta cuprinde jumătatea din mijloc a locurilor unui grup (de la prima la a treia cuartilă). Linia groasă este mediana: jumătate dintre locuri au valori mai mari, jumătate mai mici.</target>
       </segment>
     </unit>
@@ -264,8 +264,8 @@
         <note category="description">Under the heading of the within-size-band table</note>
       </notes>
       <segment>
-        <source> Each group&apos;s median among places of similar population (fifths of the places shown), with the number of places in brackets. A gap between groups that shrinks inside the bands goes with size. </source>
-        <target>Mediana fiecărui grup, calculată doar între locuri cu populație asemănătoare; în paranteză, numărul de locuri. Locurile afișate sunt împărțite după populație în cinci clase, cu câte 20 % dintre ele. Dacă diferența dintre grupuri se micșorează în interiorul claselor, ea ține de mărime.</target>
+        <source> Each group&apos;s median among places of similar population (fifths of the places shown), with the number of places in brackets. If a gap between groups shrinks inside the bands, part of it goes with size. </source>
+        <target>Mediana fiecărui grup, calculată doar între locuri cu populație asemănătoare; în paranteză, numărul de locuri. Locurile afișate sunt împărțite după populație în cinci clase, cu câte 20 % dintre ele. Dacă diferența dintre grupuri se micșorează în interiorul claselor, o parte din ea merge împreună cu mărimea.</target>
       </segment>
     </unit>
     <unit id="groups.panel.everyPlace">

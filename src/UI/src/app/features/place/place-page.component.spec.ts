@@ -275,7 +275,7 @@ describe('PlacePageComponent', () => {
     );
     expect(text(cards[0].querySelector('.card-foot'))).toBe('See the 1 value');
     // The big numbers and the fingerprint: one dot per ranked value, rows linking to their tabs.
-    expect(text(overview.querySelector('.stat'))).toContain('values in 3 categories');
+    expect(text(overview.querySelector('.stat'))).toContain('Values in 3 categories');
     const fp = [...overview.querySelectorAll('.fp-row')];
     expect(fp.map((r) => text(r.querySelector('.fp-name')))).toEqual(['Economy', 'Demographics']);
     expect(fp[0].querySelector('.fp-name')?.getAttribute('href')).toBe('/?tab=economy');
@@ -392,7 +392,7 @@ describe('PlacePageComponent', () => {
     expect(cells[3]).toContain('Better than 100% of regions');
     // The sparkline in words: its ends, the year the annual series misses, the flagged value (ADR-0080 idea 3).
     expect(text(income.querySelector('lx-sparkline .lx-visually-hidden'))).toBe(
-      '2022: 900 EUR → 2024: 1,200 EUR. No value for 2023. Source flag in 2024: provisional',
+      '2022: 900 EUR → 2024: 1,200 EUR. No value for 2023. Flag in 2024: provisional',
     );
     expect(
       income
@@ -656,7 +656,7 @@ describe('PlacePageComponent', () => {
       );
       expect(
         [...sectionOf(el, 'demographics').querySelectorAll('.section-notes li')].map(text),
-      ).toEqual(['Self-declared at the census; shown in full, not ranked.']);
+      ).toEqual(['Self-declared at the census; shown as INS publishes it, not ranked.']);
       expect(sectionOf(el, 'health').querySelector('.section-notes')).toBeNull();
     });
 
@@ -723,7 +723,7 @@ describe('PlacePageComponent', () => {
       expect(party[3]).toBe('–');
       expect(party[4]).toBe('2020: Party A · 2024: Party B');
       expect(text(sectionOf(el, 'civic').querySelector('.section-notes'))).toBe(
-        'An election result; shown in neutral colours, not ranked.',
+        'Election data; shown in neutral colours, not ranked.',
       );
     });
 

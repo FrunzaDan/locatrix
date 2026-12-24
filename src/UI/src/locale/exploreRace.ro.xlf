@@ -100,7 +100,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ formatRank(e.total) }}"/> <ph id="1" equiv="INTERPOLATION_1" disp="{{ placesNoun() }}"/> ranked, <ph id="2" equiv="INTERPOLATION_2" disp="{{ periodText() }}"/></source>
-        <target><ph id="1" equiv="INTERPOLATION_1"/> în clasament: <ph id="0" equiv="INTERPOLATION"/> (<ph id="2" equiv="INTERPOLATION_2"/>)</target>
+        <target>Număr de <ph id="1" equiv="INTERPOLATION_1"/> în clasament: <ph id="0" equiv="INTERPOLATION"/> (<ph id="2" equiv="INTERPOLATION_2"/>)</target>
       </segment>
     </unit>
     <unit id="exploreRace.broken">

@@ -88,8 +88,8 @@
         <note category="description">After the caveat on patterns, how a place is said to fit one or not</note>
       </notes>
       <segment>
-        <source>A place fits a pattern when both of its values, in the years compared, are on the side of the middle where the pattern would put them.</source>
-        <target>Tiparul se confirmă când ambele valori de aici, din anii comparați, sunt de partea așteptată a mijlocului, peste el sau sub el.</target>
+        <source>A place fits a pattern when both of its values, in the years compared, are where the pattern would put them: above or below the values in the middle.</source>
+        <target>Tiparul se confirmă când ambele valori de aici, din anii comparați, sunt unde ne-am aștepta după tipar: peste valorile din mijloc sau sub ele.</target>
       </segment>
     </unit>
     <unit id="connectedData.kind.otherSource">
@@ -197,7 +197,7 @@
       </notes>
       <segment>
         <source>Across <ph id="0" equiv="places"/>, where one is higher the other tends to be higher too (ρ <ph id="1" equiv="rho"/>).</source>
-        <target>În <ph id="0" equiv="places"/>, unde una este mai mare, și cealaltă tinde să fie mai mare (ρ <ph id="1" equiv="rho"/>).</target>
+        <target>Comparând <ph id="0" equiv="places"/>: acolo unde o valoare este mai mare, și cealaltă tinde să fie mai mare (ρ <ph id="1" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="connectedData.pattern.opposite">
@@ -206,7 +206,7 @@
       </notes>
       <segment>
         <source>Across <ph id="0" equiv="places"/>, where one is higher the other tends to be lower (ρ <ph id="1" equiv="rho"/>).</source>
-        <target>În <ph id="0" equiv="places"/>, unde una este mai mare, cealaltă tinde să fie mai mică (ρ <ph id="1" equiv="rho"/>).</target>
+        <target>Comparând <ph id="0" equiv="places"/>: acolo unde o valoare este mai mare, cealaltă tinde să fie mai mică (ρ <ph id="1" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="connectedData.pattern.sameYear">

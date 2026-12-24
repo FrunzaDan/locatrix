@@ -51,7 +51,7 @@ export class GodsEyeTransitTableComponent {
 
   protected readonly when = computed(
     () =>
-      $localize`:Under the heading of the scheduled city transit table; date and time of the clock@@transit.table.when:Scheduled under way on ${formatUtcDate(this.transit.date() ?? '')}:date: at ${this.transit.timeText()}:time: in the cities in view, from the timetables, not live.`,
+      $localize`:Under the heading of the scheduled city transit table; date and time of the clock@@transit.table.when:Vehicles under way on ${formatUtcDate(this.transit.date() ?? '')}:date: at ${this.transit.timeText()}:time: in the cities in view, by the timetables, not live.`,
   );
   protected readonly count = computed(() => {
     const n = this.transit.rows().length;

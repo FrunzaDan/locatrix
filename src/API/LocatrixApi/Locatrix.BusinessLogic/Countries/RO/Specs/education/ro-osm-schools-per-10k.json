@@ -55,8 +55,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Schools mapped in the extract of year Y (its date is in the notes of ro-osm-schools) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
-        "ro": "Școlile cartografiate în extrasul din anul A (data lui este în notele setului ro-osm-schools) se împart la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă publicată de INS pe UAT-uri."
+        "en": "Schools mapped in the extract of year Y (its date is in the notes of \"Schools and kindergartens mapped in OpenStreetMap per municipality (UAT)\") are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
+        "ro": "Școlile cartografiate în extrasul din anul A (data lui este în notele setului „Școli și grădinițe cartografiate în OpenStreetMap, pe localități (UAT)”) se împart la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă publicată de INS pe UAT-uri."
       },
       "carriedFlags": [
         "unmapped"
@@ -92,8 +92,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Kindergartens mapped in the extract of year Y (its date is in the notes of ro-osm-schools) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
-        "ro": "Grădinițele cartografiate în extrasul din anul A (data lui este în notele setului ro-osm-schools) se împart la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă publicată de INS pe UAT-uri."
+        "en": "Kindergartens mapped in the extract of year Y (its date is in the notes of \"Schools and kindergartens mapped in OpenStreetMap per municipality (UAT)\") are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
+        "ro": "Grădinițele cartografiate în extrasul din anul A (data lui este în notele setului „Școli și grădinițe cartografiate în OpenStreetMap, pe localități (UAT)”) se împart la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă publicată de INS pe UAT-uri."
       },
       "carriedFlags": [
         "unmapped"

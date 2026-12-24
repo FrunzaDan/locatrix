@@ -56,6 +56,6 @@ describe('axisNoteLines', () => {
         ],
         join,
       ),
-    ).toEqual(['X: An election result; shown in neutral colours, not ranked.']);
+    ).toEqual(['X: Election data; shown in neutral colours, not ranked.']);
   });
 });

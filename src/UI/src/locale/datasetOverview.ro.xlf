@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Darker: more of the level&apos;s places have a value.</source>
-        <target>Mai închis: o parte mai mare din nivel are valori.</target>
+        <target>Mai închis: au valori mai multe dintre locurile nivelului.</target>
       </segment>
     </unit>
     <unit id="datasetOverview.coverage.keyPresent">
@@ -99,7 +99,7 @@
       </notes>
       <segment>
         <source>Values in <ph id="0" equiv="count" disp="periods"/> of <ph id="1" equiv="total" disp="all"/> periods</source>
-        <target>Valori în <ph id="0" equiv="count" disp="periods"/> din <ph id="1" equiv="total" disp="all"/> perioade</target>
+        <target>Perioade cu valori: <ph id="0" equiv="count" disp="periods"/> din <ph id="1" equiv="total" disp="all"/></target>
       </segment>
     </unit>
     <unit id="datasetOverview.coverage.latest">
@@ -184,7 +184,7 @@
       </notes>
       <segment>
         <source> At a glance </source>
-        <target>Pe scurt</target>
+        <target>Date generale</target>
       </segment>
     </unit>
     <unit id="datasetOverview.glance.category">
@@ -294,7 +294,7 @@
       </notes>
       <segment>
         <source> Coverage </source>
-        <target>Perioada acoperită</target>
+        <target>Ce acoperă datele</target>
       </segment>
     </unit>
     <unit id="datasetOverview.cards.heading">
@@ -415,8 +415,8 @@
         <note category="description">Accessible name part of a column of the values&apos; spread holding one value, e.g. &quot;all 1,200&quot;</note>
       </notes>
       <segment>
-        <source>all <ph id="0" equiv="value" disp="low"/></source>
-        <target>toate cu <ph id="0" equiv="value" disp="low"/></target>
+        <source>at <ph id="0" equiv="value" disp="low"/></source>
+        <target>cu valoarea <ph id="0" equiv="value" disp="low"/></target>
       </segment>
     </unit>
     <unit id="datasetOverview.spread.range">

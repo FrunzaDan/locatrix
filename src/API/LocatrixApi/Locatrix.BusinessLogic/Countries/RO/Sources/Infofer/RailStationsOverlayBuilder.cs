@@ -158,7 +158,7 @@ public sealed class RailStationsOverlayBuilder(LowestLevelPlacing placing, OsmPo
             network.Period.Replace('-', '–'),
             [
                 new OverlayProperty("trainsPerWeekday", "Train calls per weekday (average)", OverlayPropertyKind.Number, "trains", 1),
-                new OverlayProperty("trains", "Trains calling in the timetable year", OverlayPropertyKind.Number, "trains", 0),
+                new OverlayProperty("trains", "Different trains in the timetable year", OverlayPropertyKind.Number, "trains", 0),
                 new OverlayProperty("operators", "Operators", OverlayPropertyKind.Text),
                 new OverlayProperty("code", "Station code (timetable)", OverlayPropertyKind.Text),
                 OsmLayers.MunicipalityProperty,

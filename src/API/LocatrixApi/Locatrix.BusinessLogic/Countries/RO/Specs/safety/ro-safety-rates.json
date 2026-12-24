@@ -25,7 +25,7 @@
   },
   "notes": [
     {
-      "en": "Counts are higher where more people live; per 100,000 residents counties can be compared. Light road accidents are recorded from 2005, so the years from 2005 cannot be compared with the earlier ones (INS note).",
+      "en": "Counts are higher where more people live; per 100,000 residents counties can be compared. Minor road accidents are recorded from 2005, so the years from 2005 cannot be compared with the earlier ones (INS note).",
       "ro": "Un județ cu mai mulți oameni are de obicei și mai multe accidente și intervenții; raportate la 100.000 de rezidenți, județele se pot compara. Accidentele ușoare sunt înregistrate din 2005, deci anii de atunci încoace nu se pot compara cu cei anteriori (nota INS)."
     }
   ],
@@ -34,7 +34,7 @@
       "id": "road_accidents_injury_per_100k",
       "name": {
         "en": "Road accidents with injuries per 100,000 residents",
-        "ro": "Accidentele rutiere cu victime la 100.000 de rezidenți"
+        "ro": "Accidente rutiere cu victime la 100.000 de rezidenți"
       },
       "description": {
         "en": "Road accidents with injured or killed people per 100,000 residents (Eurostat's population on 1 January).",
@@ -70,7 +70,7 @@
       "id": "emergency_interventions_per_100k",
       "name": {
         "en": "Emergency interventions per 100,000 residents",
-        "ro": "Intervențiile de urgență la 100.000 de rezidenți"
+        "ro": "Intervenții de urgență la 100.000 de rezidenți"
       },
       "description": {
         "en": "IGSU emergency interventions of all kinds per 100,000 residents (Eurostat's population on 1 January).",
@@ -106,7 +106,7 @@
       "id": "fire_interventions_per_100k",
       "name": {
         "en": "Fire interventions per 100,000 residents",
-        "ro": "Intervențiile pentru incendii la 100.000 de rezidenți"
+        "ro": "Intervenții la incendii la 100.000 de rezidenți"
       },
       "description": {
         "en": "IGSU interventions for fires per 100,000 residents (Eurostat's population on 1 January).",
@@ -120,7 +120,7 @@
       "direction": "lower-is-better",
       "formula": {
         "en": "fire interventions ÷ resident population × 100,000",
-        "ro": "intervenții pentru incendii ÷ populația rezidentă × 100.000"
+        "ro": "intervenții la incendii ÷ populația rezidentă × 100.000"
       },
       "numerator": {
         "dataset": "ro-emergency-interventions-county",
@@ -142,7 +142,7 @@
       "id": "smurd_interventions_per_100k",
       "name": {
         "en": "SMURD interventions per 100,000 residents",
-        "ro": "Intervențiile SMURD la 100.000 de rezidenți"
+        "ro": "Intervenții SMURD la 100.000 de rezidenți"
       },
       "description": {
         "en": "SMURD (mobile emergency, resuscitation and extrication service) interventions per 100,000 residents (Eurostat's population on 1 January).",

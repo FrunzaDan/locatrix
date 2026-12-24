@@ -1,11 +1,11 @@
 <p class="lx-muted lede" i18n="Lede of Explain…@@relations.explain.lede">
-  Choose an outcome and up to {{ max }} indicators. The partial ρ says whether an indicator still
-  goes with the outcome among places that are alike on the others (the others are held equal).
+  Choose a main indicator and up to {{ max }} others. The partial ρ says whether each of them still
+  goes with the main one among places that are alike on the rest (the rest are held equal).
 </p>
 <div class="pickers">
   <lx-indicator-select
     class="picker"
-    label="Outcome (Y)"
+    label="Main indicator (Y)"
     i18n-label="Label of the outcome picker of Explain…@@relations.explain.yPicker"
     [groups]="yGroups()"
     [value]="y()"
@@ -60,7 +60,7 @@
     <ng-container
       i18n="
         Checkbox of Explain…: compare ranks only inside each parent place@@relations.explain.within"
-      >Compare inside each parent place</ng-container
+      >Compare only inside each larger area</ng-container
     >
   </mat-checkbox>
   @if (!hasParents()) {
@@ -69,7 +69,8 @@
       i18n="
         Next to the switched-off checkbox of Explain… that compares inside each parent
         place@@relations.explain.withinOff"
-      >Not offered for these places: their relations are published without parent places.</span
+      >Not offered for these places: their relations are published without the larger area each is
+      in.</span
     >
   }
 </div>
@@ -81,7 +82,7 @@
   <lx-view-state
     kind="empty"
     reason="choose"
-    message="Choose an outcome and at least one indicator."
+    message="Choose a main indicator and at least one other."
     i18n-message="Shown when Explain… has no outcome or no indicator@@relations.explain.none"
   />
 } @else {

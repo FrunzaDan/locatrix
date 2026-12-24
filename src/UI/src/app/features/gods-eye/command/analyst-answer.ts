@@ -138,7 +138,7 @@ export function countAnswer(input: CountInput): AnalystAnswer {
   const notes: string[] = input.gaps ? [input.gaps] : [];
   if (where.kind === 'place' && where.byBox) {
     notes.push(
-      $localize`:Note of a count in a place whose outline the map draws from tiles; place is its name@@analyst.answer.byBox:Counted inside the bounding box of ${where.name}:place:: its outline is drawn from map tiles, so points just outside it may count.`,
+      $localize`:Note of a count in a place whose outline the map draws from tiles; place is its name@@analyst.answer.byBox:Counted inside the rectangle around ${where.name}:place:: the map loads its outline in pieces, so points just outside it may count.`,
     );
   }
   if (where.kind === 'view') {
@@ -199,7 +199,7 @@ export function layerNotCounted(
 ): AnalystAnswer {
   return unanswered(
     why === 'tiles'
-      ? $localize`:Answer of the command box for a layer drawn from map tiles; layer is its title@@analyst.answer.tiles:${layer.title}:layer:: not counted (map tiles). The browser does not download a tiled layer's features.`
+      ? $localize`:Answer of the command box for a layer drawn from map tiles; layer is its title@@analyst.answer.tiles:${layer.title}:layer: cannot be counted: the map loads this layer in pieces, so the browser never has all of it.`
       : $localize`:Answer of the command box for a layer of lines or areas; layer is its title@@analyst.answer.notPoints:${layer.title}:layer: has lines or areas: only point layers are counted and measured.`,
     sources,
   );
@@ -237,7 +237,7 @@ export function rankAnswer(input: RankInput): AnalystAnswer {
   if (list.length === 0) {
     if (input.small) {
       return unanswered(
-        $localize`:Answer of the command box when every place's value is of too few people or firms to be ranked; indicator is its name, places a level's plural, period a period@@smallGroups.analyst.none:The values of ${indicator.name}:indicator: for ${input.places}:places: in ${period}:period: are each of too few people or firms to be ranked.`,
+        $localize`:Answer of the command box when every place's value is of too few people or firms to be ranked; indicator is its name, places a level's plural, period a period@@smallGroups.analyst.none:The values of ${indicator.name}:indicator: for ${input.places}:places: in ${period}:period: are each about too few people or firms to be ranked.`,
         input.sources,
       );
     }
@@ -463,8 +463,8 @@ export function nearestAnswer(input: NearestInput): AnalystAnswer {
       : from.how === 'people'
         ? $localize`:Note of a nearest answer measured from where the people of a place live; place is its name@@findNear.analyst.straightPeople:Straight-line distances from where people live in ${from.name}:place:: the inhabited square kilometre closest, on average, to all its residents, from the census population grid.`
         : from.how === 'area'
-          ? $localize`:Note of a nearest answer measured from a place's centroid; place is its name@@analyst.answer.straightCentroid:Straight-line distances from the centroid of ${from.name}:place:.`
-          : $localize`:Note of a nearest answer measured from the middle of a place's bounding box (its outline is drawn from map tiles); place is its name@@analyst.answer.straightBox:Straight-line distances from the centre of the bounding box of ${from.name}:place: (its outline is drawn from map tiles).`,
+          ? $localize`:Note of a nearest answer measured from a place's centroid; place is its name@@analyst.answer.straightCentroid:Straight-line distances from the middle of the area of ${from.name}:place:.`
+          : $localize`:Note of a nearest answer measured from the middle of a place's bounding box (its outline is drawn from map tiles); place is its name@@analyst.answer.straightBox:Straight-line distances from the centre of the rectangle around ${from.name}:place: (the map loads its outline in pieces).`,
   ];
   if (input.year) {
     notes.push(

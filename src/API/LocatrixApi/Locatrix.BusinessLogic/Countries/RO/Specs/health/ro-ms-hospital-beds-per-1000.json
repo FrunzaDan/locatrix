@@ -65,8 +65,8 @@
         "ro": "Paturi de spital la 1.000 de locuitori după domiciliu"
       },
       "description": {
-        "en": "Beds on 31 December in hospitals under the Ministry of Health, local administrations and the Romanian Academy, per 1,000 inhabitants by domicile (INS, legal address) on the next 1 January. The population by domicile includes many people living abroad, so this value is lower than the one per 1,000 residents.",
-        "ro": "Câte paturi sunt la 1.000 de locuitori cu domiciliul în județ (INS, adresa din acte) în spitalele din subordinea Ministerului Sănătății, a administrațiilor locale și a Academiei Române. Paturile sunt cele de la 31 decembrie, locuitorii cei de la 1 ianuarie următor. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că această valoare este mai mică decât cea la 1.000 de rezidenți."
+        "en": "Beds on 31 December in hospitals under the Ministry of Health, local administrations and the Romanian Academy, per 1,000 inhabitants by domicile (INS, legal address) on the next 1 January. The population by domicile includes many people living abroad, so in most counties this value is lower than the one per 1,000 residents.",
+        "ro": "Câte paturi sunt la 1.000 de locuitori cu domiciliul în județ (INS, adresa din acte) în spitalele din subordinea Ministerului Sănătății, a administrațiilor locale și a Academiei Române. Paturile sunt cele de la 31 decembrie, locuitorii cei de la 1 ianuarie următor. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că, în cele mai multe județe, această valoare este mai mică decât cea la 1.000 de rezidenți."
       },
       "unit": {
         "en": "per 1,000 inhabitants (domicile)",

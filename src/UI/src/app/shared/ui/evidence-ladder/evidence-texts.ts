@@ -60,6 +60,8 @@ export function gradeLabel(grade: EvidenceGrade): string {
       return $localize`:Grade of a pattern, it may not be there@@evidence.grade.fragile:Fragile`;
     case 'definition':
       return $localize`:Grade of a pattern, true by how the two indicators are built@@evidence.grade.definition:True by definition`;
+    case 'same-dataset':
+      return $localize`:Grade of a pattern, both indicators come from one dataset and may share how they are counted@@evidence.grade.sameDataset:From the same dataset`;
     case 'too-few':
       return $localize`:Grade of a pattern, too few places to weigh it@@evidence.grade.tooFew:Too few places`;
   }
@@ -73,9 +75,11 @@ export function gradeLine(reason: EvidenceGradeReason | undefined, control: stri
     case 'no-variation':
       return $localize`:Why a pattern got its grade@@evidence.reason.noVariation:One of the two indicators has the same value in all these places.`;
     case 'by-definition':
-      return $localize`:Why a pattern got its grade@@evidence.reason.byDefinition:The two indicators share how they are built, so they go together whatever the places are like.`;
+      return $localize`:Why a pattern got its grade@@evidence.reason.byDefinition:The two indicators share how they are built, so they may go together for that reason alone.`;
     case 'shared-denominator':
       return $localize`:Why a pattern got its grade@@evidence.reason.sharedDenominator:Dividing both by the same population alone gives a pattern this strong.`;
+    case 'same-dataset':
+      return $localize`:Why a pattern got its grade@@evidence.reason.sameDataset:Both come from one dataset, so part of the pattern may come from how they are counted.`;
     case 'interval-includes-zero':
       return $localize`:Why a pattern got its grade@@evidence.reason.interval:Even its direction is not certain: the 95 % interval of ρ includes 0.`;
     case 'chance':
@@ -91,7 +95,7 @@ export function gradeLine(reason: EvidenceGradeReason | undefined, control: stri
     case 'earlier-flipped':
       return $localize`:Why a pattern got its grade@@evidence.reason.earlierFlipped:At the earlier period it went the other way.`;
     case 'control-weakens':
-      return $localize`:Why a pattern got its grade; control such as "Population density"@@evidence.reason.controlWeakens:It weakens to under half among places with the same ${control}:control:.`;
+      return $localize`:Why a pattern got its grade; control such as "Population density"@@evidence.reason.controlWeakens:It weakens among places with the same ${control}:control:.`;
     case 'within-mixed':
       return $localize`:Why a pattern got its grade@@evidence.reason.withinMixed:It goes the same way in only some of the larger areas.`;
     case 'one-place-moves':
@@ -107,7 +111,7 @@ export function gradeLine(reason: EvidenceGradeReason | undefined, control: stri
     case 'earlier-not-loaded':
       return $localize`:Why a pattern got its grade@@evidence.reason.earlierNotLoaded:The checks made hold, but the one at an earlier period could not be made: its values could not be loaded.`;
     case 'all-hold':
-      return $localize`:Why a pattern got its grade@@evidence.reason.allHold:It holds with every factor tested held equal, inside the larger areas and without its most influential place.`;
+      return $localize`:Why a pattern got its grade@@evidence.reason.allHold:It holds with every factor tested held equal, without its most influential place and, where this could be checked, inside the larger areas.`;
     default:
       return '';
   }
@@ -241,7 +245,7 @@ export function checkText(
         ? $localize`:What the within check measured@@evidence.text.within:Same direction in ${count(v['same'])}:same: of ${count(v['groups'])}:groups: larger areas (median ρ ${rho2(v['medianRho'])}:median:); ${share(v['betweenX'])}:betweenX: of the differences on X and ${share(v['betweenY'])}:betweenY: on Y are between these areas, not inside them.`
         : $localize`:What the within check measured when too few larger areas have enough places@@evidence.text.withinFew:Fewer than two larger areas have ${MIN_PARENT_PLACES}:min: places or more; ${share(v['betweenX'])}:betweenX: of the differences on X and ${share(v['betweenY'])}:betweenY: on Y are between these areas, not inside them.`;
     case 'denominator':
-      return $localize`:What the shared-population check measured@@evidence.text.denominator:Both divide by the population. Shuffling at random what is divided, with the populations kept, gives ρ from ${rho2(v['nullLow'])}:low: to ${rho2(v['nullHigh'])}:high: (median ${rho2(v['nullMedian'])}:median:); here ρ = ${rho2(v['rho'])}:rho:.`;
+      return $localize`:What the shared-population check measured@@evidence.text.denominator:Both divide by the population. Shuffling at random what is divided, with the populations kept, gives, nine times in ten, ρ from ${rho2(v['nullLow'])}:low: to ${rho2(v['nullHigh'])}:high: (median ${rho2(v['nullMedian'])}:median:); here ρ = ${rho2(v['rho'])}:rho:.`;
     case 'definition':
       return check.status === 'pass'
         ? $localize`:What the definition check found@@evidence.text.definitionNone:They come from different datasets, do not measure the same thing and are not computed from the same indicator.`

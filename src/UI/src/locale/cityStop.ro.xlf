@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>Zoom in to see the stops and their next departures.</source>
-        <target>Apropiați harta ca să vedeți stațiile și următoarele lor plecări.</target>
+        <target>Măriți harta ca să vedeți stațiile și următoarele lor plecări.</target>
       </segment>
     </unit>
     <unit id="cityStop.card.kind">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>City transit</source>
-        <target>Transport în oraș</target>
+        <target>Transport urban</target>
       </segment>
     </unit>
     <unit id="cityStop.card.close">
@@ -161,7 +161,7 @@
       </notes>
       <segment>
         <source>The timetable has no departures from here in the next <ph id="0" equiv="days" disp="formatNumber(BOARD_DAYS)"/> days.</source>
-        <target>Orarul nu are plecări de aici în următoarele <ph id="0" equiv="days"/> zile.</target>
+        <target>În orar nu apare nicio plecare de aici în următoarele <ph id="0" equiv="days"/> zile.</target>
       </segment>
     </unit>
     <unit id="cityStop.poles.heading">
@@ -214,8 +214,8 @@
         <note category="description">Under a city stop&apos;s departures, one line&apos;s day there; LINE is its name (Bus 33), START the hour the day starts and ends at (3 at night), COUNT how many departures</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="line" disp="line.label"/> from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="formatUtcDate(day.date)"/> and <ph id="3" equiv="start" disp="start"/> the next day. Departures: <ph id="4" equiv="count" disp="formatNumber(day.count)"/>, the first at <ph id="5" equiv="first" disp="timeText(day.first)"/>, the last at <ph id="6" equiv="last" disp="timeText(day.last)"/>.</source>
-        <target><ph id="0" equiv="line"/> de aici, între ora <ph id="1" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> a doua zi. Plecări: <ph id="4" equiv="count"/>, prima la <ph id="5" equiv="first"/>, ultima la <ph id="6" equiv="last"/>.</target>
+        <source><ph id="0" equiv="line" disp="line.label"/>: from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="formatUtcDate(day.date)"/> and <ph id="3" equiv="start" disp="start"/> the next day. Departures: <ph id="4" equiv="count" disp="formatNumber(day.count)"/>, the first at <ph id="5" equiv="first" disp="departureTime(day.first)"/>, the last at <ph id="6" equiv="last" disp="departureTime(day.last)"/>.</source>
+        <target><ph id="0" equiv="line"/>: de aici, între ora <ph id="3" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> a doua zi. Plecări: <ph id="4" equiv="count"/>, prima la <ph id="5" equiv="first"/>, ultima la <ph id="6" equiv="last"/>.</target>
       </segment>
     </unit>
     <unit id="cityStop.board.when">
@@ -431,7 +431,7 @@
       </notes>
       <segment>
         <source> Only ending here: <ph id="0" equiv="INTERPOLATION" disp="INTERPOLATION"/> </source>
-        <target> Doar se termină aici: <ph id="0" equiv="INTERPOLATION"/> </target>
+        <target> Linii care doar se termină aici: <ph id="0" equiv="INTERPOLATION"/> </target>
       </segment>
     </unit>
     <unit id="cityStop.lines.withoutTimes">
@@ -476,7 +476,7 @@
       </notes>
       <segment>
         <source>You can choose a date from <ph id="0" equiv="from" disp="from"/> to <ph id="1" equiv="to" disp="to"/>, the days that are also in the railway timetable: city transit and trains share one clock.</source>
-        <target>Puteți alege o dată de pe <ph id="0" equiv="from"/> până pe <ph id="1" equiv="to"/>, adică zilele care sunt și în mersul trenurilor: transportul în oraș și trenurile au același ceas.</target>
+        <target>Puteți alege o dată de pe <ph id="0" equiv="from"/> până pe <ph id="1" equiv="to"/>, adică zilele care sunt și în mersul trenurilor: transportul urban și trenurile au același ceas.</target>
       </segment>
     </unit>
     <unit id="cityStop.board.nightLine">
@@ -484,8 +484,8 @@
         <note category="description">Under a city stop&apos;s departures, the day of a line that runs all night; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="line" disp="line"/> runs through the night here, so it has no first or last departure. Departures between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>: <ph id="5" equiv="count" disp="count"/>.</source>
-        <target><ph id="0" equiv="line"/> circulă aici toată noaptea, așa că nu are o primă sau o ultimă plecare. Plecări între ora <ph id="1" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>: <ph id="5" equiv="count"/>.</target>
+        <source><ph id="0" equiv="line" disp="line.label"/>: runs through the night here, so it has no first or last departure. Departures between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>: <ph id="5" equiv="count" disp="count"/>.</source>
+        <target><ph id="0" equiv="line"/>: circulă aici toată noaptea, așa că nu are o primă sau o ultimă plecare. Plecări între ora <ph id="3" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>: <ph id="5" equiv="count"/>.</target>
       </segment>
     </unit>
     <unit id="cityStop.board.nightAfter">
@@ -493,8 +493,8 @@
         <note category="description">Under a city stop&apos;s departures, a line that starts on this day and then runs all night; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="line" disp="line"/> from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>. Departures: <ph id="5" equiv="count" disp="count"/>, the first at <ph id="6" equiv="first" disp="first"/>. It then runs through the night, so there is no last one.</source>
-        <target><ph id="0" equiv="line"/> de aici, între ora <ph id="1" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>. Plecări: <ph id="5" equiv="count"/>, prima la <ph id="6" equiv="first"/>. Apoi circulă toată noaptea, așa că nu are o ultimă plecare.</target>
+        <source><ph id="0" equiv="line" disp="line.label"/>: from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>. Departures: <ph id="5" equiv="count" disp="count"/>, the first at <ph id="6" equiv="first" disp="first"/>. It then runs through the night, so there is no last one.</source>
+        <target><ph id="0" equiv="line"/>: de aici, între ora <ph id="3" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>. Plecări: <ph id="5" equiv="count"/>, prima la <ph id="6" equiv="first"/>. Apoi circulă toată noaptea, așa că nu are o ultimă plecare.</target>
       </segment>
     </unit>
     <unit id="cityStop.board.nightBefore">
@@ -502,8 +502,8 @@
         <note category="description">Under a city stop&apos;s departures, a line that ran all the night before and stops on this day; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="line" disp="line"/> from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>. It ran through the night before, so there is no first departure. Departures: <ph id="5" equiv="count" disp="count"/>, the last at <ph id="6" equiv="last" disp="last"/>.</source>
-        <target><ph id="0" equiv="line"/> de aici, între ora <ph id="1" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>. A circulat toată noaptea dinainte, așa că nu are o primă plecare. Plecări: <ph id="5" equiv="count"/>, ultima la <ph id="6" equiv="last"/>.</target>
+        <source><ph id="0" equiv="line" disp="line.label"/>: from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>. It ran through the night before, so there is no first departure. Departures: <ph id="5" equiv="count" disp="count"/>, the last at <ph id="6" equiv="last" disp="last"/>.</source>
+        <target><ph id="0" equiv="line"/>: de aici, între ora <ph id="3" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>. A circulat toată noaptea dinainte, așa că nu are o primă plecare. Plecări: <ph id="5" equiv="count"/>, ultima la <ph id="6" equiv="last"/>.</target>
       </segment>
     </unit>
     <unit id="cityStop.board.nightRule">

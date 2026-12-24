@@ -71,7 +71,7 @@ public sealed class OsmPharmacies(OsmPoiSource source, string countryCode) : IOv
             [
                 new OverlayProperty("brand", "Brand", OverlayPropertyKind.Text),
                 new OverlayProperty("operator", "Operator", OverlayPropertyKind.Text),
-                new OverlayProperty("openingHours", "Opening hours (OSM syntax)", OverlayPropertyKind.Text),
+                new OverlayProperty("openingHours", "Opening hours (as written in OpenStreetMap)", OverlayPropertyKind.Text),
                 OsmLayers.MunicipalityProperty,
                 OsmLayers.UatProperty,
                 OsmLayers.OsmProperty,

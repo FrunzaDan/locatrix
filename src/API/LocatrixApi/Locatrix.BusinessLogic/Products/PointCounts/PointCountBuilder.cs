@@ -193,7 +193,7 @@ public sealed class PointCountBuilder : IOverlayCountBuilder
             spec.Tags,
             info.SourceIds,
             spec.DateProperty is null ? TemporalResolution.Snapshot : TemporalResolution.Annual,
-            "When the overlay it counts is rebuilt",
+            "When the map layer it counts is updated",
             [.. spec.Indicators.Select(i => i.Definition)],
             info.Provenance.SourceUrls,
             info.Provenance.RetrievedAt,

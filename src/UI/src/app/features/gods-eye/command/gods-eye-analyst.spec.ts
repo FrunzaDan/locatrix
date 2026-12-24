@@ -221,7 +221,7 @@ describe("God's Eye command box: analyst questions", () => {
     await box.ask('count fires in view 2025');
     expect(box.sentence()).toBe('2 points of Fires in view.');
     await box.ask('count fires in view 2024');
-    expect(box.sentence()).toContain('not counted (map tiles)');
+    expect(box.sentence()).toContain('cannot be counted');
   });
 
   it('counts in view from the box the map reports, and says when it has none yet', async () => {
@@ -295,7 +295,7 @@ describe("God's Eye command box: analyst questions", () => {
       'The nearest point of Weather stations to South (region) is Valley, 25 km in a straight line.',
     );
     expect(box.card()!.textContent).toContain(
-      'Straight-line distances from the centroid of South (region).',
+      'Straight-line distances from the middle of the area of South (region).',
     );
     box.card()!.querySelector<HTMLButtonElement>('button.show')!.click();
     await box.stable();

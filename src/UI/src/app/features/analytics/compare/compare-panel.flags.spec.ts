@@ -42,15 +42,15 @@ describe('ComparePanelComponent source flags', () => {
       [...r.querySelectorAll('th, td')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim()),
     );
     expect(rows).toEqual([
-      ['2024', '100 people Source flag: provisional', '300 people Source flag: provisional'],
-      ['2023', '95 people Source flag: break in time series', '295 people'],
+      ['2024', '100 people Flag: provisional', '300 people Flag: provisional'],
+      ['2023', '95 people Flag: break in time series', '295 people'],
       ['2022', '–', '290 people'],
     ]);
     expect(el.querySelector('td lx-value-flag')?.getAttribute('title')).toBe(
-      'Source flag “p”: provisional',
+      'Flag “p”: provisional',
     );
     expect(el.querySelector('.table-wrap + .flag-legend')?.textContent?.trim()).toBe(
-      'Flags set by the source: b = break in time series; p = provisional.',
+      'Flags: b = break in time series; p = provisional.',
     );
     const chart = fixture.debugElement.query(By.directive(LineChartComponent))
       .componentInstance as LineChartComponent;

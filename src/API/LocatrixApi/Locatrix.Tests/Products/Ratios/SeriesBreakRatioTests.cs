@@ -14,7 +14,7 @@ namespace Locatrix.Tests.Products.Ratios;
 /// </summary>
 public class SeriesBreakRatioTests
 {
-    private const string AccidentsLabel = "break in series: INS counts light accidents from 2005 (serious ones only before)";
+    private const string AccidentsLabel = "break in series: INS counts minor accidents from 2005 (only serious ones before)";
 
     private static readonly HashSet<string> Breaks = ["b", "definition_changed"];
 

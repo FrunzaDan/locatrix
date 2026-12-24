@@ -143,8 +143,8 @@
         "ro": "Soldul migrației cu schimbarea reședinței la 1.000 de locuitori"
       },
       "description": {
-        "en": "Arrivals minus departures with a change of residence during the year per 1,000 inhabitants by domicile on 1 January. Negative when more people moved their residence away than moved it there.",
-        "ro": "Câți locuitori s-au câștigat sau s-au pierdut în cursul anului prin schimbarea reședinței (stabilirile minus plecările) la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie. O valoare negativă înseamnă că plecările cu reședința sunt mai multe decât stabilirile."
+        "en": "Arrivals minus departures with a change of residence, from the residences registered on 1 January (1 July before 2001), per 1,000 inhabitants by domicile on 1 January. Negative when more people moved their residence away than moved it there.",
+        "ro": "Stabilirile de reședință minus plecările cu reședința, după reședințele înregistrate la 1 ianuarie (la 1 iulie înainte de 2001), la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie. O valoare negativă înseamnă că plecările cu reședința sunt mai multe decât stabilirile."
       },
       "unit": {
         "en": "per 1,000 inhabitants",

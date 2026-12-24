@@ -70,6 +70,11 @@ export class PlaceRepresentationComponent {
       ''
     );
   });
+  /** Whether the place is the only one of its constituency (Bucharest): the members are then its own. */
+  protected readonly onlyPlaceOfCounty = computed(() => {
+    const id = this.view()?.placeId;
+    return !!id && this.geography.children(id).length === 1;
+  });
   protected readonly readOn = computed(() => {
     const date = valueOf(this.file)?.readOn;
     return date ? readDate(date, formatLocale()) : '';

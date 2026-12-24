@@ -44,7 +44,7 @@ import {
 } from './place-tab-effects';
 import { localiseChecks } from '../../shared/analytics/two-source-checks';
 import { valueOf } from '../../core/stores/resource-value';
-import { listInWords, lowerFirst } from '../../core/i18n/text';
+import { listInWords, lowerFirst, nameWithLevel } from '../../core/i18n/text';
 import { PlaceHeaderActionsComponent } from './header-actions/place-header-actions.component';
 import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-disclaimer.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
@@ -459,7 +459,12 @@ export class PlacePageComponent {
   protected readonly hasMap = computed(() => this.mapLevel() !== null);
   protected readonly parentCrumb = computed(() => {
     const p = this.parent();
-    return p && !this.isCountry() ? { id: p.id, name: p.name } : null;
+    return p && !this.isCountry()
+      ? {
+          id: p.id,
+          name: nameWithLevel(p.name, p.parentId ? this.catalog.levelName(p.level) : undefined),
+        }
+      : null;
   });
 
   protected readonly highlightOf = computed(

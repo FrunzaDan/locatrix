@@ -145,7 +145,7 @@
       </notes>
       <segment>
         <source> Live in view </source>
-        <target> În direct, în zona vizibilă </target>
+        <target> Live, în zona vizibilă </target>
       </segment>
     </unit>
     <unit id="viewSummary.live.note">
@@ -154,7 +154,7 @@
       </notes>
       <segment>
         <source>Live feed, not checked by Clar.</source>
-        <target>Flux în direct, neverificat de Clar.</target>
+        <target>Date live, neverificate de Clar.</target>
       </segment>
     </unit>
     <unit id="viewSummary.layers.trains">

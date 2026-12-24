@@ -1,4 +1,4 @@
-# Status (2026-12-23)
+# Status (2026-12-24)
 
 Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running.
 
@@ -21,22 +21,22 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Last verified
 
-2026-12-24, each population once and whom it counts, births and people aged 65+ on the Demographics card and Side by side (ADR-0127), **not committed, not
-released**: new content view `key-values` (content rebuilt locally, no issue reported); the headline tiles are gone from the place page. .NET 3,189, web 3,681
+2026-12-24, each population once and whom it counts, births and people aged 65+ on the Demographics card and Side by side (ADR-0127), committed in `143aa750`,
+not released: new content view `key-values` (content rebuilt locally, no issue reported); the headline tiles are gone from the place page. .NET 3,189, web 3,681
 (1 skipped), lint, format, i18n, production build (on a copy). Full e2e on the final code: 472 passed, 2 skipped, 0 failed. Seen: desktop in English,
 dark phone size in Romanian. Not tried: a screen reader, a real phone. Not reviewed by a second reader.
 
-2026-12-24, one "Pe scurt" on a place's Overview, **not committed, not released**: the Romanian heading of "At a glance" is now "Date generale"; "In short" stays
+2026-12-24, one "Pe scurt" on a place's Overview, committed in `143aa750`, not released: the Romanian heading of "At a glance" is now "Date generale"; "In short" stays
 "Pe scurt", and so does the dataset page's only such heading. New e2e test: no two sections share a name (failed in Romanian on the old build). Web 3,677 (1 skipped),
 lint, format, i18n, production build (on a copy). E2e: the 33 spec files that open the Romanian site or a place page, 139 passed; not the full suite.
 Seen: the section list in Romanian, desktop and dark phone size.
 
-2026-12-24, a place's stand-outs by category (ADR-0126), **not committed, not released**: web only, no data changed. Vaslui 846 → 152 links, Bucharest
+2026-12-24, a place's stand-outs by category (ADR-0126), committed in `143aa750`, not released: web only, no data changed. Vaslui 846 → 152 links, Bucharest
 3,118 → 184; the counts by category still add up to every value (266, 998). Web 3,677 (1 skipped), lint, format, i18n, production build (on a copy, as below).
 Full e2e: 462 passed, 2 skipped, 0 failed; the run before had 1 failure, the audit helper waiting for an animation that had ended (`e2e/axe.ts`, fixed).
 Seen: desktop, dark phone size in Romanian. Not tried: a screen reader, a real phone. Not reviewed by a second reader.
 
-2026-12-23, linking the pages better (ADRs 0118–0125, ADR-0099 amended), **not committed, not released**: links that keep the figure and the place, Back,
+2026-12-23, linking the pages better (ADRs 0118–0125, ADR-0099 amended), committed in `143aa750`, not released: links that keep the figure and the place, Back,
 "On this page", counts ↔ map, the neighbours card for any figure, links on "In short", flags that explain themselves, one pointed place in every view,
 folded sources, a name for each "Compare", questions that lead into Analytics. No dataset or layer changed; new content view `count-layers`.
 .NET 3,189 (3,188, then the one file over its length limit fixed and run again), web 3,673 (1 skipped; after the last scroll fix only the shell's 97), lint, format, i18n,

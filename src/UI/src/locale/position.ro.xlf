@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>Lower than <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/></source>
-        <target>Mai mic decât la <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/></target>
+        <target>Mai mică decât la <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/></target>
       </segment>
     </unit>
     <unit id="position.distribution.sameAs">
@@ -170,7 +170,7 @@
       </notes>
       <segment>
         <source>The rank among places of a similar size could not be loaded.</source>
-        <target>Locul în clasament la mărime apropiată nu a putut fi încărcat.</target>
+        <target>Locul în clasamentul celor de mărime apropiată nu a putut fi încărcat.</target>
       </segment>
     </unit>
   </file>

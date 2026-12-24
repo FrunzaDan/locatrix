@@ -30,8 +30,8 @@
         "ro": "Beneficiari de venit minim garantat la 1.000 de rezidenți"
       },
       "description": {
-        "en": "Families and single persons paid the minimum guaranteed income, the average of the year's 12 months (ANPIS), per 1,000 residents. A beneficiary is a household, not a person, so this is not the share of people receiving it. Lower is better: fewer households need the support.",
-        "ro": "Câte familii și persoane singure au primit venitul minim garantat, la 1.000 de rezidenți (media celor 12 luni ale anului, ANPIS). Un beneficiar este o gospodărie, nu o persoană, deci valoarea nu arată câți oameni îl primesc. Mai puțin înseamnă mai bine: mai puține gospodării au nevoie de sprijin."
+        "en": "Families and single persons paid the minimum guaranteed income, the average of the year's 12 months (ANPIS), per 1,000 residents. A beneficiary is a household, not a person, so this is not the share of people receiving it. Lower values are coloured as better, but fewer recipients need not mean less need.",
+        "ro": "Câte familii și persoane singure au primit venitul minim garantat, la 1.000 de rezidenți (media celor 12 luni ale anului, ANPIS). Un beneficiar este o gospodărie, nu o persoană, deci valoarea nu arată câți oameni îl primesc. Valorile mai mici sunt colorate ca fiind mai bune, dar mai puțini beneficiari nu înseamnă neapărat mai puțină nevoie."
       },
       "unit": {
         "en": "per 1,000 residents",

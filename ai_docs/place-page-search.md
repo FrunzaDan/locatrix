@@ -16,6 +16,7 @@ old place ids and position words. Pipeline side: [place-files](place-files.md).
 - Overview (`features/place/overview/README.md`): map, "Understand this place" (themes, [knowledge](knowledge.md)), key values, where it ranks, among all places, what changed
   (the only computed figure, said so), time under the map. The map, neighbours, distribution and trend show one figure, `?figure=`
   (ADR-0121), picked in the neighbours card. Each population is there once, with whom it counts (`lx-population-who`, ADR-0127).
+  The content view `key-values` names figures always on their category's card, here and side by side (births, people aged 65+).
 - Sections (`place-sections.ts`): values by top-level category (ADR-0047) with verdict, rank, percentile, band rank,
   sparkline; parts of a whole as one composition bar; unranked rows get no rank or comparison; an ancestor's value
   shown as "<County>’s value", never compared. "Two sources" lists the place's `checks.json` findings.

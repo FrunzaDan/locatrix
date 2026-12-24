@@ -7,7 +7,7 @@
     "ro": "Unități locale active pe activități, pe județe"
   },
   "description": {
-    "en": "Active local units by CAEN Rev.2 section (all size classes) per county, development region and for the country, from 2008 (INS).",
+    "en": "Active local units (the places where enterprises carry on their activity) by CAEN Rev.2 section, all size classes, per county, development region and for the country, from 2008 (INS).",
     "ro": "Câte unități locale sunt active în fiecare domeniu, adică în câte locuri își desfășoară întreprinderile activitatea (secțiuni CAEN Rev.2, toate clasele de mărime), pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
   },
   "category": "economy",
@@ -27,11 +27,11 @@
       "id": "local_units_total",
       "name": {
         "en": "Active local units: All sections",
-        "ro": "Unități locale active: Toate secțiunile"
+        "ro": "Unități locale active: Toate activitățile"
       },
       "description": {
         "en": "Number of active local units in the year (INS): the places where an enterprise carries on its activity, all size classes. Activity: All sections.",
-        "ro": "Câte unități locale au fost active în cursul anului (INS). O unitate locală este un loc unde o întreprindere își desfășoară activitatea; sunt numărate cele de orice mărime. Activitatea: Toate secțiunile."
+        "ro": "Câte unități locale au fost active în cursul anului (INS). O unitate locală este un loc unde o întreprindere își desfășoară activitatea; sunt numărate cele de orice mărime. Activitatea: Toate activitățile."
       },
       "unit": {
         "en": "local units",
@@ -404,8 +404,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101R; data unaltered. Where INS gives no value for a county and year the cell stays empty.",
-      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT101R; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici."
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101R; data unaltered. Where INS gives no value for a county and year the cell stays empty. Banks, insurance companies and managers of private pension funds are not in the table, nor are sole traders, individual enterprises and family enterprises (INS note).",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT101R; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici. Tabelul nu cuprinde băncile, societățile de asigurare-reasigurare și administratorii fondurilor de pensii private, nici persoanele fizice autorizate, întreprinderile individuale și întreprinderile familiale (nota INS)."
     }
   ],
   "checks": {

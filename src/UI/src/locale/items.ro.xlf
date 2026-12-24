@@ -44,8 +44,8 @@
         <note category="description">Name of a record&apos;s field in a list behind a count, the body it belongs or reports to</note>
       </notes>
       <segment>
-        <source>Run by</source>
-        <target>Administrat de</target>
+        <source>Operator or authority</source>
+        <target>Operator sau autoritate</target>
       </segment>
     </unit>
     <unit id="items.field.denomination">
@@ -191,7 +191,7 @@
                         number</note>
       </notes>
       <segment>
-        <source>counts <ph id="0" equiv="INTERPOLATION" disp="{{ it.weight }}"/></source>
+        <source>adds <ph id="0" equiv="INTERPOLATION" disp="{{ it.weight }}"/> to the total</source>
         <target>adaugă <ph id="0" equiv="INTERPOLATION"/> la total</target>
       </segment>
     </unit>
@@ -223,6 +223,24 @@
       <segment>
         <source> Show <ph id="0" equiv="INTERPOLATION" disp="{{ hidden() }}"/> more </source>
         <target> Afișați încă <ph id="0" equiv="INTERPOLATION"/> </target>
+      </segment>
+    </unit>
+    <unit id="items.status.attachedStructure">
+      <notes>
+        <note category="description">Status of a school in the list behind a count, one that belongs to another school</note>
+      </notes>
+      <segment>
+        <source>attached to another school</source>
+        <target>structură arondată altei școli</target>
+      </segment>
+    </unit>
+    <unit id="items.status.legalEntity">
+      <notes>
+        <note category="description">Status of a school in the list behind a count, one with its own legal personality</note>
+      </notes>
+      <segment>
+        <source>legal entity</source>
+        <target>cu personalitate juridică</target>
       </segment>
     </unit>
     <unit id="items.title.magnitudeDate">

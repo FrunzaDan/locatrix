@@ -290,7 +290,7 @@ export class RelationsPanelComponent {
         const left = this.nameOf(key);
         const max = formatNumber(MAX_EXPLAIN);
         notices.push(
-          $localize`:Notice of the Relations tab, too many indicators in the link@@relations.panel.tooMany:The outcome is compared with at most ${max}:max: indicators; left out: ${left}:indicator:.`,
+          $localize`:Notice of the Relations tab, too many indicators in the link@@relations.panel.tooMany:The main indicator is compared with at most ${max}:max: indicators; left out: ${left}:indicator:.`,
         );
         continue;
       }

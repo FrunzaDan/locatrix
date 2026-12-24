@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source> This place is in <ph id="0" equiv="INTERPOLATION" disp="{{ county() }}"/>: these are the deputies and senators of its county, not of the place itself. </source>
-        <target> Această localitate se află în <ph id="0" equiv="INTERPOLATION" disp="{{ county() }}"/>. Aceștia sunt deputații și senatorii județului, nu ai localității înseși. </target>
+        <target> Aceștia sunt deputații și senatorii județului din care face parte localitatea (<ph id="0" equiv="INTERPOLATION" disp="{{ county() }}"/>), nu ai localității înseși. </target>
       </segment>
     </unit>
     <unit id="representation.earlier">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source> Official counts, where the chamber publishes them; not a measure of quality. They count what the chamber recorded, not what a member did for the county. Members are listed by name. </source>
-        <target> Cifre oficiale, acolo unde camera Parlamentului le publică; nu măsoară calitatea. Ele arată ce a înregistrat camera, nu ce a făcut un membru pentru județ. Membrii apar în ordine alfabetică. </target>
+        <target> Cifre oficiale, acolo unde camera Parlamentului le publică; nu măsoară calitatea. Ele arată ce a înregistrat camera, nu ce a făcut un parlamentar pentru județ. Parlamentarii apar în ordine alfabetică. </target>
       </segment>
     </unit>
     <unit id="representation.source">

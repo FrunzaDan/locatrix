@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Clusters</source>
-        <target>Grupări</target>
+        <target>Vecini</target>
       </segment>
     </unit>
     <unit id="clusters.list.heading">
@@ -267,7 +267,7 @@
         <note category="description">Error in the Clusters tab</note>
       </notes>
       <segment>
-        <source>Observations could not be loaded.</source>
+        <source>The values could not be loaded.</source>
         <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -285,7 +285,7 @@
         <note category="description">Shown while the Clusters tab loads its observations</note>
       </notes>
       <segment>
-        <source>Loading observations…</source>
+        <source>Loading the values…</source>
         <target>Se încarcă valorile…</target>
       </segment>
     </unit>
@@ -321,8 +321,8 @@
         <note category="description">Statistic of the Clusters tab; two-sided</note>
       </notes>
       <segment>
-        <source>p (normal)</source>
-        <target>p (normal)</target>
+        <source>p (normal distribution)</source>
+        <target>p (distribuție normală)</target>
       </segment>
     </unit>
     <unit id="clusters.panel.statN">
@@ -545,7 +545,7 @@
       </notes>
       <segment>
         <source>Local clusters: Anselin&apos;s local Moran&apos;s I; each place&apos;s neighbours drawn <ph id="0" equiv="permutations" disp="formatNumber(PERMUTATIONS)"/> times at random from the other places (seed from “<ph id="1" equiv="seed" disp="this.selection.seedKey()"/>”, so the same view always draws the same); pseudo p = (k + 1) / <ph id="2" equiv="total" disp="formatNumber(PERMUTATIONS + 1)"/>, k the draws at least as far out as the place on its side.</source>
-        <target>Cum se află grupările locale: indicele Moran local (Anselin). Vecinii din realitate sunt înlocuiți de <ph id="0" equiv="permutations"/> ori cu alții, aleși la întâmplare (pornind de la „<ph id="1" equiv="seed"/>”, deci aceeași afișare dă mereu aceleași extrageri). Pseudo p = (k + 1) / <ph id="2" equiv="total"/>, unde k este numărul extragerilor cel puțin la fel de îndepărtate ca rezultatul real, de aceeași parte.</target>
+        <target>Cum se află grupările locale: indicele Moran local (Anselin). Vecinii din realitate sunt înlocuiți de <ph id="0" equiv="permutations"/> de ori cu alții, aleși la întâmplare (pornind de la „<ph id="1" equiv="seed"/>”, deci aceeași afișare dă mereu aceleași extrageri). Pseudo p = (k + 1) / <ph id="2" equiv="total"/>, unde k este numărul extragerilor cel puțin la fel de îndepărtate ca rezultatul real, de aceeași parte.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.lineNote">

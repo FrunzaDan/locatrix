@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Registered passenger cars per 1,000 residents and per 1,000 inhabitants by domicile, and electric and hybrid cars as a share of all passenger cars, for every county and the country. Computed by Clar from DRPCIV's registered fleet, Eurostat's resident population and INS's population by domicile.",
-    "ro": "Câte autoturisme înmatriculate sunt la 1.000 de rezidenți și la 1.000 de locuitori după domiciliu și cât la sută dintre ele sunt electrice sau hibride, pentru fiecare județ și pentru țară. Calculat de Clar din parcul înmatriculat DRPCIV, din populația rezidentă Eurostat și din populația după domiciliu INS."
+    "ro": "Câte autoturisme înmatriculate sunt la 1.000 de rezidenți și la 1.000 de locuitori (după domiciliul din acte) și cât la sută dintre ele sunt electrice sau hibride, pentru fiecare județ și pentru țară. Calculat de Clar din parcul înmatriculat DRPCIV, din populația rezidentă Eurostat și din populația după domiciliu INS."
   },
   "category": "transport",
   "tags": [
@@ -66,8 +66,8 @@
         "ro": "Autoturisme la 1.000 de locuitori după domiciliu"
       },
       "description": {
-        "en": "Passenger cars registered on 31 December per 1,000 inhabitants by domicile (INS, legal address) on the next 1 January. The population by domicile includes many people living abroad, so this value is lower than the one per 1,000 residents.",
-        "ro": "Câte autoturisme înmatriculate la 31 decembrie sunt la 1.000 de locuitori cu domiciliul în județ (INS, adresa din acte) la 1 ianuarie următor. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că această valoare este mai mică decât cea la 1.000 de rezidenți."
+        "en": "Passenger cars registered on 31 December per 1,000 inhabitants by domicile (INS, legal address) on the next 1 January. The population by domicile includes many people living abroad, so in most counties this value is lower than the one per 1,000 residents.",
+        "ro": "Câte autoturisme înmatriculate la 31 decembrie sunt la 1.000 de locuitori cu domiciliul în județ (INS, adresa din acte) la 1 ianuarie următor. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că, în cele mai multe județe, această valoare este mai mică decât cea la 1.000 de rezidenți."
       },
       "unit": {
         "en": "per 1,000 inhabitants (domicile)",

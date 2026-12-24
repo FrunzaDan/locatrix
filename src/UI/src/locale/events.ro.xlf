@@ -37,7 +37,7 @@
       </notes>
       <segment>
         <source>Switch on a live layer or a layer shown by year to list its events.</source>
-        <target>Pentru a vedea evenimente, porniți un strat în direct sau un strat afișat pe ani.</target>
+        <target>Pentru a vedea evenimente, porniți un strat live sau un strat afișat pe ani.</target>
       </segment>
     </unit>
     <unit id="events.live.note">
@@ -46,7 +46,7 @@
       </notes>
       <segment>
         <source>Live events: times from the feed, not checked by Clar.</source>
-        <target>Evenimente în direct: orele vin din fluxul sursei și nu sunt verificate de Clar.</target>
+        <target>Evenimente live: orele vin din datele sursei și nu sunt verificate de Clar.</target>
       </segment>
     </unit>
     <unit id="events.dated.note">

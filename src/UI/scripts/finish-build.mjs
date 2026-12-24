@@ -16,7 +16,11 @@ const uiDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const angular = JSON.parse(readFileSync(join(uiDir, 'angular.json'), 'utf8'));
 const [projectName, project] = Object.entries(angular.projects)[0];
 const outputPath = project.architect.build.options.outputPath ?? `dist/${projectName}`;
-const browserDir = join(uiDir, typeof outputPath === 'string' ? outputPath : outputPath.base, 'browser');
+const browserDir = join(
+  uiDir,
+  typeof outputPath === 'string' ? outputPath : outputPath.base,
+  'browser',
+);
 
 // Languages in the order of angular.json: the source language first, then the translations.
 const i18n = project.i18n ?? {};
@@ -32,12 +36,16 @@ const languages = [
 
 const built = languages.filter((l) => existsSync(join(browserDir, l.folder, 'index.html')));
 if (built.length === 0) {
-  console.log(`finish-build: no language folders in ${browserDir} (not a localized build); nothing to do.`);
+  console.log(
+    `finish-build: no language folders in ${browserDir} (not a localized build); nothing to do.`,
+  );
   process.exit(0);
 }
 for (const l of built) {
   if (existsSync(join(browserDir, l.folder, 'data'))) {
-    console.error(`finish-build: ${l.folder}/data exists: public/data must not be copied per language (angular.json assets).`);
+    console.error(
+      `finish-build: ${l.folder}/data exists: public/data must not be copied per language (angular.json assets).`,
+    );
     process.exit(1);
   }
 }
@@ -56,14 +64,37 @@ rmSync(dataTarget, { recursive: true, force: true });
 if (existsSync(dataSource)) {
   cpSync(dataSource, dataTarget, { recursive: true, mode: constants.COPYFILE_FICLONE });
 } else {
-  console.warn('finish-build: public/data is missing (run the data pipeline); the app will report it.');
+  console.warn(
+    'finish-build: public/data is missing (run the data pipeline); the app will report it.',
+  );
 }
 
 // The languages' own names and the storage key, from the app's constants (one source for app and root page).
-const constantsFile = readFileSync(join(uiDir, 'src/app/core/config/languages.constants.ts'), 'utf8');
-const names = Object.fromEntries(
-  [...constantsFile.matchAll(/code: '([^']+)', name: '([^']+)'/g)].map((m) => [m[1], m[2]]),
+const constantsFile = readFileSync(
+  join(uiDir, 'src/app/core/config/languages.constants.ts'),
+  'utf8',
 );
+const names = Object.fromEntries(
+  [...constantsFile.matchAll(/code: '([^']+)',\s+name: '([^']+)'/g)].map((m) => [m[1], m[2]]),
+);
+// Each language's page description: index.html is one file in the source language, so the built copies get their own.
+for (const [, code, description] of constantsFile.matchAll(
+  /code: '([^']+)',\s+name: '[^']+',\s+description:\s+'([^']+)'/g,
+)) {
+  const folder = built.find((l) => l.code === code)?.folder;
+  if (!folder) continue;
+  const file = join(browserDir, folder, 'index.html');
+  const html = readFileSync(file, 'utf8');
+  const patched = html.replace(
+    /(<meta\s+name="description"\s+content=")[^"]*(")/,
+    `$1${description}$2`,
+  );
+  if (!patched.includes(`content="${description}"`)) {
+    console.error(`finish-build: no description to translate in ${folder}/index.html`);
+    process.exit(1);
+  }
+  writeFileSync(file, patched);
+}
 const storageKey = /LANGUAGE_STORAGE_KEY = '([^']+)'/.exec(constantsFile)?.[1];
 if (!storageKey) {
   console.error('finish-build: LANGUAGE_STORAGE_KEY not found in languages.constants.ts');
@@ -72,12 +103,17 @@ if (!storageKey) {
 const defaultCode = /DEFAULT_LANGUAGE = '([^']+)'/.exec(constantsFile)?.[1];
 const defaultLanguage = built.find((l) => l.code === defaultCode);
 if (!defaultLanguage) {
-  console.error(`finish-build: DEFAULT_LANGUAGE (${defaultCode ?? 'not found'}) in languages.constants.ts is not a built language`);
+  console.error(
+    `finish-build: DEFAULT_LANGUAGE (${defaultCode ?? 'not found'}) in languages.constants.ts is not a built language`,
+  );
   process.exit(1);
 }
 const folders = built.map((l) => l.folder);
 const links = built
-  .map((l) => `<a href="${l.folder}/" lang="${l.code}" hreflang="${l.code}">${names[l.code] ?? l.code}</a>`)
+  .map(
+    (l) =>
+      `<a href="${l.folder}/" lang="${l.code}" hreflang="${l.code}">${names[l.code] ?? l.code}</a>`,
+  )
   .join(' · ');
 writeFileSync(
   join(browserDir, 'index.html'),

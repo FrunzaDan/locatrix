@@ -7,8 +7,8 @@
     "ro": "Transport public urban la 1.000 de locuitori (orare GTFS)"
   },
   "description": {
-    "en": "Public transport departures on an average weekday and stops of the GTFS timetables read, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) a feed serves. Computed by Clar from ro-city-transit and ro-population-uat; a municipality without a feed has no value.",
-    "ro": "Câte curse de transport public pleacă într-o zi lucrătoare medie și câte stații sunt la 1.000 de locuitori după domiciliu, după orarele GTFS citite, pentru fiecare localitate (UAT) care apare într-un astfel de orar. O localitate fără orar publicat nu are valoare. Calculat de Clar din ro-city-transit și ro-population-uat."
+    "en": "Public transport departures on an average weekday and public transport stops in the published timetables (GTFS feeds), divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) a feed serves. Computed by Clar from “City public transport per municipality (GTFS timetables)” and “Population by domicile per municipality (UAT)”; a municipality without a feed has no value.",
+    "ro": "Câte plecări din stațiile de transport public sunt într-o zi lucrătoare medie și câte stații sunt la 1.000 de locuitori (după domiciliul din acte), după orarele GTFS citite, pentru fiecare localitate (UAT) care apare într-un astfel de orar. O localitate fără orar publicat nu are valoare. Calculat de Clar din „Transport public urban, pe localități (UAT) (orare GTFS)” și „Populația după domiciliu, pe localități (UAT)”."
   },
   "category": "transport",
   "tags": [
@@ -20,7 +20,7 @@
   ],
   "temporalResolution": "snapshot",
   "updateFrequency": {
-    "en": "At every build (the feeds are read again)",
+    "en": "At every data update (the timetables are read again)",
     "ro": "La fiecare actualizare a datelor (orarele sunt citite din nou)"
   },
   "ratios": [
@@ -28,11 +28,11 @@
       "id": "transit_departures_weekday_per_1000",
       "name": {
         "en": "Public transport departures per weekday per 1,000 inhabitants",
-        "ro": "Plecări din transportul public pe zi lucrătoare la 1.000 de locuitori"
+        "ro": "Plecări cu transportul public pe zi lucrătoare la 1.000 de locuitori"
       },
       "description": {
-        "en": "Trips leaving the place's public transport stops on an average Monday–Friday of the feed's calendar, per 1,000 inhabitants by domicile. County and national values count only the departures of the municipalities with a feed, divided by all inhabitants, and carry a flag.",
-        "ro": "Câte curse pleacă din stațiile de transport public ale localității sau ale județului într-o zi medie de luni până vineri din calendarul orarului, la 1.000 de locuitori cu domiciliul acolo. La județe și la țară sunt numărate doar cele din UAT-urile cu orar publicat, dar se împart la toți locuitorii; aceste valori sunt marcate."
+        "en": "Trips leaving the place's public transport stops on an average Monday–Friday of the published timetable's calendar (a trip counts at every stop it leaves), per 1,000 inhabitants by domicile. County and national values count only the departures of the municipalities with a published timetable, divided by all inhabitants, and carry a flag.",
+        "ro": "Câte curse pleacă din stațiile de transport public ale localității sau ale județului într-o zi medie de luni până vineri din calendarul orarului (o cursă se numără la fiecare stație din care pleacă), la 1.000 de locuitori cu domiciliul acolo. La județe și la țară sunt numărate doar plecările din UAT-urile cu orar publicat, dar se împart la toți locuitorii; aceste valori sunt marcate."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -54,8 +54,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "The departures counted in the build of a year (the feeds' calendars are in the notes of ro-city-transit) are divided by the population by domicile on 1 January of that year.",
-        "ro": "Plecările numărate la actualizarea dintr-un an (calendarele orarelor sunt în notele setului ro-city-transit) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an."
+        "en": "The departures counted at a year's data update (the timetables' calendars are in the notes of “City public transport per municipality (GTFS timetables)”) are divided by the population by domicile on 1 January of that year.",
+        "ro": "Plecările numărate la actualizarea dintr-un an (calendarele orarelor sunt în notele setului „Transport public urban, pe localități (UAT) (orare GTFS)”) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an."
       },
       "direction": "higher-is-better",
       "carriedFlags": [
@@ -69,7 +69,7 @@
         "ro": "Stații de transport public la 1.000 de locuitori"
       },
       "description": {
-        "en": "Stops of the public transport timetables (GTFS) read in the place, per 1,000 inhabitants by domicile. County and national values count only the stops of the municipalities with a feed, divided by all inhabitants, and carry a flag.",
+        "en": "Stops of the public transport timetables (GTFS) read in the place, per 1,000 inhabitants by domicile. County and national values count only the stops of the municipalities with a published timetable, divided by all inhabitants, and carry a flag.",
         "ro": "Câte stații de transport public din localitate sau din județ apar în orarele GTFS citite, la 1.000 de locuitori cu domiciliul acolo. La județe și la țară sunt numărate doar cele din UAT-urile cu orar publicat, dar se împart la toți locuitorii; aceste valori sunt marcate."
       },
       "unit": {
@@ -92,8 +92,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "The stops counted in the build of a year (the feeds' calendars are in the notes of ro-city-transit) are divided by the population by domicile on 1 January of that year.",
-        "ro": "Stațiile numărate la actualizarea dintr-un an (calendarele orarelor sunt în notele setului ro-city-transit) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an."
+        "en": "The stops counted at a year's data update (the timetables' calendars are in the notes of “City public transport per municipality (GTFS timetables)”) are divided by the population by domicile on 1 January of that year.",
+        "ro": "Stațiile numărate la actualizarea dintr-un an (calendarele orarelor sunt în notele setului „Transport public urban, pe localități (UAT) (orare GTFS)”) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an."
       },
       "direction": "higher-is-better",
       "carriedFlags": [

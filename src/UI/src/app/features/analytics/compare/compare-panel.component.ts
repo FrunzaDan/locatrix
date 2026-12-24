@@ -381,7 +381,7 @@ export class ComparePanelComponent {
     return isSensitive(indicator)
       ? $localize`:Why the rank view is missing for sensitive data (ADR-0048)@@compareUx.rank.noRanksSensitive:Ranks are not shown for this indicator: places are not ranked by sensitive data.`
       : isModelled(indicator)
-        ? $localize`:Why the rank view is missing for a projection (ADR-0041)@@compareUx.rank.noRanksModelled:Ranks are not shown for this indicator: its later periods are projections, not measurements.`
+        ? $localize`:Why the rank view is missing for a projection (ADR-0041)@@compareUx.rank.noRanksModelled:Ranks are not shown for this indicator: its values are estimated with a model, not measured in each place.`
         : $localize`:Why the rank view is missing, general@@compareUx.rank.noRanks:Ranks are not shown for this indicator: places are not ranked by it.`;
   });
   protected setView(view: CompareView): void {

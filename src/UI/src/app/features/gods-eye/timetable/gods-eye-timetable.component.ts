@@ -66,6 +66,6 @@ export class GodsEyeTimetableComponent {
   protected readonly countText = computed(() => {
     const all = this.clock.trains().length;
     const drawn = this.clock.drawnCount();
-    return $localize`:How many scheduled trains are under way at the chosen time and how many are on the map@@timetable.panel.count:Trains scheduled under way: ${formatNumber(all)}:count:, on the map: ${formatNumber(drawn)}:drawn:`;
+    return $localize`:How many scheduled trains are under way at the chosen time and how many are on the map@@timetable.panel.count:Trains under way by the timetable: ${formatNumber(all)}:count:, on the map: ${formatNumber(drawn)}:drawn:`;
   });
 }

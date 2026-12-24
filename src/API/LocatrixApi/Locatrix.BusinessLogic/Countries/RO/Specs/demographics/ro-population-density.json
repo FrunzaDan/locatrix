@@ -7,8 +7,8 @@
     "ro": "Densitatea populației"
   },
   "description": {
-    "en": "Inhabitants by domicile per km² of area for every municipality (UAT), county and the country, from 2011. Computed by Clar from INS's population by domicile and the area of ANCPI's UAT polygons (ro-uat-area).",
-    "ro": "Câți locuitori după domiciliu sunt pe un km² în fiecare localitate (UAT), județ și în țară, din 2011. Calculat de Clar din populația după domiciliu a INS și din suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+    "en": "Inhabitants by domicile per km² of area for every municipality (UAT), county and the country, from 2011. Computed by Clar from INS's population by domicile and the area of ANCPI's UAT polygons (dataset \"Area per municipality (UAT)\").",
+    "ro": "Câți locuitori după domiciliu sunt pe un km² în fiecare localitate (UAT), județ și în țară, din 2011. Calculat de Clar din populația după domiciliu a INS și din suprafața poligoanelor UAT ale ANCPI (setul „Suprafața, pe localități (UAT)”)."
   },
   "category": "demographics",
   "tags": [
@@ -55,8 +55,8 @@
       "period": "same-year",
       "fromYear": 2011,
       "periodRule": {
-        "en": "The population on 1 January of each year from 2011 is divided by the area of today's UAT polygons (the one period of ro-uat-area). 2011 is the first year INS's population by domicile lists every UAT of today; earlier years are left out because a municipality that later lost villages to a new one had a larger territory then. Boundary changes between existing UATs are not followed.",
-        "ro": "Populația de la 1 ianuarie a fiecărui an, din 2011, se împarte la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area). 2011 este primul an în care populația după domiciliu a INS cuprinde toate UAT-urile de azi. Anii anteriori lipsesc, pentru că o localitate care a cedat ulterior sate unei localități noi avea atunci un teritoriu mai mare. Schimbările de limită între UAT-uri existente nu sunt urmărite."
+        "en": "The population on 1 January of each year from 2011 is divided by the area of today's UAT polygons (the area dataset has only this period). 2011 is the first year INS's population by domicile lists every UAT of today; earlier years are left out because a municipality that later lost villages to a new one had a larger territory then. Boundary changes between existing UATs are not followed.",
+        "ro": "Populația de la 1 ianuarie a fiecărui an, din 2011, se împarte la suprafața poligoanelor UAT de azi (setul cu suprafețele are doar această perioadă). 2011 este primul an în care populația după domiciliu a INS cuprinde toate UAT-urile de azi. Anii anteriori lipsesc, pentru că o localitate care a cedat ulterior sate unei localități noi avea atunci un teritoriu mai mare. Schimbările de limită între UAT-uri existente nu sunt urmărite."
       },
       "snapshotDenominator": true
     }

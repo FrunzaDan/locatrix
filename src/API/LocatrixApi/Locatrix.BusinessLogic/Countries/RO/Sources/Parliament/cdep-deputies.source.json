@@ -1,12 +1,12 @@
 {
   "$schema": "../../../../Core/Sources/source.schema.json",
   "id": "cdep-deputies",
-  "name": "Chamber of Deputies: deputies per constituency and parliamentary counters",
+  "name": "Chamber of Deputies: deputies per constituency and their parliamentary activity in figures",
   "publisher": "Camera Deputaților",
   "url": "https://www.cdep.ro/ords/pls/parlam/structura2015.ce?idl=1",
   "licence": {
     "id": "cdep-legal-notice",
-    "name": "Camera Deputaților legal notice: reproduction with the source named (non-commercial in the text; reuse as public information, owner's reading)",
+    "name": "Camera Deputaților legal notice: reproduction with the source named (the text says non-commercial; reuse as public information, Clar's reading)",
     "url": "https://www.cdep.ro/ords/pls/dic/site2015.page?id=794",
     "commercialUse": "allowed"
   },

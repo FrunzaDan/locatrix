@@ -144,7 +144,7 @@ export class GeoValueTableComponent {
   /** The values' indicator, also when they are computed from it: a place's page opens at it. */
   readonly linkTo = input<IndicatorRef | null>(null);
   readonly entityLabel = input(
-    $localize`:Default noun for the rows of a places table@@places.geoValueTable.entities:entities`,
+    $localize`:Default noun for the rows of a places table@@places.geoValueTable.entities:places`,
   );
   /** The table's name, as its tab or heading says ("Municipalities in Cluj"); defaults to `entityLabel`. */
   /** The rows' noun for a count of one ("county"); the plural `entityLabel` when not given. */

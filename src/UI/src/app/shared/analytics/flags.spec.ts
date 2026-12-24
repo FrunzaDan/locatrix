@@ -49,7 +49,7 @@ describe('value flags', () => {
   it('writes the flag after the value and explains each code once', () => {
     expect(withFlag('100 people', valueFlag(dataset, 'p'))).toBe('100 people (provisional)');
     expect(withFlag('100 people', null)).toBe('100 people');
-    expect(flagTitle(valueFlag(dataset, 'e')!)).toBe('Source flag “e”: estimated');
+    expect(flagTitle(valueFlag(dataset, 'e')!)).toBe('Flag “e”: estimated');
     const flags = ['p', 'e', null, 'p', 'x'].map((c) => valueFlag(dataset, c));
     expect(flagLegend(flags)).toBe(
       'e = estimated; p = provisional; x = not described by the source',

@@ -113,7 +113,7 @@ describe('LinksPanelComponent', () => {
       [...row.querySelectorAll('.verdict')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim());
     const rows = [...el.querySelectorAll('li.row')];
     expect(chips(rows[0])).toContain('Changes 2014→2024: ρ = 0.41, n = 39');
-    expect(chips(rows[0])).toContain('moves together');
+    expect(chips(rows[0])).toContain('change together');
     expect(chips(rows[1])).toContain('do not change together');
     expect(chips(rows[2])).toContain(`Changes 2014→2024: ρ = ${formatNumber(-0.35, 2)}, n = 36`);
     expect(chips(rows[2])).toContain('change in opposite ways');
@@ -133,8 +133,8 @@ describe('LinksPanelComponent', () => {
   it('labels a control that removes or reverses the link', async () => {
     const { el } = await setup({ llevel: 'nuts3', lsort: 'n' });
     const text = el.textContent ?? '';
-    expect(text).toContain('Size (population density): vanishes');
-    expect(text).toContain('Size (population density): flips');
+    expect(text).toContain('Size (population density): almost vanishes');
+    expect(text).toContain('Size (population density): turns the other way');
   });
 
   it('flags a sensitive indicator with its note', async () => {

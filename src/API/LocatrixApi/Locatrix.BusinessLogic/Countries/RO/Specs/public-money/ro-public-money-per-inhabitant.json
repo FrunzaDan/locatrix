@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Procurement contract value (SEAP), PNDL, Anghel Saligny and PNRR allocations and payments, EU funds and PNRR EV stations per inhabitant by domicile, for every municipality, county and the country. Computed by Clar from the published datasets of MDLPA, SEAP and the European-investment ministry and from INS's population by domicile.",
-    "ro": "Câți bani publici revin pe locuitor după domiciliu: contracte de achiziții (SEAP), alocări și plăți PNDL, Anghel Saligny și PNRR și fonduri UE, dar și câte stații de încărcare PNRR sunt, pentru fiecare localitate, județ și pentru țară. Calculat de Clar din seturile de date publicate de MDLPA, SEAP și ministerul investițiilor europene și din populația după domiciliu publicată de INS."
+    "ro": "Câți bani publici revin pe locuitor (după domiciliul din acte): contracte de achiziții (SEAP), alocări și plăți PNDL, Anghel Saligny și PNRR și fonduri UE, dar și câte stații de încărcare PNRR sunt, pentru fiecare localitate, județ și pentru țară. Calculat de Clar din seturile de date publicate de MDLPA, SEAP și ministerul investițiilor europene și din populația după domiciliu publicată de INS."
   },
   "category": "public-money",
   "tags": [
@@ -34,8 +34,8 @@
       "ro": "Alocările sunt liste de la o anumită dată (PNDL I și II: octombrie 2018; Anghel Saligny: noiembrie 2022; proiectele UE: fișiere cu situația din 2025). Ele sunt împărțite la populația după domiciliu din acel an, nu la cea din anii în care se plătesc banii. O localitate care lipsește din listă nu are valoare, niciodată zero. O alocare, un contract și o plată nu se adună niciodată."
     },
     {
-      "en": "EU projects are the 2014–2020 programmes' projects placed on a municipality; projects reported as unplaced in ro-eu-projects (several counties, national, no locality) are in no value here.",
-      "ro": "Proiectele UE sunt cele din programele 2014–2020 pentru care se cunoaște localitatea. Proiectele fără o singură localitate (din mai multe județe, naționale sau fără localitate în sursă; vedeți ro-eu-projects) nu intră în nicio valoare de aici."
+      "en": "EU projects are the 2014–2020 programmes' projects placed on a municipality; projects reported as unplaced in “EU projects contracted under the 2014–2020 programmes, per municipality (MIPE)” (several counties, national, no locality) are in no value here.",
+      "ro": "Proiectele UE sunt cele din programele 2014–2020 pentru care se cunoaște localitatea. Proiectele fără o singură localitate (din mai multe județe, naționale sau fără localitate în sursă; vedeți „Proiecte europene contractate în programele 2014–2020, pe localități (MIPE)”) nu intră în nicio valoare de aici."
     }
   ],
   "ratios": [
@@ -47,7 +47,7 @@
       },
       "description": {
         "en": "Value of the procurement contracts (SEAP) signed by the town hall and its institutions, in lei, per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei valorează contractele de achiziții publice (SEAP) încheiate de primărie și de instituțiile ei, pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei valorează contractele de achiziții publice (SEAP) încheiate de primărie și de instituțiile ei, pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -82,7 +82,7 @@
       },
       "description": {
         "en": "Value of the procurement contracts (SEAP) signed by the town hall itself, in lei, per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei valorează contractele de achiziții publice (SEAP) încheiate direct de primărie, pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei valorează contractele de achiziții publice (SEAP) încheiate direct de primărie, pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -117,7 +117,7 @@
       },
       "description": {
         "en": "Value of the procurement contracts (SEAP) signed by the county council and its institutions, in lei, per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei valorează contractele de achiziții publice (SEAP) încheiate de consiliul județean și de instituțiile lui, pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei valorează contractele de achiziții publice (SEAP) încheiate de consiliul județean și de instituțiile lui, pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -155,7 +155,7 @@
       },
       "description": {
         "en": "The lei allocated to the municipality in PNDL I (list of 1 October 2018), per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei i s-au alocat localității prin PNDL I (lista din 1 octombrie 2018), pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei i s-au alocat localității prin PNDL I (lista din 1 octombrie 2018), pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -177,7 +177,7 @@
       "scale": 1,
       "period": "year-of-month",
       "periodRule": {
-        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was cut (INS POP107D), not an average over the years the money is spent.",
+        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was drawn up (INS POP107D), not an average over the years the money is spent.",
         "ro": "Sumele dintr-o listă sunt împărțite la populația după domiciliu de la 1 ianuarie a anului în care a fost întocmită lista (INS POP107D), nu la o medie a anilor în care se cheltuiesc banii."
       },
       "moneyBasis": "allocated"
@@ -190,7 +190,7 @@
       },
       "description": {
         "en": "The lei allocated to the municipality in PNDL II (list of 1 October 2018), per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei i s-au alocat localității prin PNDL II (lista din 1 octombrie 2018), pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei i s-au alocat localității prin PNDL II (lista din 1 octombrie 2018), pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -212,7 +212,7 @@
       "scale": 1,
       "period": "year-of-month",
       "periodRule": {
-        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was cut (INS POP107D), not an average over the years the money is spent.",
+        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was drawn up (INS POP107D), not an average over the years the money is spent.",
         "ro": "Sumele dintr-o listă sunt împărțite la populația după domiciliu de la 1 ianuarie a anului în care a fost întocmită lista (INS POP107D), nu la o medie a anilor în care se cheltuiesc banii."
       },
       "moneyBasis": "allocated"
@@ -225,7 +225,7 @@
       },
       "description": {
         "en": "The lei allocated to the municipality in the Anghel Saligny programme (list of November 2022), per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei i s-au alocat localității prin programul Anghel Saligny (lista din noiembrie 2022), pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei i s-au alocat localității prin programul Anghel Saligny (lista din noiembrie 2022), pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -247,7 +247,7 @@
       "scale": 1,
       "period": "year-of-month",
       "periodRule": {
-        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was cut (INS POP107D), not an average over the years the money is spent.",
+        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was drawn up (INS POP107D), not an average over the years the money is spent.",
         "ro": "Sumele dintr-o listă sunt împărțite la populația după domiciliu de la 1 ianuarie a anului în care a fost întocmită lista (INS POP107D), nu la o medie a anilor în care se cheltuiesc banii."
       },
       "moneyBasis": "allocated"
@@ -260,7 +260,7 @@
       },
       "description": {
         "en": "The lei paid by the ministry to the municipality for PNDL in the year, per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei i-a plătit ministerul localității pentru PNDL în anul respectiv, pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei i-a plătit ministerul localității pentru PNDL în anul respectiv, pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -295,7 +295,7 @@
       },
       "description": {
         "en": "The lei paid by the ministry to the municipality for Anghel Saligny in the year, per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei i-a plătit ministerul localității pentru Anghel Saligny în anul respectiv, pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei i-a plătit ministerul localității pentru Anghel Saligny în anul respectiv, pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -330,7 +330,7 @@
       },
       "description": {
         "en": "The lei the development ministry paid to the municipality under PNRR in the year, per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei i-a plătit ministerul dezvoltării localității prin PNRR în anul respectiv, pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "ro": "Câți lei i-a plătit ministerul dezvoltării localității prin PNRR în anul respectiv, pe locuitor (după domiciliul din acte, INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -364,8 +364,8 @@
         "ro": "Fondurile UE contractate pe locuitor"
       },
       "description": {
-        "en": "The EU funds in the projects contracted in the municipality (2014–2020 programmes, cut-off files of 2025), per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei din fonduri UE sunt în proiectele contractate în localitate (programele 2014–2020, fișiere cu situația din 2025), pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "en": "The EU funds in the projects contracted in the municipality (2014–2020 programmes, cut-off files of 2025), per inhabitant by domicile (INS). Only the EU part: the national contribution signed for the same projects is not in it. A place with no value in the source has none here either: zero is not filled in.",
+        "ro": "Câți lei din fonduri UE sunt în proiectele contractate în localitate (programele 2014–2020, fișiere cu situația din 2025), pe locuitor (după domiciliul din acte, INS). Este doar partea UE: contribuția națională semnată pentru aceleași proiecte nu intră aici. Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -387,7 +387,7 @@
       "scale": 1,
       "period": "year-of-month",
       "periodRule": {
-        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was cut (INS POP107D), not an average over the years the money is spent.",
+        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was drawn up (INS POP107D), not an average over the years the money is spent.",
         "ro": "Sumele dintr-o listă sunt împărțite la populația după domiciliu de la 1 ianuarie a anului în care a fost întocmită lista (INS POP107D), nu la o medie a anilor în care se cheltuiesc banii."
       },
       "moneyBasis": "contracted"
@@ -395,12 +395,12 @@
     {
       "id": "eu_paid_per_inhabitant",
       "name": {
-        "en": "EU projects paid per inhabitant",
-        "ro": "Plățile către proiectele UE pe locuitor"
+        "en": "EU projects paid per inhabitant, EU and national money",
+        "ro": "Plățile către proiectele UE pe locuitor, bani UE și naționali"
       },
       "description": {
-        "en": "The lei paid to the beneficiaries of EU-funded projects in the municipality (2014–2020 programmes, cut-off files of 2025), per inhabitant by domicile (INS). A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei s-au plătit beneficiarilor proiectelor cu fonduri UE din localitate (programele 2014–2020, fișiere cu situația din 2025), pe locuitor după domiciliu (INS). Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "en": "The lei paid to the beneficiaries of EU-funded projects in the municipality (2014–2020 programmes, cut-off files of 2025), EU funds and national contribution together, per inhabitant by domicile (INS). The contracted figure beside it holds only the EU part, so payments can be higher than it. A place with no value in the source has none here either: zero is not filled in.",
+        "ro": "Câți lei s-au plătit beneficiarilor proiectelor cu fonduri UE din localitate (programele 2014–2020, fișiere cu situația din 2025), fonduri UE și contribuția națională la un loc, pe locuitor (după domiciliul din acte, INS). Suma contractată, afișată alături, cuprinde doar partea UE, așa că plățile o pot depăși. Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -422,7 +422,7 @@
       "scale": 1,
       "period": "year-of-month",
       "periodRule": {
-        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was cut (INS POP107D), not an average over the years the money is spent.",
+        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was drawn up (INS POP107D), not an average over the years the money is spent.",
         "ro": "Sumele dintr-o listă sunt împărțite la populația după domiciliu de la 1 ianuarie a anului în care a fost întocmită lista (INS POP107D), nu la o medie a anilor în care se cheltuiesc banii."
       },
       "moneyBasis": "paid"
@@ -435,7 +435,7 @@
       },
       "description": {
         "en": "EV charging stations funded by PNRR (list of 2024) per 10,000 inhabitants by domicile (INS). A place with none listed has no ratio.",
-        "ro": "Câte stații de încărcare pentru vehicule electrice finanțate prin PNRR (lista din 2024) sunt la 10.000 de locuitori după domiciliu (INS). O localitate sau un județ fără nicio stație în listă nu are valoare."
+        "ro": "Câte stații de încărcare pentru vehicule electrice finanțate prin PNRR (lista din 2024) sunt la 10.000 de locuitori (după domiciliul din acte, INS). O localitate sau un județ fără nicio stație în listă nu are valoare."
       },
       "unit": {
         "en": "stations per 10,000 inhabitants",

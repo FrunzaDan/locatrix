@@ -12,6 +12,7 @@ import {
   datasetCredit,
 } from '../../../core/data/download-credits';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
+import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { IndicatorOption, SourceInfo } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
@@ -207,11 +208,11 @@ export class RelationsExplainComponent {
         return $localize`:Notice of Explain…, too few places have every value@@relations.explain.tooFew:Only ${n}:n: places have every value; a model needs at least 30.`;
       case 'constant': {
         const names = result.constant.map((i) => this.nameOf(this.xs()[i])).join(', ');
-        return $localize`:Notice of Explain…, an indicator does not vary over the places used@@relations.explain.constant:${names}:names: does not vary over these places; remove it.`;
+        return $localize`:Notice of Explain…, an indicator does not vary over the places used@@relations.explain.constant:Same value at every place: ${names}:names:. Remove to continue.`;
       }
       default: {
         const names = result.collinear.map((i) => this.nameOf(this.xs()[i])).join(', ');
-        return $localize`:Notice of Explain…, an indicator repeats the ones before it (collinear)@@relations.explain.collinear:${names}:names: repeats the indicators before it (the others already account for it); remove it or pick another.`;
+        return $localize`:Notice of Explain…, an indicator repeats the ones before it (collinear)@@relations.explain.collinear:Adds nothing to the indicators before it: ${names}:names:. Remove or replace to continue.`;
       }
     }
   });
@@ -366,15 +367,15 @@ export class RelationsExplainComponent {
         : [];
     });
     const name = this.yName();
-    const levelName = this.levelName();
+    const levelName = lowerFirst(this.levelName());
     const notes = [
       ...this.notes,
-      $localize`:CSV note of Explain…, what the table holds@@relations.explain.csv.what:Outcome ${name}:indicator: (${ySide.datasetId}:dataset:/${ySide.indicatorId}:id:, ${ySide.period}:period:) per ${levelName}:level:: least squares of its percentile rank on the ranks of the indicators listed, over the places with every value; rho_alone is each one's ρ with the outcome; partial_rho holds all the others; verdict keeps (at least 0.1), turns (at least 0.1, the other sign than alone) or loses (under 0.1); r2_after_adding in the order listed; r2_drop_when_removed is how much R² falls without it.`,
+      $localize`:CSV note of Explain…, what the table holds@@relations.explain.csv.what:Main indicator ${name}:indicator: (${ySide.datasetId}:dataset:/${ySide.indicatorId}:id:, ${ySide.period}:period:) per ${levelName}:level:: least squares of its percentile rank on the ranks of the indicators listed, over the places with every value; rho_alone is each one's ρ with the main indicator; partial_rho holds all the others; verdict keeps (at least 0.1), turns (at least 0.1, the other sign than alone) or loses (under 0.1); r2_after_adding in the order listed; r2_drop_when_removed is how much R² falls without it.`,
       this.summary(),
       ...(this.baseLine() ? [this.baseLine()] : []),
       ...(this.within() && this.hasParents()
         ? [
-            $localize`:CSV note of Explain…, ranks demeaned within parent places@@relations.explain.csv.within:Ranks compared inside each parent place (each place's rank minus its parent's mean).`,
+            $localize`:CSV note of Explain…, ranks demeaned within parent places@@relations.explain.csv.within:Ranks compared inside each larger area (each place's rank minus the mean rank of its area).`,
           ]
         : []),
       ...new Set([y, ...this.xs()].flatMap((k) => traitNotes(this.option(k)?.indicator))),

@@ -137,7 +137,7 @@
       } @else if (valuesFailed()) {
         <lx-view-state
           kind="error"
-          message="Observations could not be loaded."
+          message="The values could not be loaded."
           i18n-message="Error in the Clusters tab@@clusters.panel.loadError"
         />
       } @else if (noValues()) {
@@ -150,7 +150,7 @@
       } @else if (valuesLoading()) {
         <lx-view-state
           kind="loading"
-          message="Loading observations…"
+          message="Loading the values…"
           i18n-message="Shown while the Clusters tab loads its observations@@clusters.panel.loading"
         />
       } @else if (!moran()) {
@@ -175,7 +175,7 @@
           >
           <lx-correlation-stat icon="rule" [value]="c.p"
             ><ng-container i18n="Statistic of the Clusters tab; two-sided@@clusters.panel.statP"
-              >p (normal)</ng-container
+              >p (normal distribution)</ng-container
             ></lx-correlation-stat
           >
           <lx-correlation-stat [icon]="statIcons.n" [value]="c.n"

@@ -7,8 +7,8 @@
     "ro": "Persoane aflate în risc de sărăcie sau excluziune socială, pe regiuni de dezvoltare"
   },
   "description": {
-    "en": "Share of people at risk of poverty, or severely materially and socially deprived, or living in a household with very low work intensity (AROPE, EU 2030 definition), by development region (NUTS 2), from EU-SILC (Eurostat).",
-    "ro": "Cât la sută dintre oameni se află în cel puțin una dintre aceste situații: sunt în risc de sărăcie, sunt în deprivare materială și socială severă sau trăiesc într-o gospodărie în care adulții lucrează foarte puțin (intensitate foarte scăzută a muncii). Indicatorul AROPE, definiția UE 2030, pe regiuni de dezvoltare (NUTS 2), din EU-SILC (Eurostat)."
+    "en": "Share of people at risk of poverty, or severely materially and socially deprived (unable to afford many ordinary things, such as adequate heating or an unexpected expense), or living in a household with very low work intensity (AROPE, EU 2030 definition), by development region (NUTS 2), from EU-SILC (Eurostat).",
+    "ro": "Cât la sută dintre oameni se află în cel puțin una dintre aceste situații: sunt în risc de sărăcie, sunt în deprivare materială și socială severă (nu își permit multe lucruri obișnuite, cum ar fi încălzirea suficientă a locuinței sau o cheltuială neprevăzută) sau trăiesc într-o gospodărie în care adulții lucrează foarte puțin (intensitate foarte scăzută a muncii). Indicatorul AROPE, definiția UE 2030, pe regiuni de dezvoltare (NUTS 2), din EU-SILC (Eurostat)."
   },
   "category": "economy",
   "tags": [
@@ -36,8 +36,8 @@
         "ro": "Persoane aflate în risc de sărăcie sau excluziune socială"
       },
       "description": {
-        "en": "People at risk of poverty or social exclusion as a share of the population: at risk of poverty, severely deprived, or living in a household whose adults work very little.",
-        "ro": "Cât la sută dintre oameni sunt în risc de sărăcie, sunt în deprivare materială și socială severă sau trăiesc într-o gospodărie în care adulții lucrează foarte puțin."
+        "en": "People at risk of poverty or social exclusion as a share of the population: at risk of poverty, severely materially and socially deprived (unable to afford many ordinary things), or living in a household whose adults work very little.",
+        "ro": "Cât la sută dintre oameni sunt în risc de sărăcie, sunt în deprivare materială și socială severă (nu își permit multe lucruri obișnuite) sau trăiesc într-o gospodărie în care adulții lucrează foarte puțin."
       },
       "unit": "%",
       "aggregation": "none",

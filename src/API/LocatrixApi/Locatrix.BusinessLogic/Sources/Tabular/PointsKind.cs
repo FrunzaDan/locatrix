@@ -135,8 +135,10 @@ public sealed partial class PointsKind : SpecKind<PointsSpecFile, PointsSpec>
         var number = p.Type == OverlayPropertyKind.Number;
         check.That(number || (p.Unit is null && p.Decimals is null), $"{where}: 'unit' and 'decimals' are for numbers only.");
         check.That(p.Decimals is null or >= 0 and <= 6, $"{where}: 'decimals' must be 0–6.");
+        check.That(p.Values is null || p.Type == OverlayPropertyKind.Text, $"{where}: 'values' is for text only.");
+        check.That(p.Values is null || (p.Values.Count > 0 && p.Values.All(v => !string.IsNullOrWhiteSpace(v.Key) && !string.IsNullOrWhiteSpace(v.Value))), $"{where}: 'values' needs a word for each code.");
         return new PointsColumn(p.Column, new OverlayProperty(
-            p.Id, check.Text(p.Name, $"{where} name"), p.Type, p.Unit is null ? null : check.Text(p.Unit, $"{where} unit"), p.Decimals));
+            p.Id, check.Text(p.Name, $"{where} name"), p.Type, p.Unit is null ? null : check.Text(p.Unit, $"{where} unit"), p.Decimals), p.Values);
     }
 
     private static OverlayStyle Style(PointsStyleSpecFile? style, Dictionary<string, string> kinds, SpecFileChecker check)

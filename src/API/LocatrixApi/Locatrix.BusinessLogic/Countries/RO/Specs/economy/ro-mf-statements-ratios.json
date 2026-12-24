@@ -7,8 +7,8 @@
     "ro": "Cifra de afaceri pe salariat, salariați la 1.000 de locuitori și ponderea firmelor cu pierdere (situații financiare MF)"
   },
   "description": {
-    "en": "Net turnover per employee (yearly average), average employees per 1,000 inhabitants by domicile and the share of filing firms that report a net loss, for every municipality (UAT), county and the country, 2008–2025. Computed by Clar from the annual financial statements filed with the Ministry of Finance (ro-mf-statements). Firms count at their seat, not where they work.",
-    "ro": "Cifra de afaceri netă pe salariat, câți salariați au firmele la 1.000 de locuitori după domiciliu și cât la sută dintre firmele care au depus situații financiare au pierdere netă, pentru fiecare localitate (UAT), județ și pentru țară, 2008–2025. Calculat de Clar din situațiile financiare anuale depuse la Ministerul Finanțelor (ro-mf-statements). Firmele sunt numărate acolo unde au sediul, nu unde lucrează."
+    "en": "Net turnover per employee (yearly average), average employees per 1,000 inhabitants by domicile and the share of filing firms that report a net loss, for every municipality (UAT), county and the country, 2008–2025. Computed by Clar from the annual financial statements filed with the Ministry of Finance (“Firms' annual financial statements per place (Ministry of Finance)”). Firms count at their seat, not where they work.",
+    "ro": "Cifra de afaceri netă pe salariat, câți salariați au firmele la 1.000 de locuitori după domiciliu și cât la sută dintre firmele care au depus situații financiare au pierdere netă, pentru fiecare localitate (UAT), județ și pentru țară, 2008–2025. Calculat de Clar din situațiile financiare anuale depuse la Ministerul Finanțelor („Situațiile financiare anuale ale firmelor pe localități (Ministerul Finanțelor)”). Firmele sunt numărate acolo unde au sediul, nu unde lucrează."
   },
   "category": "economy",
   "tags": [

@@ -191,7 +191,7 @@
                   Indicators table column: whether values of smaller areas add
                   up@@datasets.datasetDetail.colAggregation"
               >
-                Aggregation
+                Adding up
               </th>
               <td mat-cell *matCellDef="let i">
                 @if (i.aggregation === 'sum') {
@@ -199,14 +199,14 @@
                     i18n="
                       Values of smaller areas add up to the larger
                       area's@@datasets.datasetDetail.additive"
-                    >Additive (sum)</ng-container
+                    >Values add up</ng-container
                   >
                 } @else {
                   <ng-container
                     i18n="
                       Values of smaller areas do not add up (rates,
                       averages…)@@datasets.datasetDetail.notAdditive"
-                    >Not additive</ng-container
+                    >Values do not add up</ng-container
                   >
                 }
               </td>
@@ -219,7 +219,7 @@
                   Indicators table column: the levels whose values the app computed; Clar is the
                   app's name@@datasets.datasetDetail.colDerived"
               >
-                Derived by Clar at
+                Levels computed by Clar
               </th>
               <td mat-cell *matCellDef="let i">
                 @if (i.formula) {
@@ -359,7 +359,7 @@
                 Dataset metadata: the first and last period with
                 data@@datasets.datasetDetail.coverage"
             >
-              Coverage
+              Period covered
             </dt>
             <dd>
               {{ period(d.periods[0]) }} – {{ period(d.periods.at(-1)) }} (<ng-container
@@ -388,7 +388,7 @@
                 Dataset metadata: time resolution (annual,
                 quarterly…)@@datasets.datasetDetail.resolution"
             >
-              Resolution
+              Data frequency
             </dt>
             <dd>{{ d.temporalResolution }}</dd>
           </div>
@@ -470,7 +470,7 @@
             </div>
           }
         </dl>
-        @if (d.tags.length) {
+        @if (showTags && d.tags.length) {
           <div class="tags">
             @for (t of d.tags; track t) {
               <span class="tag">{{ t }}</span>

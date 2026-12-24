@@ -109,7 +109,7 @@
       </notes>
       <segment>
         <source> Rings: larger for a stronger earthquake, fainter when older. Not Clar data: never ranked, coloured by rating or stored. </source>
-        <target> Cercurile sunt mai mari la cutremurele mai puternice și mai șterse la cele mai vechi. Nu sunt date Clar: nu intră în clasamente, nu primesc culori după evaluare și nu sunt stocate. </target>
+        <target> Cercurile sunt mai mari la cutremurele mai puternice și mai șterse la cele mai vechi. Nu sunt date Clar: nu intră în clasamente, nu sunt colorate ca mai bune sau mai rele și nu sunt stocate. </target>
       </segment>
     </unit>
     <unit id="live.kind.unknown">
@@ -118,7 +118,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is not shown: this version of Clar cannot read its feed (kind &quot;<ph id="1" equiv="kind" disp="kind"/>&quot;).</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu este afișat: această versiune Clar nu îi poate citi datele live (tipul „<ph id="1" equiv="kind" disp="kind"/>”).</target>
+        <target>Stratul „<ph id="0" equiv="layer" disp="title"/>” nu este afișat: această versiune Clar nu îi poate citi datele live (tipul „<ph id="1" equiv="kind" disp="kind"/>”).</target>
       </segment>
     </unit>
     <unit id="live.panel.summary">
@@ -180,7 +180,7 @@
         <note category="description">A live event inside the bounding box of the selected place</note>
       </notes>
       <segment>
-        <source>inside the place&apos;s bounding box</source>
+        <source>inside the rectangle around the place</source>
         <target>în interiorul dreptunghiului care încadrează locul</target>
       </segment>
     </unit>
@@ -361,7 +361,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is not updated automatically because your browser asks to save data.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu se actualizează automat, deoarece în browser este pornită economisirea de date.</target>
+        <target>Stratul „<ph id="0" equiv="layer" disp="title"/>” nu se actualizează automat, deoarece în browser este pornită economisirea de date.</target>
       </segment>
     </unit>
     <unit id="live.state.history">
@@ -370,7 +370,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is paused while the map shows history. Choose Now to resume.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> este oprit cât timp harta arată istoricul. Alegeți Acum ca să îl reporniți.</target>
+        <target>Stratul „<ph id="0" equiv="layer" disp="title"/>” este oprit cât timp harta arată istoricul. Alegeți Acum ca să îl reporniți.</target>
       </segment>
     </unit>
     <unit id="live.state.hidden">
@@ -379,7 +379,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is paused while this tab is hidden.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> este oprit cât timp această filă este ascunsă.</target>
+        <target>Stratul „<ph id="0" equiv="layer" disp="title"/>” este oprit cât timp această filă este ascunsă.</target>
       </segment>
     </unit>
     <unit id="live.state.idle">
@@ -388,7 +388,7 @@
       </notes>
       <segment>
         <source>Live paused: <ph id="0" equiv="layer" disp="title"/> stopped updating after 10 minutes without use.</source>
-        <target>Live oprit: după 10 minute fără activitate, <ph id="0" equiv="layer" disp="title"/> nu se mai actualizează.</target>
+        <target>Live oprit: după 10 minute fără activitate, stratul „<ph id="0" equiv="layer" disp="title"/>” nu se mai actualizează.</target>
       </segment>
     </unit>
     <unit id="live.state.loading">
@@ -397,7 +397,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is loading.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> se încarcă.</target>
+        <target>Stratul „<ph id="0" equiv="layer" disp="title"/>” se încarcă.</target>
       </segment>
     </unit>
     <unit id="live.state.live">
@@ -406,7 +406,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is live.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> este live.</target>
+        <target>Stratul „<ph id="0" equiv="layer" disp="title"/>” este live.</target>
       </segment>
     </unit>
     <unit id="live.state.stale">
@@ -415,7 +415,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> has not been updated for a while; the last answer is shown.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu a mai fost actualizat de ceva vreme; se afișează ultimele date primite.</target>
+        <target>Stratul „<ph id="0" equiv="layer" disp="title"/>” nu a mai fost actualizat de ceva vreme; se afișează ultimele date primite.</target>
       </segment>
     </unit>
     <unit id="live.state.failed">
@@ -424,7 +424,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> could not be loaded. Clar will try again.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu a putut fi încărcat. Clar va încerca din nou.</target>
+        <target>Stratul „<ph id="0" equiv="layer" disp="title"/>” nu a putut fi încărcat. Clar va încerca din nou.</target>
       </segment>
     </unit>
     <unit id="live.event.magnitude">
@@ -442,7 +442,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="depth" disp="km"/> km deep</source>
-        <target>la <ph id="0" equiv="depth" disp="km"/> km adâncime</target>
+        <target>la adâncimea de <ph id="0" equiv="depth" disp="km"/> km</target>
       </segment>
     </unit>
     <unit id="live.count.one">

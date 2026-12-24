@@ -63,12 +63,12 @@ test('places a known train between its two stops at a fixed date and time', asyn
   await setTime(page, 23 * 3600 + 45 * 60);
   await expect(timeline(page).getByTestId('timetable-time')).toHaveText('23:45');
   await expect(panel(page).getByTestId('timetable-count')).toContainText(
-    'Trains scheduled under way',
+    'Trains under way by the timetable',
   );
 
   await panel(page).getByRole('button', { name: 'Show as table' }).click();
   const table = page.locator('lx-timetable-table');
-  await expect(table).toContainText('Scheduled under way on');
+  await expect(table).toContainText('Trains under way on');
   await table.getByRole('searchbox').fill('1644');
   const row = table.getByRole('row', { name: /IR-N 1644/ });
   await expect(row).toContainText('Between Sighișoara and Vânători');

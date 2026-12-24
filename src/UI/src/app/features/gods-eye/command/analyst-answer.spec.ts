@@ -229,7 +229,7 @@ describe('analyst answers: words', () => {
       switchedOn: false,
     });
     expect(byBox.sentence).toBe('1 point of Fires in Northam.');
-    expect(byBox.notes[0]).toContain('bounding box of Northam');
+    expect(byBox.notes[0]).toContain('rectangle around Northam');
     const view = countAnswer({
       layer: { id: 'x', title: 'Fires' },
       count: 0,
@@ -247,7 +247,7 @@ describe('analyst answers: words', () => {
   it('says a tiled layer is not counted (never 0), and only points are counted', () => {
     const tiled = layerNotCounted({ title: 'Protected areas' }, 'tiles', [SOURCE]);
     expect(tiled.answered).toBe(false);
-    expect(tiled.sentence).toContain('not counted (map tiles)');
+    expect(tiled.sentence).toContain('cannot be counted');
     expect(tiled.rows).toEqual([]);
     expect(layerNotCounted({ title: 'Rivers' }, 'notPoints', []).sentence).toContain(
       'only point layers',
@@ -301,7 +301,7 @@ describe('analyst answers: words', () => {
     });
     expect(answer.answered).toBe(false);
     expect(answer.sentence).toBe(
-      'The values of Infant mortality for regions in 2024 are each of too few people or firms to be ranked.',
+      'The values of Infant mortality for regions in 2024 are each about too few people or firms to be ranked.',
     );
   });
 
@@ -423,7 +423,7 @@ describe('analyst answers: words', () => {
       { label: 'Hilltop', value: '3.2 km' },
       { label: 'Valley', value: '46 km' },
     ]);
-    expect(answer.notes).toEqual(['Straight-line distances from the centroid of North.']);
+    expect(answer.notes).toEqual(['Straight-line distances from the middle of the area of North.']);
     expect(answer.show).toEqual({
       kind: 'feature',
       layerId: 'xx-stations',

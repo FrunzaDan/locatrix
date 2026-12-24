@@ -62,9 +62,17 @@ this number, is it high, can I trust it, where next.
 | trend line; size band; lag | linie de tendință; clasă de mărime; decalaj | |
 | flag (on a value); left out | marcaj; lăsat deoparte | steag |
 | snapshot (of a register) | copie a registrului; situația din … | instantaneu (only in an official title) |
-| timetable (trains) | mersul trenurilor | mersul de tren |
-| feed (GTFS); map tiles | orar publicat; strat încărcat pe bucăți | flux, dale |
+| timetable | mersul trenurilor (the railway's own); orar (city lines, one stop) | mersul de tren |
+| feed (GTFS, live); live | orar publicat, datele sursei; live | flux; în direct |
+| map tiles | strat încărcat pe bucăți | dale |
 | withheld value; crude rate | valoare ascunsă; rată brută (nu ține cont de vârsta populației) | |
+| goes together with (a correlation) | merge împreună cu | ține de, depinde de |
+| Clusters (the tab) | Vecini | Grupări |
+| tropical days; very hot days | zile tropicale (≥ 30 °C); zile caniculare (≥ 35 °C) | |
+| tertiary; upper secondary (education) | studii superioare; liceal sau profesional | terțiar |
+| filing firms; profit before tax | firme raportoare; profit brut | |
+| registered / deregistered (vehicle) | înmatriculat / radiat | înregistrat |
+| lay-by (roads) | refugiu | adăpost |
 | saved view; dashboard; Moran's I | vizualizare; tablou de bord; indicele Moran (I) | vedere |
 
 **"Place" (owner, 2026-12-22).** Name what it is: a text about municipalities says "localitate", one about counties "județ". Counts
@@ -73,10 +81,15 @@ level's own word when the code has it (`levelNoun`), else "localitatea sau jude�
 or the level can also be a region or the country.
 
 "God's Eye" and the app's name stay. Names of datasets, indicators and tables stay close to the source's own, so people can
-find them there; only their descriptions become plain. English dataset and indicator names do not change.
+find them there; only their descriptions become plain. English dataset and indicator names do not change, except the county
+  councils' budget lines ("County council: Capital expenditure"), which had the names of the municipalities' lines.
 
 **"Compare" (owner, 2026-12-23).** Never alone on a link or button: say which of the four above it opens. Inside a sentence that says
 with what ("Compare with the other counties"), it stays a verb.
+
+**A larger place whose name is also a town's** (Sibiu, Iași) carries its level: "În Sibiu (județ)" (`nameWithLevel`,
+`core/i18n/text.ts`). **A dataset is named by its title**, never by its id or table code alone. **A count over a caption**: the
+caption is a label with a capital ("520 / Valori în 12 categorii"), so it needs no "de".
 
 ## Keep technically
 

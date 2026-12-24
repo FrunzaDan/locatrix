@@ -310,7 +310,7 @@ describe('per inhabitant values', () => {
     expect(viewed.value('B')).toBe(10); // 2000 / 200 (2022, B's latest), not 2021
     expect(viewed.label).toContain('population 2023');
     expect(viewed.notes.join('\n')).toContain(
-      'Places with no value for 2023, divided by their own latest earlier one (the oldest 2022): 1.',
+      'Places with no population or area published for 2023, so their latest earlier one is used (the oldest is from 2022): 1.',
     );
     expect(viewed.csvColumns[2].value('A')).toBe('2023');
     expect(viewed.csvColumns[2].value('B')).toBe('2022');

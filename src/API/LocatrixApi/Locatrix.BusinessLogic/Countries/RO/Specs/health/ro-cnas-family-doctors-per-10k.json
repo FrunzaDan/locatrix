@@ -32,8 +32,8 @@
         "ro": "Medici de familie (contract CNAS) la 10.000 de rezidenți"
       },
       "description": {
-        "en": "Family doctors under contract with the health insurance house who were paid for the whole quarter (only they are in CNAS's table), per 10,000 residents. Doctors paid for part of the quarter are not counted. The national value includes the doctors of the national AOPSNAJ house, which no county has.",
-        "ro": "Câți medici de familie au contract cu casa de asigurări de sănătate și au fost plătiți pentru întregul trimestru, la 10.000 de rezidenți. Tabelul CNAS îi cuprinde doar pe ei; medicii plătiți pentru o parte din trimestru nu sunt numărați. Valoarea națională include și medicii casei naționale AOPSNAJ, care nu apar la niciun județ."
+        "en": "Family doctors under contract with the health insurance house who were paid for the whole quarter (only they are in CNAS's table), per 10,000 residents. Doctors paid for part of the quarter are not counted. The national value includes the doctors of the national AOPSNAJ house (defence, public order, national security and judiciary staff), which no county has.",
+        "ro": "Câți medici de familie au contract cu casa de asigurări de sănătate și au fost plătiți pentru întregul trimestru, la 10.000 de rezidenți. Tabelul CNAS îi cuprinde doar pe ei; medicii plătiți pentru o parte din trimestru nu sunt numărați. Valoarea națională include și medicii casei naționale AOPSNAJ (pentru personalul din apărare, ordine publică, siguranță națională și autoritatea judecătorească), care nu apar la niciun județ."
       },
       "unit": {
         "en": "per 10,000 residents",
@@ -66,8 +66,8 @@
         "ro": "Medici de familie (contract CNAS) la 10.000 de locuitori după domiciliu"
       },
       "description": {
-        "en": "Family doctors under contract with the health insurance house who were paid for the whole quarter, per 10,000 inhabitants by domicile (INS, legal address). The population by domicile includes many people living abroad, so this value is lower than the one per 10,000 residents. The national value includes the AOPSNAJ house's doctors.",
-        "ro": "Câți medici de familie au contract cu casa de asigurări de sănătate și au fost plătiți pentru întregul trimestru, la 10.000 de locuitori cu domiciliul în județ (INS, adresa din acte). Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că această valoare este mai mică decât cea la 10.000 de rezidenți. Valoarea națională include medicii casei AOPSNAJ."
+        "en": "Family doctors under contract with the health insurance house who were paid for the whole quarter, per 10,000 inhabitants by domicile (INS, legal address). The population by domicile includes many people living abroad, so in most counties this value is lower than the one per 10,000 residents. The national value includes the doctors of the national AOPSNAJ house (defence, public order, national security and judiciary staff).",
+        "ro": "Câți medici de familie au contract cu casa de asigurări de sănătate și au fost plătiți pentru întregul trimestru, la 10.000 de locuitori cu domiciliul în județ (INS, adresa din acte). Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că, în cele mai multe județe, această valoare este mai mică decât cea la 10.000 de rezidenți. Valoarea națională include medicii casei naționale AOPSNAJ (pentru personalul din apărare, ordine publică, siguranță națională și autoritatea judecătorească)."
       },
       "unit": {
         "en": "per 10,000 inhabitants (domicile)",

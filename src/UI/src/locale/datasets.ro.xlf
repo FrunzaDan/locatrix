@@ -53,8 +53,8 @@
         <note category="description">Error when the build report file is missing; keep the file name</note>
       </notes>
       <segment>
-        <source>The update report (build-report.json) could not be loaded. Run the data update to create it.</source>
-        <target>Raportul de actualizare (build-report.json) nu a putut fi încărcat. Rulați actualizarea datelor pentru a-l crea.</target>
+        <source>The update report (build-report.json) could not be loaded. Reload the page to try again.</source>
+        <target>Raportul de actualizare (build-report.json) nu a putut fi încărcat. Reîncărcați pagina pentru a încerca din nou.</target>
       </segment>
     </unit>
     <unit id="datasets.admin.reportLoading">
@@ -269,7 +269,7 @@
         <note category="description">Count of a build step&apos;s informational messages, plural form &quot;one&quot;</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="count" disp="n"/> info</source>
+        <source><ph id="0" equiv="count" disp="n"/> note</source>
         <target><ph id="0" equiv="count"/> informație</target>
       </segment>
     </unit>
@@ -278,7 +278,7 @@
         <note category="description">Count of a build step&apos;s informational messages, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="count" disp="n"/> infos</source>
+        <source><ph id="0" equiv="count" disp="n"/> notes</source>
         <target><ph id="0" equiv="count"/> informații</target>
       </segment>
     </unit>
@@ -287,7 +287,7 @@
         <note category="description">Count of a build step&apos;s informational messages, plural form &quot;other&quot; (Romanian 20+, with &quot;de&quot;)</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="count" disp="n"/> infos</source>
+        <source><ph id="0" equiv="count" disp="n"/> notes</source>
         <target><ph id="0" equiv="count"/> de informații</target>
       </segment>
     </unit>
@@ -297,7 +297,7 @@
       </notes>
       <segment>
         <source>Copy link to this view</source>
-        <target>Copiați linkul către această vedere</target>
+        <target>Copiați linkul către această vizualizare</target>
       </segment>
     </unit>
     <unit id="datasets.copyLink.tooltip">
@@ -324,7 +324,7 @@
       </notes>
       <segment>
         <source>Link to this view</source>
-        <target>Linkul către această vedere</target>
+        <target>Linkul către această vizualizare</target>
       </segment>
     </unit>
     <unit id="datasets.copyLink.copiedSaid">
@@ -404,7 +404,7 @@
         <note category="description">Dataset metadata: the first and last period with data</note>
       </notes>
       <segment>
-        <source> Coverage </source>
+        <source> Period covered </source>
         <target>Perioada acoperită</target>
       </segment>
     </unit>
@@ -422,7 +422,7 @@
         <note category="description">Dataset metadata: time resolution (annual, quarterly…)</note>
       </notes>
       <segment>
-        <source> Resolution </source>
+        <source> Data frequency </source>
         <target>Frecvența datelor</target>
       </segment>
     </unit>
@@ -539,7 +539,7 @@
         <note category="description">Indicators table column: whether values of smaller areas add up</note>
       </notes>
       <segment>
-        <source> Aggregation </source>
+        <source> Adding up </source>
         <target>Însumare</target>
       </segment>
     </unit>
@@ -548,7 +548,7 @@
         <note category="description">Values of smaller areas add up to the larger area&apos;s</note>
       </notes>
       <segment>
-        <source>Additive (sum)</source>
+        <source>Values add up</source>
         <target>Valorile se adună</target>
       </segment>
     </unit>
@@ -557,7 +557,7 @@
         <note category="description">Values of smaller areas do not add up (rates, averages…)</note>
       </notes>
       <segment>
-        <source>Not additive</source>
+        <source>Values do not add up</source>
         <target>Valorile nu se adună</target>
       </segment>
     </unit>
@@ -566,8 +566,8 @@
         <note category="description">Indicators table column: the levels whose values the app computed; Clar is the app&apos;s name</note>
       </notes>
       <segment>
-        <source> Derived by Clar at </source>
-        <target>Calculat de Clar la nivelurile</target>
+        <source> Levels computed by Clar </source>
+        <target>Niveluri calculate de Clar</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.allLevels">
@@ -728,8 +728,8 @@
         <note category="description">Error when the JSON download failed to load the data</note>
       </notes>
       <segment>
-        <source>The observations could not be loaded, so the JSON was not created.</source>
-        <target>Observațiile nu au putut fi încărcate, așa că fișierul JSON nu a fost creat.</target>
+        <source>The values could not be loaded, so the JSON was not created.</source>
+        <target>Valorile nu au putut fi încărcate, așa că fișierul JSON nu a fost creat.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.partsMismatch">
@@ -746,8 +746,8 @@
         <note category="description">Error when the CSV download failed to load the data</note>
       </notes>
       <segment>
-        <source>The observations could not be loaded, so the CSV was not created.</source>
-        <target>Observațiile nu au putut fi încărcate, așa că fișierul CSV nu a fost creat.</target>
+        <source>The values could not be loaded, so the CSV was not created.</source>
+        <target>Valorile nu au putut fi încărcate, așa că fișierul CSV nu a fost creat.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.csvError">
@@ -917,7 +917,7 @@
         <note category="description">Dataset card: the first and last period with data</note>
       </notes>
       <segment>
-        <source> Coverage </source>
+        <source> Period covered </source>
         <target>Perioada acoperită</target>
       </segment>
     </unit>
@@ -1043,8 +1043,8 @@
         <note category="description">Screen-reader text before a value&apos;s source flag, e.g. &apos;Source flag: provisional&apos;</note>
       </notes>
       <segment>
-        <source>Source flag: </source>
-        <target>Marcajul sursei: </target>
+        <source>Flag: </source>
+        <target>Marcaj: </target>
       </segment>
     </unit>
     <unit id="datasets.viewState.loading">

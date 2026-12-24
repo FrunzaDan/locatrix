@@ -204,16 +204,16 @@
       "title": { "en": "Where firms are born", "ro": "Unde apar firmele noi" },
       "question": {
         "en": "Where were the most firms registered per 1,000 inhabitants in 2025, and are those the places that already hold many firms in operation?",
-        "ro": "Unde s-au înregistrat cele mai multe firme la 1.000 de locuitori în 2025 și sunt aceleași localități care au deja multe firme în funcțiune?"
+        "ro": "Unde s-au înmatriculat cele mai multe firme la 1.000 de locuitori în 2025 și sunt aceleași localități care au deja multe firme în funcțiune?"
       },
       "lookFor": {
         "en": "Dark green places (many firms both registered and in operation), the rings around the large cities, places that register many new firms but hold few in operation (or the reverse), and how the map changes when you play the years back.",
-        "ro": "Localitățile colorate în verde închis (multe firme și înregistrate, și în funcțiune), inelele din jurul orașelor mari, localitățile cu multe firme noi, dar puține în funcțiune (sau invers) și cum se schimbă harta când derulați anii anteriori."
+        "ro": "Localitățile colorate în verde închis (multe firme și înmatriculate, și în funcțiune), inelele din jurul orașelor mari, localitățile cu multe firme noi, dar puține în funcțiune (sau invers) și cum se schimbă harta când derulați anii anteriori."
       },
       "caveats": [
         {
           "en": "Registrations are the firms registered in the trade register in 2025; firms in operation are those on the register's date in 2026; both are divided by the population by domicile.",
-          "ro": "Firmele noi sunt cele înregistrate în registrul comerțului în 2025, iar firmele în funcțiune sunt cele de la data registrului din 2026. Ambele se împart la populația după domiciliu."
+          "ro": "Firmele noi sunt cele înmatriculate în registrul comerțului în 2025, iar firmele în funcțiune sunt cele de la data registrului din 2026. Ambele se împart la populația după domiciliu."
         },
         {
           "en": "Firms are counted at their seat, not where they work: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere, and a sole trader's seat is often the owner's home.",
@@ -221,11 +221,11 @@
         },
         {
           "en": "Every past year uses today's seat: a firm that moved is counted where it is now, and the firms removed since are still counted in the year they were registered.",
-          "ro": "Pentru fiecare an trecut se folosește sediul de azi: o firmă care s-a mutat este numărată acolo unde este acum. Firmele radiate între timp rămân numărate în anul în care au fost înregistrate."
+          "ro": "Pentru fiecare an trecut se folosește sediul de azi: o firmă care s-a mutat este numărată acolo unde este acum. Firmele radiate între timp rămân numărate în anul în care au fost înmatriculate."
         },
         {
           "en": "In a small commune a handful of registrations makes a high rate.",
-          "ro": "Într-o comună mică, câteva înregistrări sunt de ajuns pentru o rată mare."
+          "ro": "Într-o comună mică, câteva înmatriculări sunt de ajuns pentru o rată mare."
         }
       ],
       "view": {

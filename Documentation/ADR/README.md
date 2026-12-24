@@ -132,3 +132,5 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0125](0125-questions-that-lead-into-analytics.md) | A figure leads to the Analytics tabs that can answer something about it, by one rule shared with the tabs | Accepted |
 | [0126](0126-stand-outs-by-category.md) | A place's stand-outs are listed by category, the first few of each, with "Show all" | Accepted |
 | [0127](0127-each-population-once-and-whom-it-counts.md) | A place's Overview shows each population once and says whom it counts; the headline tiles are gone from it | Accepted |
+| [0128](0128-milder-words-for-what-a-check-found.md) | Milder words for what a check found: "almost vanishes" needs a real drop, one dataset is not one definition, "size" is named as density | Accepted |
+| [0129](0129-a-note-about-some-places-stands-on-their-values.md) | What a source says about some places in some years is a flag on those values; source codes are published as words | Accepted |

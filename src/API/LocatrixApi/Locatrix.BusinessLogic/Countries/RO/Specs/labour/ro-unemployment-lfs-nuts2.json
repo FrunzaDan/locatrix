@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 15–74 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 15–74 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -58,7 +58,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 15–74 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 15–74 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -78,7 +78,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 15–74 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 15–74 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -98,7 +98,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–24 years, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 15–24 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 15–24 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -118,7 +118,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–24 years (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 15–24 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 15–24 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -138,7 +138,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–24 years (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 15–24 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 15–24 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -158,7 +158,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–29 years, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 15–29 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 15–29 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -178,7 +178,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–29 years (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 15–29 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 15–29 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -198,7 +198,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–29 years (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 15–29 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 15–29 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -218,7 +218,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 20–64 years, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 20–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 20–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -238,7 +238,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 20–64 years (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 20–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 20–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -258,7 +258,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 20–64 years (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 20–64 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 20–64 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -278,7 +278,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25–34 years, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 25–34 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 25–34 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -298,7 +298,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25–34 years (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 25–34 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 25–34 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -318,7 +318,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25–34 years (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 25–34 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 25–34 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -338,7 +338,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 35–44 years, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 35–44 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 35–44 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -358,7 +358,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 35–44 years (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 35–44 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 35–44 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -378,7 +378,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 35–44 years (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 35–44 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 35–44 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -398,7 +398,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 45–54 years, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 45–54 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 45–54 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -418,7 +418,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 45–54 years (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 45–54 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 45–54 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -438,7 +438,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 45–54 years (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 45–54 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 45–54 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -458,7 +458,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 55–64 years, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 55–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 55–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -478,7 +478,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 55–64 years (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 55–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 55–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -498,7 +498,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 55–64 years (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 55–64 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 55–64 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -518,7 +518,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15 years and over, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 15 ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 15 ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -538,7 +538,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15 years and over (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 15 ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 15 ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -558,7 +558,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15 years and over (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 15 ani și peste care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 15 ani și peste care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -578,7 +578,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25 years and over, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 25 de ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 25 de ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -598,7 +598,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25 years and over (men), EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 25 de ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 25 de ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -618,7 +618,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25 years and over (women), EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 25 de ani și peste care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 25 de ani și peste care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -638,7 +638,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years, at most lower secondary education, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -658,7 +658,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (men), at most lower secondary education, EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -678,7 +678,7 @@
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (women), at most lower secondary education, EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -694,11 +694,11 @@
       "id": "unemployment_rate_y15_74_ed3_4",
       "name": {
         "en": "Unemployment rate (LFS), 15–74 years, upper secondary or post-secondary education",
-        "ro": "Rata șomajului (AMIGO), 15–74 de ani, învățământ liceal sau postliceal"
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, învățământ liceal, profesional sau postliceal"
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years, upper secondary or post-secondary education, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu studii liceale sau postliceale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu studii liceale, profesionale sau postliceale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -714,11 +714,11 @@
       "id": "unemployment_rate_y15_74_ed3_4_men",
       "name": {
         "en": "Unemployment rate (LFS), 15–74 years, men, upper secondary or post-secondary education",
-        "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, învățământ liceal sau postliceal"
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, învățământ liceal, profesional sau postliceal"
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (men), upper secondary or post-secondary education, EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu studii liceale sau postliceale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu studii liceale, profesionale sau postliceale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -734,11 +734,11 @@
       "id": "unemployment_rate_y15_74_ed3_4_women",
       "name": {
         "en": "Unemployment rate (LFS), 15–74 years, women, upper secondary or post-secondary education",
-        "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, învățământ liceal sau postliceal"
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, învățământ liceal, profesional sau postliceal"
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (women), upper secondary or post-secondary education, EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu studii liceale sau postliceale, care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu studii liceale, profesionale sau postliceale, care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -754,11 +754,11 @@
       "id": "unemployment_rate_y15_74_ed5_8",
       "name": {
         "en": "Unemployment rate (LFS), 15–74 years, tertiary education",
-        "ro": "Rata șomajului (AMIGO), 15–74 de ani, învățământ terțiar"
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, studii superioare"
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years, tertiary education, EU labour force survey.",
-        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu studii superioare (învățământ terțiar), care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu studii superioare, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -774,11 +774,11 @@
       "id": "unemployment_rate_y15_74_ed5_8_men",
       "name": {
         "en": "Unemployment rate (LFS), 15–74 years, men, tertiary education",
-        "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, învățământ terțiar"
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, studii superioare"
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (men), tertiary education, EU labour force survey.",
-        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu studii superioare (învățământ terțiar), care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu studii superioare, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -794,11 +794,11 @@
       "id": "unemployment_rate_y15_74_ed5_8_women",
       "name": {
         "en": "Unemployment rate (LFS), 15–74 years, women, tertiary education",
-        "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, învățământ terțiar"
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, studii superioare"
       },
       "description": {
         "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (women), tertiary education, EU labour force survey.",
-        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu studii superioare (învățământ terțiar), care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
+        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu studii superioare, care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE (în România, AMIGO)."
       },
       "unit": "%",
       "aggregation": "none",

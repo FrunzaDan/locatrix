@@ -14,15 +14,15 @@ says what the pattern means about people or what causes it.
   `relations/<CC>/<level>.context.json`, and for the earlier check one file per side, `earlierFilesOf`; [relations](relations.md)). Each check: pass, warn, fail, info or n/a, with named values.
 - Checks: strength (ρ, 95 % Fisher interval), chance (only after a scan: p × pairs tested ≥ 1 warns), linear (|r − ρ|
   ≥ 0.2), one place (exact ρ without the 20 most influential candidates; shift ≥ 0.1 warns, losing the sign or the
-  interval fails), each control (partial ρ on ranks; the links' verdict from |ρ| 0.3, half of |ρ| below; "gets
+  interval fails), each control (partial ρ on ranks; the links' verdict from |ρ| 0.3, half of |ρ| below; "almost vanishes" only under 0.3 and under half of ρ, ADR-0128; "gets
   stronger" when |partial| ≥ |ρ| + 0.1), within parents (ρ inside each parent with ≥ 8 places, k of m; η² of each
   side's ranks between parents), shared population (both per inhabitant: 200 shuffles of one numerator, populations
-  kept, fixed seed; seen ρ inside the central 90 % fails), definition (same family, shared input, same dataset),
+  kept, fixed seed; seen ρ inside the central 90 % fails), definition (same family or shared input fails, same dataset warns),
   register (places with domicile ÷ census ≥ 1.5, 17 of 3,181 municipalities; shift ≥ 0.1 warns), earlier period
   (flipped fails, |ρ| moved ≥ 0.3 warns), coverage (< 50 % of the level, or the missing places half as big, warns),
   zeros (one value on > 50 % warns).
 - Grade, first rule that applies: too few (< 10 places or no variation) → definition (by definition, or inside the
-  shared-population null) → fragile (interval includes 0, chance) → explained (a control flips or vanishes it) →
+  shared-population null) → same dataset → fragile (interval includes 0, chance) → explained (a control flips or vanishes it) →
   fragile (one place, flips within most parents, other sign earlier) → partly (a control weakens it, some parents,
   one place or register moves it ≥ 0.1, half its strength from the shared population, mostly one value, no control
   tested, or the earlier values exist but did not load) → robust.

@@ -179,7 +179,7 @@ export class CorrelationLinkedComponent {
       },
       {
         color: themedColor(CHART_INK.noData, theme),
-        label: $localize`:Legend entry of the linked map for places without both values@@linkedMap.legend.noValue:No value for both indicators`,
+        label: $localize`:Legend entry of the linked map for places without both values@@linkedMap.legend.noValue:At least one of the two values is missing`,
         highlight: { kind: 'noData' },
         count: null,
       },
@@ -195,7 +195,7 @@ export class CorrelationLinkedComponent {
       const p = byId.get(id);
       if (!p) {
         return [
-          $localize`:Tooltip of a place of the linked map without both values@@linkedMap.tooltip.noValue:Not on the chart: no value for both indicators.`,
+          $localize`:Tooltip of a place of the linked map without both values@@linkedMap.tooltip.noValue:Not on the chart: at least one of the two values is missing.`,
         ];
       }
       return [

@@ -217,13 +217,13 @@ export class NearbyPointsComponent {
 
   protected readonly radiusGroupLabel = $localize`:Accessible name of the choice of radius around a place, measured in a straight line@@nearby.points.radiusGroup:Distance from the place (straight-line)`;
 
-  /** "2.3 km straight-line" or "inside the place's bounding box". */
+  /** "2.3 km straight-line" or "inside the rectangle around the place". */
   protected distance(km: number): string {
     if (km === 0 && this.from() === 'point') {
       return $localize`:A point at the same position as the selected point@@nearbyFeature.points.samePosition:at the same position`;
     }
     if (km === 0) {
-      return $localize`:A point inside the bounding box of the place@@nearby.points.inside:inside the place's bounding box`;
+      return $localize`:A point inside the bounding box of the place@@nearby.points.inside:inside the rectangle around the place`;
     }
     const n = formatNumber(km, 1);
     return $localize`:Straight-line distance of a point from the place's bounding box@@nearby.points.away:${n}:km: km straight-line`;

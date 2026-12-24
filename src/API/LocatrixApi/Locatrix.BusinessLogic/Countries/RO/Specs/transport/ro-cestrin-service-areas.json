@@ -7,8 +7,8 @@
     "ro": "Spații de servicii pe autostrăzi (CESTRIN, situația din 2020)"
   },
   "description": {
-    "en": "Service areas along Romanian motorways with their kilometre position and what each offers (parking, fuel, toilets, restaurant, toll), as CESTRIN published them for CNAIR. 74 points, not updated since March 2020.",
-    "ro": "Spațiile de servicii de pe autostrăzile din România, cu poziția kilometrică și cu ce oferă fiecare (parcare, carburant, toalete, restaurant, taxă), așa cum le-a publicat CESTRIN pentru CNAIR. 74 de puncte, neactualizate din martie 2020."
+    "en": "Service areas along Romanian motorways with their kilometre position and what each offers (parking, fuel, toilets, restaurant, toll payment), as CESTRIN published them for CNAIR. 74 points, not updated since March 2020.",
+    "ro": "Spațiile de servicii de pe autostrăzile din România, cu poziția kilometrică și cu ce oferă fiecare (parcare, carburant, toalete, restaurant, plata peajului), așa cum le-a publicat CESTRIN pentru CNAIR. 74 de puncte, neactualizate din martie 2020."
   },
   "category": "transport",
   "source": "cestrin-roadside",
@@ -77,55 +77,61 @@
       "column": "parcare",
       "id": "parking",
       "name": {
-        "en": "Parking (1 present, 0 absent)",
-        "ro": "Parcare (1 există, 0 nu)"
+        "en": "Parking",
+        "ro": "Parcare"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "1": "yes", "0": "no" }
     },
     {
       "column": "benzinarie",
       "id": "fuel",
       "name": {
-        "en": "Fuel station (1 present, 0 absent)",
-        "ro": "Benzinărie (1 există, 0 nu)"
+        "en": "Fuel station",
+        "ro": "Stație de carburant"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "1": "yes", "0": "no" }
     },
     {
       "column": "toalete",
       "id": "toilets",
       "name": {
-        "en": "Toilets (1 present, 0 absent)",
-        "ro": "Toalete (1 există, 0 nu)"
+        "en": "Toilets",
+        "ro": "Toalete"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "1": "yes", "0": "no" }
     },
     {
       "column": "restaurant",
       "id": "restaurant",
       "name": {
-        "en": "Restaurant (1 present, 0 absent)",
-        "ro": "Restaurant (1 există, 0 nu)"
+        "en": "Restaurant",
+        "ro": "Restaurant"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "1": "yes", "0": "no" }
     },
     {
       "column": "taxa",
       "id": "fee",
       "name": {
-        "en": "Fee (1 present, 0 absent)",
-        "ro": "Taxă (1 există, 0 nu)"
+        "en": "Toll payment",
+        "ro": "Plata peajului"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "1": "yes", "0": "no" }
     },
     {
       "column": "incarcare_electrica",
       "id": "evCharging",
       "name": {
-        "en": "Electric charging (DA/NU)",
-        "ro": "Încărcare electrică (DA/NU)"
+        "en": "Electric charging",
+        "ro": "Încărcare electrică"
       },
-      "type": "text"
+      "type": "text",
+      "values": { "DA": "yes", "NU": "no" }
     },
     {
       "column": "observatii",
@@ -149,12 +155,12 @@
   },
   "notes": [
     {
-      "en": "Snapshot: layer 'SpatiiServiciiPublic' last edited 2020-03-24 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
-      "ro": "Date dintr-un singur moment: stratul „SpatiiServiciiPublic” a fost modificat ultima dată la 2020-03-24 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+      "en": "Snapshot: layer 'SpatiiServiciiPublic' last edited on 24 March 2020 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Date dintr-un singur moment: stratul „SpatiiServiciiPublic” a fost modificat ultima dată la 24 martie 2020 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
     },
     {
-      "en": "Name = the motorway's designation. The facility columns are published as 1/0 text; the layer has no legend, so 1 is read as present and 0 as absent; every row says 'NU' for electric charging. 'Remark' holds the published text: 'IN CONSTRUCTIE' (5 rows, under construction), 'VAMA', 'PLATA PEAJ', one restaurant name, or '0' for none.",
-      "ro": "Numele punctului este denumirea autostrăzii. Facilitățile sunt publicate ca 1 sau 0, iar stratul nu are legendă: Clar citește 1 ca „există” și 0 ca „nu există”. La încărcarea electrică, toate rândurile spun „NU”. „Observații” este textul publicat: „IN CONSTRUCTIE” (5 rânduri), „VAMA”, „PLATA PEAJ”, un nume de restaurant sau „0”, adică nimic."
+      "en": "Name = the motorway's designation. The facilities are published as 1 or 0 and the layer has no legend: Clar reads 1 as yes and 0 as no. For electric charging every row says 'NU' (no). 'Remark' holds the published text: 'IN CONSTRUCTIE' (5 rows, under construction), 'VAMA', 'PLATA PEAJ', one restaurant name, or '0' for none.",
+      "ro": "Numele punctului este denumirea autostrăzii. Facilitățile sunt publicate ca 1 sau 0, iar stratul nu are legendă: Clar citește 1 ca „da” și 0 ca „nu”. La încărcarea electrică, toate rândurile spun „NU”. „Observații” este textul publicat: „IN CONSTRUCTIE” (5 rânduri), „VAMA”, „PLATA PEAJ”, un nume de restaurant sau „0”, adică nimic."
     },
     {
       "en": "Each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",

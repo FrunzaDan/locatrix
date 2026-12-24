@@ -10,7 +10,7 @@ public static class AnpisTexts
     [
         "Source: ANPIS's monthly report on social assistance (minimum guaranteed income), data.gov.ro package \"vmg\", 72 files from January 2018 to December 2023. Counties are matched by name.",
         "A beneficiary is a family or a single person entitled to the minimum guaranteed income; money is in lei at current prices, as paid (not adjusted for inflation).",
-        "ANPIS writes a population next to each county; it is not published here. Values per 1,000 inhabitants are in ro-minimum-income-per-1000, computed from the resident population.",
+        "ANPIS writes a population next to each county; it is not published here. Values per 1,000 inhabitants are in the dataset \"Minimum income beneficiaries per 1,000 residents\", computed from the resident population.",
         "Left out, with the reason in the update report: November 2018 (the file holds another benefit, the child-raising allowance), April 2019 (the file repeats April 2018) and, for April–July 2018, the last two columns (the rows have one value more than the header names).",
         "The national value is the sum of all counties (published only when every county has a value), checked against ANPIS's TOTAL row in the months that have one.",
     ];

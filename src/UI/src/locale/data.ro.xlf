@@ -215,8 +215,8 @@
         <note category="description">Explainer of the 3D correlation chart</note>
       </notes>
       <segment>
-        <source> The partial correlation is the association between X and Y among places with the same Z: what is left of r once Z is held fixed. Close to r: Z does not explain the link. Much closer to 0: part of the link goes with Z. </source>
-        <target>Corelația parțială arată legătura dintre X și Y între locuri cu aceeași valoare la Z: ce rămâne din r după ce Z este ținut egal. Dacă este aproape de r, Z nu explică legătura. Dacă este mult mai aproape de 0, o parte din legătură ține de Z.</target>
+        <source> The partial correlation is the association between X and Y among places with the same Z: what is left of r once Z is held fixed. Close to r: Z changes little in the link. Much closer to 0: part of the link goes with Z. </source>
+        <target>Corelația parțială arată legătura dintre X și Y între locuri cu aceeași valoare la Z: ce rămâne din r după ce Z este ținut egal. Dacă este aproape de r, Z schimbă puțin legătura. Dacă este mult mai aproape de 0, o parte din legătură merge împreună cu Z.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer3d.rSquared">
@@ -225,7 +225,7 @@
       </notes>
       <segment>
         <source> R² from X and Z is the share of the differences in Y that X and Z account for together; compare it with X alone to see what Z adds. </source>
-        <target>R² cu X și Z arată cât din diferențele de la Y explică X și Z împreună; comparați-l cu R² doar cu X pentru a vedea ce adaugă Z.</target>
+        <target>R² cu X și Z arată ce parte din diferențele de la Y o surprind X și Z împreună; comparați-l cu R² doar cu X pentru a vedea ce adaugă Z.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.causes">
@@ -270,7 +270,7 @@
       </notes>
       <segment>
         <source> R² is the share of the differences in Y between places that the trend line accounts for. </source>
-        <target>R² arată cât din diferențele dintre locuri la Y explică linia de tendință.</target>
+        <target>R² arată ce parte din diferențele dintre locuri la Y o surprinde linia de tendință.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.rho">
@@ -287,8 +287,8 @@
         <note category="description">Explainer of the correlation chart</note>
       </notes>
       <segment>
-        <source> Places far from the line are where something else matters most; their names are written on the chart. </source>
-        <target>La locurile aflate departe de linie, altceva contează cel mai mult; numele lor sunt scrise pe grafic.</target>
+        <source> Places far from the line do not follow the trend; their names are written on the chart. </source>
+        <target>Locurile aflate departe de linie nu urmează tendința; numele lor sunt scrise pe grafic.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading3d.partial">
@@ -306,7 +306,7 @@
       </notes>
       <segment>
         <source>Part of the link between <ph id="0" equiv="xName" disp="xName"/> and <ph id="1" equiv="yName" disp="yName"/> goes with <ph id="2" equiv="zName" disp="zName"/>, because places that differ in <ph id="3" equiv="zName" disp="zName"/> tend to differ in both.</source>
-        <target>O parte din legătura dintre „<ph id="0" equiv="xName"/>” și „<ph id="1" equiv="yName"/>” ține de „<ph id="2" equiv="zName"/>”: locurile care diferă la „<ph id="2" equiv="zName"/>” tind să difere și la ceilalți doi indicatori.</target>
+        <target>O parte din legătura dintre „<ph id="0" equiv="xName"/>” și „<ph id="1" equiv="yName"/>” merge împreună cu „<ph id="2" equiv="zName"/>”: locurile care diferă la „<ph id="2" equiv="zName"/>” tind să difere și la ceilalți doi indicatori.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading3d.hides">
@@ -342,7 +342,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="xName" disp="xName"/> and <ph id="1" equiv="zName" disp="zName"/> together account for <ph id="2" equiv="both" disp="both"/> of the differences in <ph id="3" equiv="yName" disp="yName"/> between these places (R²), against <ph id="4" equiv="alone" disp="alone"/> for <ph id="5" equiv="xName" disp="xName"/> alone.</source>
-        <target>„<ph id="0" equiv="xName"/>” și „<ph id="1" equiv="zName"/>” explică împreună <ph id="2" equiv="both"/> din diferențele dintre aceste locuri la „<ph id="3" equiv="yName"/>” (R²), față de <ph id="4" equiv="alone"/> numai cu „<ph id="0" equiv="xName"/>”.</target>
+        <target>„<ph id="0" equiv="xName"/>” și „<ph id="1" equiv="zName"/>” surprind împreună <ph id="2" equiv="both"/> din diferențele dintre aceste locuri la „<ph id="3" equiv="yName"/>” (R²), față de <ph id="4" equiv="alone"/> numai cu „<ph id="0" equiv="xName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.trendUp">
@@ -378,7 +378,7 @@
       </notes>
       <segment>
         <source>The trend line accounts for <ph id="0" equiv="share" disp="share"/> of the differences in <ph id="1" equiv="yName" disp="yName"/> between these places (R²); other factors account for the rest.</source>
-        <target>Linia de tendință explică <ph id="0" equiv="share"/> din diferențele dintre aceste locuri la „<ph id="1" equiv="yName"/>” (R²); restul ține de alți factori.</target>
+        <target>Linia de tendință surprinde <ph id="0" equiv="share"/> din diferențele dintre aceste locuri la „<ph id="1" equiv="yName"/>” (R²); restul este legat de alți factori.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.rankDiffers">
@@ -494,7 +494,7 @@
         <note category="description">Error in the time comparison</note>
       </notes>
       <segment>
-        <source>Observations for this dataset could not be loaded.</source>
+        <source>The values of this dataset could not be loaded.</source>
         <target>Valorile acestui set de date nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -503,7 +503,7 @@
         <note category="description">Shown while the time comparison loads</note>
       </notes>
       <segment>
-        <source>Loading observations…</source>
+        <source>Loading the values…</source>
         <target>Se încarcă valorile…</target>
       </segment>
     </unit>
@@ -522,7 +522,7 @@
       </notes>
       <segment>
         <source> Table view </source>
-        <target>Vizualizare tabelară</target>
+        <target>Valorile în tabel</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.period">
@@ -540,8 +540,8 @@
         provisional</note>
       </notes>
       <segment>
-        <source> Flags set by the source: <ph id="0" equiv="INTERPOLATION" disp="{{ legend }}"/>. </source>
-        <target>Marcaje puse de sursă: <ph id="0" equiv="INTERPOLATION"/>.</target>
+        <source> Flags: <ph id="0" equiv="INTERPOLATION" disp="{{ legend }}"/>. </source>
+        <target>Marcaje: <ph id="0" equiv="INTERPOLATION"/>.</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.maximumReached">
@@ -612,7 +612,7 @@
         <note category="description">Error in the correlation tab</note>
       </notes>
       <segment>
-        <source>Observations could not be loaded.</source>
+        <source>The values could not be loaded.</source>
         <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
@@ -621,7 +621,7 @@
         <note category="description">Shown while the correlation tab loads</note>
       </notes>
       <segment>
-        <source>Loading observations…</source>
+        <source>Loading the values…</source>
         <target>Se încarcă valorile…</target>
       </segment>
     </unit>
@@ -696,7 +696,7 @@
       </notes>
       <segment>
         <source> Table view </source>
-        <target>Vizualizare tabelară</target>
+        <target>Valorile în tabel</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.strength.veryWeak">
@@ -1639,8 +1639,8 @@
         <note category="description">Tooltip line; the source flags of the values a computed value comes from</note>
       </notes>
       <segment>
-        <source>Source flags of the inputs: <ph id="0" equiv="flags" disp="labels"/></source>
-        <target>Marcaje puse de sursă valorilor folosite: <ph id="0" equiv="flags"/></target>
+        <source>Flags of the values used: <ph id="0" equiv="flags" disp="labels"/></source>
+        <target>Marcajele valorilor folosite: <ph id="0" equiv="flags"/></target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.log">

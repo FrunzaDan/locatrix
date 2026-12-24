@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Net investment of active local units by CAEN Rev.2 activity (all size classes), million lei at current prices per county, development region and for the country, from 2008 (INS).",
-    "ro": "Investițiile nete ale unităților locale active, pe activități CAEN Rev.2 (toate clasele de mărime), în milioane lei la prețurile din fiecare an, pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
+    "ro": "Investițiile nete ale unităților locale active, pe activități CAEN Rev.2 (toate clasele de mărime), în milioane de lei la prețurile din fiecare an, pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
   },
   "category": "economy",
   "tags": [
@@ -31,12 +31,12 @@
         "ro": "Investiții nete ale unităților locale: Toate activitățile"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: All activities.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Toate activitățile."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: All activities. INS gives it only for 2008–2012, for the country and the development regions.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Toate activitățile. INS o dă doar pentru 2008–2012, pe țară și pe regiuni de dezvoltare."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -50,12 +50,12 @@
         "ro": "Investiții nete ale unităților locale: Agricultură, vânătoare și servicii anexe (CAEN 01)"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Crop and animal production, hunting (NACE 01).",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Agricultură, vânătoare și servicii anexe (CAEN 01)."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Crop and animal production, hunting (NACE 01). INS gives it only for 2008–2012, for the country and the development regions.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Agricultură, vânătoare și servicii anexe (CAEN 01). INS o dă doar pentru 2008–2012, pe țară și pe regiuni de dezvoltare."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -69,12 +69,12 @@
         "ro": "Investiții nete ale unităților locale: Silvicultură și exploatare forestieră (CAEN 02)"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Forestry and logging (NACE 02).",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Silvicultură și exploatare forestieră (CAEN 02)."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Forestry and logging (NACE 02). INS gives it only for 2008–2012, for the country and the development regions.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Silvicultură și exploatare forestieră (CAEN 02). INS o dă doar pentru 2008–2012, pe țară și pe regiuni de dezvoltare."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -88,12 +88,12 @@
         "ro": "Investiții nete ale unităților locale: Pescuit și acvacultură (CAEN 03)"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Fishing and aquaculture (NACE 03).",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Pescuit și acvacultură (CAEN 03)."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Fishing and aquaculture (NACE 03). INS gives it only for 2008–2012, for the country and the development regions.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Pescuit și acvacultură (CAEN 03). INS o dă doar pentru 2008–2012, pe țară și pe regiuni de dezvoltare."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -104,15 +104,15 @@
       "id": "net_investment_bs_aggregate",
       "name": {
         "en": "Net investment of local units: Industry, construction, trade and other services (INS aggregate)",
-        "ro": "Investiții nete ale unităților locale: Industrie, construcții, comerț și alte servicii (agregat INS)"
+        "ro": "Investiții nete ale unităților locale: Industrie, construcții, comerț și alte servicii (total parțial INS)"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Industry, construction, trade and other services (INS aggregate).",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Industrie, construcții, comerț și alte servicii (agregat INS)."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Industry, construction, trade and other services (INS aggregate).",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Industrie, construcții, comerț și alte servicii (total parțial INS)."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -126,12 +126,12 @@
         "ro": "Investiții nete ale unităților locale: Industria extractivă"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Mining and quarrying.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Industria extractivă."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Mining and quarrying.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Industria extractivă."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -145,12 +145,12 @@
         "ro": "Investiții nete ale unităților locale: Industria prelucrătoare"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Manufacturing.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Industria prelucrătoare."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Manufacturing.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Industria prelucrătoare."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -164,12 +164,12 @@
         "ro": "Investiții nete ale unităților locale: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Electricity, gas, steam and air conditioning supply.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Electricity, gas, steam and air conditioning supply.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -183,12 +183,12 @@
         "ro": "Investiții nete ale unităților locale: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Water supply; sewerage, waste management.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Water supply; sewerage, waste management.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -202,12 +202,12 @@
         "ro": "Investiții nete ale unităților locale: Construcții"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Construction.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Construcții."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Construction.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Construcții."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -221,12 +221,12 @@
         "ro": "Investiții nete ale unităților locale: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Wholesale and retail trade; repair of motor vehicles.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Wholesale and retail trade; repair of motor vehicles.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -240,12 +240,12 @@
         "ro": "Investiții nete ale unităților locale: Transport și depozitare"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Transportation and storage.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Transport și depozitare."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Transportation and storage.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Transport și depozitare."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -259,12 +259,12 @@
         "ro": "Investiții nete ale unităților locale: Hoteluri și restaurante"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Accommodation and food service.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Hoteluri și restaurante."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Accommodation and food service.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Hoteluri și restaurante."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -278,12 +278,12 @@
         "ro": "Investiții nete ale unităților locale: Informații și comunicații"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Information and communication.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Informații și comunicații."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Information and communication.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Informații și comunicații."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -297,12 +297,12 @@
         "ro": "Investiții nete ale unităților locale: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Real estate, rental and business services (INS: real estate, professional, scientific and technical, administrative and support services).",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Real estate, rental and business services (INS: real estate, professional, scientific and technical, administrative and support services).",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -316,12 +316,12 @@
         "ro": "Investiții nete ale unităților locale: Învățământ"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Education.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Învățământ."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Education.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Învățământ."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -335,12 +335,12 @@
         "ro": "Investiții nete ale unităților locale: Sănătate și asistență socială"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Human health and social work.",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Sănătate și asistență socială."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Human health and social work.",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Sănătate și asistență socială."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -354,12 +354,12 @@
         "ro": "Investiții nete ale unităților locale: Activități de spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)"
       },
       "description": {
-        "en": "Net investment of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Arts, entertainment, recreation and other service activities (R and S).",
-        "ro": "Investițiile nete din cursul anului (INS) în unitățile locale active (locurile unde întreprinderile își desfășoară activitatea), de orice mărime. În milioane lei, la prețurile din anul respectiv (valori nominale). Activitatea: Activități de spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)."
+        "en": "What was spent in the year to create, develop or modernise fixed assets (construction, machinery, vehicles) in active local units, the places where enterprises carry on their activity (net investment, INS), all size classes, in million lei at current prices (nominal). Activity: Arts, entertainment, recreation and other service activities (R and S).",
+        "ro": "Cât s-a cheltuit în cursul anului pentru a crea, dezvolta sau moderniza mijloace fixe (construcții, utilaje, mijloace de transport), în unitățile locale active de orice mărime, adică în locurile unde întreprinderile își desfășoară activitatea (investiții nete, INS). În milioane de lei, la prețurile din anul respectiv (valori nominale). Activitatea: Activități de spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -367,8 +367,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT105E; data unaltered. Where INS gives no value for a county and year the cell stays empty. Values are in current prices of each year (nominal). The aggregate lines overlap the single activities.",
-      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT105E; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici. Valorile sunt la prețurile din fiecare an (nominale). Totalurile parțiale cuprind și activitățile afișate separat, deci nu se adună cu ele."
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT105E; data unaltered. Where INS gives no value for a county and year the cell stays empty. Values are in current prices of each year (nominal). The aggregate lines overlap the single activities. The total of all activities and the agriculture, forestry and fishing rows exist only for 2008–2012, for the country and the development regions: from 2013 INS leaves agriculture out of the table, and the total with it. INS counts as net investment what is spent on construction, installation and assembly works, machinery, vehicles and other spending that creates, develops, modernises or rebuilds fixed assets, plus the costs of transferring existing assets and land (notary fees, commissions, transport). Existing assets and land that are bought count only as gross investment.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT105E; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici. Valorile sunt la prețurile din fiecare an (nominale). Totalurile parțiale cuprind și activitățile afișate separat, deci nu se adună cu ele. Totalul tuturor activităților și rândurile pentru agricultură, silvicultură și pescuit există doar pentru 2008–2012, pe țară și pe regiuni de dezvoltare: din 2013 INS nu mai cuprinde agricultura în tabel și nu mai dă nici totalul. La investiții nete, INS numără cheltuielile pentru lucrări de construcții, instalații și montaj, pentru utilaje, mijloace de transport și altele care creează, dezvoltă, modernizează sau reconstruiesc mijloace fixe, plus costurile transferului mijloacelor fixe existente și al terenurilor (taxe notariale, comisioane, transport). Mijloacele fixe existente și terenurile cumpărate intră doar la investiții brute."
     }
   ],
   "checks": {

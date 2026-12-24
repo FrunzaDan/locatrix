@@ -37,7 +37,7 @@
       </notes>
       <segment>
         <source>Comparison map of <ph id="0" equiv="left" disp="left"/> by <ph id="1" equiv="level" disp="level"/>, left of the divider</source>
-        <target>Harta de comparație pentru <ph id="0" equiv="left"/> pe <ph id="1" equiv="level"/>, la stânga separatorului</target>
+        <target>Harta de comparație pentru <ph id="0" equiv="left"/> la nivel de <ph id="1" equiv="level"/>, la stânga separatorului</target>
       </segment>
     </unit>
     <unit id="exploreSwipe.notice.period">
@@ -55,7 +55,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="name"/> has no period before <ph id="1" equiv="current" disp="period"/> to compare with.</source>
-        <target><ph id="0" equiv="indicator"/> nu are nicio perioadă înainte de <ph id="1" equiv="current"/> cu care să fie comparat.</target>
+        <target>Pentru <ph id="0" equiv="indicator"/> nu există nicio perioadă înainte de <ph id="1" equiv="current"/> cu care să se facă o comparație.</target>
       </segment>
     </unit>
     <unit id="exploreSwipe.notice.indicator">

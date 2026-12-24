@@ -45,6 +45,8 @@ public class PointsKindTests
     [InlineData("period", "\"2024\"", "either 'period'")]
     [InlineData("properties/0/id", "\"uat\"", "is reserved")]
     [InlineData("properties/0/unit", "\"km\"", "for numbers only")]
+    [InlineData("properties/2/values", "{\"1\": \"yes\"}", "'values' is for text only")]
+    [InlineData("properties/0/values", "{\"1\": \"\"}", "needs a word for each code")]
     [InlineData("style/colorBy", "\"opened\"", "must be a declared text property")]
     [InlineData("style/sizeBy", "\"kind\"", "must be a declared number property")]
     [InlineData("format/type", "\"xlsx\"", "format 'type' 'xlsx' is unknown")]

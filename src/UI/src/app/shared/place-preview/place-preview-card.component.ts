@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { formatNumber, formatPeriod, formatValue } from '../../core/i18n/format';
+import { nameWithLevel } from '../../core/i18n/text';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { PlaceStore } from '../../core/stores/place-store.service';
@@ -42,7 +43,11 @@ export class PlacePreviewCardComponent {
   );
   protected readonly levelName = computed(() => this.catalog.levelName(this.entity()?.level));
   protected readonly parent = computed(() => this.geography.entity(this.entity()?.parentId));
-  protected readonly parentLevel = computed(() => this.catalog.levelName(this.parent()?.level));
+  /** The larger place with its level, "Sibiu (county)"; the country by its name alone. */
+  protected readonly parentName = computed(() => {
+    const p = this.parent();
+    return p ? nameWithLevel(p.name, p.parentId ? this.catalog.levelName(p.level) : undefined) : '';
+  });
 
   private readonly file = rxResource({
     params: () => this.entity() ?? undefined,

@@ -71,10 +71,10 @@ function severityCount(severity: string, count: number): string {
           : $localize`:Count of a build step's warnings, plural form "other" (Romanian 20+, with "de")@@datasets.admin.warningsOther:${n}:count: warnings`;
     case 'info':
       return form === 'one'
-        ? $localize`:Count of a build step's informational messages, plural form "one"@@datasets.admin.infosOne:${n}:count: info`
+        ? $localize`:Count of a build step's informational messages, plural form "one"@@datasets.admin.infosOne:${n}:count: note`
         : form === 'few'
-          ? $localize`:Count of a build step's informational messages, plural form "few" (Romanian 2–19; unused in English)@@datasets.admin.infosFew:${n}:count: infos`
-          : $localize`:Count of a build step's informational messages, plural form "other" (Romanian 20+, with "de")@@datasets.admin.infosOther:${n}:count: infos`;
+          ? $localize`:Count of a build step's informational messages, plural form "few" (Romanian 2–19; unused in English)@@datasets.admin.infosFew:${n}:count: notes`
+          : $localize`:Count of a build step's informational messages, plural form "other" (Romanian 20+, with "de")@@datasets.admin.infosOther:${n}:count: notes`;
     default:
       return `${n} ${severity}`;
   }

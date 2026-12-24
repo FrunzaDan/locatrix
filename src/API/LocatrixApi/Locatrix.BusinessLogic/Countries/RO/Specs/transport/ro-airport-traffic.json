@@ -7,8 +7,8 @@
     "ro": "Trafic aeroportuar: pasageri, mărfuri și zboruri, din 1999"
   },
   "description": {
-    "en": "Passengers boarded and disembarked, freight and mail loaded and unloaded and aircraft movements at Romania's airports together, from 1999 (INS, airport transport). For regions see ro-air-passengers-nuts2.",
-    "ro": "Câți pasageri s-au îmbarcat și au debarcat, câte mărfuri și câtă poștă s-au încărcat și s-au descărcat și câte decolări și aterizări au fost pe toate aeroporturile din România, din 1999 (INS, transportul aeroportuar). Pentru regiuni vezi ro-air-passengers-nuts2."
+    "en": "Passengers boarded and disembarked, freight and mail loaded and unloaded and aircraft movements at Romania's airports together, from 1999 (INS, airport transport). For regions see “Air passengers by development region, from 2001”.",
+    "ro": "Câți pasageri s-au îmbarcat și au debarcat, câte mărfuri și câtă poștă s-au încărcat și s-au descărcat și câte decolări și aterizări au fost pe toate aeroporturile din România, din 1999 (INS, transportul aeroportuar). Pentru regiuni vedeți „Pasageri pe calea aerului pe regiuni de dezvoltare, din 2001”."
   },
   "category": "transport",
   "tags": [
@@ -52,7 +52,7 @@
       "id": "airport_passengers_boarded",
       "name": {
         "en": "Airport passengers boarded",
-        "ro": "Pasageri îmbarcați"
+        "ro": "Pasageri îmbarcați pe aeroporturi"
       },
       "description": {
         "en": "Passengers who boarded a commercial flight at a Romanian airport.",
@@ -75,7 +75,7 @@
       "id": "airport_passengers_disembarked",
       "name": {
         "en": "Airport passengers disembarked",
-        "ro": "Pasageri debarcați"
+        "ro": "Pasageri debarcați pe aeroporturi"
       },
       "description": {
         "en": "Passengers who left a commercial flight at a Romanian airport.",
@@ -98,7 +98,7 @@
       "id": "airport_passengers_scheduled",
       "name": {
         "en": "Airport passengers on scheduled flights",
-        "ro": "Pasageri în curse regulate"
+        "ro": "Pasageri pe aeroporturi, în curse regulate"
       },
       "description": {
         "en": "Passengers of flights run to a published timetable or as a regular series.",
@@ -121,7 +121,7 @@
       "id": "airport_passengers_nonscheduled",
       "name": {
         "en": "Airport passengers on non-scheduled flights",
-        "ro": "Pasageri în curse neregulate"
+        "ro": "Pasageri pe aeroporturi, în curse neregulate"
       },
       "description": {
         "en": "Passengers of paid flights that are not scheduled: charter, taxi and others.",
@@ -167,7 +167,7 @@
       "id": "airport_freight_loaded",
       "name": {
         "en": "Airport freight and mail loaded",
-        "ro": "Mărfuri și poștă încărcate"
+        "ro": "Mărfuri și poștă încărcate pe aeroporturi"
       },
       "description": {
         "en": "Freight and mail loaded at Romania's airports.",
@@ -190,7 +190,7 @@
       "id": "airport_freight_unloaded",
       "name": {
         "en": "Airport freight and mail unloaded",
-        "ro": "Mărfuri și poștă descărcate"
+        "ro": "Mărfuri și poștă descărcate pe aeroporturi"
       },
       "description": {
         "en": "Freight and mail unloaded at Romania's airports.",

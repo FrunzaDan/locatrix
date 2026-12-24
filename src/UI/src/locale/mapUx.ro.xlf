@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Reset view: show the whole map</source>
-        <target>Resetați vederea: afișați toată harta</target>
+        <target>Afișați toată harta</target>
       </segment>
     </unit>
     <unit id="mapUx.map.reset">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Reset view</source>
-        <target>Resetați vederea</target>
+        <target>Afișați toată harta</target>
       </segment>
     </unit>
     <unit id="mapUx.layers.openExplore">
@@ -74,7 +74,7 @@
       </notes>
       <segment>
         <source>Other views of <ph id="0" equiv="indicator" disp="row.indicator.name"/></source>
-        <target>Alte vederi pentru <ph id="0" equiv="indicator"/></target>
+        <target>Alte pagini pentru <ph id="0" equiv="indicator"/></target>
       </segment>
     </unit>
     <unit id="mapUx.mapKeys.panelDoes">

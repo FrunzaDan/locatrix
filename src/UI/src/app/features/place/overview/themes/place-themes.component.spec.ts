@@ -100,7 +100,9 @@ describe('PlaceThemesComponent (ADR-0100)', () => {
     expect(lead?.getAttribute('aria-hidden')).toBe('true');
     expect(steps[0]).toContain('How many people live here?300 persons');
     expect(steps[0]).toContain('Higher than 100% of regions (Highest of 2)');
-    expect(steps[1]).toContain('No source here publishes this for the place.');
+    expect(steps[1]).toContain(
+      'None of the sources used on this site publishes this for this place.',
+    );
     // The first leading indicator is not in the catalog: the next one answers.
     expect(steps[2]).toContain('900 EUR');
     expect(steps[2]).toContain('this is the value of Testland');
@@ -123,7 +125,7 @@ describe('PlaceThemesComponent (ADR-0100)', () => {
     expect(steps[0]).toContain('3 of 11 candidates');
     expect(steps[0]).toContain('2024–2026 together: 12 of 34 candidates (35.3 %)');
     expect(steps[1]).toContain('Withheld: it may be too long.');
-    expect(steps[1]).not.toContain('No source here');
+    expect(steps[1]).not.toContain('None of the sources');
   });
 
   it('never says a figure is withheld at a level no source publishes it for', async () => {
@@ -136,7 +138,9 @@ describe('PlaceThemesComponent (ADR-0100)', () => {
       level: 'nuts2',
     });
     const steps = [...el.querySelectorAll('[data-testid="place-theme-step"]')].map(text);
-    expect(steps[1]).toContain('No source here publishes this for the place.');
+    expect(steps[1]).toContain(
+      'None of the sources used on this site publishes this for this place.',
+    );
   });
 
   it('offers the connected data under a value that has some, and reads no patterns for it', async () => {

@@ -186,8 +186,8 @@
       "ro": "Fiecare rând din fișierul ANAR cu aglomerări pentru 2022 este afișat așa cum a fost publicat, inclusiv înregistrările marcate ca încheiate (vezi „Înregistrare încheiată la”). Ponderile sunt cele raportate de operator. Ele nu sunt comparate cu testele de conformitate ale directivei, pe care ANAR le publică într-un fișier separat, fără coordonate (articolul 17)."
     },
     {
-      "en": "The generated load is in population equivalents (one population equivalent is an organic load of 60 g of BOD5 a day, Directive 91/271/EEC, Article 2); ANAR's file separates the thousands with a comma (\"20,599\" is 20 599), read as such. Points are sized by it.",
-      "ro": "Încărcarea generată este în locuitori echivalenți. Un locuitor echivalent înseamnă o încărcare organică de 60 g CBO5 pe zi (Directiva 91/271/CEE, articolul 2). Fișierul ANAR separă miile cu virgulă: „20,599” înseamnă 20.599 și așa este citit. Mărimea punctelor de pe hartă arată încărcarea."
+      "en": "The generated load is in population equivalents (one population equivalent is about what one person's wastewater carries: an organic load of 60 g of BOD5, the oxygen used up to break it down in five days, per day, Directive 91/271/EEC, Article 2); ANAR's file separates the thousands with a comma (\"20,599\" is 20 599), read as such. Points are sized by it.",
+      "ro": "Încărcarea generată este în locuitori echivalenți. Un locuitor echivalent înseamnă cam cât poluează apa un om: o încărcare organică de 60 g CBO5 (consumul biochimic de oxigen în cinci zile) pe zi (Directiva 91/271/CEE, articolul 2). Fișierul ANAR separă miile cu virgulă: „20,599” înseamnă 20.599 și așa este citit. Mărimea punctelor de pe hartă arată încărcarea."
     },
     {
       "en": "Coordinates are given to three decimals (about 100 m); each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality.",

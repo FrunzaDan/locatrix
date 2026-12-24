@@ -38,7 +38,7 @@ describe('GodsEyeTimetableComponent', () => {
     const when = el.querySelector('[data-testid="timetable-when"]')?.textContent ?? '';
     expect(when).toContain('Shown at 14 Dec 2026, 01:30');
     expect(el.querySelector('[data-testid="timetable-count"]')?.textContent).toContain(
-      'Trains scheduled under way: 1, on the map: 1',
+      'Trains under way by the timetable: 1, on the map: 1',
     );
     expect(el.textContent).toContain('Operators: Rail One, Rail Two');
   });

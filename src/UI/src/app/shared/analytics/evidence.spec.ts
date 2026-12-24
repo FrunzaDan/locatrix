@@ -77,6 +77,7 @@ describe('evidence: small statistics', () => {
   it('words what a control did as the links do from |ρ| 0.3, and by half of |ρ| below', () => {
     expect(evidenceControlVerdict(0.6, 0.5)).toBe('holds');
     expect(evidenceControlVerdict(0.8, 0.35)).toBe('weakens');
+    expect(evidenceControlVerdict(0.31, 0.29)).toBe('weakens');
     expect(evidenceControlVerdict(0.6, 0.1)).toBe('vanishes');
     expect(evidenceControlVerdict(0.6, -0.4)).toBe('flips');
     expect(evidenceControlVerdict(0.28, 0.58)).toBe('strengthens');
@@ -368,6 +369,7 @@ describe('evidence: the grade rules', () => {
   ][] = [
     ['few places', 8, [strong, held], 'too-few', 'few-places'],
     ['by definition', 100, [strong, held, c('definition', 'fail')], 'definition', 'by-definition'],
+    ['one dataset', 100, [strong, held, c('definition', 'warn')], 'same-dataset', 'same-dataset'],
     [
       'shared denominator',
       100,

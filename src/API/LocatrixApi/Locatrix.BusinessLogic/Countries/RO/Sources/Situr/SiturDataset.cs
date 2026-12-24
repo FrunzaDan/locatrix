@@ -73,10 +73,10 @@ public static partial class SiturDatasets
         "Counts entries of the tourism authority's register (SITUR) per municipality (UAT), not every unit that operates: a unit without a valid certificate is not in the list. A value of 0 means the list has none there.";
 
     private const string PlacementNote =
-        "Each row is placed on a UAT by its county and locality names (the commune, town or city first, then the village or locality, through SIRUTA's localities); rows whose locality is blank or names no UAT of their county are on no place and are listed with their counts in the update report, never spread.";
+        "Each row is placed on a UAT by its county and locality names (the commune, town or city first, then the village or locality, through SIRUTA's localities); rows whose locality is blank or names no UAT of their county are not assigned to any place and are listed with their counts in the update report, never shared out among places.";
 
     private const string SumsNote =
-        "County and national values are sums of the UAT values (derived by Clar), so they leave out the rows on no place.";
+        "County and national values are sums of the UAT values (derived by Clar), so they leave out the rows not assigned to a place.";
 
     private const string PrivacyNote =
         "Only counts and sums per place are published: no unit's e-mail, web address, registration or tax number.";
@@ -321,7 +321,7 @@ public static partial class SiturDatasets
             ],
             [
                 "Counts entries of the tourism authority's list of approved ski slopes (SITUR) per municipality (UAT), where the list places them. A value of 0 means the list has none there.",
-                "A slope is placed from the list's \"Amplasare\" (a commune, town or city, often with a village, or only the name of a ski area) and its county; slopes whose place names no UAT or locality of the county are listed in the update report, never spread.",
+                "A slope is placed from the list's \"Amplasare\" (a commune, town or city, often with a village, or only the name of a ski area) and its county; slopes whose place names no UAT or locality of the county are listed in the update report, never shared out among places.",
                 "Slopes with no difficulty in the list are in the total only; the length is the list's, in metres. A municipality whose every slope has no length in the list has no length value (not 0).",
                 SumsNote,
                 "Each count lists its slopes with the difficulty, the place and the length the list gives, the administrator when it is a company or a public body, and the certificate number; the length of a slope weighs its metres. A slope's name is listed only when its administrator is a company or a public body and the name is not only a given name.",

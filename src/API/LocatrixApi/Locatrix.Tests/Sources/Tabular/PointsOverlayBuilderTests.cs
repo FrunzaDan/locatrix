@@ -111,6 +111,29 @@ public class PointsOverlayBuilderTests
     }
 
     [Fact]
+    public void Codes_are_published_as_the_words_the_file_gives_and_an_unlisted_one_is_shown_as_written_and_reported()
+    {
+        const string Csv = """
+            code;label;lat;lon;type;size;date
+            A;Alpha;45;25;1;1;2024-03-01
+            B;Beta;46;26;0;1;2024-03-01
+            C;Gamma;46;26;2;1;2024-03-01
+            D;Delta;46;26;;1;2024-03-01
+            """;
+        var spec = Spec();
+        var words = new Dictionary<string, string> { ["1"] = "yes", ["0"] = "no" };
+        spec = spec with { Columns = [.. spec.Columns.Select(c => c.Column == "type" ? c with { Values = words } : c)] };
+        var issues = new IssueLog();
+        var features = PointsOverlayBuilder.Features(
+            spec, PointsReader.Read(Encoding.UTF8.GetBytes(Csv), spec.Format, ["code", "label", "type", "size", "date"]), Locator, Geography, issues);
+
+        var id = spec.Columns.Single(c => c.Column == "type").Property.Id;
+        Assert.Equal(["yes", "no", "2", null], features.Select(f => f.Properties[id]));
+        var issue = Assert.Single(issues.Issues, i => i.Code == "source.unknown_code");
+        Assert.Equal((IssueSeverity.Warning, "1 values of 'type' are no code the layer has a word for and are shown as written: C: \"2\"."), (issue.Severity, issue.Message));
+    }
+
+    [Fact]
     public void A_file_without_a_single_point_fails_the_step()
     {
         var spec = Spec();

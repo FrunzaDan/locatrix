@@ -20,8 +20,8 @@ import { MapView } from './map-types';
 const MAPLIBRE_LOCALE = {
   'NavigationControl.ZoomIn': $localize`:Tooltip of the map's zoom-in button@@maps.choroplethMap.zoomIn:Zoom in`,
   'NavigationControl.ZoomOut': $localize`:Tooltip of the map's zoom-out button@@maps.choroplethMap.zoomOut:Zoom out`,
-  'NavigationControl.ResetBearing': $localize`:Tooltip of the map's compass button@@maps.choroplethMap.resetBearing:Drag to rotate map, click to reset north`,
-  'AttributionControl.ToggleAttribution': $localize`:Tooltip of the button that shows or hides the map's credits@@maps.choroplethMap.toggleAttribution:Toggle attribution`,
+  'NavigationControl.ResetBearing': $localize`:Tooltip of the map's compass button@@maps.choroplethMap.resetBearing:Drag to turn the map, click to put north back at the top`,
+  'AttributionControl.ToggleAttribution': $localize`:Tooltip of the button that shows or hides the map's credits@@maps.choroplethMap.toggleAttribution:Show or hide the map's credits`,
   'AttributionControl.MapFeedback': $localize`:Link in the map's credits to report a problem with the map@@maps.choroplethMap.mapFeedback:Map feedback`,
   'CooperativeGesturesHandler.WindowsHelpText': $localize`:Shown over a small map inside a page when the reader scrolls over it on Windows or Linux@@maps.choroplethMap.cooperativeWindows:Use Ctrl + scroll to zoom the map`,
   'CooperativeGesturesHandler.MacHelpText': $localize`:Shown over a small map inside a page when the reader scrolls over it on a Mac@@maps.choroplethMap.cooperativeMac:Use ⌘ + scroll to zoom the map`,

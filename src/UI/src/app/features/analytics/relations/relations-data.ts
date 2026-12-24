@@ -528,6 +528,7 @@ export const GRADE_ORDER: readonly EvidenceGrade[] = [
   'partly',
   'explained',
   'fragile',
+  'same-dataset',
   'definition',
   'too-few',
 ];
@@ -537,7 +538,7 @@ export const GRADE_ORDER: readonly EvidenceGrade[] = [
  * places is counted, never listed.
  */
 export const FILTER_GRADES: readonly EvidenceGrade[] = GRADE_ORDER.filter(
-  (g) => g !== 'definition' && g !== 'too-few',
+  (g) => g !== 'same-dataset' && g !== 'definition' && g !== 'too-few',
 );
 
 /** Whether the level's places have a parent place in the file (Explain's comparison inside each). */

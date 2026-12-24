@@ -170,7 +170,7 @@ public sealed class FirmsOverlayBuilder(LowestLevelPlacing placing, string count
                 "Kept: FIRMS type 0 (presumed vegetation fire) with a confidence that is not low: VIIRS classes nominal and high, MODIS 30 % and above (FIRMS's classes: low below 30 %, nominal 30–79 %, high 80 % and above).",
                 "VIIRS (on Suomi NPP, from 2012) and MODIS (on Terra and Aqua, from 2001) see the same fires: their detections are not added up.",
                 $"FIRMS cuts the country files by its own country borders; each detection's municipality (UAT) is found by Clar in {context.Country.LowestLevelPolygonsName}, and detections outside every UAT have none.",
-                "Every year that ended before the build is included; the map shows one year at a time. The GeoJSON download holds the latest year; the vector tiles hold every year.",
+                "Every year that ended before the data update is included; the map shows one year at a time. The GeoJSON download holds the latest year; the map's own files hold every year.",
                 "From the yearly country files FIRMS publishes (firms.modaps.eosdis.nasa.gov/data/country), which are not a documented interface: a missing year stops the layer from being rebuilt.",
             ],
             Decimals: 4,

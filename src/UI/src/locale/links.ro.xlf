@@ -163,7 +163,7 @@
       </notes>
       <segment>
         <source>Show more links</source>
-        <target>Arată mai multe legături</target>
+        <target>Afișați mai multe legături</target>
       </segment>
     </unit>
     <unit id="links.panel.csv">
@@ -306,7 +306,7 @@
         <note category="description">Chip, the link disappears under a control</note>
       </notes>
       <segment>
-        <source>vanishes</source>
+        <source>almost vanishes</source>
         <target>aproape dispare</target>
       </segment>
     </unit>
@@ -315,7 +315,7 @@
         <note category="description">Chip, the link reverses sign under a control</note>
       </notes>
       <segment>
-        <source>flips</source>
+        <source>turns the other way</source>
         <target>se inversează</target>
       </segment>
     </unit>
@@ -351,8 +351,8 @@
         <note category="description">CSV note, how the control verdicts are set</note>
       </notes>
       <segment>
-        <source>Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).</source>
-        <target>Ce arată ρ parțial când factorul este ținut egal: holds (același semn, cel puțin 0,3 și cel puțin jumătate din ρ), weakens (același semn, cel puțin 0,3, sub jumătate din ρ), vanishes (sub 0,3), flips (semn opus, cel puțin 0,3).</target>
+        <source>Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, under 0.3 or under half of ρ, not both), vanishes (under both, or under 0.3 with the opposite sign), flips (opposite sign, at least 0.3).</source>
+        <target>Ce arată ρ parțial când factorul este ținut egal: holds (același semn, cel puțin 0,3 și cel puțin jumătate din ρ), weakens (același semn, sub 0,3 sau sub jumătate din ρ, dar nu ambele), vanishes (sub ambele sau sub 0,3 cu semn opus), flips (semn opus, cel puțin 0,3).</target>
       </segment>
     </unit>
     <unit id="links.panel.csv.control">
@@ -398,7 +398,7 @@
         <note category="description">Chip, the two indicators also changed together over the years (same sign, at least 0.2)</note>
       </notes>
       <segment>
-        <source>moves together</source>
+        <source>change together</source>
         <target>se schimbă împreună</target>
       </segment>
     </unit>

@@ -9,7 +9,7 @@ import { missingPeriods } from './period-steps';
  * uses, from sparklines to `lx-line-chart`, without knowing any source's codes.
  *
  * - A value whose catalog flag says `seriesBreak` starts a new segment: the line is not joined across the break, a
- *   tick marks it and the flag's label says why ("Break in the series in 2021: <label>").
+ *   tick marks it and the flag's label says why ("In 2021, <label>").
  * - A period the dataset's frequency (`temporalResolution`) expects between two published values is a gap: no line
  *   joins them, and the missing periods take their room on the time axis ("No value for 2020"). A snapshot, or a
  *   shape the frequency does not have, expects nothing (`missingPeriods`). With the dataset's published periods
@@ -142,11 +142,11 @@ function publishedOnly(missing: string[], known: ReadonlySet<string> | null): st
   return known ? missing.filter((p) => known.has(p)) : missing;
 }
 
-/** "Break in the series in 2021: change of method". */
+/** "In 2021, break in series: another grid" (the label of a break flag says that it is one). */
 export function breakText(b: Pick<BreakMark, 'period' | 'flag'>): string {
   const period = formatPeriod(b.period);
   const label = b.flag.label;
-  return $localize`:A break in a drawn time series, in words; period is when it starts, label the source's flag label@@seriesBreaks.text.break:Break in the series in ${period}:period:: ${label}:label:`;
+  return $localize`:A break in a drawn time series, in words; period is when it starts, label the flag's label, which says itself that the method changed@@seriesBreaks.text.break:In ${period}:period:, ${label}:label:`;
 }
 
 /** "No value for 2020", or "No value for 3 periods (2018 to 2020)". */
@@ -165,11 +165,11 @@ export function gapText(g: Pick<GapMark, 'missing'>): string {
   }
 }
 
-/** "Source flag in 2023: provisional": a flagged value that is not a break, in words. */
+/** "Flag in 2023: provisional": a flagged value that is not a break, in words. */
 export function flaggedText(p: FlaggedPoint): string {
   const period = formatPeriod(p.period);
   const label = p.flag?.label ?? '';
-  return $localize`:A value of a drawn series that its source flags (provisional, estimated…), in words@@seriesBreaks.text.flagged:Source flag in ${period}:period:: ${label}:label:`;
+  return $localize`:A value of a drawn series that its source flags (provisional, estimated…), in words@@seriesBreaks.text.flagged:Flag in ${period}:period:: ${label}:label:`;
 }
 
 /** Every break, gap and flagged value of a series in words, in period order (for screen readers and titles). */

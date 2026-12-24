@@ -305,7 +305,7 @@ describe("God's Eye live layers (ADR-0050)", () => {
     expect(items[0]).toContain('7 km NNE of Ca?oca, Romania');
     expect(items[0]).toContain('km away');
     expect(items[1]).toContain('M 7.5');
-    expect(items[1]).toContain("inside the place's bounding box");
+    expect(items[1]).toContain('inside the rectangle around the place');
   });
 
   it('says a layer of an unknown feed kind is not shown, and never fetches or draws it as earthquakes', async () => {

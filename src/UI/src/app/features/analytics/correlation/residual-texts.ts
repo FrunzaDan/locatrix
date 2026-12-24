@@ -76,14 +76,14 @@ export function residualPlaceLines(
 ): string[] {
   if (!shown) {
     return [
-      $localize`:Tooltip of a place without both values on the residual map@@residuals.text.noValue:No value for both indicators`,
+      $localize`:Tooltip of a place without both values on the residual map@@residuals.text.noValue:At least one of the two values is missing`,
     ];
   }
   const { place, cls } = shown;
   const values = $localize`:Tooltip line of the residual map; the place's Y and the Y the trend line predicts at its X@@residuals.text.values:Y ${format.y(place.y)}:y:; the trend predicts ${format.y(place.expected)}:expected:`;
   const side = sensitive
     ? residualClassLabel(cls)
-    : `${residualSideText(cls.sense)} (${format.sd(place.sd)} SD)`;
+    : $localize`:Tooltip line of the residual map; side such as Above the trend, sd the distance from the trend in standard deviations@@residuals.text.sideSd:${residualSideText(cls.sense)}:side: (${format.sd(place.sd)}:sd: SD)`;
   return [side, values];
 }
 

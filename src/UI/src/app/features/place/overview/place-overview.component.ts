@@ -124,6 +124,7 @@ export class PlaceOverviewComponent {
   readonly neighbours = input<readonly ChildPlace[]>([]);
   /** How many places lie inside this one, every level counted. */
   readonly childrenText = input('');
+  /** The place it lies in, named with its level: "Sibiu (county)". */
   readonly parent = input<{ readonly id: string; readonly name: string } | null>(null);
   /** "municipalities": the places of the level, in a sentence. */
   readonly levelNoun = input('');

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Average number of employees, counted where they work, per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Câți salariați sunt, în medie pe an, la 1.000 de locuitori după domiciliu, numărați acolo unde lucrează, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date publicate de INS."
+    "ro": "Câți salariați lucrează, în medie pe an, la 1.000 de locuitori (după domiciliul din acte), pentru fiecare localitate (UAT), județ și pentru țară. Salariații sunt numărați acolo unde lucrează. Calculat de Clar din seturi de date publicate de INS."
   },
   "category": "labour",
   "tags": [
@@ -31,8 +31,8 @@
         "ro": "Salariați la 1.000 de locuitori"
       },
       "description": {
-        "en": "Average number of employees during the year, counted in the locality where they work, per 1,000 inhabitants by domicile on 1 January. Places where many commuters work have more jobs than inhabitants of working age, so values above 1,000 are possible; it is not an employment rate.",
-        "ro": "Câți salariați lucrează în localitate sau în județ, în medie pe an, la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile în care lucrează mulți navetiști au mai multe locuri de muncă decât locuitori în vârstă de muncă, așa că valoarea poate depăși 1.000. Nu este o rată de ocupare."
+        "en": "Average number of employees during the year, counted in the locality where they work, per 1,000 inhabitants by domicile on 1 January. Places where many commuters work can have more employees than inhabitants, so values above 1,000 are possible; it is not an employment rate.",
+        "ro": "Câți salariați lucrează în localitate sau în județ, în medie pe an, la 1.000 de locuitori cu domiciliul acolo la 1 ianuarie. Localitățile în care lucrează mulți navetiști pot avea mai mulți salariați decât locuitori, așa că valoarea poate depăși 1.000. Nu este o rată de ocupare."
       },
       "unit": {
         "en": "per 1,000 inhabitants",

@@ -46,5 +46,10 @@ public sealed record CitedReferenceSpecFile(double Value, LocalisedText Label, L
 
 public sealed record SeriesBreakSpecFile(int Year, string Code, LocalisedText Label);
 
+/// <summary>As <see cref="PlaceFlag"/>, with a translatable label.</summary>
+public sealed record PlaceFlagSpecFile(IReadOnlyList<string> Places, IReadOnlyList<YearSpanSpecFile> Years, string Code, LocalisedText Label);
+
+public sealed record YearSpanSpecFile(int From, int To);
+
 /// <summary>"pharmacy" / "pharmacies": the build report's words for the counted elements (English, not published in the catalog).</summary>
 public sealed record OsmCountedSpecFile(string One, string Other);

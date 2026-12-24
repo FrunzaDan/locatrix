@@ -137,7 +137,7 @@ public sealed partial class RegisteredVehiclesBuilder : IDatasetBuilder, IRomani
                 $"Electric and hybrid cars come from DRPCIV's second yearly file, which adds the fuel; trailers have no fuel and are not in it. Hybrid fuel codes counted: {(hybridCodes.Count == 0 ? "none" : string.Join(", ", hybridCodes))}.",
                 "The source lists vehicles by make and model; Clar publishes only the county totals.",
                 "Years 2012–2014: the CSV resources are named \"parc_auto_YYYY.csv\" and dated only in their description (\"Situatia cuprinde parcul auto la 31.12.YYYY\"); the date is taken from the description and must match the year in the name. Those years have no fuel file, so no electric or hybrid counts.",
-                "The Excel copies of the yearly fleet (2012–2023) are not read here; they feed the passenger cars by age dataset (ro-passenger-cars-by-age).",
+                "The Excel copies of the yearly fleet (2012–2023) are not read here; they feed the passenger cars by age dataset (“Passenger cars by age and fuel, by county”).",
             ]);
 
         return new DatasetBuildOutput(draft, observations);

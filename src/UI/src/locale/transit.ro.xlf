@@ -61,7 +61,7 @@
         <note category="description">Under the heading of the scheduled city transit table; date and time of the clock</note>
       </notes>
       <segment>
-        <source>Scheduled under way on <ph id="0" equiv="date" disp="formatUtcDate(this.transit.date() ?? &apos;&apos;)"/> at <ph id="1" equiv="time" disp="this.transit.timeText()"/> in the cities in view, from the timetables, not live.</source>
+        <source>Vehicles under way on <ph id="0" equiv="date" disp="formatUtcDate(this.transit.date() ?? &apos;&apos;)"/> at <ph id="1" equiv="time" disp="this.transit.timeText()"/> in the cities in view, by the timetables, not live.</source>
         <target>Vehicule în mers pe <ph id="0" equiv="date" disp="formatUtcDate(this.transit.date() ?? &apos;&apos;)"/>, la ora <ph id="1" equiv="time" disp="this.transit.timeText()"/>, în orașele din zona vizibilă, după orare, nu în timp real.</target>
       </segment>
     </unit>

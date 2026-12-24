@@ -49,7 +49,7 @@ export function aloneNote(names: string): string {
 /** What the ranks mean, in one sentence: rank 1 is the best place with a direction, else the highest value. */
 export function rankNote(best: boolean): string {
   return best
-    ? $localize`:Under the rank chart of an indicator with a better side@@compareUx.rank.noteBest:Rank 1 is the best place. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.`
+    ? $localize`:Under the rank chart of an indicator with a better side@@compareUx.rank.noteBest:Rank 1 is the best value. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.`
     : $localize`:Under the rank chart of an indicator without a better side@@compareUx.rank.noteHighest:Rank 1 is the highest value. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.`;
 }
 

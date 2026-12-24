@@ -91,7 +91,9 @@ describe('placeSections', () => {
       'Paid in the period',
       "A programme's money is not a measure of need or of wrongdoing.",
     ]);
-    expect(sections[1].notes).toEqual(['Self-declared at the census; shown in full, not ranked.']);
+    expect(sections[1].notes).toEqual([
+      'Self-declared at the census; shown as INS publishes it, not ranked.',
+    ]);
     expect(sections[2].notes).toEqual([]);
   });
 

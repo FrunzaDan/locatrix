@@ -62,8 +62,8 @@
         <note category="description">Under the ready-made sets</note>
       </notes>
       <segment>
-        <source> A set switches its layers on and leaves the others. Press it again to switch off what it switched on. The map does not move. </source>
-        <target> Un set pornește straturile lui și le lasă pe celelalte. Apăsați din nou ca să opriți ce a pornit. Harta nu se mută. </target>
+        <source> A set switches its layers on and leaves the others as they are. Press it again to switch off what it switched on. The map does not move. </source>
+        <target> Un set pornește straturile lui și le lasă pe celelalte cum sunt. Apăsați din nou ca să opriți ce a pornit. Harta nu se mută. </target>
       </segment>
     </unit>
     <unit id="layerFinder.recent.title">

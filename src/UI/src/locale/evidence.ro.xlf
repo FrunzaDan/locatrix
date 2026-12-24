@@ -26,8 +26,8 @@
         <note category="description">When a level has no relations file</note>
       </notes>
       <segment>
-        <source> Some checks could not be made, because the data they need were not published for this level in this update: those that hold another factor equal, those on the shared and the registered population, and the one at an earlier period. </source>
-        <target>Unele verificări nu au putut fi făcute, pentru că datele de care au nevoie nu au fost publicate pentru acest nivel la această actualizare: cele cu un alt factor ținut egal, cele despre populația comună și populația înregistrată și cea pentru o perioadă anterioară.</target>
+        <source> Some checks could not be made, because the data they need were not published for this level in this update: those that hold another factor equal, those on dividing both by the same population and on the registered population, and the one at an earlier period. </source>
+        <target>Unele verificări nu au putut fi făcute, pentru că datele de care au nevoie nu au fost publicate pentru acest nivel la această actualizare: cele cu un alt factor ținut egal, cele despre împărțirea la aceeași populație și despre populația după domiciliu și cea pentru o perioadă anterioară.</target>
       </segment>
     </unit>
     <unit id="evidence.reading.relationsNotLoaded">
@@ -36,8 +36,8 @@
             read</note>
       </notes>
       <segment>
-        <source> Some checks could not be made, because the data they need could not be loaded: those that hold another factor equal, those on the shared and the registered population, and the one at an earlier period. Reload the page to try again. </source>
-        <target>Unele verificări nu au putut fi făcute, pentru că datele de care au nevoie nu au putut fi încărcate: cele cu un alt factor ținut egal, cele despre populația comună și populația înregistrată și cea pentru o perioadă anterioară. Reîncărcați pagina pentru a încerca din nou.</target>
+        <source> Some checks could not be made, because the data they need could not be loaded: those that hold another factor equal, those on dividing both by the same population and on the registered population, and the one at an earlier period. Reload the page to try again. </source>
+        <target>Unele verificări nu au putut fi făcute, pentru că datele de care au nevoie nu au putut fi încărcate: cele cu un alt factor ținut egal, cele despre împărțirea la aceeași populație și despre populația după domiciliu și cea pentru o perioadă anterioară. Reîncărcați pagina pentru a încerca din nou.</target>
       </segment>
     </unit>
     <unit id="evidence.reading.earlierNotLoaded">
@@ -137,7 +137,7 @@
       </notes>
       <segment>
         <source>Goes with another factor</source>
-        <target>Ține de alt factor</target>
+        <target>Legat de alt factor</target>
       </segment>
     </unit>
     <unit id="evidence.grade.fragile">
@@ -156,6 +156,15 @@
       <segment>
         <source>True by definition</source>
         <target>Rezultă din definiție</target>
+      </segment>
+    </unit>
+    <unit id="evidence.grade.sameDataset">
+      <notes>
+        <note category="description">Grade of a pattern, both indicators come from one dataset and may share how they are counted</note>
+      </notes>
+      <segment>
+        <source>From the same dataset</source>
+        <target>Din același set de date</target>
       </segment>
     </unit>
     <unit id="evidence.grade.tooFew">
@@ -190,8 +199,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>The two indicators share how they are built, so they go together whatever the places are like.</source>
-        <target>Cei doi indicatori sunt calculați, în parte, din aceleași lucruri, deci merg împreună oricum ar fi locurile.</target>
+        <source>The two indicators share how they are built, so they may go together for that reason alone.</source>
+        <target>Cei doi indicatori sunt calculați, în parte, din aceleași lucruri, deci pot merge împreună doar din acest motiv.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.sharedDenominator">
@@ -201,6 +210,15 @@
       <segment>
         <source>Dividing both by the same population alone gives a pattern this strong.</source>
         <target>Un tipar la fel de puternic apare și numai din faptul că ambii indicatori se împart la aceeași populație.</target>
+      </segment>
+    </unit>
+    <unit id="evidence.reason.sameDataset">
+      <notes>
+        <note category="description">Why a pattern got its grade</note>
+      </notes>
+      <segment>
+        <source>Both come from one dataset, so part of the pattern may come from how they are counted.</source>
+        <target>Ambii vin din același set de date, deci tiparul poate veni, în parte, din felul în care sunt numărați.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.interval">
@@ -271,8 +289,8 @@
         <note category="description">Why a pattern got its grade; control such as &quot;Population density&quot;</note>
       </notes>
       <segment>
-        <source>It weakens to under half among places with the same <ph id="0" equiv="control" disp="control"/>.</source>
-        <target>Scade la mai puțin de jumătate când comparăm locuri cu aceeași valoare la „<ph id="0" equiv="control"/>”.</target>
+        <source>It weakens among places with the same <ph id="0" equiv="control" disp="control"/>.</source>
+        <target>Slăbește când comparăm locuri cu aceeași valoare la „<ph id="0" equiv="control"/>”.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.withinMixed">
@@ -299,7 +317,7 @@
       </notes>
       <segment>
         <source>Places whose registered population is far above their residents move ρ by 0.1 or more.</source>
-        <target>Locurile cu mult mai mulți oameni înregistrați decât locuitori îl schimbă pe ρ cu 0,1 sau mai mult.</target>
+        <target>Locurile în care mult mai mulți oameni au domiciliul decât locuiesc îl schimbă pe ρ cu 0,1 sau mai mult.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.denominatorPart">
@@ -326,7 +344,7 @@
       </notes>
       <segment>
         <source>It is there, but at this level no other factor could be held equal to test it.</source>
-        <target>Tiparul există, dar la acest nivel nu am putut verifica dacă ține de alt factor.</target>
+        <target>Tiparul există, dar la acest nivel nu am putut ține egal niciun alt factor pentru a-l verifica.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.earlierNotLoaded">
@@ -343,8 +361,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>It holds with every factor tested held equal, inside the larger areas and without its most influential place.</source>
-        <target>Se menține cu fiecare factor ținut egal, în interiorul zonelor mai mari și fără locul care îl influențează cel mai mult.</target>
+        <source>It holds with every factor tested held equal, without its most influential place and, where this could be checked, inside the larger areas.</source>
+        <target>Se menține cu fiecare factor testat ținut egal, fără locul care îl influențează cel mai mult și, unde s-a putut verifica, în interiorul zonelor mai mari.</target>
       </segment>
     </unit>
     <unit id="evidence.check.strength">
@@ -425,7 +443,7 @@
       </notes>
       <segment>
         <source>Registered vs resident</source>
-        <target>Oameni înregistrați și locuitori</target>
+        <target>Populația după domiciliu</target>
       </segment>
     </unit>
     <unit id="evidence.check.earlier">
@@ -739,8 +757,8 @@
         <note category="description">What the shared-population check measured</note>
       </notes>
       <segment>
-        <source>Both divide by the population. Shuffling at random what is divided, with the populations kept, gives ρ from <ph id="0" equiv="low" disp="rho2(v[&apos;nullLow&apos;])"/> to <ph id="1" equiv="high" disp="rho2(v[&apos;nullHigh&apos;])"/> (median <ph id="2" equiv="median" disp="rho2(v[&apos;nullMedian&apos;])"/>); here ρ = <ph id="3" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>.</source>
-        <target>Ambii indicatori se împart la populație. Dacă păstrăm populațiile și amestecăm la întâmplare ce se împarte la ele, ρ iese între <ph id="0" equiv="low"/> și <ph id="1" equiv="high"/> (median: <ph id="2" equiv="median"/>); aici ρ = <ph id="3" equiv="rho"/>.</target>
+        <source>Both divide by the population. Shuffling at random what is divided, with the populations kept, gives, nine times in ten, ρ from <ph id="0" equiv="low" disp="rho2(v[&apos;nullLow&apos;])"/> to <ph id="1" equiv="high" disp="rho2(v[&apos;nullHigh&apos;])"/> (median <ph id="2" equiv="median" disp="rho2(v[&apos;nullMedian&apos;])"/>); here ρ = <ph id="3" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>.</source>
+        <target>Ambii indicatori se împart la populație. Dacă păstrăm populațiile și amestecăm la întâmplare ce se împarte la ele, ρ iese, de nouă ori din zece, între <ph id="0" equiv="low"/> și <ph id="1" equiv="high"/> (median: <ph id="2" equiv="median"/>); aici ρ = <ph id="3" equiv="rho"/>.</target>
       </segment>
     </unit>
     <unit id="evidence.text.definitionNone">
@@ -758,7 +776,7 @@
       </notes>
       <segment>
         <source>No place has a registered population <ph id="0" equiv="ratio" disp="ratio(v[&apos;ratio&apos;])"/>× its census residents or more.</source>
-        <target>Niciun loc nu are o populație înregistrată de cel puțin <ph id="0" equiv="ratio"/> ori cât numărul locuitorilor de la recensământ.</target>
+        <target>Niciun loc nu are o populație după domiciliu de cel puțin <ph id="0" equiv="ratio"/> ori cât numărul locuitorilor de la recensământ.</target>
       </segment>
     </unit>
     <unit id="evidence.text.register">
@@ -767,7 +785,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="count(v[&apos;count&apos;])"/> places have a registered population <ph id="1" equiv="ratio" disp="ratio(v[&apos;ratio&apos;])"/>× their census residents or more; without them ρ = <ph id="2" equiv="without" disp="rho2(v[&apos;rhoWithout&apos;])"/> (from <ph id="3" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>).</source>
-        <target>Locuri cu o populație înregistrată de cel puțin <ph id="1" equiv="ratio"/> ori cât numărul locuitorilor de la recensământ: <ph id="0" equiv="count"/>. Fără ele, ρ = <ph id="2" equiv="without"/> (cu ele, <ph id="3" equiv="rho"/>).</target>
+        <target>Locuri cu o populație după domiciliu de cel puțin <ph id="1" equiv="ratio"/> ori cât numărul locuitorilor de la recensământ: <ph id="0" equiv="count"/>. Fără ele, ρ = <ph id="2" equiv="without"/> (cu ele, <ph id="3" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="evidence.text.earlier">

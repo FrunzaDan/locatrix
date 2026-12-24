@@ -4,7 +4,7 @@
   "id": "ro-beds-per-hospital",
   "title": {
     "en": "Hospital beds per hospital",
-    "ro": "Paturi de spital pe spital"
+    "ro": "Paturi pe spital"
   },
   "description": {
     "en": "Hospital beds (continuous admission) divided by the number of hospitals, in every municipality (UAT) that has a hospital, county and the country, from 1995: the average size of the hospitals in a place. Computed by Clar from two published INS datasets (TEMPO SAN102C and SAN101B).",
@@ -24,8 +24,8 @@
   },
   "notes": [
     {
-      "en": "Beds (ro-hospital-beds-uat) and hospitals (ro-health-units-uat) are for the same year and the same place, public and private sector together. INS counts hospitals per municipality from 1995, so earlier years have no value.",
-      "ro": "Paturile (ro-hospital-beds-uat) și spitalele (ro-health-units-uat) sunt din același an și din aceeași localitate, din sectorul public și privat împreună. INS numără spitalele pe localități din 1995, deci anii anteriori nu au valoare."
+      "en": "Beds (\"Hospital and other health-unit beds per municipality (UAT)\") and hospitals (\"Health units per municipality (UAT)\") are for the same year and the same place, public and private sector together. INS counts hospitals per municipality from 1995, so earlier years have no value.",
+      "ro": "Paturile (setul „Paturi în spitale și în alte unități sanitare, pe localități (UAT)”) și spitalele (setul „Unități sanitare, pe localități (UAT)”) sunt din același an și din aceeași localitate, din sectorul public și privat împreună. INS numără spitalele pe localități din 1995, deci anii anteriori nu au valoare."
     },
     {
       "en": "From 2022 INS counts health centres with hospital beds as hospitals, so 2021 and 2022 cannot be compared directly. An average hides the mix: one large county hospital and one small private clinic give a middle value.",

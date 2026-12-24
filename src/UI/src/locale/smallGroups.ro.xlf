@@ -43,8 +43,8 @@
         <note category="description">In a value's details, the counts behind a percentage or rate, e.g. 3 of 11 candidates</note>
       </notes>
       <segment>
-        <source>Made of</source>
-        <target>Alcătuit din</target>
+        <source> Worked out from </source>
+        <target>Calculat din</target>
       </segment>
     </unit>
     <unit id="smallGroups.compare.note">
@@ -52,8 +52,8 @@
         <note category="description">Under a row of the Compare page when a value is a share or rate of too few people or firms, so the values are not compared</note>
       </notes>
       <segment>
-        <source>A value is of too few people or firms, so they are not compared.</source>
-        <target>O valoare privește prea puțini oameni sau prea puține firme, așa că nu le comparăm.</target>
+        <source>One of the values is about too few people or firms, so the values are not compared.</source>
+        <target>Una dintre valori se referă la prea puțini oameni sau prea puține firme, așa că valorile nu sunt comparate.</target>
       </segment>
     </unit>
     <unit id="smallGroups.analyst.none">
@@ -61,7 +61,7 @@
         <note category="description">Answer of the command box when every place's value is of too few people or firms to be ranked; indicator is its name, places a level's plural, period a period</note>
       </notes>
       <segment>
-        <source>The values of <ph id="0" equiv="indicator" disp="indicator"/> for <ph id="1" equiv="places" disp="places"/> in <ph id="2" equiv="period" disp="period"/> are each of too few people or firms to be ranked.</source>
+        <source>The values of <ph id="0" equiv="indicator" disp="indicator.name"/> for <ph id="1" equiv="places" disp="input.places"/> in <ph id="2" equiv="period" disp="period"/> are each about too few people or firms to be ranked.</source>
         <target>Valorile pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="places"/>, <ph id="2" equiv="period"/>) privesc fiecare prea puțini oameni sau prea puține firme pentru un clasament.</target>
       </segment>
     </unit>

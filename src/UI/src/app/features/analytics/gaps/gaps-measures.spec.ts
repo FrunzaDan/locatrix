@@ -64,7 +64,7 @@ describe('Gaps measures (wave 20b)', () => {
       spreads: [periodSpread('2020', five, 'rate'), periodSpread('2021', six, 'rate')],
       levelCount: (n) => `${n} regions`,
     });
-    expect(notes.some((n) => n.includes('from 5 to 6'))).toBe(true);
+    expect(notes.some((n) => n.includes('between 5 and 6'))).toBe(true);
     expect(notes.some((n) => n.includes('none mapped') && n.includes('1 regions'))).toBe(true);
     expect(notes.some((n) => n.includes('break in the series at 2021'))).toBe(true);
     expect(notes[0]).toContain('Each region counts once');

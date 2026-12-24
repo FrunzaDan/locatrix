@@ -81,7 +81,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="points" disp="points"/> of <ph id="1" equiv="layer" disp="layer.title"/> in view.</source>
-        <target><ph id="0" equiv="points"/> din <ph id="1" equiv="layer"/> în zona vizibilă.</target>
+        <target><ph id="0" equiv="points"/> din stratul „<ph id="1" equiv="layer"/>” în zona vizibilă.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.countPlace">
@@ -90,7 +90,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="points" disp="points"/> of <ph id="1" equiv="layer" disp="layer.title"/> in <ph id="2" equiv="place" disp="where.name"/>.</source>
-        <target><ph id="0" equiv="points"/> din <ph id="1" equiv="layer"/> în <ph id="2" equiv="place"/>.</target>
+        <target><ph id="0" equiv="points"/> din stratul „<ph id="1" equiv="layer"/>” în <ph id="2" equiv="place"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.byBox">
@@ -98,8 +98,8 @@
         <note category="description">Note of a count in a place whose outline the map draws from tiles; place is its name</note>
       </notes>
       <segment>
-        <source>Counted inside the bounding box of <ph id="0" equiv="place" disp="where.name"/>: its outline is drawn from map tiles, so points just outside it may count.</source>
-        <target>Am numărat în dreptunghiul care încadrează <ph id="0" equiv="place"/>: conturul lui este desenat din fragmente de hartă, așa că pot intra și puncte aflate puțin în afara lui.</target>
+        <source>Counted inside the rectangle around <ph id="0" equiv="place" disp="where.name"/>: the map loads its outline in pieces, so points just outside it may count.</source>
+        <target>Am numărat în dreptunghiul care încadrează <ph id="0" equiv="place"/>: harta încarcă conturul pe bucăți, așa că pot intra și puncte aflate puțin în afara lui.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.viewBox">
@@ -152,8 +152,8 @@
         <note category="description">Answer of the command box for a layer drawn from map tiles; layer is its title</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="layer" disp="layer.title"/>: not counted (map tiles). The browser does not download a tiled layer&apos;s features.</source>
-        <target>„<ph id="0" equiv="layer"/>” nu poate fi numărat: harta îl desenează din fragmente, iar browserul nu descarcă elementele lui.</target>
+        <source><ph id="0" equiv="layer" disp="layer.title"/> cannot be counted: the map loads this layer in pieces, so the browser never has all of it.</source>
+        <target>Stratul „<ph id="0" equiv="layer"/>” nu poate fi numărat: harta îl încarcă pe bucăți, așa că browserul nu are niciodată toate elementele lui.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.notPoints">
@@ -162,7 +162,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="layer.title"/> has lines or areas: only point layers are counted and measured.</source>
-        <target>„<ph id="0" equiv="layer"/>” are linii sau suprafețe: numărăm și măsurăm doar straturile cu puncte.</target>
+        <target>Stratul „<ph id="0" equiv="layer"/>” are linii sau suprafețe: numărăm și măsurăm doar straturile cu puncte.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.noValues">
@@ -324,7 +324,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="layer.title"/> has no point with coordinates.</source>
-        <target><ph id="0" equiv="layer"/> nu are niciun punct cu coordonate.</target>
+        <target>Stratul „<ph id="0" equiv="layer"/>” nu are niciun punct cu coordonate.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.straightView">
@@ -341,8 +341,8 @@
         <note category="description">Note of a nearest answer measured from a place&apos;s centroid; place is its name</note>
       </notes>
       <segment>
-        <source>Straight-line distances from the centroid of <ph id="0" equiv="place" disp="from.name"/>.</source>
-        <target>Distanțe în linie dreaptă de la centrul geometric al locului <ph id="0" equiv="place"/>.</target>
+        <source>Straight-line distances from the middle of the area of <ph id="0" equiv="place" disp="from.name"/>.</source>
+        <target>Distanțe în linie dreaptă, măsurate din mijlocul teritoriului: <ph id="0" equiv="place"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.straightBox">
@@ -350,8 +350,8 @@
         <note category="description">Note of a nearest answer measured from the middle of a place&apos;s bounding box (its outline is drawn from map tiles); place is its name</note>
       </notes>
       <segment>
-        <source>Straight-line distances from the centre of the bounding box of <ph id="0" equiv="place" disp="from.name"/> (its outline is drawn from map tiles).</source>
-        <target>Distanțe în linie dreaptă de la centrul dreptunghiului care încadrează <ph id="0" equiv="place"/> (conturul lui este desenat din fragmente de hartă).</target>
+        <source>Straight-line distances from the centre of the rectangle around <ph id="0" equiv="place" disp="from.name"/> (the map loads its outline in pieces).</source>
+        <target>Distanțe în linie dreaptă de la centrul dreptunghiului care încadrează <ph id="0" equiv="place"/> (harta încarcă conturul pe bucăți).</target>
       </segment>
     </unit>
     <unit id="analyst.answer.nearestYear">
@@ -369,7 +369,7 @@
       </notes>
       <segment>
         <source>The nearest point of <ph id="0" equiv="layer" disp="layer.title"/> to <ph id="1" equiv="from" disp="fromText"/> is <ph id="2" equiv="name" disp="first.name"/>, <ph id="3" equiv="distance" disp="kmText(first.km)"/> in a straight line.</source>
-        <target>Cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="from"/> este <ph id="2" equiv="name"/>, la <ph id="3" equiv="distance"/> în linie dreaptă.</target>
+        <target>În stratul „<ph id="0" equiv="layer"/>”, cel mai apropiat punct de <ph id="1" equiv="from"/> este <ph id="2" equiv="name"/>, la <ph id="3" equiv="distance"/> în linie dreaptă.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.noYear">
@@ -378,7 +378,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="name"/> has no values in <ph id="1" equiv="year" disp="year"/>; it has <ph id="2" equiv="span" disp="periodSpan(periods)"/>.</source>
-        <target><ph id="0" equiv="name"/> nu are valori în <ph id="1" equiv="year"/>; are <ph id="2" equiv="span"/>.</target>
+        <target>Pentru „<ph id="0" equiv="name"/>” nu există valori în <ph id="1" equiv="year"/>, ci doar pentru <ph id="2" equiv="span"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.noPeriods">
@@ -387,7 +387,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="name"/> has no values here.</source>
-        <target><ph id="0" equiv="name"/> nu are valori aici.</target>
+        <target>Pentru „<ph id="0" equiv="name"/>” nu există valori aici.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.notAtLevel">
@@ -396,7 +396,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="indicator"/> is not published by <ph id="1" equiv="level" disp="lowerFirst(level)"/>; it is published by <ph id="2" equiv="levels" disp="published"/>.</source>
-        <target><ph id="0" equiv="indicator"/> nu este publicat la nivel de <ph id="1" equiv="level"/>; îl găsiți la nivel de <ph id="2" equiv="levels"/>.</target>
+        <target>Indicatorul „<ph id="0" equiv="indicator"/>” nu este publicat la nivel de <ph id="1" equiv="level"/>; îl găsiți la nivel de <ph id="2" equiv="levels"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.noView">
@@ -513,7 +513,7 @@
       </notes>
       <segment>
         <source>Count <ph id="0" equiv="layer" disp="layer"/> in view</source>
-        <target>Numărați <ph id="0" equiv="layer"/> în zona vizibilă</target>
+        <target>Numărați punctele din stratul „<ph id="0" equiv="layer"/>”, în zona vizibilă</target>
       </segment>
     </unit>
     <unit id="analyst.line.countPlace">
@@ -522,7 +522,7 @@
       </notes>
       <segment>
         <source>Count <ph id="0" equiv="layer" disp="layer"/> in <ph id="1" equiv="place" disp="question.where.place.name"/></source>
-        <target>Numărați <ph id="0" equiv="layer"/> în <ph id="1" equiv="place"/></target>
+        <target>Numărați punctele din stratul „<ph id="0" equiv="layer"/>”, în <ph id="1" equiv="place"/></target>
       </segment>
     </unit>
     <unit id="analyst.line.top">
@@ -594,7 +594,7 @@
       </notes>
       <segment>
         <source>Nearest <ph id="0" equiv="layer" disp="question.layer.title"/> to the centre of the view</source>
-        <target>Cel mai apropiat punct din <ph id="0" equiv="layer"/> de centrul zonei vizibile</target>
+        <target>Cel mai apropiat punct de centrul zonei vizibile, în stratul „<ph id="0" equiv="layer"/>”</target>
       </segment>
     </unit>
     <unit id="analyst.line.nearestPlace">
@@ -603,7 +603,7 @@
       </notes>
       <segment>
         <source>Nearest <ph id="0" equiv="layer" disp="question.layer.title"/> to <ph id="1" equiv="place" disp="question.from.place.name"/></source>
-        <target>Cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="place"/></target>
+        <target>Cel mai apropiat punct de <ph id="1" equiv="place"/>, în stratul „<ph id="0" equiv="layer"/>”</target>
       </segment>
     </unit>
     <unit id="analyst.line.compare">
@@ -1008,7 +1008,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="place" disp="name"/> has no outline on this map to count or measure in.</source>
-        <target><ph id="0" equiv="place"/> nu are un contur pe această hartă, deci nu putem număra sau măsura în interiorul lui.</target>
+        <target>Pe această hartă, <ph id="0" equiv="place"/> nu are un contur în care să putem număra sau măsura.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.categorical">
@@ -1036,7 +1036,7 @@
       </notes>
       <segment>
         <source>We cannot say which point of <ph id="0" equiv="layer" disp="layer"/> is nearest to <ph id="1" equiv="place" disp="place"/>. <ph id="2" equiv="why" disp="why"/></source>
-        <target>Nu putem spune care este cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="place"/>. <ph id="2" equiv="why"/></target>
+        <target>Nu putem spune care punct din stratul „<ph id="0" equiv="layer"/>” este cel mai apropiat de <ph id="1" equiv="place"/>. <ph id="2" equiv="why"/></target>
       </segment>
     </unit>
     <unit id="analyst.answer.nearestOnMap">
@@ -1045,7 +1045,7 @@
       </notes>
       <segment>
         <source>On the map, the nearest point of <ph id="0" equiv="layer" disp="layer"/> to <ph id="1" equiv="from" disp="from"/> is <ph id="2" equiv="name" disp="name"/>, <ph id="3" equiv="distance" disp="distance"/> in a straight line; there may be a nearer one the map does not show.</source>
-        <target>Pe hartă, cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="from"/> este <ph id="2" equiv="name"/>, la <ph id="3" equiv="distance"/> în linie dreaptă; poate exista unul mai apropiat, care lipsește de pe hartă.</target>
+        <target>Pe hartă, în stratul „<ph id="0" equiv="layer"/>”, cel mai apropiat punct de <ph id="1" equiv="from"/> este <ph id="2" equiv="name"/>, la <ph id="3" equiv="distance"/> în linie dreaptă; poate exista unul mai apropiat, care lipsește de pe hartă.</target>
       </segment>
     </unit>
     <unit id="analyst.words.around">
@@ -1063,7 +1063,7 @@
       </notes>
       <segment>
         <source>List the nearest hospital, stop, school and more around a point</source>
-        <target>Afișează cel mai apropiat spital, cea mai apropiată stație, școală și altele în jurul unui punct</target>
+        <target>Vedeți ce se află cel mai aproape de un punct: spital, stație, școală și altele</target>
       </segment>
     </unit>
     <unit id="analyst.line.around">
@@ -1072,7 +1072,7 @@
       </notes>
       <segment>
         <source>List what is around a point</source>
-        <target>Afișează ce este în jurul unui punct</target>
+        <target>Vedeți ce este în jurul unui punct</target>
       </segment>
     </unit>
     <unit id="analyst.line.aroundClick">

@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Each place is compared with the median of the places in the same <ph id="0" equiv="parent" disp="parent"/> and the same population fifth that are in other groups; with fewer than 3 such places it has no difference.</source>
-        <target>Fiecare loc este comparat cu mediana locurilor asemănătoare din alte grupuri: cele din aceeași zonă (la nivel de <ph id="0" equiv="parent"/>) și din aceeași clasă de populație (una din cinci clase egale). Dacă sunt mai puțin de 3 astfel de locuri, nu calculăm o diferență.</target>
+        <target>Fiecare loc este comparat cu mediana locurilor asemănătoare din alte grupuri: cele din aceeași zonă (la nivel de <ph id="0" equiv="parent"/>) și din aceeași clasă de populație (una din cinci clase cu același număr de locuri). Dacă sunt mai puțin de 3 astfel de locuri, nu calculăm o diferență.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.howNoParents">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Each place is compared with the median of the places in the same population fifth that are in other groups (this level has no larger place to match within); with fewer than 3 such places it has no difference.</source>
-        <target>Fiecare loc este comparat cu mediana locurilor din alte grupuri aflate în aceeași clasă de populație (una din cinci clase egale); la acest nivel nu există o zonă mai mare în care să căutăm. Dacă sunt mai puțin de 3 astfel de locuri, nu calculăm o diferență.</target>
+        <target>Fiecare loc este comparat cu mediana locurilor din alte grupuri aflate în aceeași clasă de populație (una din cinci clase cu același număr de locuri); la acest nivel nu există o zonă mai mare în care să căutăm. Dacă sunt mai puțin de 3 astfel de locuri, nu calculăm o diferență.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.places">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="percent" disp="percent"/>%</source>
-        <target><ph id="0" equiv="percent"/>%</target>
+        <target><ph id="0" equiv="percent"/> %</target>
       </segment>
     </unit>
     <unit id="groupsMatch.parents">
@@ -170,7 +170,7 @@
       </notes>
       <segment>
         <source>Higher in</source>
-        <target>Mai sus în</target>
+        <target>Valori mai mari în</target>
       </segment>
     </unit>
     <unit id="groupsMatch.colGroup">

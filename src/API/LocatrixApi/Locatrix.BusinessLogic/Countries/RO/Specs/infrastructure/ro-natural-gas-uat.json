@@ -52,7 +52,7 @@
       },
       "unit": {
         "en": "thousand m³",
-        "ro": "mii m³"
+        "ro": "mii de m³"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -71,7 +71,7 @@
       },
       "unit": {
         "en": "thousand m³",
-        "ro": "mii m³"
+        "ro": "mii de m³"
       },
       "aggregation": "sum",
       "decimals": 0
@@ -88,7 +88,7 @@
     },
     {
       "en": "INS lists only some municipalities in these matrices; the others have no value here (no row at all, which is not the same as a recorded 0).",
-      "ro": "INS dă în aceste matrice doar o parte dintre UAT-uri. Celelalte nu au valoare aici: lipsește rândul cu totul, ceea ce nu este același lucru cu un 0 înregistrat."
+      "ro": "INS dă în aceste tabele doar o parte dintre UAT-uri. Celelalte nu au valoare aici: lipsește rândul cu totul, ceea ce nu este același lucru cu un 0 înregistrat."
     }
   ],
   "checks": {

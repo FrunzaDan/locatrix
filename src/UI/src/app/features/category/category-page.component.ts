@@ -236,7 +236,7 @@ export class CategoryPageComponent {
   });
   protected readonly mapsRule = computed(() => {
     const places = this.levelPlural();
-    return $localize`:How a category's page picks its small maps; places is the plural of the level drawn, in lower case@@categoryPage.maps.rule:Up to six values, one per dataset, with values by ${places}:places: (the level with the most places whose boundaries come as one file). The order: one population first, then values where one side is better, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse, where the catalog says which side is better.`;
+    return $localize`:How a category's page picks its small maps; places is the plural of the level drawn, in lower case@@categoryPage.maps.rule:Up to six values, one per dataset, with values by ${places}:places: (the level with the most places whose boundaries come as one file). The order: population first (one map at most), then values where one side is better, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse, where the catalog says which side is better.`;
   });
 
   protected readonly groups = computed(() => {

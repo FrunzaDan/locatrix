@@ -48,8 +48,8 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder, IRomania
     private static readonly IndicatorDefinition WithBenefit = new("unemployed_with_benefit", "Unemployed receiving benefits", "Registered unemployed receiving unemployment benefit (indemnizați).", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.LowerIsBetter);
     private static readonly IndicatorDefinition WithoutBenefit = new("unemployed_without_benefit", "Unemployed without benefits", "Registered unemployed not receiving benefit (neindemnizați).", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.LowerIsBetter);
     private static readonly IndicatorDefinition Rate = new("unemployment_rate", "Registered unemployment rate", "Registered unemployment rate as published by ANOFM (registered unemployed relative to the active civilian population).", "percent", Aggregation.None, 2, [], Direction: IndicatorDirection.LowerIsBetter);
-    private static readonly IndicatorDefinition RateFemale = new("unemployment_rate_female", "Registered unemployment rate — women", "Female registered unemployment rate.", "percent", Aggregation.None, 2, [], Direction: IndicatorDirection.LowerIsBetter);
-    private static readonly IndicatorDefinition RateMale = new("unemployment_rate_male", "Registered unemployment rate — men", "Male registered unemployment rate.", "percent", Aggregation.None, 2, [], Direction: IndicatorDirection.LowerIsBetter);
+    private static readonly IndicatorDefinition RateFemale = new("unemployment_rate_female", "Registered unemployment rate — women", "Registered unemployed women as a share of the women in the active civilian population, as published by ANOFM.", "percent", Aggregation.None, 2, [], Direction: IndicatorDirection.LowerIsBetter);
+    private static readonly IndicatorDefinition RateMale = new("unemployment_rate_male", "Registered unemployment rate — men", "Registered unemployed men as a share of the men in the active civilian population, as published by ANOFM.", "percent", Aggregation.None, 2, [], Direction: IndicatorDirection.LowerIsBetter);
 
     public string DatasetId => "ro-registered-unemployment";
 
@@ -151,11 +151,11 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder, IRomania
             "Registered unemployment by county",
             "Monthly registered unemployment from the National Employment Agency (ANOFM): number of registered unemployed (by sex, benefit status) and registered unemployment rate, by county.",
             Categories.Labour, ["unemployment", "labour market", "monthly", "county"],
-            oglPeriods.Count == 0 ? [SourceRegistry.Anofm.Id] : [SourceRegistry.Anofm.Id, SourceRegistry.AnofmOgl.Id], TemporalResolution.Monthly, "Monthly, published with ~1–2 months delay",
+            oglPeriods.Count == 0 ? [SourceRegistry.Anofm.Id] : [SourceRegistry.Anofm.Id, SourceRegistry.AnofmOgl.Id], TemporalResolution.Monthly, "Monthly, published about 1–2 months later",
             DraftIndicators,
             urls, retrievedAt, null,
             [
-                "Counties are published by name; matched to SIRUTA counties by normalized name, alias, or wildcard for damaged characters.",
+                "The source gives the names of the counties, not their codes. They are matched to the SIRUTA counties by the name in one common spelling, by an alternative name or, where some letters are damaged, by the remaining letters.",
                 "The registered unemployment rate (ANOFM) differs from the ILO unemployment rate (Eurostat/INS labour force survey).",
                 .. licenceNotes,
                 .. copyNotes,

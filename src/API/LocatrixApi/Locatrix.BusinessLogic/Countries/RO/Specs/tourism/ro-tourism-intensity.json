@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Nights spent in tourist accommodation divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) with tourist accommodation, every county and the country. Computed by Clar from two published INS datasets.",
-    "ro": "Câte nopți petrec turiștii în structurile de cazare, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT) care are structuri de cazare turistică, fiecare județ și pentru țară. Calculat de Clar din două seturi de date publicate de INS."
+    "ro": "Câte nopți petrec turiștii în structurile de cazare, la 1.000 de locuitori (după domiciliul din acte), pentru fiecare localitate (UAT) care are structuri de cazare turistică, fiecare județ și pentru țară. Calculat de Clar din două seturi de date publicate de INS."
   },
   "category": "tourism",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Nights spent in tourist accommodation (at least 5 bed places) per 1,000 inhabitants by domicile.",
-        "ro": "Câte nopți petrec turiștii în structurile de cazare (cu cel puțin 5 locuri), la 1.000 de locuitori după domiciliu."
+        "ro": "Câte nopți petrec turiștii în structurile de cazare (cu cel puțin 5 locuri), la 1.000 de locuitori (după domiciliul din acte)."
       },
       "unit": {
         "en": "per 1,000 inhabitants",

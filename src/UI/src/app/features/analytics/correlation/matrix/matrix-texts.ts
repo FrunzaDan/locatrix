@@ -9,7 +9,7 @@ export function matrixNotes(forbiddenCells: boolean): string[] {
   const max = formatNumber(MAX_MATRIX);
   const min = formatNumber(MIN_PAIR_N);
   return [
-    $localize`:Note under the correlation matrix; what a cell is@@matrix.notes.rho:Each cell is Spearman's ρ: the places are ranked on each indicator and the ranks compared, so it follows any steady rise or fall. It is computed in the browser from the published values; n is the places that have both.`,
+    $localize`:Note under the correlation matrix; what a cell is@@matrix.notes.rho:Each cell is Spearman's ρ: the places are ranked on each indicator and the ranks compared, so it catches any link that only rises or only falls, straight line or not. It is computed in the browser from the published values; n is the places that have both.`,
     $localize`:Note under the correlation matrix; places not people@@matrix.notes.ecological:Cells describe places, not the people in them: a link across places says nothing about individuals (the ecological fallacy), and no cell says one indicator causes another.`,
     $localize`:Note under the correlation matrix; period and size limits@@matrix.notes.limits:Each indicator is shown at the period named in the table of indicators; at most ${max}:max: indicators are compared at once, and a pair needs ${min}:min: places with both values.`,
     ...(forbiddenCells

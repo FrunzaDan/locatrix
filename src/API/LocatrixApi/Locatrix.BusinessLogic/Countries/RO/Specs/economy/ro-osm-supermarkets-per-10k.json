@@ -55,8 +55,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Supermarkets mapped in the extract of a year (its date is in the notes of ro-osm-supermarkets) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
-        "ro": "Supermarketurile cartografiate în OpenStreetMap într-un an (data extrasului este în notele setului de date ro-osm-supermarkets) sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă publicată de INS pe UAT."
+        "en": "Supermarkets mapped in the extract of a year (its date is in the notes of “Supermarkets mapped in OpenStreetMap per municipality (UAT)”) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Supermarketurile cartografiate în OpenStreetMap într-un an (data extrasului este în notele setului de date „Supermarketuri cartografiate în OpenStreetMap, pe localități (UAT)”) sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"

@@ -10,7 +10,7 @@ export const ITEM_FIELD_LABELS: Readonly<Record<ItemField, string>> = {
   category: $localize`:Name of a record's field in a list behind a count, its classification or star rating@@items.field.category:Category`,
   address: $localize`:Name of a record's field in a list behind a count, its address@@items.field.address:Address`,
   locality: $localize`:Name of a record's field in a list behind a count, the village or town it is in@@items.field.locality:Locality`,
-  operator: $localize`:Name of a record's field in a list behind a count, the body it belongs or reports to@@items.field.operator:Run by`,
+  operator: $localize`:Name of a record's field in a list behind a count, the body it belongs or reports to@@items.field.operator:Operator or authority`,
   denomination: $localize`:Name of a record's field in a list behind a count, a place of worship's religious denomination@@items.field.denomination:Denomination`,
   programme: $localize`:Name of a record's field in a list behind a count, the funding programme of a project@@items.field.programme:Programme`,
   status: $localize`:Name of a record's field in a list behind a count, its status at the source@@items.field.status:Status`,
@@ -57,6 +57,15 @@ function isField(id: string): id is ItemField {
   return (ORDER as readonly string[]).includes(id);
 }
 
+/**
+ * Statuses the pipeline writes as English words because the source has only a code for them; another status is the
+ * source's own text and stays as written.
+ */
+const STATUS_WORDS: Readonly<Partial<Record<string, string>>> = {
+  'legal entity': $localize`:Status of a school in the list behind a count, one with its own legal personality@@items.status.legalEntity:legal entity`,
+  'attached structure': $localize`:Status of a school in the list behind a count, one that belongs to another school@@items.status.attachedStructure:attached to another school`,
+};
+
 /** Digits after the decimal point of a plain number as published ("4.50" → 2), at most `max`. */
 function decimalsOf(value: string, max: number): number {
   return Math.min(max, (value.trim().split('.')[1] ?? '').length);
@@ -80,6 +89,8 @@ export function fieldText(id: ItemField, value: string): string {
       }
       return formatNumber(n, decimalsOf(value, id === 'capacity' ? 0 : 2));
     }
+    case 'status':
+      return STATUS_WORDS[value] ?? value;
     default:
       return value;
   }

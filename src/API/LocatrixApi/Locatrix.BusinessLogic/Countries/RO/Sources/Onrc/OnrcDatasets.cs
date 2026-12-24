@@ -152,7 +152,7 @@ public static class OnrcDatasets
             MedianAgeIndicator,
         ],
         [
-            "Age = completed years between the registration date (DATA_INMATRICULARE) and the register's date; firms in operation only (state by the precedence of ro-onrc-firms-by-state). A place with no firm in operation has no median.",
+            "Age = completed years between the registration date (DATA_INMATRICULARE) and the register's date; firms in operation only (a firm with several states is counted in one, in the order given in the dataset \"Firms by state in the trade register (ONRC)\"). A place with no firm in operation has no median.",
             SeatNote, RegisterNote, PlacementNote, DirectionNote,
         ],
         (counts, reduction) =>

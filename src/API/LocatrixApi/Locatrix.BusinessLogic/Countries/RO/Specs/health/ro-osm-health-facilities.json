@@ -153,8 +153,8 @@
       "ro": "Un element etichetat și ca spital, și ca clinică sau cabinet medical este numărat doar ca spital; unul etichetat și ca clinică, și ca cabinet medical este numărat doar ca clinică."
     },
     {
-      "en": "These are not the official counts of health units: INS's counts per UAT are in ro-health-units-uat, and OpenStreetMap's volunteers decide what they tag as a hospital or a clinic.",
-      "ro": "Acestea nu sunt cifrele oficiale ale unităților sanitare: cele ale INS, pe UAT, sunt în ro-health-units-uat. În OpenStreetMap, voluntarii decid ce etichetează drept spital sau clinică."
+      "en": "These are not the official counts of health units: INS's counts per UAT are in the dataset \"Health units per municipality (UAT)\", and OpenStreetMap's volunteers decide what they tag as a hospital or a clinic.",
+      "ro": "Acestea nu sunt cifrele oficiale ale unităților sanitare: cele ale INS, pe UAT, sunt în setul de date „Unități sanitare, pe localități (UAT)”. În OpenStreetMap, voluntarii decid ce etichetează drept spital sau clinică."
     }
   ],
   "mergeNested": true

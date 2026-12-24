@@ -26,6 +26,7 @@ import {
   datasetCredit,
 } from '../../../core/data/download-credits';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
+import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { IndicatorOption, SourceInfo } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
@@ -273,7 +274,7 @@ export class RelationsWithComponent {
         const ind = this.option(
           `${c.control.indicator.datasetId}/${c.control.indicator.indicatorId}`,
         );
-        return [c.id, ind ? `${controlName(c.id)} (${ind.indicator.name})` : controlName(c.id)];
+        return [c.id, ind?.indicator.name ?? controlName(c.id)];
       }),
     ),
   );
@@ -563,11 +564,11 @@ export class RelationsWithComponent {
     });
     const picked = scan.picked.indicator;
     const name = this.pickedName();
-    const levelName = this.levelName();
+    const levelName = lowerFirst(this.levelName());
     const notes = [
       ...this.notes,
-      $localize`:CSV note of What goes with…, what the table holds@@relations.with.csv.what:${name}:indicator: (${picked.datasetId}:dataset:/${picked.indicatorId}:id:, ${picked.period}:period:) against every other indicator published for each ${levelName}:level: at its latest period; n is the places with both values (at least 30); spearman_rho on ranks, pearson_r on values; partial_rho_* holds one control; grade is the evidence grade of the checks (ADR-0091) without the shuffle check; near_copy_of names the row above it with |ρ| at least 0.95; true_by_definition says why a pair is not a finding.`,
-      $localize`:CSV note, how the control verdicts are set@@relations.with.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).`,
+      $localize`:CSV note of What goes with…, what the table holds@@relations.with.csv.what:${name}:indicator: (${picked.datasetId}:dataset:/${picked.indicatorId}:id:, ${picked.period}:period:) against every other indicator published for each ${levelName}:level: at its latest period; n is the places with both values (at least 30); spearman_rho on ranks, pearson_r on values; partial_rho_* holds one control; grade is the evidence grade of the checks without the shuffle check; near_copy_of names the row above it with |ρ| at least 0.95; true_by_definition says why a pair is not a finding.`,
+      $localize`:CSV note, how the control verdicts are set@@relations.with.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, under 0.3 or under half of ρ, not both), vanishes (under both, or under 0.3 with the opposite sign), flips (opposite sign, at least 0.3). For ρ under 0.3 only half of ρ counts.`,
       this.counts(),
       ...set.controls.map(
         (c) =>

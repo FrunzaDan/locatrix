@@ -7,8 +7,8 @@
     "ro": "Întreprinderi nou-înființate pe clase de mărime, pe județe (Eurostat)"
   },
   "description": {
-    "en": "Births of enterprises in the business economy by size class (number of employees), per county (NUTS 3), region and for the country, 2008-2020 (Eurostat, from INS).",
-    "ro": "Câte întreprinderi din economia de piață au apărut în fiecare an, după mărime (numărul de salariați), pe județe (NUTS 3), regiuni și pe țară, 2008–2020 (Eurostat, de la INS)."
+    "en": "Births of enterprises in industry, construction, trade and other services (agriculture left out) by size class (number of employees), per county (NUTS 3), region and for the country, 2008-2020 (Eurostat, from INS).",
+    "ro": "Câte întreprinderi din industrie, construcții, comerț și alte servicii (fără agricultură) au apărut în fiecare an, după mărime (numărul de salariați), pe județe (NUTS 3), regiuni și pe țară, 2008–2020 (Eurostat, de la INS)."
   },
   "category": "economy",
   "tags": [
@@ -110,8 +110,8 @@
   ],
   "notes": [
     {
-      "en": "Source: Eurostat, table bd_size_r3 (business demography and high growth enterprises), enterprises of NACE Rev. 2 B to S except activities of holding companies (K64.2); data from the national statistical institutes, here INS. Eurostat's table covers 2008 to 2020 and has not been updated since 2024-01-10 (checked 2026-12-09). Counts are enterprises, not local units: INS's TEMPO active local units (ro-ins-int101r-local-units-county) differ by definition.",
-      "ro": "Sursa: Eurostat, tabelul bd_size_r3 (demografia întreprinderilor și întreprinderi cu creștere rapidă). Cuprinde întreprinderile din CAEN Rev. 2 B–S, fără activitățile societăților holding (K64.2); datele vin de la institutele naționale de statistică, aici INS. Tabelul Eurostat acoperă 2008–2020 și nu a mai fost actualizat din 2024-01-10 (verificat 2026-12-09). Se numără întreprinderi, nu unități locale: unitățile locale active din TEMPO (ro-ins-int101r-local-units-county) sunt altceva prin definiție."
+      "en": "Source: Eurostat, table bd_size_r3 (business demography and high growth enterprises), enterprises of NACE Rev. 2 B to S except activities of holding companies (K64.2); data from the national statistical institutes, here INS. Eurostat's table covers 2008 to 2020 and has not been updated since 2024-01-10 (checked 2026-12-09). Counts are enterprises, not local units: INS's TEMPO active local units (“Active local units by activity per county”) differ by definition.",
+      "ro": "Sursa: Eurostat, tabelul bd_size_r3 (demografia întreprinderilor și întreprinderi cu creștere rapidă). Cuprinde întreprinderile din CAEN Rev. 2 B–S, fără activitățile societăților holding (K64.2); datele vin de la institutele naționale de statistică, aici INS. Tabelul Eurostat acoperă 2008–2020 și nu a mai fost actualizat din 10 ianuarie 2024 (verificat la 9 decembrie 2026). Se numără întreprinderi, nu unități locale: unitățile locale active din TEMPO („Unități locale active pe activități, pe județe”) sunt altceva prin definiție."
     }
   ],
   "checks": {

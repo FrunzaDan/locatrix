@@ -66,8 +66,8 @@
         "ro": "Cabinete de medicină de familie în contract la 100.000 de locuitori după domiciliu"
       },
       "description": {
-        "en": "The family medicine (primary care) practices under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so this value is lower than the one per 100,000 residents.",
-        "ro": "Câte cabinete de medicină de familie (asistență medicală primară) au contract cu casa județeană de asigurări de sănătate la 100.000 de locuitori cu domiciliul în județ (INS, adresa din acte). Cabinetele sunt cele de la 31 martie, numărate o singură dată la fiecare casă, după codul fiscal; locuitorii sunt cei de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că această valoare este mai mică decât cea la 100.000 de rezidenți."
+        "en": "The family medicine (primary care) practices under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so in most counties this value is lower than the one per 100,000 residents.",
+        "ro": "Câte cabinete de medicină de familie (asistență medicală primară) au contract cu casa județeană de asigurări de sănătate la 100.000 de locuitori cu domiciliul în județ (INS, adresa din acte). Cabinetele sunt cele de la 31 martie, numărate o singură dată la fiecare casă, după codul fiscal; locuitorii sunt cei de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că, în cele mai multe județe, această valoare este mai mică decât cea la 100.000 de rezidenți."
       },
       "unit": {
         "en": "per 100,000 inhabitants (domicile)",
@@ -134,8 +134,8 @@
         "ro": "Cabinete stomatologice în contract la 100.000 de locuitori după domiciliu"
       },
       "description": {
-        "en": "The dental practices under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so this value is lower than the one per 100,000 residents.",
-        "ro": "Câte cabinete stomatologice au contract cu casa județeană de asigurări de sănătate la 100.000 de locuitori cu domiciliul în județ (INS, adresa din acte). Cabinetele sunt cele de la 31 martie, numărate o singură dată la fiecare casă, după codul fiscal; locuitorii sunt cei de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că această valoare este mai mică decât cea la 100.000 de rezidenți."
+        "en": "The dental practices under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so in most counties this value is lower than the one per 100,000 residents.",
+        "ro": "Câte cabinete stomatologice au contract cu casa județeană de asigurări de sănătate la 100.000 de locuitori cu domiciliul în județ (INS, adresa din acte). Cabinetele sunt cele de la 31 martie, numărate o singură dată la fiecare casă, după codul fiscal; locuitorii sunt cei de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că, în cele mai multe județe, această valoare este mai mică decât cea la 100.000 de rezidenți."
       },
       "unit": {
         "en": "per 100,000 inhabitants (domicile)",
@@ -165,7 +165,7 @@
       "id": "providers_clinical_outpatient_per_100000",
       "name": {
         "en": "Outpatient specialist clinics under contract per 100,000 residents",
-        "ro": "Clinici de specialitate din ambulatoriu în contract la 100.000 de rezidenți"
+        "ro": "Cabinete și clinici de specialitate din ambulatoriu în contract la 100.000 de rezidenți"
       },
       "description": {
         "en": "The providers of outpatient care in clinical specialties under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 residents on 1 January of the same year.",
@@ -199,11 +199,11 @@
       "id": "providers_clinical_outpatient_per_100000_domicile",
       "name": {
         "en": "Outpatient specialist clinics under contract per 100,000 inhabitants by domicile",
-        "ro": "Clinici de specialitate din ambulatoriu în contract la 100.000 de locuitori după domiciliu"
+        "ro": "Cabinete și clinici de specialitate din ambulatoriu în contract la 100.000 de locuitori după domiciliu"
       },
       "description": {
-        "en": "The providers of outpatient care in clinical specialties under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so this value is lower than the one per 100,000 residents.",
-        "ro": "Câți furnizori de asistență ambulatorie în specialitățile clinice au contract cu casa județeană de asigurări de sănătate la 100.000 de locuitori cu domiciliul în județ (INS, adresa din acte). Furnizorii sunt cei de la 31 martie, numărați o singură dată la fiecare casă, după codul fiscal; locuitorii sunt cei de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că această valoare este mai mică decât cea la 100.000 de rezidenți."
+        "en": "The providers of outpatient care in clinical specialties under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so in most counties this value is lower than the one per 100,000 residents.",
+        "ro": "Câți furnizori de asistență ambulatorie în specialitățile clinice au contract cu casa județeană de asigurări de sănătate la 100.000 de locuitori cu domiciliul în județ (INS, adresa din acte). Furnizorii sunt cei de la 31 martie, numărați o singură dată la fiecare casă, după codul fiscal; locuitorii sunt cei de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că, în cele mai multe județe, această valoare este mai mică decât cea la 100.000 de rezidenți."
       },
       "unit": {
         "en": "per 100,000 inhabitants (domicile)",

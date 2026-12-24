@@ -143,7 +143,7 @@
         <note category="description">How many scheduled trains are under way at the chosen time and how many are on the map</note>
       </notes>
       <segment>
-        <source>Trains scheduled under way: <ph id="0" equiv="count" disp="formatNumber(all)"/>, on the map: <ph id="1" equiv="drawn" disp="formatNumber(drawn)"/></source>
+        <source>Trains under way by the timetable: <ph id="0" equiv="count" disp="formatNumber(all)"/>, on the map: <ph id="1" equiv="drawn" disp="formatNumber(drawn)"/></source>
         <target>Trenuri în mers, după mersul trenurilor: <ph id="0" equiv="count" disp="formatNumber(all)"/>; pe hartă: <ph id="1" equiv="drawn" disp="formatNumber(drawn)"/></target>
       </segment>
     </unit>
@@ -224,7 +224,7 @@
         <note category="description">Under the heading of the scheduled trains table; date and time chosen</note>
       </notes>
       <segment>
-        <source>Scheduled under way on <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> at <ph id="1" equiv="time" disp="this.clock.timeText()"/>, from the timetable, not live.</source>
+        <source>Trains under way on <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> at <ph id="1" equiv="time" disp="this.clock.timeText()"/>, by the timetable, not live.</source>
         <target>Trenuri în mers pe <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/>, la ora <ph id="1" equiv="time" disp="this.clock.timeText()"/>, după mersul trenurilor, nu în timp real.</target>
       </segment>
     </unit>

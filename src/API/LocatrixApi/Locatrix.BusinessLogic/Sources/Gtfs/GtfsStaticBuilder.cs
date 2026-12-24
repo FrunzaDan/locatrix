@@ -32,17 +32,17 @@ public sealed class GtfsStaticBuilder(GtfsStaticSpec spec, LowestLevelPlacing pl
 
     public static readonly IndicatorDefinition Stops = new(
         "transit_stops", "Public transport stops",
-        "Stops of the public transport timetables (GTFS) read, in the place, where at least one trip calls on at least one day of the feed's calendar. The platforms of one station count as one stop; the two sides of a street usually count as two.",
+        "Stops in the place, from the public transport timetables (GTFS) read, where at least one trip calls on at least one day of the timetable's calendar. The platforms of one station count as one stop; the two sides of a street usually count as two.",
         "stops", Aggregation.Sum, 0, DerivedLevels);
 
     public static readonly IndicatorDefinition Routes = new(
         "transit_routes", "Public transport routes",
-        "Routes of the public transport timetables (GTFS) read with at least one trip calling at a stop in the place on at least one day of the feed's calendar. A county or national value counts each route once, not once per municipality.",
+        "Routes of the public transport timetables (GTFS) read with at least one trip calling at a stop in the place on at least one day of the timetable's calendar. A county or national value counts each route once, not once per municipality.",
         "routes", Aggregation.None, 0, []);
 
     public static readonly IndicatorDefinition DeparturesPerWeekday = new(
         "transit_departures_weekday", "Public transport departures per weekday",
-        "Trips leaving the place's stops on an average Monday–Friday of the feed's calendar, summed over its stops (a trip leaving two of them counts twice). The last stop of a trip and stops without pick-up are not departures.",
+        "Trips leaving the place's stops on an average Monday–Friday of the timetable's calendar, summed over its stops (a trip leaving two of them counts twice). The last stop of a trip and stops without pick-up are not departures.",
         "departures", Aggregation.Sum, 1, DerivedLevels);
 
     public string DatasetId => spec.DatasetId;
@@ -144,13 +144,13 @@ public sealed class GtfsStaticBuilder(GtfsStaticSpec spec, LowestLevelPlacing pl
             spec.Tags,
             [.. sourceIds, .. CountryPacks.LowestLevelPolygonsOf(context.Country).SourceIds],
             TemporalResolution.Snapshot,
-            "At every build (the feeds are read again)",
+            "At every data update (the timetables are read again)",
             [Stops, Routes, DeparturesPerWeekday],
             urls,
             retrieved ?? DateTimeOffset.UtcNow,
             modified,
             [
-                .. notes, string.Create(CultureInfo.InvariantCulture, $"The period {period} is the year of the build that read the feeds."), .. spec.Notes,
+                .. notes, string.Create(CultureInfo.InvariantCulture, $"The period {period} is the year of the data update that read the timetables."), .. spec.Notes,
                 .. items is { Count: > 0 } ? [ItemsNote] : Array.Empty<string>(),
             ],
             FlagLabels: new Dictionary<string, string>(StringComparer.Ordinal) { [PartialFlag] = spec.PartialLabel },

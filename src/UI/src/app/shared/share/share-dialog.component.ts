@@ -16,6 +16,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { formatPeriod, formatValue } from '../../core/i18n/format';
+import { nameWithLevel } from '../../core/i18n/text';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { PlaceStore } from '../../core/stores/place-store.service';
@@ -125,7 +126,7 @@ export class ShareDialogComponent {
     const parent = this.geography.entity(entity.parentId);
     const level = this.catalog.levelName(entity.level);
     const subtitle = parent
-      ? $localize`:Second line of the share card; level is the place's level name, parent the name of the place it lies in@@shareCard.card.subtitle:${level}:level: in ${parent.name}:parent:`
+      ? $localize`:Second line of the share card; level is the place's level name, parent the name of the place it lies in@@shareCard.card.subtitle:${level}:level: in ${nameWithLevel(parent.name, parent.parentId ? this.catalog.levelName(parent.level) : undefined)}:parent:`
       : level;
     const sources = new Map<string, string>();
     const values: CardValue[] = picks.map((p) => {

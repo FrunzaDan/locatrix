@@ -97,7 +97,7 @@ export class ExploreMap {
   readonly loadingMessage = computed(() =>
     this.boundaries.isLoading()
       ? $localize`:Over the map while the boundaries load@@places.explore.loadingBoundaries:Loading boundaries…`
-      : $localize`:Over the map while the values load@@places.explore.loadingObservations:Loading observations…`,
+      : $localize`:Over the map while the values load@@places.explore.loadingObservations:Loading the values…`,
   );
   readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
   /** Boundary attribution, plus the dataset's own licence attribution when it has one (ODbL, ADR-0018). */

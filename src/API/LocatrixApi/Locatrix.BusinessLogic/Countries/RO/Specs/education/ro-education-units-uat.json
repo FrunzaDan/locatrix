@@ -291,8 +291,8 @@
       "ro": "Sursa: INS TEMPO, matricea SCL101C. Până în 2012, localitățile au valori doar pentru învățământul primar și gimnazial (inclusiv special). Împărțirea în învățământ de masă și special începe în 2013, iar creșele apar din 2014/15."
     },
     {
-      "en": "Higher education is counted by university, at the place of the faculty. A unit is an administrative unit with legal personality, not a building: the school buildings are in ro-school-buildings-uat.",
-      "ro": "Învățământul superior este numărat pe universități, în localitatea facultății. O unitate este o unitate administrativă cu personalitate juridică, nu o clădire: clădirile școlare sunt în ro-school-buildings-uat."
+      "en": "Higher education is counted by university, at the place of the faculty. A unit is an administrative unit with legal personality, not a building: classrooms and workshops are in \"School classrooms and workshops per municipality (UAT)\".",
+      "ro": "Învățământul superior este numărat pe universități, în localitatea facultății. O unitate este o unitate administrativă cu personalitate juridică, nu o clădire: sălile de clasă și atelierele sunt în setul „Săli de clasă și ateliere școlare, pe localități (UAT)”."
     }
   ],
   "checks": {

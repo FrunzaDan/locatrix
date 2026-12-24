@@ -204,13 +204,13 @@
 @if (failed()) {
   <lx-view-state
     kind="error"
-    message="Observations could not be loaded."
+    message="The values could not be loaded."
     i18n-message="Error in the Groups tab@@groups.panel.loadError"
   />
 } @else if (loading()) {
   <lx-view-state
     kind="loading"
-    message="Loading observations…"
+    message="Loading the values…"
     i18n-message="Shown while the Groups tab loads@@groups.panel.loading"
   />
 } @else if (!level()) {
@@ -370,8 +370,8 @@
         i18n="Under the heading of the within-size-band table@@groups.panel.withinIntro"
       >
         Each group's median among places of similar population (fifths of the places shown), with
-        the number of places in brackets. A gap between groups that shrinks inside the bands goes
-        with size.
+        the number of places in brackets. If a gap between groups shrinks inside the bands, part of
+        it goes with size.
       </p>
       <p
         class="unit-line lx-muted"

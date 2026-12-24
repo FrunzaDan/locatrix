@@ -33,13 +33,13 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
 
     public static readonly IndicatorDefinition Funds = new IndicatorDefinition(
         "eu_poim_funds", "EU funds in large-infrastructure projects carried out in the county (POIM, lei)",
-        "EU funds (the \"Fonduri UE\" part of the eligible value) of the POIM 2014–2020 contracted projects whose county column names this county alone (the county where the project is carried out, not the beneficiary's seat), in nominal lei, at the list's cut-off date. A contract value signed over several years, not a payment and not budget execution; the national value is the sum of the counties.",
+        "EU funds (the \"Fonduri UE\" part of the eligible value) of the POIM 2014–2020 contracted projects whose county column names this county alone (the county where the project is carried out, not the beneficiary's seat), in nominal lei, at the list's cut-off date. A contract value signed over several years, not a payment and not budget execution, and only the EU part: the national contribution signed for the same projects is not in it; the national value is the sum of the counties.",
         "lei", Aggregation.Sum, 0, CountryOnly) with
     { MoneyBasis = IndicatorMoneyBasis.Contracted };
 
     public static readonly IndicatorDefinition Paid = new IndicatorDefinition(
-        "eu_poim_paid", "Paid to beneficiaries of large-infrastructure projects carried out in the county (POIM, lei)",
-        "Payments made to the beneficiaries of the POIM 2014–2020 contracted projects whose county column names this county alone (the county where the project is carried out, not the beneficiary's seat), cumulative from each project's start to the list's cut-off date, in nominal lei (the EU funds and the national contribution paid, as the list gives them). The national value is the sum of the counties.",
+        "eu_poim_paid", "Paid to beneficiaries of large-infrastructure projects carried out in the county, EU and national money (POIM, lei)",
+        "Payments made to the beneficiaries of the POIM 2014–2020 contracted projects whose county column names this county alone (the county where the project is carried out, not the beneficiary's seat), cumulative from each project's start to the list's cut-off date, in nominal lei (the EU funds and the national contribution paid, as the list gives them). The contracted figure beside it holds only the EU part, so payments can be higher than it. The national value is the sum of the counties.",
         "lei", Aggregation.Sum, 0, CountryOnly) with
     { MoneyBasis = IndicatorMoneyBasis.Paid };
 
@@ -71,6 +71,7 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
 
         context.RowsRead += sheet.Rows.Count;
         var file = new MipeProjectsBuilder.ProgrammeFile(Programme, pick.CutOff, pick.Url, sheet);
+        MipeProjectsBuilder.ReportPaidAboveContract(file, context.Issues);
         var items = new List<ItemEntry>();
         var observations = Place(file, context, items);
         var draft = new DatasetDraft(
@@ -84,7 +85,7 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
                 $"One snapshot, the POIM list of {pick.CutOff.Text} (the latest cut-off file; the lists are cumulative, so older files are not used).",
                 "The county is the list's \"Județ\" (\"County\") column, given next to the project's development region: the county where the project is carried out. National companies based in Bucharest are listed in the county of the work (a motorway in Timiș is Timiș's); the beneficiary's seat is not in the list. The list names no locality, so a municipality's page shows its county's value, never a share of it.",
                 "Projects in several counties (a motorway through two counties), in a development region and national projects are on no county; the update report lists their counts and sums, and counties plus those add up to the programme's total. The national value is the sum of the counties, so it leaves them out.",
-                "Money, nominal lei: EU funds are the contract value of the EU part (what was signed for the project, over several years); payments are what the beneficiaries had received by the cut-off. The two are never added; neither is budget execution of the county, and a project's money says nothing about need or about wrongdoing.",
+                "Money, nominal lei: EU funds are the contract value of the EU part (what was signed for the project, over several years); payments are what the beneficiaries had received by the cut-off. They do not count the same money: contracted is the EU part only, paid is the EU funds and the national contribution together, so in many places paid is higher than contracted. The two are never added; neither is budget execution of the county, and a project's money says nothing about need or about wrongdoing. In the Ministry's list some projects have payments above everything contracted for them, EU and national; the list does not say why. Clar publishes them as given and lists them in the update report.",
                 "Counts and money, neither better nor worse.",
             ]);
 

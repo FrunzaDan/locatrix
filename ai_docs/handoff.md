@@ -7,30 +7,31 @@
 
 ## Where it stopped
 
-- **Links that keep the figure and the place, 2026-12-23** (ADR-0118, ADR-0099 amended): built, **not committed**; web only, no
-  data changed. Two Romanian texts await the owner (O1): "Pe hartă", "În God's Eye" in the value details.
-- **"On this page" (ADR-0119) and counts ↔ map (ADR-0120), 2026-12-23**: built, **not committed**. New content view `count-layers` in
-  `content/RO.json` (built locally, not released); no dataset or layer changed. Romanian awaiting the owner (O1): `nav.onThisPage.*`,
-  `items.dialog.onMap*`, `valueDetails.which.onMap`, `maps.countedIn.label`, `partial` of the school units.
-- **Neighbours card for any figure (ADR-0121), 2026-12-23**: built, **not committed**; web only. Romanian awaiting the owner (O1):
-  `placeOverview.neighbours.*`.
-- **Links on the sentences of "In short", 2026-12-23**: built, **not committed**; web only, no new texts.
-- **Flags that open their explanation (ADR-0122), 2026-12-23**: built, **not committed**; web only. Romanian awaiting the owner (O1):
-  `valueDetails.flag.*`, `datasets.datasetDetail.flagsIntro`.
-- **The place pointed at, marked in every view (ADR-0123), 2026-12-23**: built, **not committed**; web only, no new texts.
-- **Source names once, many folded (ADR-0124), 2026-12-23**: built, **not committed**; web only. Romanian awaiting the owner (O1):
-  `sources.chip.all`.
-- **A name for each "Compare", 2026-12-23** ([language](language.md)): built, **not committed**; web only. Romanian awaiting the owner (O1):
-  "Comparați localități", "În timp", "Hartă împărțită", "Față în față" and the links that use them.
-- **Questions that lead into the Analytics tabs (ADR-0125), 2026-12-23**: built, **not committed**; web only. Romanian awaiting the
-  owner (O1): `analyticsTabs.questions.*`.
-- **Stand-outs by category (ADR-0126), 2026-12-24**: built, **not committed**; web only. Romanian awaiting the owner (O1):
-  `placeTabs.standOut.shownOf` ("3 din 58"). Assumed: 3 values first, up to 5 whole, rates before totals among equals.
-- **One "Pe scurt" on a place's Overview, 2026-12-24**: built, **not committed**; one Romanian heading. Awaiting the owner (O1):
-  `placeOverview.glance.heading` ("Date generale").
-- **Each population once, the headline tiles gone (ADR-0127), 2026-12-24**: built, **not committed**. New content view `key-values` in
-  `content/RO.json` (births and people aged 65+ on the Demographics card and Side by side; built locally, not released). Romanian awaiting the owner
-  (O1): `placeOverview.population.*`, `placeOverview.stats.heading` ("Câte date sunt"), `placeOverview.card.how`.
+- **Every text read in both languages, 2026-12-24** (ADR-0128, [language](language.md)): interface and catalog, by readers who checked
+  the texts against the data and the sources; **not committed, not released**. Local data rebuilt: no published number changed, except
+  Ploiești's bus departures, averaged from the build date. For the owner:
+  - Read (O1): the names that changed ("Mai mulți deodată…", "Indicator principal", the tab "Vecini", "Profit brut", "Din același set de date").
+  - Decided 2026-12-24 (the recommendations) and done, ADR-0129: series breaks for pensions (2011) and entrepreneurs (2008); the
+    census identity note says "as INS publishes it"; Bucharest's public transport vehicles say they include Ilfov (1990–1996, 2000–2016);
+    county council budget lines start with "County council:"; the codes of schools (PJ, AR) and CESTRIN (0/1, DA/NU) are words.
+  - "EU paid" above "EU contracted" (629 of 1,496 municipalities): contracted is the EU part only, paid is EU and national money; the
+    texts say so. 732 projects are paid more than was contracted for them from both sources (POR 534): published as given, in the build
+    report. Open: an indicator "contracted, EU and national", comparable with paid.
+  - Known, not changed: `turnover_total`, `net_investment_total`, `gross_investment_total` in `concepts.json` stop in 2012; four household
+    indicators are always 0; INS counts minibuses with the buses only from 2005 (a break is not marked).
+  - Two browser tests fail now and then, on `143aa750` as well: `place-sheet.spec.ts:65` (4 of 10) and `place-stand-outs.spec.ts:46` (1 of 10).
+- **Linking the pages better, 2026-12-23 and 24** (ADRs 0118–0127, ADR-0099 amended): done and tested, committed in `143aa750`. No dataset or
+  layer changed. **Not released**: `content/RO.json` has two new views, built locally: `count-layers` (counts ↔ map, ADR-0120) and `key-values`
+  (births and people aged 65+ on the Demographics card and Side by side, ADR-0127). The pinned bundle lacks them: in a fresh clone the
+  links between counts and the map do not show, and those two figures show only where the score picks them.
+- Its Romanian awaits the owner (O1):
+  - Links and value details: "Pe hartă", "În God's Eye", `valueDetails.which.onMap`, `valueDetails.flag.*`,
+    `datasets.datasetDetail.flagsIntro`, `items.dialog.onMap*`, `maps.countedIn.label`, `partial` of the school units, `sources.chip.all`.
+  - Place page: `placeOverview.neighbours.*`, `placeOverview.glance.heading` ("Date generale"), `placeOverview.population.*`,
+    `placeOverview.stats.heading` ("Câte date sunt"), `placeOverview.card.how`, `placeTabs.standOut.shownOf` ("3 din 58").
+  - Elsewhere: `nav.onThisPage.*`, `analyticsTabs.questions.*`, the four names for "Compare" ([language](language.md)).
+- Its choices marked **assumed** in the ADRs stand until overturned: among them 3 stand-outs first and up to 5 whole, rates before totals
+  among equals (ADR-0126), and "What changed" without the named figures (ADR-0127).
 - **"Getting there", 2026-12-23** (ADRs 0114–0117): done and tested, not released; the data is built locally. The owner's
   decisions are taken (roadmap); the other choices marked **assumed** in the four ADRs stand until overturned. The Romanian of the new texts
   awaits the owner (O1).

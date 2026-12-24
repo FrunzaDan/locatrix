@@ -31,8 +31,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS TEMPO, matrix SCL109B (graduates by level of education, form of education, macroregions, development regions and counties), read for all forms of education together (form \"Total\"); graduates by form are in ro-graduates-form-county.",
-      "ro": "Sursa: INS TEMPO, matricea SCL109B (absolvenți pe niveluri de educație, forme de învățământ, macroregiuni, regiuni de dezvoltare și județe), citită pentru toate formele de învățământ la un loc (forma „Total”). Absolvenții pe forme de învățământ sunt în ro-graduates-form-county."
+      "en": "Source: INS TEMPO, matrix SCL109B (graduates by level of education, form of education, macroregions, development regions and counties), read for all forms of education together (form \"Total\"); graduates by form are in \"Graduates by form of education per county\".",
+      "ro": "Sursa: INS TEMPO, matricea SCL109B (absolvenți pe niveluri de educație, forme de învățământ, macroregiuni, regiuni de dezvoltare și județe), citită pentru toate formele de învățământ la un loc (forma „Total”). Absolvenții pe forme de învățământ sunt în setul „Absolvenți pe forme de învățământ, pe județe”."
     },
     {
       "en": "INS's year Y is the school or university year Y/Y+1 (INS: \"from the year 2011 (the university year 2011/2012)\"); graduates are counted at its end, after the autumn re-sit exams.",

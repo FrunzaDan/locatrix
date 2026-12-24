@@ -343,7 +343,7 @@ export class ComparePageComponent {
       case 'gap':
         return $localize`:Under a row of the Compare page when a value is a coverage gap, so the values are not compared@@comparePage.note.gap:A value is a coverage gap, so they are not compared.`;
       case 'small':
-        return $localize`:Under a row of the Compare page when a value is a share or rate of too few people or firms, so the values are not compared@@smallGroups.compare.note:A value is of too few people or firms, so they are not compared.`;
+        return $localize`:Under a row of the Compare page when a value is a share or rate of too few people or firms, so the values are not compared@@smallGroups.compare.note:One of the values is about too few people or firms, so the values are not compared.`;
       case 'periods':
         return $localize`:Under a row of the Compare page when the places' latest periods differ@@comparePage.note.periods:The latest periods differ, so they are not compared.`;
       default:

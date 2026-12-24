@@ -7,14 +7,24 @@
     "ro": "Întreprinzători privați pe tipuri, pe județe"
   },
   "description": {
-    "en": "Family enterprises and authorised natural persons (private entrepreneurs) per county, development region and for the country, from 1993 (INS).",
-    "ro": "Câte întreprinderi familiale și câte persoane fizice autorizate (întreprinzători privați) sunt pe județe, regiuni de dezvoltare și pe țară, din 1993 (INS)."
+    "en": "Family enterprises and authorised natural persons (private entrepreneurs) per county, development region and for the country, from 1993 (INS). Until 2007 INS counts every registered unit, from 2008 only the active ones.",
+    "ro": "Câte întreprinderi familiale și câte persoane fizice autorizate (întreprinzători privați) sunt pe județe, regiuni de dezvoltare și pe țară, din 1993 (INS). Până în 2007 INS numără toate unitățile înregistrate, din 2008 doar pe cele active."
   },
   "category": "economy",
   "tags": [
     "entrepreneurs",
     "business",
     "county"
+  ],
+  "seriesBreaks": [
+    {
+      "year": 2008,
+      "code": "active_units_only",
+      "label": {
+        "en": "break in series: from 2008 INS counts only the active units (until 2007, every registered one)",
+        "ro": "metoda s-a schimbat: din 2008 INS numără doar unitățile active (până în 2007, pe toate cele înregistrate)"
+      }
+    }
   ],
   "places": [
     {
@@ -70,8 +80,8 @@
   ],
   "notes": [
     {
-      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101Y; data unaltered. Where INS gives no value for a county and year the cell stays empty.",
-      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT101Y; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici."
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101Y; data unaltered. Where INS gives no value for a county and year the cell stays empty. Until 2007 INS counts all the units in the administrative registers; from 2008 only the active ones, which declared an income other than zero, so the years before 2008 cannot be compared with those after.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT101Y; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici. Până în 2007 INS numără toate unitățile din registrele administrative, iar din 2008 doar pe cele active, care au declarat venituri diferite de zero. De aceea anii dinainte de 2008 nu se pot compara cu cei de după."
     }
   ],
   "checks": {

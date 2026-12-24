@@ -157,13 +157,13 @@ export function changeFlags(
   );
 }
 
-/** Hover text of a flag: "Source flag “p”: provisional"; a small group's is the app's own note, not a source's flag. */
+/** Hover text of a flag: "Flag “p”: provisional"; a small group's is the app's own note, not a source's flag. */
 export function flagTitle(flag: ValueFlag): string {
   if (flag.smallGroup) {
     return flag.label;
   }
   return flag.described
-    ? $localize`:Hover text of a value's source flag with the source's label@@core.flags.title:Source flag “${flag.code}:code:”: ${flag.label}:label:`
+    ? $localize`:Hover text of a value's source flag with the source's label@@core.flags.title:Flag “${flag.code}:code:”: ${flag.label}:label:`
     : $localize`:Hover text of a source flag without a description@@core.flags.titleUndescribed:Source flag “${flag.code}:code:”, not described by the source`;
 }
 

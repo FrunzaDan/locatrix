@@ -112,11 +112,11 @@ public sealed partial class PassengerCarsByAgeBuilder : IDatasetBuilder, IRomani
             urls, retrievedAt, package.MetadataModified,
             [
                 "Values are DRPCIV's own summary rows (one per county sheet and the national sheet); the make and model detail below them is not read.",
-                "Passenger cars are the national category \"AUTOTURISM\" up to 2019 and the EU categories M1 and M1G (\"Autoturisme (M1, M1G)\") from 2020; the CSV-based dataset ro-registered-vehicles keeps the national category for every year, so the two differ slightly from 2020.",
+                "Passenger cars are the national category \"AUTOTURISM\" up to 2019 and the EU categories M1 and M1G (\"Autoturisme (M1, M1G)\") from 2020; the CSV-based dataset “Registered vehicles by county” keeps the national category for every year, so the two differ slightly from 2020.",
                 "Age bands 0–2 … over 20 years are in every workbook (2012–2023); bands 0–4 … over 12 years from 2013.",
-                "Diesel and petrol are the workbook's two fuel columns; other fuels (LPG, electric, hybrid) are in neither. From 2020 the workbooks also give electric and hybrid cars, which ro-registered-vehicles already publishes from DRPCIV's fuel files.",
+                "Diesel and petrol are the workbook's two fuel columns; other fuels (LPG, electric, hybrid) are in neither. From 2020 the workbooks also give electric and hybrid cars, which “Registered vehicles by county” already publishes from DRPCIV's fuel files.",
                 "The national value is the workbook's national sheet; it is checked against the sum of the counties, and each row's age bands against its count.",
-                "The workbooks stop at 2023; later years are only in the CSV files (ro-registered-vehicles), which have no age.",
+                "The workbooks stop at 2023; later years are only in the CSV files (“Registered vehicles by county”), which have no age.",
             ]);
 
         return new DatasetBuildOutput(draft, observations);

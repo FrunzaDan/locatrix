@@ -32,12 +32,12 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRoma
 
     public static readonly IndicatorDefinition DoctorsFullDay = new(
         "outpatient_doctors_7h", "Outpatient specialists working 7 hours or more (CNAS income table)",
-        "Doctors of clinical specialties in outpatient specialty care under contract with the county health insurance house, with a working programme of 7 hours or more (CNAS: \"program de activitate de 7 ore şi peste\"), summed over the specialties of CNAS's income table.",
+        "Doctors of clinical specialties in outpatient specialty care under contract with the county health insurance house, working 7 hours a day or more (CNAS: \"program de activitate de 7 ore şi peste\"), summed over the specialties of CNAS's income table.",
         "doctors", Aggregation.Sum, 0, []);
 
     public static readonly IndicatorDefinition MeanIncomeFullDay = new(
         "outpatient_doctor_mean_income_7h", "Average gross income per outpatient specialist working 7 hours or more, per quarter (CNAS)",
-        "Average gross income per quarter of the outpatient clinical specialists working 7 hours or more. Computed by Clar from CNAS's mean income and number of doctors in each specialty.",
+        "Average gross income per quarter of the outpatient clinical specialists working 7 hours a day or more. Computed by Clar from CNAS's mean income and number of doctors in each specialty.",
         "lei per quarter", Aggregation.None, 0, [],
         "Σ (doctors in a specialty × the specialty's mean income) ÷ Σ doctors");
 
@@ -157,13 +157,13 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRoma
         var draft = new DatasetDraft(
             DatasetId,
             "Outpatient specialists under health insurance contract and their average income, by county",
-            "Doctors of clinical specialties in outpatient specialty care under contract with the county health insurance houses, and their average gross income per quarter, by county and working programme (7 hours or more; reduced hours), from the National Health Insurance House (CNAS)'s quarterly income tables by specialty.",
+            "Doctors of clinical specialties in outpatient specialty care under contract with the county health insurance houses, and their average gross income per quarter, by county and working programme (7 hours a day or more; reduced hours), from the National Health Insurance House (CNAS)'s quarterly income tables by specialty.",
             Categories.Health, ["health", "doctors", "outpatient care", "health insurance", "income", "county", "quarterly"],
             [SourceRegistry.CnasDoctors.Id], TemporalResolution.Quarterly, "Quarterly, published a few months after the quarter",
             DraftIndicators,
             urls, retrievedAt, package.MetadataModified,
             [
-                "Doctors are summed over CNAS's 45 specialties (and competences and complementary-study certificates); the source does not say whether a doctor paid under two of them is counted twice. The quarterly headcount of outpatient doctors is in ro-cnas-outpatient-doctors.",
+                "Doctors are summed over CNAS's 45 specialties (and competences and complementary-study certificates); the source does not say whether a doctor paid under two of them is counted twice. The quarterly headcount of outpatient doctors is in “Outpatient specialist doctors under health insurance contract, by county”.",
                 "Income is CNAS's gross income per doctor and quarter, before the practice's costs; the average is weighted by the number of doctors in each specialty.",
                 "Many rows of the source are inconsistent (a mean income outside the specialty's minimum–maximum range, a mean of 0 with doctors, or text in a number cell). A county's average income is published only when every specialty with doctors has a mean inside its range (within max(1 leu, 0.5 %), taken as rounding); otherwise only its doctor count is published and the problem is in the update report. The national average needs every house to pass.",
                 "The national house AOPSNAJ is not a county: its doctors are in the national value only.",

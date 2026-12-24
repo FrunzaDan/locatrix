@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Fuel stations and charging stations for electric vehicles mapped in OpenStreetMap divided by the population by domicile, per 10,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Câte stații de carburant și câte stații de încărcare pentru vehicule electrice apar pe harta OpenStreetMap la 10.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar; o bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "ro": "Câte stații de carburant și câte stații de încărcare pentru vehicule electrice apar pe harta OpenStreetMap la 10.000 de locuitori (după domiciliul din acte), pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar; o bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "transport",
   "tags": [
@@ -56,8 +56,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Fuel stations mapped in the extract of a year (its date is in the notes of ro-osm-fuel-charging) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
-        "ro": "Stațiile de carburant din extrasul OpenStreetMap al unui an (data lui este în notele setului ro-osm-fuel-charging) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
+        "en": "Fuel stations mapped in the extract of a year (its date is in the notes of “Fuel stations and EV charging stations mapped in OpenStreetMap per municipality (UAT)”) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Stațiile de carburant din extrasul OpenStreetMap al unui an (data lui este în notele setului „Stații de carburant și stații de încărcare pentru vehicule electrice cartografiate în OpenStreetMap, pe localități (UAT)”) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"
@@ -93,8 +93,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "EV charging stations mapped in the extract of a year (its date is in the notes of ro-osm-fuel-charging) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
-        "ro": "Stațiile de încărcare din extrasul OpenStreetMap al unui an (data lui este în notele setului ro-osm-fuel-charging) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
+        "en": "EV charging stations mapped in the extract of a year (its date is in the notes of “Fuel stations and EV charging stations mapped in OpenStreetMap per municipality (UAT)”) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Stațiile de încărcare din extrasul OpenStreetMap al unui an (data lui este în notele setului „Stații de carburant și stații de încărcare pentru vehicule electrice cartografiate în OpenStreetMap, pe localități (UAT)”) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"

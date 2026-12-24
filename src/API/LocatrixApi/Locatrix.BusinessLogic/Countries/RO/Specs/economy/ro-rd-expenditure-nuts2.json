@@ -138,15 +138,15 @@
       "id": "rd_total_lei",
       "name": {
         "en": "R&D expenditure, all sectors (million lei)",
-        "ro": "Cheltuieli de cercetare-dezvoltare, toate sectoarele (milioane lei)"
+        "ro": "Cheltuieli de cercetare-dezvoltare, toate sectoarele (milioane de lei)"
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by all sectors, million lei.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), în milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), în milioane de lei."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 3,
@@ -159,15 +159,15 @@
       "id": "rd_business_lei",
       "name": {
         "en": "R&D expenditure, business enterprise sector (million lei)",
-        "ro": "Cheltuieli de cercetare-dezvoltare, sectorul întreprinderilor (milioane lei)"
+        "ro": "Cheltuieli de cercetare-dezvoltare, sectorul întreprinderilor (milioane de lei)"
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the business enterprise sector, million lei.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), în milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), în milioane de lei."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 3,
@@ -180,15 +180,15 @@
       "id": "rd_government_lei",
       "name": {
         "en": "R&D expenditure, government sector (million lei)",
-        "ro": "Cheltuieli de cercetare-dezvoltare, sectorul guvernamental (milioane lei)"
+        "ro": "Cheltuieli de cercetare-dezvoltare, sectorul guvernamental (milioane de lei)"
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the government sector, million lei.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), în milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), în milioane de lei."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 3,
@@ -201,15 +201,15 @@
       "id": "rd_higher_education_lei",
       "name": {
         "en": "R&D expenditure, higher education sector (million lei)",
-        "ro": "Cheltuieli de cercetare-dezvoltare, sectorul învățământului superior (milioane lei)"
+        "ro": "Cheltuieli de cercetare-dezvoltare, sectorul învățământului superior (milioane de lei)"
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the higher education sector, million lei.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), în milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), în milioane de lei."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 3,
@@ -222,15 +222,15 @@
       "id": "rd_private_non_profit_lei",
       "name": {
         "en": "R&D expenditure, private non-profit sector (million lei)",
-        "ro": "Cheltuieli de cercetare-dezvoltare, sectorul privat non-profit (milioane lei)"
+        "ro": "Cheltuieli de cercetare-dezvoltare, sectorul privat non-profit (milioane de lei)"
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the private non-profit sector, million lei.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), în milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), în milioane de lei."
       },
       "unit": {
         "en": "million lei",
-        "ro": "milioane lei"
+        "ro": "milioane de lei"
       },
       "aggregation": "sum",
       "decimals": 3,
@@ -356,8 +356,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, toate sectoarele (SPC pe locuitor la prețurile din 2005)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by all sectors, PPS per inhabitant at 2005 prices.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by all sectors, PPS per inhabitant at 2005 prices. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare, în engleză PPS) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -378,8 +378,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, sectorul întreprinderilor (SPC pe locuitor la prețurile din 2005)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the business enterprise sector, PPS per inhabitant at 2005 prices.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by the business enterprise sector, PPS per inhabitant at 2005 prices. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare, în engleză PPS) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -400,8 +400,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, sectorul guvernamental (SPC pe locuitor la prețurile din 2005)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the government sector, PPS per inhabitant at 2005 prices.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by the government sector, PPS per inhabitant at 2005 prices. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare, în engleză PPS) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -422,8 +422,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, sectorul învățământului superior (SPC pe locuitor la prețurile din 2005)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the higher education sector, PPS per inhabitant at 2005 prices.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by the higher education sector, PPS per inhabitant at 2005 prices. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare, în engleză PPS) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -444,8 +444,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, sectorul privat non-profit (SPC pe locuitor la prețurile din 2005)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the private non-profit sector, PPS per inhabitant at 2005 prices.",
-        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by the private non-profit sector, PPS per inhabitant at 2005 prices. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare, în engleză PPS) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",

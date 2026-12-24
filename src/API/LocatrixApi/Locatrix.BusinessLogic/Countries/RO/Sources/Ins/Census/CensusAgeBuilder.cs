@@ -93,7 +93,7 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder, IRomaniaSpecific
             [
                 "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 1.03, \"Populația rezidentă pe sexe și grupe de vârstă\" (sheets 1.03.1 and 1.03.2).",
                 "Reference moment: 1 December 2021. The period 2021 is the census year." + (UploadMonth(url) is { } month ? $" INS uploaded this file in {month}." : ""),
-                "Resident population counts people where they usually live (at least 12 months), unlike the population by domicile (dataset ro-population-uat), which counts legal addresses and includes many people living abroad.",
+                "Resident population counts people where they usually live (at least 12 months), unlike the population by domicile (dataset \"Population by domicile per municipality (UAT)\"), which counts people at their legal address and includes many people living abroad.",
                 "The broad age groups are sums of INS's 5-year age bands, made by Clar. County values are INS's county rows and the national value is INS's ROMANIA row.",
                 "INS hides some small values as confidential (\"*\"). A UAT with a hidden band has no value for the broad age group that contains it; its resident population is still given.",
                 "Places are matched by name within their county, because the table gives no SIRUTA codes. Bucharest is a single row (one UAT, sectors not given).",
