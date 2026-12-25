@@ -69,7 +69,7 @@ public sealed class ChangelogTests
     {
         var catalog = Catalog([Dataset("a", "20261101-aaaaaaaa", 10), Dataset("old", "20261101-dddddddd", 3)], [Overlay("o", "20261101-cccccccc", 5)]);
         var retired = new HashSet<(string, string)> { (ChangelogKinds.Dataset, "old") };
-        var existing = new ChangelogArtifact(1, PublishedChangelog.Seed(catalog));
+        var existing = new ChangelogArtifact(ChangelogArtifact.CurrentSchemaVersion, PublishedChangelog.Seed(catalog));
 
         var first = PublishedChangelog.Update(existing, catalog, catalog, retired)!;
 
@@ -89,19 +89,6 @@ public sealed class ChangelogTests
     }
 
     [Fact]
-    public void A_changelog_of_the_contract_before_is_written_again_in_the_current_one_with_its_entries()
-    {
-        var catalog = Catalog([Dataset("a", "20261101-aaaaaaaa", 10)], []);
-        var existing = new ChangelogArtifact(ContractVersion.Current - 1, PublishedChangelog.Seed(catalog));
-
-        var updated = PublishedChangelog.Update(existing, catalog, catalog);
-
-        Assert.NotNull(updated);
-        Assert.Equal(ContractVersion.Current, updated.SchemaVersion);
-        Assert.Equal(existing.Entries, updated.Entries);
-    }
-
-    [Fact]
     public void A_changelog_of_an_unknown_version_is_refused()
     {
         var catalog = Catalog([Dataset("a", "20261101-aaaaaaaa", 10)], []);
@@ -116,7 +103,7 @@ public sealed class ChangelogTests
     {
         var before = Catalog([Dataset("a", "20261101-aaaaaaaa", 10)], []);
         var after = Catalog([Dataset("a", "20261205-eeeeeeee", 11)], []);
-        var existing = new ChangelogArtifact(1, PublishedChangelog.Seed(before));
+        var existing = new ChangelogArtifact(ChangelogArtifact.CurrentSchemaVersion, PublishedChangelog.Seed(before));
 
         var log = PublishedChangelog.Update(existing, before, after)!;
 

@@ -181,7 +181,7 @@ public sealed record CategoryInfo(
 /// </param>
 /// <param name="CodesPath">
 /// Path of the country's <c>geo/&lt;CC&gt;/codes.json</c>: its places' codes in other registers
-/// (<see cref="Geography.GeoCodesArtifact"/>); absent in catalogs of the contract before, whose <c>entities.json</c> has them.
+/// (<see cref="Geography.GeoCodesArtifact"/>).
 /// </param>
 /// <param name="Knowledge">
 /// Path of the country's <c>knowledge/&lt;CC&gt;.json</c> (ADR-0100: its indicators' concepts, how they connect, its themes);

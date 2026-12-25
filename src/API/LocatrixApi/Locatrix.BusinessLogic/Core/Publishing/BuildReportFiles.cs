@@ -20,10 +20,9 @@ public sealed class BuildReportFiles(IArtifactStore store)
 
     /// <summary>
     /// The previous build report with each step's source files put back from the sidecar and its issues from its issue
-    /// file; null when there is none. A report without a version (the contract before ADR-0063) is read as one of the
-    /// current version.
+    /// file; null when there is none.
     /// </summary>
-    /// <exception cref="InvalidDataException">The report has a version this build does not read.</exception>
+    /// <exception cref="InvalidDataException">The report has another contract version, or none.</exception>
     public BuildReport? Read()
     {
         if (store.Read(FileName) is not { } bytes || JsonSerializer.Deserialize<BuildReport>(bytes, PublishedJson.Indented) is not { } report)
@@ -32,8 +31,7 @@ public sealed class BuildReportFiles(IArtifactStore store)
         }
 
         ContractVersion.Check(report.SchemaVersion, FileName);
-        var merged = PublishedBuildInputs.Merge(report with { SchemaVersion = ContractVersion.Current },
-            PublishedBuildInputs.Parse(store.Read(PublishedBuildInputs.FileName)));
+        var merged = PublishedBuildInputs.Merge(report, PublishedBuildInputs.Parse(store.Read(PublishedBuildInputs.FileName)));
         return PublishedBuildIssues.Merge(merged, store.Read);
     }
 

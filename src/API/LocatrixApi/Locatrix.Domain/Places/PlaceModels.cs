@@ -162,8 +162,7 @@ public sealed record PlaceContentNote(
 /// <param name="Path">The folder, relative to the catalog (<c>places/RO</c>).</param>
 /// <param name="Levels">The levels with a file for every place.</param>
 /// <param name="Contents">
-/// Path of the shared <see cref="PlaceContents"/>; absent for place files of the contract before, which hold everything
-/// themselves.
+/// Path of the shared <see cref="PlaceContents"/>.
 /// </param>
 public sealed record PlaceFiles(
     string Path,

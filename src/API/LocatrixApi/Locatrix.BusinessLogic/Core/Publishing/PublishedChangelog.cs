@@ -69,8 +69,7 @@ public static class PublishedChangelog
 
     /// <returns>
     /// The changelog with this build's entries first and every entry under its current id, or null when it has no new
-    /// entry and no entry to rewrite (and the file exists in the current version; a file of the version before is
-    /// written again in the current one).
+    /// entry and no entry to rewrite.
     /// </returns>
     public static ChangelogArtifact? Update(
         ChangelogArtifact? existing, PublishedCatalog? previous, PublishedCatalog current, IReadOnlySet<(string Kind, string Id)>? retired = null)
@@ -87,7 +86,7 @@ public static class PublishedChangelog
         var recorded = kept.GroupBy(e => (e.Kind, e.Id)).Where(g => g.First().Change == ChangelogChanges.Removed)
             .Select(g => g.Key).ToHashSet();
         var entries = Changes(previous, current, current.GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), retired, recorded);
-        return entries.Count == 0 && !rewritten && existing.SchemaVersion == ChangelogArtifact.CurrentSchemaVersion
+        return entries.Count == 0 && !rewritten
             ? null
             : new ChangelogArtifact(ChangelogArtifact.CurrentSchemaVersion, [.. entries, .. kept]);
     }

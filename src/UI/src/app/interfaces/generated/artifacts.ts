@@ -833,10 +833,7 @@ export interface CountryInfo {
    * optional member, ADR-0070).
    */
   readonly timetableStops?: string;
-  /**
-   * Path of the country's `geo/<CC>/codes.json`: its places' codes in other registers (GeoCodesArtifact); absent in
-   * catalogs of the contract before, whose `entities.json` has them.
-   */
+  /** Path of the country's `geo/<CC>/codes.json`: its places' codes in other registers (GeoCodesArtifact). */
   readonly codesPath?: string;
   /**
    * Path of the country's `knowledge/<CC>.json` (ADR-0100: its indicators' concepts, how they connect, its themes);
@@ -2354,10 +2351,7 @@ export interface PlaceFiles {
   readonly path: string;
   /** The levels with a file for every place. */
   readonly levels: readonly GeoLevel[];
-  /**
-   * Path of the shared PlaceContents; absent for place files of the contract before, which hold everything
-   * themselves.
-   */
+  /** Path of the shared PlaceContents. */
   readonly contents?: string;
 }
 
