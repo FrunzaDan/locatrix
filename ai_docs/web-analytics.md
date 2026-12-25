@@ -18,6 +18,8 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
   ([web-correlation](web-correlation.md)); Groups `g*` ([web-groups](web-groups.md)); Gaps `gap*`
   ([web-gaps](web-gaps.md)); Links found `l*`; Clusters `cl*`
   ([web-clusters](web-clusters.md)); Stand-outs `so*` ([web-standouts](web-standouts.md)); Relations `r*` ([web-relations](web-relations.md)).
+- A page that writes its address on its own once data has loaded (Analytics, Explore, God's Eye) writes nothing while
+  `leavingPage()` (`shared/url/leaving-page.ts`): the write would cancel Back and replace the entry gone back to.
 - Into the tabs: `lx-analytics-links` (Explore's side panel, a value's details; ADR-0125), one question per tab that can show the figure.
   Which can: `shared/analytics/analytics-questions.ts`, used by the tabs' pickers too; never filter in only one of them.
 - Links found (`features/analytics/links/`): reads `links.json` ([analytics-links](analytics-links.md)); verdicts

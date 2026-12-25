@@ -393,14 +393,49 @@
       "moneyBasis": "contracted"
     },
     {
+      "id": "eu_contracted_per_inhabitant",
+      "name": {
+        "en": "EU projects contracted per inhabitant, EU and national money",
+        "ro": "Sumele contractate în proiectele UE pe locuitor, bani UE și naționali"
+      },
+      "description": {
+        "en": "The EU funds and national budget money in the projects contracted in the municipality (2014–2020 programmes, cut-off files of 2025), per inhabitant by domicile (INS). It counts the same two sources as the payments, so the two can be compared; the beneficiary's own contribution is not in it. A place with no value in the source has none here either: zero is not filled in.",
+        "ro": "Câți lei din fonduri UE și de la bugetul național sunt în proiectele contractate în localitate (programele 2014–2020, fișiere cu situația din 2025), pe locuitor (după domiciliul din acte, INS). Cuprinde aceleași două surse ca plățile, deci cele două se pot compara; contribuția proprie a beneficiarului nu intră aici. Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "EU projects contracted, EU and national money (lei) ÷ population by domicile",
+        "ro": "sumele contractate în proiectele UE, bani UE și naționali (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-eu-projects",
+        "indicator": "eu_projects_contracted"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "year-of-month",
+      "periodRule": {
+        "en": "The amounts of a list are divided by the population by domicile on 1 January of the year the list was drawn up (INS POP107D), not an average over the years the money is spent.",
+        "ro": "Sumele dintr-o listă sunt împărțite la populația după domiciliu de la 1 ianuarie a anului în care a fost întocmită lista (INS POP107D), nu la o medie a anilor în care se cheltuiesc banii."
+      },
+      "moneyBasis": "contracted"
+    },
+    {
       "id": "eu_paid_per_inhabitant",
       "name": {
         "en": "EU projects paid per inhabitant, EU and national money",
         "ro": "Plățile către proiectele UE pe locuitor, bani UE și naționali"
       },
       "description": {
-        "en": "The lei paid to the beneficiaries of EU-funded projects in the municipality (2014–2020 programmes, cut-off files of 2025), EU funds and national contribution together, per inhabitant by domicile (INS). The contracted figure beside it holds only the EU part, so payments can be higher than it. A place with no value in the source has none here either: zero is not filled in.",
-        "ro": "Câți lei s-au plătit beneficiarilor proiectelor cu fonduri UE din localitate (programele 2014–2020, fișiere cu situația din 2025), fonduri UE și contribuția națională la un loc, pe locuitor (după domiciliul din acte, INS). Suma contractată, afișată alături, cuprinde doar partea UE, așa că plățile o pot depăși. Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
+        "en": "The lei paid to the beneficiaries of EU-funded projects in the municipality (2014–2020 programmes, cut-off files of 2025), EU funds and national contribution together, per inhabitant by domicile (INS). Compare it with the contracted EU and national money, which counts the same two sources. A place with no value in the source has none here either: zero is not filled in.",
+        "ro": "Câți lei s-au plătit beneficiarilor proiectelor cu fonduri UE din localitate (programele 2014–2020, fișiere cu situația din 2025), fonduri UE și contribuția națională la un loc, pe locuitor (după domiciliul din acte, INS). Se compară cu suma contractată din bani UE și naționali, care cuprinde aceleași două surse. Unde sursa nu dă o valoare, ea lipsește și aici; nu o înlocuim cu zero."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -467,7 +502,7 @@
       {
         "level": "nuts3",
         "atLeast": 40,
-        "indicators": ["seap_local_per_inhabitant", "seap_town_hall_per_inhabitant", "seap_county_council_per_inhabitant", "pndl1_allocated_per_inhabitant", "pndl2_allocated_per_inhabitant", "saligny_allocated_per_inhabitant", "pndl_paid_per_inhabitant", "eu_funds_per_inhabitant", "eu_paid_per_inhabitant", "pnrr_ev_stations_per_10k"]
+        "indicators": ["seap_local_per_inhabitant", "seap_town_hall_per_inhabitant", "seap_county_council_per_inhabitant", "pndl1_allocated_per_inhabitant", "pndl2_allocated_per_inhabitant", "saligny_allocated_per_inhabitant", "pndl_paid_per_inhabitant", "eu_funds_per_inhabitant", "eu_contracted_per_inhabitant", "eu_paid_per_inhabitant", "pnrr_ev_stations_per_10k"]
       },
       {
         "level": "nuts3",

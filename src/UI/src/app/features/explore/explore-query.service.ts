@@ -1,6 +1,7 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { queryChanged } from '../../shared/url/explore-url-state';
+import { leavingPage } from '../../shared/url/leaving-page';
 
 /** The query parameters the page is opened with, as the router binds them to the component's inputs. */
 export interface ExploreLink {
@@ -31,6 +32,9 @@ export class ExploreQuery {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private inputs: ExploreLink | null = null;
+
+  /** Whether the visitor is on the way to another page: nothing is written then. */
+  readonly leaving = leavingPage();
 
   /**
    * The query values this page last navigated to. The router echoes each write back through the inputs a little

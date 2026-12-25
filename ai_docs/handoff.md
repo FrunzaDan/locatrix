@@ -8,18 +8,22 @@
 ## Where it stopped
 
 - **Every text read in both languages, 2026-12-24** (ADR-0128, [language](language.md)): interface and catalog, by readers who checked
-  the texts against the data and the sources; **not committed, not released**. Local data rebuilt: no published number changed, except
-  Ploiești's bus departures, averaged from the build date. For the owner:
+  the texts against the data and the sources; committed in `747dc491`, **not released**. Local data rebuilt: no published number changed, except
+  Ploiești's bus departures, averaged from the build date, and two correlations with pensions, which now start in 2011. For the owner:
   - Read (O1): the names that changed ("Mai mulți deodată…", "Indicator principal", the tab "Vecini", "Profit brut", "Din același set de date").
   - Decided 2026-12-24 (the recommendations) and done, ADR-0129: series breaks for pensions (2011) and entrepreneurs (2008); the
     census identity note says "as INS publishes it"; Bucharest's public transport vehicles say they include Ilfov (1990–1996, 2000–2016);
     county council budget lines start with "County council:"; the codes of schools (PJ, AR) and CESTRIN (0/1, DA/NU) are words.
-  - "EU paid" above "EU contracted" (629 of 1,496 municipalities): contracted is the EU part only, paid is EU and national money; the
-    texts say so. 732 projects are paid more than was contracted for them from both sources (POR 534): published as given, in the build
-    report. Open: an indicator "contracted, EU and national", comparable with paid.
+  - "EU paid" above "EU contracted" (629 of 1,496 municipalities): contracted was the EU part only, paid is EU and national money. New,
+    not committed: `eu_projects_contracted` and `eu_contracted_per_inhabitant` (EU and national), to compare with paid:
+    paid is above it in 42 municipalities (3 by under 0.1%). Not for POIM, where the list has public beneficiaries' share as their own
+    when contracted and as national when paid. POR: 534 projects are paid more than the EU and national money contracted, 121 of them
+    within it with the own contribution; the rest unexplained, published as given.
   - Known, not changed: `turnover_total`, `net_investment_total`, `gross_investment_total` in `concepts.json` stop in 2012; four household
     indicators are always 0; INS counts minibuses with the buses only from 2005 (a break is not marked).
   - Two browser tests fail now and then, on `143aa750` as well: `place-sheet.spec.ts:65` (4 of 10) and `place-stand-outs.spec.ts:46` (1 of 10).
+  - Fixed 2026-12-25, not committed: Back pressed while Analytics or Explore was still loading could stay on that page and lose the page
+    before it (`shared/url/leaving-page.ts`); `analytics-questions.spec.ts:18` failed now and then because of it.
 - **Linking the pages better, 2026-12-23 and 24** (ADRs 0118–0127, ADR-0099 amended): done and tested, committed in `143aa750`. No dataset or
   layer changed. **Not released**: `content/RO.json` has two new views, built locally: `count-layers` (counts ↔ map, ADR-0120) and `key-values`
   (births and people aged 65+ on the Demographics card and Side by side, ADR-0127). The pinned bundle lacks them: in a fresh clone the

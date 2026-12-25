@@ -27,10 +27,12 @@ partner (other than the place's UAT) or a company form. Money indicators have no
 - POR writes 12 counties as plate codes; a list of localities is never read as its first; a street after the locality
   is cut; Bucharest sectors go to the municipality.
 - POAD's title says "31 decembrie 2023", its resource 31.12.2024: the file name wins, warned.
-- "EU funds contracted" is the EU part only; "paid" is EU funds and national contribution together, so paid is above
-  contracted in 629 of 1,496 UATs (EU against EU: 137). The texts say so.
-- Some projects are paid more than was contracted for them, EU and national (POR 534, 49 of them over 10 times; POIM 166).
-  The list does not say why. Published as given, reported as `eu_projects.paid_above_contract` (2026-12-24).
+- `eu_projects_funds` is the EU part of the contract; `eu_projects_contracted` adds the national budget's part and counts the
+  same two sources as `eu_projects_paid`: compare those two. The beneficiary's own contribution is in neither.
+- Payments above the EU and national money contracted (`eu_projects.paid_above_contract`): POR 534 projects, 121 of them within
+  the contract with the own contribution added; for the rest the list does not say why. Published as given.
+- POIM: 166 such projects, 164 of them within the contract with the own contribution added: the list has the share of many public
+  beneficiaries as their own when contracted and as national when paid. So POIM gets no `contracted` indicator.
 - Total eligible value is not published: POCU has no total column and the eligible columns mean different things.
 
 ## Adding to it

@@ -29,6 +29,7 @@ import { ViewStateComponent } from '../../shared/ui/view-state/view-state.compon
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { SaveViewComponent } from '../../shared/ui/save-view/save-view.component';
+import { leavingPage } from '../../shared/url/leaving-page';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { ComparePanelComponent } from './compare/compare-panel.component';
@@ -122,6 +123,7 @@ function tabNotice(requested: string, shown: string): string {
 export class AnalyticsComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly leaving = leavingPage();
   private readonly geography = inject(GeographyStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly countryCode = inject(APP_CONFIG).defaultCountry;
@@ -356,6 +358,10 @@ export class AnalyticsComponent {
       const matrixShown = tab === 'correlation' && this.matrixOn();
       const report = matrixShown ? this.matrixReport() : reports[tab];
       if (!report || !isCurrent(report.query, query)) {
+        return;
+      }
+      // A tab that resolves while the visitor goes Back or follows a link must not call them back here.
+      if (this.leaving()) {
         return;
       }
       const compare = tab === 'compare' ? reports.compare!.state : parseCompare(query);

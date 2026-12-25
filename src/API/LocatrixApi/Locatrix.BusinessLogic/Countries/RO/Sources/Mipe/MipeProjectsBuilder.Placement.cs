@@ -81,7 +81,7 @@ public sealed partial class MipeProjectsBuilder
     }
 
     /// <summary>
-    /// Places every programme's projects and returns the observations of the three indicators (UAT, county, country).
+    /// Places every programme's projects and returns the observations of the four indicators (UAT, county, country).
     /// Every project lands in exactly one <see cref="Fate"/>; the build report gets a line per programme with the counts and
     /// sums of each, which add up to the file's rows (duplicates by SMIS are the file's own repeats, kept out). With
     /// <paramref name="items"/>, adds the records behind the project counts: one per placed project (<see cref="Item"/>).
@@ -89,7 +89,7 @@ public sealed partial class MipeProjectsBuilder
     /// </summary>
     public static List<Observation> Place(IReadOnlyList<ProgrammeFile> files, string period, BuildContext context, UatLocalities? localities = null, List<ItemEntry>? items = null)
     {
-        var perUat = new Dictionary<string, (int Projects, double Funds, double Paid)>(StringComparer.Ordinal);
+        var perUat = new Dictionary<string, (int Projects, double Funds, double? Contracted, double Paid)>(StringComparer.Ordinal);
         var records = new SortedDictionary<string, List<CountedItem>>(StringComparer.Ordinal);
         var fuzzy = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in files)
@@ -111,8 +111,9 @@ public sealed partial class MipeProjectsBuilder
                 For(fate).Add(row, sample);
                 if (uat is not null)
                 {
-                    var current = perUat.GetValueOrDefault(uat.Id);
-                    perUat[uat.Id] = (current.Projects + 1, current.Funds + row.EuFunds, current.Paid + row.Paid);
+                    // Without the national part of one project the place has no contracted total, never a smaller one (null + a number is null).
+                    var current = perUat.GetValueOrDefault(uat.Id, (0, 0, 0, 0));
+                    perUat[uat.Id] = (current.Projects + 1, current.Funds + row.EuFunds, current.Contracted + row.EuFunds + row.National, current.Paid + row.Paid);
                     if (!records.TryGetValue(uat.Id, out var list))
                     {
                         records[uat.Id] = list = [];
@@ -126,10 +127,20 @@ public sealed partial class MipeProjectsBuilder
         }
 
         var observations = new List<Observation>();
+        void AddContracted(string place, double? value)
+        {
+            if (value is { } lei)
+            {
+                observations.Add(new Observation(Contracted.Id, place, period, lei));
+            }
+        }
+
+        static double? Total(IEnumerable<double?> values) => values.Aggregate((double?)0, (sum, v) => sum + v);
         foreach (var (id, v) in perUat.OrderBy(p => p.Key, StringComparer.Ordinal))
         {
             observations.Add(new Observation(Projects.Id, id, period, v.Projects));
             observations.Add(new Observation(Funds.Id, id, period, v.Funds));
+            AddContracted(id, v.Contracted);
             observations.Add(new Observation(Paid.Id, id, period, v.Paid));
         }
 
@@ -137,12 +148,14 @@ public sealed partial class MipeProjectsBuilder
         {
             observations.Add(new Observation(Projects.Id, group.Key, period, group.Sum(p => p.Value.Projects)));
             observations.Add(new Observation(Funds.Id, group.Key, period, group.Sum(p => p.Value.Funds)));
+            AddContracted(group.Key, Total(group.Select(p => p.Value.Contracted)));
             observations.Add(new Observation(Paid.Id, group.Key, period, group.Sum(p => p.Value.Paid)));
         }
 
         var country = context.Geography.CountryCode;
         observations.Add(new Observation(Projects.Id, country, period, perUat.Values.Sum(v => v.Projects)));
         observations.Add(new Observation(Funds.Id, country, period, perUat.Values.Sum(v => v.Funds)));
+        AddContracted(country, Total(perUat.Values.Select(v => v.Contracted)));
         observations.Add(new Observation(Paid.Id, country, period, perUat.Values.Sum(v => v.Paid)));
         if (items is not null)
         {

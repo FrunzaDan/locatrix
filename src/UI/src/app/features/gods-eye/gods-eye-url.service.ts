@@ -1,19 +1,13 @@
 import { computed, DestroyRef, inject, Injectable, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  ActivatedRoute,
-  NavigationEnd,
-  NavigationStart,
-  Params,
-  Router,
-  UrlTree,
-} from '@angular/router';
+import { ActivatedRoute, NavigationEnd, NavigationStart, Params, Router } from '@angular/router';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { formatHiddenKinds } from '../../shared/map/overlay-kinds';
 import { formatOverlayTimes } from '../../shared/map/overlay-time';
 import { settledFor } from '../../core/stores/resource-value';
 import { PUBLISHED } from '../../shared/analytics/value-view';
+import { leavingPage } from '../../shared/url/leaving-page';
 import { valueViewQuery } from '../../shared/url/value-view-url';
 import { GodsEyeBasemap } from './gods-eye-basemap.service';
 import { GodsEyeBivariate } from './gods-eye-bivariate.service';
@@ -55,6 +49,7 @@ export class GodsEyeUrl {
   private readonly geography = inject(GeographyStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly leaving = leavingPage();
   private readonly destroyRef = inject(DestroyRef);
   private readonly link = inject(GodsEyeLink);
   private readonly levels = inject(GodsEyeLevels);
@@ -187,7 +182,7 @@ export class GodsEyeUrl {
 
   private writeUrl(params: Params): void {
     // A link to another page (a scene's "Open as a scatter") is on its way: writing this page's URL now would cancel it.
-    if (this.navigatingAway()) {
+    if (this.leaving()) {
       return;
     }
     const current = this.route.snapshot.queryParamMap;
@@ -205,17 +200,4 @@ export class GodsEyeUrl {
       });
     }
   }
-
-  /** Whether the router is navigating to another path than this page's (query-only navigations are not). */
-  private navigatingAway(): boolean {
-    const target = this.router.currentNavigation()?.extractedUrl;
-    return (
-      target !== undefined && urlPath(target) !== urlPath(this.router.parseUrl(this.router.url))
-    );
-  }
-}
-
-/** The primary path of a URL ("gods-eye", "analytics"), without its query. */
-function urlPath(url: UrlTree): string {
-  return (url.root.children['primary']?.segments ?? []).map((s) => s.path).join('/');
 }

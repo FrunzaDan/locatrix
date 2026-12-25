@@ -50,7 +50,7 @@ export class ExploreLinkSync {
   constructor() {
     // Once the data has loaded: judge the opening link (once), then keep the URL equal to the view shown.
     effect(() => {
-      if (!this.ready()) {
+      if (!this.ready() || this.query.leaving()) {
         return;
       }
       const selection = this.selection;

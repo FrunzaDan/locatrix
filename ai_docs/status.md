@@ -10,7 +10,7 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
   fingerprint (321 steps now). Last measured full build (every step, 2026-12-23): 315 steps, 0 failed, 427 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
 - Data (`src/UI/public/data`, 1.5 GB in 10,786 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22; the local data is newer, see below): 268 datasets,
-  2,466 indicators, 30 overlays, 101 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+  2,468 indicators, 30 overlays, 101 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, relations (ADR-0090), the knowledge file ([knowledge](knowledge.md): 149 concepts, 1,674 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
@@ -20,6 +20,23 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-25, Back pressed while Analytics or Explore is still loading leaves the page (`shared/url/leaving-page.ts`, shared with God's Eye), not
+committed, not released; web only. The page's own write to the address cancelled Back and replaced the entry before it. New unit tests fail without the
+guard. Web 3,695 (1 skipped), lint, format, production build (on a copy). `analytics-questions.spec.ts` 20 times each: 80 of 80 (its first test failed
+2 of 5 before). Full e2e: 472 passed, 2 skipped, 0 failed; it includes the contracted money below.
+
+2026-12-24, money contracted from EU and national sources, per place and per inhabitant (`eu_projects_contracted`, `eu_contracted_per_inhabitant`), not
+committed, not released; data rebuilt locally. Compared with the build before: no published value changed, only additions. Contracted is never below the EU
+funds; the 42 counties add up to the national value. .NET 3,201, web 3,688 (1 skipped), lint, format, schema, production build (on a copy). Full e2e while
+another project's tests filled the machine: 447 passed, 17 failed, 1 skipped, 9 not run; those 26 again with two workers: 24 passed, 1 skipped, 1 failed.
+That one, `analytics-questions.spec.ts:18`, was the Back problem fixed above. Seen: both datasets, a municipality and a county, in both languages.
+
+2026-12-24, every text read in both languages (ADR-0128), notes on single places and codes as words (ADR-0129), what "EU contracted" and "EU paid"
+count, committed in `747dc491`, not released; data rebuilt locally. Compared with the build before: no published value of a dataset changed, only flags, names, texts and
+report lines; two correlations with pensions now start in 2011. .NET 3,200, web 3,688 (1 skipped), lint, format, i18n, schema, production build (on a copy).
+Full e2e on the final code: 471 passed, 2 skipped, 1 failed (`timetable.spec.ts:165`, the map did not start in 15 s; alone 10 of 10 passed). Two tests fail now
+and then, before these changes too: `place-sheet.spec.ts:65`, `place-stand-outs.spec.ts:46`. Not tried: a screen reader, a real phone.
 
 2026-12-24, each population once and whom it counts, births and people aged 65+ on the Demographics card and Side by side (ADR-0127), committed in `143aa750`,
 not released: new content view `key-values` (content rebuilt locally, no issue reported); the headline tiles are gone from the place page. .NET 3,189, web 3,681

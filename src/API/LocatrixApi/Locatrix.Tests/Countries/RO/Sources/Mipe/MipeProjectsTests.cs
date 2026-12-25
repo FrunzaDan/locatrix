@@ -63,33 +63,51 @@ public class MipeProjectsTests
     // The headings of the POR list of 31.08.2025, with the two rows under "Valoarea ELIGIBILĂ" that name its parts. The first
     // project is made for the test after 122136 (amounts rounded, moved to a fixture place): paid far above its contract.
     private const string PorNational = """
-        Cod SMIS|Județ|Localitate|Valoarea ELIGIBILĂ a proiectului (LEI)||Plăţi către beneficiari (lei)|
-        |||Finanțare acordată||Fonduri UE|Contribuția națională
-        |||Fonduri UE|Buget național||
-        122136|ALBA|ALBA IULIA|2800000|1100000|72300000|11100000
-        104647|ALBA|ALBA IULIA|759750.6|134073.64|758136.86|133788.85
-        122136|ALBA|ALBA IULIA|2800000|1100000|72300000|11100000
+        Cod SMIS|Județ|Localitate|Valoarea ELIGIBILĂ a proiectului (LEI)|||Plăţi către beneficiari (lei)|
+        |||Finanțare acordată||Contribuția proprie a beneficiarului|Fonduri UE|Contribuția națională
+        |||Fonduri UE|Buget național|||
+        122136|ALBA|ALBA IULIA|2800000|1100000|0|72300000|11100000
+        104647|ALBA|ALBA IULIA|759750.6|134073.64|0|758136.86|133788.85
+        122136|ALBA|ALBA IULIA|2800000|1100000|0|72300000|11100000
+        120919|ALBA|AIUD|31906|0|5631|31906|5631
         """;
 
     [Fact]
     public void Projects_paid_more_than_was_contracted_are_reported_with_their_sums_and_published_as_given()
     {
         var file = File("POR", PorNational, "2025-08-31");
-        Assert.Equal([1100000d, 134073.64, 1100000d], file.Sheet.Rows.Select(r => r.National));
+        Assert.Equal([1100000d, 134073.64, 1100000d, 0d], file.Sheet.Rows.Select(r => r.National));
+        Assert.Equal([0d, 0d, 0d, 5631d], file.Sheet.Rows.Select(r => r.Own));
         var issues = Log();
 
         MipeProjectsBuilder.ReportPaidAboveContract(file, issues);
 
         var issue = Assert.Single(issues.Issues);
         Assert.Equal((IssueSeverity.Warning, "eu_projects.paid_above_contract"), (issue.Severity, issue.Code));
-        Assert.StartsWith("POR: 1 projects have payments", issue.Message, StringComparison.Ordinal);
-        Assert.Contains("1 of them over 10 times: 83,400,000 lei paid, 3,900,000 contracted.", issue.Message, StringComparison.Ordinal);
-        Assert.Contains("Largest: 122136 (83,400,000 lei paid, 3,900,000 contracted).", issue.Message, StringComparison.Ordinal);
+        Assert.StartsWith("POR: 2 projects have payments", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("1 of them over 10 times: 83,437,537 lei paid, 3,931,906 contracted. With the beneficiary's own contribution added to the contract, 1 of them are within it.", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("Largest: 122136 (83,400,000 lei paid, 3,900,000 contracted); 120919 (37,537 lei paid, 31,906 contracted).", issue.Message, StringComparison.Ordinal);
 
         // Without the national part nothing is compared, and the report says so.
         var none = Log();
         MipeProjectsBuilder.ReportPaidAboveContract(File("POR", Por, "2025-08-31"), none);
         Assert.Equal("eu_projects.national_part_missing", Assert.Single(none.Issues).Code);
+    }
+
+    [Fact]
+    public void Contracted_eu_and_national_money_adds_the_two_parts_and_has_no_value_where_a_part_is_unknown()
+    {
+        const string Id = "eu_projects_contracted";
+        var observations = MipeProjectsBuilder.Place([File("POR", PorNational, "2025-08-31")], "2025-08", CountyFixtures.Context());
+        Assert.Equal(2800000 + 1100000 + 759750.6 + 134073.64, CountyFixtures.Value(observations, Id, "RO_1017", "2025-08")!.Value, 4);
+        Assert.Equal(31906, CountyFixtures.Value(observations, Id, "RO_1213", "2025-08"));
+        Assert.Equal(4825730.24, CountyFixtures.Value(observations, Id, "RO121", "2025-08")!.Value, 4);
+        Assert.Equal(4825730.24, CountyFixtures.Value(observations, Id, "RO", "2025-08")!.Value, 4);
+
+        // POC's fixture has no national column: Alba Iulia has a POC project, so neither it nor its county gets a total.
+        var partial = MipeProjectsBuilder.Place([File("POR", PorNational, "2025-08-31"), File("POC", Poc, "2025-08-31")], "2025-08", CountyFixtures.Context());
+        Assert.Equal(["RO_1213"], partial.Where(o => o.IndicatorId == Id).Select(o => o.GeoId));
+        Assert.Contains(partial, o => o.IndicatorId == "eu_projects_funds" && o.GeoId == "RO_1017");
     }
 
     [Fact]
