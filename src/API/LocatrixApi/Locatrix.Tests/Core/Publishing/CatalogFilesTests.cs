@@ -110,83 +110,27 @@ public class CatalogFilesTests
     }
 
     [Fact]
-    public void Reads_the_single_file_of_schema_version_1_once()
-    {
-        const string legacy = """
-            {"schemaVersion":1,"generatedAt":"2026-12-01T00:00:00+00:00","countries":[],"sources":[],
-             "datasets":[{"id":"pop","title":"Population","description":"","category":"demographics","tags":[],"sourceIds":[],
-               "countryCode":"XX","geoLevels":[],"temporalResolution":"annual","updateFrequency":"","periods":[],"indicators":[],
-               "entityCount":1,"observationCount":1,"status":"published","version":"20261201-aaaaaaaa",
-               "observationsPath":"datasets/pop/observations.json",
-               "provenance":{"sourceUrls":["https://example.org/a"],"retrievedAt":"2026-12-01T00:00:00+00:00",
-                 "sourceUpdatedAt":null,"geographyEdition":"test","notes":["Old note."]}}],
-             "overlays":null,"categories":null,"texts":{"ro":{"Old note.":"Notă veche."}}}
-            """;
-        var store = new MemoryStore();
-        store.Write("catalog.json", Encoding.UTF8.GetBytes(legacy));
-
-        var read = CatalogFiles.Read(store.Read, store.List)!;
-
-        Assert.Equal(1, read.SchemaVersion);
-        Assert.Equal(["https://example.org/a"], read.Datasets[0].Provenance.SourceUrls);
-        Assert.Equal(["Old note."], read.Datasets[0].Provenance.Notes);
-        Assert.Equal("Notă veche.", read.Texts!["ro"]["Old note."]);
-    }
-
-    [Fact]
-    public void Reads_the_descriptions_of_a_core_of_schema_version_2_once()
-    {
-        const string core = """
-            {"schemaVersion":2,"generatedAt":"2026-12-01T00:00:00+00:00","countries":[],"sources":[],
-             "datasets":[{"id":"pop","title":"Population","description":"","category":"demographics","tags":[],"sourceIds":[],
-               "countryCode":"XX","geoLevels":[],"temporalResolution":"annual","updateFrequency":"","periods":[],
-               "indicators":[{"id":"total","name":"Population","description":"Residents on 1 January.","unit":"persons",
-                 "aggregation":"sum","decimals":0,"derivedLevels":[]}],
-               "entityCount":1,"observationCount":1,"status":"published","version":"20261201-aaaaaaaa",
-               "observationsPath":"datasets/pop/observations.json",
-               "provenance":{"retrievedAt":"2026-12-01T00:00:00+00:00","sourceUpdatedAt":null,"geographyEdition":"test"}}],
-             "overlays":null,"categories":null}
-            """;
-        const string details = """
-            {"schemaVersion":2,"generatedAt":"2026-12-01T00:00:00+00:00",
-             "datasets":[{"id":"pop","sourceUrls":["https://example.org/a"],"notes":["Old note."]}],"overlays":[]}
-            """;
-        var store = new MemoryStore();
-        store.Write("catalog.json", Encoding.UTF8.GetBytes(core));
-        store.Write("catalog-details.json", Encoding.UTF8.GetBytes(details));
-
-        var read = CatalogFiles.Read(store.Read, store.List)!;
-
-        Assert.Equal("Residents on 1 January.", Assert.Single(read.Datasets[0].Indicators).Description);
-        Assert.Equal(["Old note."], read.Datasets[0].Provenance.Notes);
-        // Written again, the description moves to the details.
-        var written = CatalogFiles.Serialize(read with { SchemaVersion = PublishedCatalog.CurrentSchemaVersion });
-        Assert.DoesNotContain("Residents", Text(written, "catalog.json"), StringComparison.Ordinal);
-        Assert.Contains("Residents", Text(written, "catalog-details.json"), StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData(ContractVersion.Previous)]
-    [InlineData(ContractVersion.Current)]
-    public void Reads_a_catalog_of_the_contract_before_and_of_the_current_one(int version)
+    public void Reads_a_catalog_of_the_current_contract()
     {
         var store = new MemoryStore();
-        store.Write("catalog.json", Encoding.UTF8.GetBytes(Core(version)));
+        store.Write("catalog.json", Encoding.UTF8.GetBytes(Core(ContractVersion.Current)));
         store.Write("catalog-details.json", Encoding.UTF8.GetBytes($$"""
-            {"schemaVersion":{{version}},"generatedAt":"2026-12-01T00:00:00+00:00",
+            {"schemaVersion":{{ContractVersion.Current}},"generatedAt":"2026-12-01T00:00:00+00:00",
              "datasets":[{"id":"pop","sourceUrls":[],"notes":["A note."],"indicators":[]}],"overlays":[]}
             """));
 
         var read = CatalogFiles.Read(store.Read, store.List)!;
 
-        Assert.Equal(version, read.SchemaVersion);
+        Assert.Equal(ContractVersion.Current, read.SchemaVersion);
         Assert.Equal(["A note."], read.Datasets[0].Provenance.Notes);
     }
 
     [Theory]
     [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(ContractVersion.Current - 1)]
     [InlineData(ContractVersion.Current + 1)]
-    public void Refuses_a_catalog_of_an_unknown_version_rather_than_misreading_it(int version)
+    public void Refuses_a_catalog_of_another_version_rather_than_misreading_it(int version)
     {
         var store = new MemoryStore();
         store.Write("catalog.json", Encoding.UTF8.GetBytes(Core(version)));

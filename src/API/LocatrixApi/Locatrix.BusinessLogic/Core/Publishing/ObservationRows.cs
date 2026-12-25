@@ -19,10 +19,10 @@ public static class ObservationRows
     private const int NonFiniteExamples = 5;
 
     /// <summary>The columns of a file without flags.</summary>
-    internal static readonly string[] Columns = ["indicator", "geo", "period", "value"];
+    private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
 
     /// <summary>The columns of a file in which a value has a flag.</summary>
-    internal static readonly string[] FlaggedColumns = [.. Columns, "flag"];
+    private static readonly string[] FlaggedColumns = [.. Columns, "flag"];
 
     /// <summary>
     /// The observations with a finite value; the others are dropped with one error that counts them and names a few

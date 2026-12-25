@@ -1,23 +1,21 @@
 import {
+  checkContract,
   CONTRACT_VERSION,
   dataVersionMessage,
   DataVersionError,
-  PREVIOUS_VERSION,
-  readContract,
 } from './contract-version';
 
 describe('contract versions (ADR-0063)', () => {
-  it('reads the current contract and the one before, and refuses the rest', () => {
-    expect(readContract('a.json', { schemaVersion: CONTRACT_VERSION })).toBe('current');
-    expect(readContract('a.json', { schemaVersion: PREVIOUS_VERSION })).toBe('previous');
+  it('reads the current contract and refuses the rest', () => {
+    expect(() => checkContract('a.json', { schemaVersion: CONTRACT_VERSION })).not.toThrow();
 
-    const newer = () => readContract('a.json', { schemaVersion: CONTRACT_VERSION + 1 });
+    const newer = () => checkContract('a.json', { schemaVersion: CONTRACT_VERSION + 1 });
     expect(newer).toThrow(DataVersionError);
     expect(newer).toThrow(/newer than the app/);
-    expect(() => readContract('a.json', { schemaVersion: PREVIOUS_VERSION - 1 })).toThrow(/older/);
-    expect(() => readContract('a.json', {})).toThrow(/older/);
-    expect(() => readContract('a.json', { schemaVersion: null })).toThrow(DataVersionError);
-    expect(() => readContract('a.json', { schemaVersion: String(CONTRACT_VERSION) })).toThrow(
+    expect(() => checkContract('a.json', { schemaVersion: CONTRACT_VERSION - 1 })).toThrow(/older/);
+    expect(() => checkContract('a.json', {})).toThrow(/older/);
+    expect(() => checkContract('a.json', { schemaVersion: null })).toThrow(DataVersionError);
+    expect(() => checkContract('a.json', { schemaVersion: String(CONTRACT_VERSION) })).toThrow(
       /older/,
     );
   });

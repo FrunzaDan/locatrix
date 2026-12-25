@@ -9,26 +9,21 @@ using Locatrix.Domain.Catalog;
 namespace Locatrix.Tests.Core.Publishing;
 
 /// <summary>
-/// ADR-0063: every published file carries <c>schemaVersion</c>; the pipeline's readers read the current contract and,
-/// for one release, the files of the contract before, and refuse any other version, or none, rather than misread it.
+/// ADR-0063: every published file carries <c>schemaVersion</c>; the pipeline's readers read the current contract
+/// and refuse any other version, or none, rather than misread it.
 /// </summary>
 public class ContractVersionTests
 {
-    private const string Rows = """
-        "columns":["indicator","geo","period","value"],"rows":[["pop","RO","2024",19000000]]
-        """;
-
     private const string Series = """
         "indicators":["pop"],"places":["RO"],"periods":["2024"],"series":[{"indicator":0,"period":0,"values":[19000000]}]
         """;
 
     [Theory]
     [InlineData(ContractVersion.Current, true)]
-    [InlineData(ContractVersion.Previous, true)]
     [InlineData(null, false)]
-    [InlineData(ContractVersion.Previous - 1, false)]
+    [InlineData(ContractVersion.Current - 1, false)]
     [InlineData(ContractVersion.Current + 1, false)]
-    public void Files_of_the_contract_and_of_the_one_before_are_read_and_others_refused(int? version, bool readable)
+    public void Files_of_the_contract_are_read_and_others_refused(int? version, bool readable)
     {
         var store = new MemoryStore();
         store.Write("datasets/pop/observations.json", Observations(version));
@@ -68,10 +63,10 @@ public class ContractVersionTests
 
     [Theory]
     [InlineData(ContractVersion.Current, null)]
-    [InlineData(ContractVersion.Previous, null)]
+    [InlineData(ContractVersion.Current - 1, "another contract")]
     [InlineData(null, "another contract")]
     [InlineData(7, "another contract")]
-    public void The_keep_check_keeps_current_and_older_files_and_rebuilds_an_unknown_version(int? version, string? problem)
+    public void The_keep_check_keeps_current_files_and_rebuilds_any_other_version(int? version, string? problem)
     {
         var store = new MemoryStore();
         store.Write("datasets/pop/observations.json", Observations(version));
@@ -88,13 +83,11 @@ public class ContractVersionTests
         }
     }
 
-    [Theory]
-    [InlineData(ContractVersion.Previous)]
-    [InlineData(ContractVersion.Current)]
-    public void A_build_report_of_the_contract_before_or_of_the_current_one_is_read_as_the_current(int? version)
+    [Fact]
+    public void A_build_report_of_the_current_contract_is_read()
     {
         var store = new MemoryStore();
-        store.Write(BuildReportFiles.FileName, Report(version));
+        store.Write(BuildReportFiles.FileName, Report(ContractVersion.Current));
 
         var report = new BuildReportFiles(store).Read();
 
@@ -103,6 +96,7 @@ public class ContractVersionTests
 
     [Theory]
     [InlineData(null)]
+    [InlineData(ContractVersion.Current - 1)]
     [InlineData(ContractVersion.Current + 1)]
     public void A_build_report_of_an_unknown_version_is_refused(int? version)
     {
@@ -113,10 +107,9 @@ public class ContractVersionTests
     }
 
     [Theory]
-    [InlineData(ContractVersion.Previous, true)]
     [InlineData(ContractVersion.Current, true)]
-    [InlineData(2, false)]
-    public void The_build_inputs_of_the_contract_before_are_read_and_others_refused(int version, bool readable)
+    [InlineData(ContractVersion.Current - 1, false)]
+    public void The_build_inputs_of_the_contract_are_read_and_others_refused(int version, bool readable)
     {
         var bytes = Encoding.UTF8.GetBytes($$"""{"schemaVersion":{{version}},"steps":[]}""");
 
@@ -158,7 +151,7 @@ public class ContractVersionTests
     }
 
     private static byte[] Observations(int? version) => Encoding.UTF8.GetBytes(
-        $$"""{{{(version is { } v ? $"\"schemaVersion\":{v}," : "")}}"datasetId":"pop","version":"20261201-aaaaaaaa",{{(version == ContractVersion.Previous ? Rows : Series)}}}""");
+        $$"""{{{(version is { } v ? $"\"schemaVersion\":{v}," : "")}}"datasetId":"pop","version":"20261201-aaaaaaaa",{{Series}}}""");
 
     private static byte[] Report(int? version) => Encoding.UTF8.GetBytes(
         $$"""{{{(version is { } v ? $"\"schemaVersion\":{v}," : "")}}"generatedAt":"2026-12-01T00:00:00+00:00","steps":[]}""");

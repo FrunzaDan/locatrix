@@ -1,6 +1,5 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using Locatrix.BusinessLogic.Core.Localisation;
 using Locatrix.Domain.Catalog;
 
@@ -13,8 +12,7 @@ namespace Locatrix.BusinessLogic.Core.Publishing;
 /// dataset <c>catalog-descriptions/&lt;dataset id&gt;.json</c> with <c>.&lt;language&gt;.json</c> beside it (its indicators'
 /// descriptions and their translations, for a page that shows one description; wave 15 amendment). In
 /// memory the pipeline keeps one <see cref="PublishedCatalog"/> with everything; this class splits it into the files
-/// and reads them back into one, the files of schema versions 1 (one file) and 2 (descriptions in the core) too; 3 to 5
-/// (ADR-0063: every file versioned) have the same catalog shape. Any other version throws.
+/// and reads them back into one. A core of another contract version throws (ADR-0063).
 /// </summary>
 public static class CatalogFiles
 {
@@ -87,8 +85,7 @@ public static class CatalogFiles
     /// <summary>
     /// The published catalog as one, from its files; null when there is no <c>catalog.json</c>. A dataset or overlay
     /// without an entry in the details file gets no notes and no source URLs, an indicator without a description an
-    /// empty one (its next build writes them again). A core of schema version 2 still holds the descriptions: they are
-    /// read from it.
+    /// empty one (its next build writes them again).
     /// </summary>
     /// <param name="read">Reads a published file (path relative to the data folder), null when it does not exist.</param>
     /// <param name="list">Lists the files directly in a folder of the data folder.</param>
@@ -103,18 +100,8 @@ public static class CatalogFiles
 
         var catalog = JsonSerializer.Deserialize<PublishedCatalog>(coreBytes, Options)
             ?? throw new InvalidDataException($"{Core} is empty.");
-        if (catalog.SchemaVersion is < 1 or > ContractVersion.Current)
-        {
-            // A catalog of another contract is never read as this one (ADR-0063).
-            throw new InvalidDataException(
-                $"{Core} has schema version {catalog.SchemaVersion}; this build reads versions 1 to {ContractVersion.Current}.");
-        }
-
-        if (catalog.SchemaVersion < 2)
-        {
-            return ReadSingleFile(coreBytes, catalog);
-        }
-
+        // A catalog of another contract is never read as this one (ADR-0063).
+        ContractVersion.Check(catalog.SchemaVersion, Core);
         var details = read(Details) is { } detailBytes ? JsonSerializer.Deserialize<CatalogDetails>(detailBytes, Options) : null;
         var texts = new SortedDictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
         var unitForms = new SortedDictionary<string, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>>(StringComparer.Ordinal);
@@ -145,53 +132,16 @@ public static class CatalogFiles
         return Merge(catalog,
             (details?.Datasets ?? []).ToDictionary(d => d.Id, StringComparer.Ordinal),
             (details?.Overlays ?? []).ToDictionary(o => o.Id, StringComparer.Ordinal),
-            texts.Count > 0 ? texts : null,
-            catalog.SchemaVersion < 3 ? CoreDescriptions(JsonNode.Parse(coreBytes)!.AsObject()) : null)
+            texts.Count > 0 ? texts : null)
             with
         { LanguageUnitForms = unitForms.Count > 0 ? unitForms : null };
-    }
-
-    /// <summary>A catalog of schema version 1: one file, the texts and full provenance inside.</summary>
-    private static PublishedCatalog ReadSingleFile(byte[] bytes, PublishedCatalog catalog)
-    {
-        var root = JsonNode.Parse(bytes)!.AsObject();
-        static Dictionary<string, CatalogEntryDetails> Entries(JsonNode? entries) =>
-            (entries?.AsArray() ?? []).OfType<JsonObject>().Select(e => new CatalogEntryDetails(
-                    e["id"]!.GetValue<string>(),
-                    e["provenance"]?["sourceUrls"]?.Deserialize<List<string>>(Options) ?? [],
-                    e["provenance"]?["notes"]?.Deserialize<List<string>>(Options) ?? []))
-                .ToDictionary(e => e.Id, StringComparer.Ordinal);
-        var texts = root["texts"]?.Deserialize<Dictionary<string, Dictionary<string, string>>>(Options)?
-            .ToDictionary(t => t.Key, IReadOnlyDictionary<string, string> (t) => t.Value, StringComparer.Ordinal);
-        return Merge(catalog, Entries(root["datasets"]), Entries(root["overlays"]), texts?.Count > 0 ? texts : null,
-            CoreDescriptions(root));
-    }
-
-    /// <summary>The indicators' descriptions of a core of schema version 1 or 2, by dataset id and indicator id.</summary>
-    private static Dictionary<(string Dataset, string Indicator), string> CoreDescriptions(JsonObject root)
-    {
-        var descriptions = new Dictionary<(string, string), string>();
-        foreach (var dataset in (root["datasets"]?.AsArray() ?? []).OfType<JsonObject>())
-        {
-            var datasetId = dataset["id"]!.GetValue<string>();
-            foreach (var indicator in (dataset["indicators"]?.AsArray() ?? []).OfType<JsonObject>())
-            {
-                if (indicator["description"]?.GetValue<string>() is { } description)
-                {
-                    descriptions[(datasetId, indicator["id"]!.GetValue<string>())] = description;
-                }
-            }
-        }
-
-        return descriptions;
     }
 
     private static PublishedCatalog Merge(
         PublishedCatalog catalog,
         IReadOnlyDictionary<string, CatalogEntryDetails> datasets,
         IReadOnlyDictionary<string, CatalogEntryDetails> overlays,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? texts,
-        IReadOnlyDictionary<(string Dataset, string Indicator), string>? coreDescriptions)
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? texts)
     {
         static Provenance With(Provenance p, CatalogEntryDetails? details) =>
             p with { SourceUrls = details?.SourceUrls ?? [], Notes = details?.Notes ?? [] };
@@ -201,10 +151,7 @@ public static class CatalogFiles
             return d with
             {
                 Provenance = With(d.Provenance, details),
-                Indicators = [.. d.Indicators.Select(i => i with
-                {
-                    Description = described.GetValueOrDefault(i.Id) ?? coreDescriptions?.GetValueOrDefault((d.Id, i.Id)) ?? "",
-                })],
+                Indicators = [.. d.Indicators.Select(i => i with { Description = described.GetValueOrDefault(i.Id) ?? "" })],
             };
         }
 

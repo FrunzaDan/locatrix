@@ -73,13 +73,13 @@ import { isManifest, joinParts } from './observation-parts';
 import { PublishedValues, readObservations } from './observation-table';
 import { LocatrixDataSource } from './data-source.service';
 import { readTransitFeed } from './transit-feed';
-import { ContractRead, DataVersionError, DataVersionState, readContract } from './contract-version';
+import { checkContract, DataVersionError, DataVersionState } from './contract-version';
 import { readWholePlace } from './place-parts';
 
 /**
  * Reads the static artifacts produced by the .NET pipeline (ADR-0001, ADR-0009). Responses are cached per URL. Every
- * file's `schemaVersion` is checked (ADR-0063): the current contract or the one before (mapped where it differs);
- * another is refused with a `DataVersionError`, reported to `DataVersionState` for the views.
+ * file's `schemaVersion` is checked (ADR-0063): another than the current contract's is refused with a
+ * `DataVersionError`, reported to `DataVersionState` for the views.
  */
 @Injectable()
 export class StaticDataSource extends LocatrixDataSource {
@@ -466,9 +466,7 @@ export class StaticDataSource extends LocatrixDataSource {
   }
 
   override transitFeed(path: string): Observable<TransitFeed> {
-    return this.get<TransitFeed>(path, (file, read) =>
-      readTransitFeed(file as unknown as TransitFeedArtifact, read),
-    );
+    return this.get<TransitFeed, TransitFeedArtifact>(path, readTransitFeed);
   }
 
   override searchIndex(countryCode: string): Observable<SearchIndexArtifact> {
@@ -555,11 +553,11 @@ export class StaticDataSource extends LocatrixDataSource {
   }
 
   /**
-   * Reads a file's contract version (ADR-0063); a file of another version is reported to the views and refused.
+   * Checks a file's contract version (ADR-0063); a file of another version is reported to the views and refused.
    */
-  private contract(file: string, data: unknown): ContractRead {
+  private contract(file: string, data: unknown): void {
     try {
-      return readContract(file, data);
+      checkContract(file, data);
     } catch (error: unknown) {
       if (error instanceof DataVersionError) {
         this.versions.report(error);
@@ -570,19 +568,16 @@ export class StaticDataSource extends LocatrixDataSource {
 
   /**
    * A published file, cached per URL, its contract version checked and, when given, mapped by `read` to what the app
-   * reads (a file of the contract before too: `contract` says which).
+   * reads.
    */
-  private get<T, TFile = T>(
-    relativePath: string,
-    read?: (file: TFile, contract: ContractRead) => T,
-  ): Observable<T> {
+  private get<T, TFile = T>(relativePath: string, read?: (file: TFile) => T): Observable<T> {
     const url = this.artifactUrl(relativePath);
     let cached = this.cache.get(url) as Observable<T> | undefined;
     if (!cached) {
       cached = this.http.get<TFile>(url).pipe(
         map((file) => {
-          const contract = this.contract(relativePath, file);
-          return read ? read(file, contract) : (file as unknown as T);
+          this.contract(relativePath, file);
+          return read ? read(file) : (file as unknown as T);
         }),
         // A failed request must not stay cached: evict it so a later subscription retries.
         catchError((error: unknown) => {

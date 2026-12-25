@@ -71,7 +71,7 @@ describe('transit map', () => {
   });
 
   it('runs a vehicle along its published route, its line and its trail on it', () => {
-    const prepared = prepareFeed(readTransitFeed(TEST_ROUTED_FILE, 'current'));
+    const prepared = prepareFeed(readTransitFeed(TEST_ROUTED_FILE));
     const at = (seconds: number) => {
       const point = vehiclePoints(runsAt(seconds, prepared)).features[0];
       return [point.geometry.coordinates, point.properties['bearing']];

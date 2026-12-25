@@ -32,8 +32,7 @@ the God's Eye dossier and compare ([place-page-search](../web/place-page-search.
   half-way leaves every place file with its entries.
 - Web: opening a place reads only its file; the type of a place as read has no `contents`. The JSON button
   (`place-json-export`) calls `wholePlace()`: contents once per session, past the caches once when the version is not
-  there, then an error the user sees; the download has the shape of a contract 4 file. A contract 4 file is read and
-  downloaded as it is; the pipeline rewrites them all.
+  there, then an error the user sees; the download has the shape of a contract 4 file.
 - Incremental (ADR-0037 amendment): `places/<CC>/.state.json` records what files were written from; only datasets
   rebuilt or whose key (version, direction, decimals, gap and small-group flags) changed are recomputed, the rest copied as bytes.
 - Full rebuild: `--only places` (~40–75 s; incremental ~3 s), no/unreadable state, a changed format, geography or

@@ -177,8 +177,6 @@ export interface CountryInfo {
   readonly centres?: PlaceCentresFile; // Where people live in each lowest-level place (ADR-0105), if published.
   /** Level id → vector tiles of its boundaries (ADR-0016); a level without one is drawn from `boundaries`' GeoJSON. */
   readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
-  /** Headline indicators (ADR-0029) of a contract 3 catalog only (ADR-0065); read `CatalogStore.featured()`. */
-  readonly featured?: FeaturedIndicators;
   /** Where the place files are (ADR-0037); absent in older catalogs, then a place's values come from the datasets. */
   readonly places?: PlaceFiles;
   /** Path of the country's `representation/<CC>.json` (ADR-0048); absent when none is published. */
@@ -195,8 +193,8 @@ export interface CountryInfo {
 }
 
 /**
- * Headline indicators chosen by the pipeline; each one's dataset and indicator are in the catalog. The shape of a
- * contract 3 catalog's `featured`, and what `CatalogStore.featured()` gives for either contract (ADR-0065).
+ * Headline indicators chosen by the pipeline; each one's dataset and indicator are in the catalog. What
+ * `CatalogStore.featured()` gives (ADR-0065).
  */
 export interface FeaturedIndicators {
   readonly kpis: readonly FeaturedKpi[];

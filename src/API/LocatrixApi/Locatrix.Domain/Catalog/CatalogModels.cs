@@ -44,11 +44,10 @@ public sealed record PublishedCatalog(
     [property: JsonIgnore] IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>>? LanguageUnitForms = null)
 {
     /// <summary>
-    /// <see cref="ContractVersion.Current"/> (4, ADR-0063: one version for every artifact kind). 3 since the ADR-0044
+    /// <see cref="ContractVersion.Current"/> (ADR-0063: one version for every artifact kind). 3 since the ADR-0044
     /// amendment of 2026-12-04 (indicator descriptions in <c>catalog-details.json</c>); 2 since ADR-0044 (the catalog
-    /// split: texts and details in their own files). The web app reads 4 and, for one release, 3, and refuses others.
-    /// Version 1 was one file with <c>texts</c> and full provenance, version 2 a core with the indicators' descriptions;
-    /// the pipeline still reads both once.
+    /// split: texts and details in their own files). The web app and the pipeline refuse every other version.
+    /// Version 1 was one file with <c>texts</c> and full provenance, version 2 a core with the indicators' descriptions.
     /// </summary>
     public const int CurrentSchemaVersion = ContractVersion.Current;
 }

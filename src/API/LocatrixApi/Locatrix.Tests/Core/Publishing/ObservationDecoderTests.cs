@@ -40,14 +40,11 @@ public class ObservationDecoderTests
     }
 
     [Fact]
-    public void Every_value_and_flag_reads_back_in_order_from_both_contracts()
+    public void Every_value_and_flag_reads_back_in_order()
     {
-        foreach (var bytes in new[] { ObservationFiles.Whole("x", "v", Sample), ObservationFiles.PreviousContract("x", Sample) })
-        {
-            var read = new List<Observation>();
-            Assert.Null(ObservationDecoder.ReadObservations(bytes, "x.json", read).Parts);
-            Assert.Equal(Sample, read);
-        }
+        var read = new List<Observation>();
+        Assert.Null(ObservationDecoder.ReadObservations(ObservationFiles.Whole("x", "v", Sample), "x.json", read).Parts);
+        Assert.Equal(Sample, read);
     }
 
     [Fact]
@@ -60,13 +57,10 @@ public class ObservationDecoderTests
     [Fact]
     public void Only_the_wanted_series_are_handed_over()
     {
-        foreach (var bytes in new[] { ObservationFiles.Whole("x", "v", Sample), ObservationFiles.PreviousContract("x", Sample) })
-        {
-            var seen = new List<string>();
-            ObservationDecoder.Read(bytes, "x.json", (indicator, period) => indicator == "half" && period == "2024-06", block =>
-                seen.AddRange(Enumerable.Range(0, block.Count).Select(i => $"{block.Indicator} {block.Place(i)} {block.Period} {block.Value(i)} {block.Flag(i)}")));
-            Assert.Equal(["half P1 2024-06 1 e", "half P3 2024-06 0 ", "half P6 2024-06 3 p"], seen);
-        }
+        var seen = new List<string>();
+        ObservationDecoder.Read(ObservationFiles.Whole("x", "v", Sample), "x.json", (indicator, period) => indicator == "half" && period == "2024-06", block =>
+            seen.AddRange(Enumerable.Range(0, block.Count).Select(i => $"{block.Indicator} {block.Place(i)} {block.Period} {block.Value(i)} {block.Flag(i)}")));
+        Assert.Equal(["half P1 2024-06 1 e", "half P3 2024-06 0 ", "half P6 2024-06 3 p"], seen);
     }
 
     [Theory]
@@ -96,9 +90,8 @@ public class ObservationDecoderTests
     [InlineData("""{"schemaVersion":5}""", "neither values nor yearly files")]
     [InlineData("""{"schemaVersion":5,"series":[]}""", "series before")]
     [InlineData("""{"schemaVersion":5,"indicators":[],"places":["b","a"],"periods":[],"series":[]}""", "out of order")]
-    [InlineData("""{"schemaVersion":4,"columns":["indicator","geo","period","value"],"rows":[["a","b","2024",null]]}""", "without a number")]
-    [InlineData("""{"schemaVersion":4,"columns":["indicator","geo","period","value"],"rows":[["a","b","2024"]]}""", "shorter")]
-    [InlineData("""{"schemaVersion":4,"columns":["indicator","geo","period","value"],"rows":[["a","b","2024",1,"p"]]}""", "longer")]
+    [InlineData("""{"schemaVersion":4,"columns":["indicator","geo","period","value"],"rows":[["a","b","2024",1]]}""", "schema version 4")]
+    [InlineData("""{"schemaVersion":5,"columns":["indicator","geo","period","value"],"rows":[["a","b","2024",1]]}""", "neither values nor yearly files")]
     [InlineData("""{"schemaVersion":6,"indicators":[],"places":[],"periods":[],"series":[]}""", "schema version 6")]
     [InlineData("""{"indicators":[],"places":[],"periods":[],"series":[]}""", "no schema version")]
     public void A_file_that_breaks_the_layout_or_is_of_another_contract_is_refused(string file, string problem) =>

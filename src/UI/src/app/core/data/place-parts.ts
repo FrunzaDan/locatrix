@@ -1,7 +1,6 @@
 import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { CreditContent } from '../../interfaces/catalog';
 import { PlaceArtifact, PlaceContents, PlaceDataset, WholePlace } from '../../interfaces/place';
-import { PREVIOUS_VERSION } from './contract-version';
 
 /** The place file and the shared contents are of two builds: an entry the place needs is not there. */
 export class PlacePartsError extends Error {
@@ -21,18 +20,10 @@ export interface FileReads {
 
 /**
  * The whole place for the JSON download: the file as read with the credits entries of its datasets from the shared
- * contents its `contentsPath` names. Contents of another build are read again once, then refused with an error. A file of
- * the contract before holds its entries itself.
+ * contents its `contentsPath` names. Contents of another build are read again once, then refused with an error.
  */
 export function readWholePlace(place: PlaceArtifact, reads: FileReads): Observable<WholePlace> {
-  const version: number = place.schemaVersion;
-  if (version === PREVIOUS_VERSION) {
-    return of(place as unknown as WholePlace);
-  }
   const path = place.contentsPath;
-  if (!path) {
-    return throwError(() => new Error(`The place file of ${place.id} names no contents.`));
-  }
   const join = map((contents: PlaceContents) => wholePlace(place, contents));
   return reads.get<PlaceContents>(path).pipe(
     switchMap((contents) =>

@@ -14,7 +14,7 @@ indicator's values of a level for the evidence of one pair. A page downloaded fa
 - **JSON with each fact once (chosen):** no dependency, readable, checked by the same schemas.
 
 ## Decision
-- `ContractVersion.Current = 5`; readers take 4 as well for one release, then the v4 readers go.
+- `ContractVersion.Current = 5`; readers take 4 as well for one release, then the v4 readers go (removed 2026-12-25).
 - **Observations:** `indicators`, `places`, `periods` and `flags?` once, then one `series` per indicator and period.
   Over 96 KiB: a manifest with one file per year (`datasets/<id>/years/<yyyy>.json`), checked by hash.
 - **Place files:** the datasets' credits list is once per country (`places/<CC>/contents.json`); each place names its

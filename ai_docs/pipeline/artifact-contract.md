@@ -19,8 +19,8 @@ How the C# artifact records become JSON Schemas and TS interfaces, and how they 
   regenerate; never hand-merge generated files.
 - `[JsonIgnore]` members live in memory only (e.g. `PublishedCatalog.Texts`): not in schema or TS.
 - Contract v5 (ADR-0094; version rules ADR-0063): every file starts with `schemaVersion` (`ContractVersion.Current` = 5;
-  a GeoJSON after `type`). Readers accept 5 and, for one release, 4 (observations as `rows`, whole place files, trips
-  with their own stops), and throw on others; the web checks every file
+  a GeoJSON after `type`). Readers accept only 5 and throw on others (those of 4 went on 2026-12-25; after a new
+  number, the version before is read for one release); the web checks every file
   (`core/data/contract-version.ts`) and shows a refused one via `lx-view-state`.
 - Additive optional members within a version (ADR-0070): absent = none, optional in the schema, `schemaVersion`
   unchanged (e.g. `gaps` in examples, `CountryInfo.transit`, `CountryInfo.searchIndex`, the `gaps/` files and `build-report/<id>.json`, `unitForms` in

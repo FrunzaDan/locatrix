@@ -19,16 +19,6 @@ internal static class ObservationFiles
     public static byte[] Year(string datasetId, string year, IEnumerable<Observation> observations) =>
         Bytes(("datasetId", datasetId), ("year", year), observations);
 
-    /// <summary>The same observations as a file of the contract before: columns and rows.</summary>
-    public static byte[] PreviousContract(string datasetId, IReadOnlyList<Observation> observations) =>
-        JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            schemaVersion = ContractVersion.Previous,
-            datasetId,
-            columns = ObservationRows.ColumnsOf(observations),
-            rows = ObservationRows.Rows(observations),
-        });
-
     private static byte[] Bytes((string, object?) id, (string, object?) of, IEnumerable<Observation> observations)
     {
         var members = new List<(string Name, object? Value)> { (PublishedFileVersion.Member, ContractVersion.Current), id, of };

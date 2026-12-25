@@ -45,21 +45,14 @@ public sealed class ObservationBlock
 
 /// <summary>
 /// The one decoder of published observations (ADR-0009, 2026-12-21 amendment), for a whole dataset's file, a yearly file
-/// or a manifest. It streams: one series is held at a time. Files of the contract before (<c>columns</c> and <c>rows</c>) are
-/// read for one release (ADR-0063), one row at a time. Whatever does not fit the layout throws: an index outside its
-/// list, lists of different lengths, a series twice, ids out of order.
+/// or a manifest. It streams: one series is held at a time. Whatever does not fit the layout throws: an index outside its list,
+/// lists of different lengths, a series twice, ids out of order.
 /// </summary>
 public static class ObservationDecoder
 {
-    private const int IndicatorCell = 0;
-    private const int PlaceCell = 1;
-    private const int PeriodCell = 2;
-    private const int ValueCell = 3;
-    private const int FlagCell = 4;
-
     /// <param name="file">The file's path, for the errors.</param>
     /// <param name="wanted">Which indicators and periods to hand over; the others are skipped unread. Null for all.</param>
-    /// <param name="each">Gets each series with a value (or, of the contract before, each row).</param>
+    /// <param name="each">Gets each series with a value.</param>
     /// <exception cref="InvalidDataException">Another contract version, or a file that breaks the layout.</exception>
     /// <exception cref="JsonException">Not JSON, or cut short.</exception>
     public static ObservationFile Read(byte[] bytes, string file, Func<string, string, bool>? wanted, Action<ObservationBlock> each)
@@ -68,7 +61,7 @@ public static class ObservationDecoder
         ArgumentNullException.ThrowIfNull(each);
         List<(string Year, string Path)>? parts = null;
         var coverage = new Dictionary<(string, string), IReadOnlyList<string>>();
-        List<string>? columns = null, indicators = null, places = null, periods = null, flags = null;
+        List<string>? indicators = null, places = null, periods = null, flags = null;
         var (versioned, hasValues) = (false, false);
         var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { MaxDepth = 16 });
         Expect(reader.Read() && reader.TokenType == JsonTokenType.StartObject, file, "not a JSON object");
@@ -88,14 +81,6 @@ public static class ObservationDecoder
                 case "coverage":
                     ReadCoverage(ref reader, coverage);
                     break;
-                case "columns":
-                    columns = ReadStrings(ref reader, file, name);
-                    break;
-                case "rows":
-                    Expect(!hasValues && columns is not null, file, "rows without columns, or beside series");
-                    hasValues = true;
-                    ReadRows(ref reader, file, columns!, wanted, each);
-                    break;
                 case ObservationLayout.Indicators:
                     indicators = ReadIds(ref reader, file, name);
                     break;
@@ -110,7 +95,7 @@ public static class ObservationDecoder
                     break;
                 case ObservationLayout.Series:
                     Expect(!hasValues && indicators is not null && places is not null && periods is not null, file,
-                        "series before the indicators, places and periods they point to, or beside rows");
+                        "series before the indicators, places and periods they point to, or twice");
                     hasValues = true;
                     new SeriesReader(file, indicators!, places!, periods!, flags ?? [], wanted, each).ReadAll(ref reader);
                     break;
@@ -131,8 +116,8 @@ public static class ObservationDecoder
     }
 
     /// <summary>
-    /// Adds a file's observations to <paramref name="into"/>, sorted by indicator, place and period (a file of the contract
-    /// before: in its own order, which is the same), and returns what the file says besides them.
+    /// Adds a file's observations to <paramref name="into"/>, sorted by indicator, place and period, and returns what the
+    /// file says besides them.
     /// </summary>
     public static ObservationFile ReadObservations(byte[] bytes, string file, List<Observation> into)
     {
@@ -209,58 +194,6 @@ public static class ObservationDecoder
         }
 
         return ids;
-    }
-
-    private static void ReadRows(
-        ref Utf8JsonReader reader, string file, List<string> columns, Func<string, string, bool>? wanted, Action<ObservationBlock> each)
-    {
-        Expect(columns.SequenceEqual(ObservationRows.Columns) || columns.SequenceEqual(ObservationRows.FlaggedColumns), file,
-            $"unexpected observation columns {string.Join(", ", columns)}");
-        Expect(reader.TokenType == JsonTokenType.StartArray, file, "rows is not a list");
-        // A cell mostly repeats the row before (indicator, place, flag): its string is used again, not made anew.
-        var cells = new string?[columns.Count];
-        var place = new string[1];
-        var flag = new string[1];
-        var block = new ObservationBlock { Count = 1, PlaceAt = [0], ValueAt = [0], FlagAt = [-1], PlaceIds = place, FlagCodes = flag };
-        while (reader.Read() && reader.TokenType == JsonTokenType.StartArray)
-        {
-            var column = 0;
-            var flagged = false;
-            while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
-            {
-                Expect(column < cells.Length, file, "a row longer than the columns");
-                if (column == ValueCell)
-                {
-                    Expect(reader.TokenType == JsonTokenType.Number, file, "a row without a number as its value");
-                    block.ValueAt[0] = reader.GetDouble();
-                }
-                else if (column != FlagCell || reader.TokenType != JsonTokenType.Null)
-                {
-                    Expect(reader.TokenType == JsonTokenType.String, file, "a row without a text as its indicator, place, period or flag");
-                    if (cells[column] is not { } same || !reader.ValueTextEquals(same))
-                    {
-                        cells[column] = reader.GetString();
-                    }
-
-                    flagged |= column == FlagCell;
-                }
-
-                column++;
-            }
-
-            Expect(column > ValueCell, file, "a row shorter than the columns");
-            if (wanted?.Invoke(cells[IndicatorCell]!, cells[PeriodCell]!) == false)
-            {
-                continue;
-            }
-
-            (block.Indicator, block.Period, place[0]) = (cells[IndicatorCell]!, cells[PeriodCell]!, cells[PlaceCell]!);
-            flag[0] = flagged ? cells[FlagCell]! : "";
-            block.FlagAt[0] = flagged ? 0 : -1;
-            each(block);
-        }
-
-        Expect(reader.TokenType == JsonTokenType.EndArray, file, "rows holds something else than rows");
     }
 
     private static void Expect(bool condition, string file, string what)

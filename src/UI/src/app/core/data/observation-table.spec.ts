@@ -68,18 +68,6 @@ describe('observation table', () => {
     expect(artifact.rows[1]).toEqual(['all', 'P2', '2024', 0]);
   });
 
-  it('reads the rows of the contract before as they are, and tables from them', () => {
-    const columns = ['indicator', 'geo', 'period', 'value', 'flag'] as const;
-    const before = read({ datasetId: 'x', version: 'v', columns, rows: ROWS as never });
-    expect(before.rows).toEqual(ROWS);
-    const [table] = tablesOf(before);
-    expect(table.count).toBe(12);
-    expect(table.rows(true)).toEqual(ROWS);
-    expect(() =>
-      read({ datasetId: 'x', version: 'v', columns: ['geo'] as never, rows: [] }),
-    ).toThrowError(/x\.json.*unexpected columns geo/);
-  });
-
   it('forgets the tables of a copy with other rows', () => {
     const artifact = read(FILE);
     const copy = { ...artifact, rows: artifact.rows.slice(0, 2) };
@@ -110,6 +98,6 @@ describe('observation table', () => {
 
   it('refuses lists out of order and a file with no values', () => {
     expect(() => read({ ...FILE, periods: ['2025', '2024', '2026'] })).toThrowError(/out of order/);
-    expect(() => read({ datasetId: 'x' } as never)).toThrowError(/neither series/);
+    expect(() => read({ datasetId: 'x' } as never)).toThrowError(/no series with their lists/);
   });
 });

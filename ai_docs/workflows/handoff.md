@@ -27,7 +27,7 @@ Last verified: 2026-12-25, 1c49b69d
   as given. POIM isn't comparable: public beneficiaries' share is their own when contracted, national when paid.
 - **Known, not changed:** `turnover_total`, `net_investment_total` and `gross_investment_total` in `concepts.json` stop in 2012; four household indicators are always
   0; INS counts minibuses with the buses only from 2005 (the break is not marked).
-- **Next:** the roadmap's "Efficiency" line; readers of contract 4 go after one release. Still open: a host (O8), NASA's licence page, ADRs 0052, 0053,
+- **Next:** the roadmap's "Efficiency" line. Still open: a host (O8), NASA's licence page, ADRs 0052, 0053,
   0069; 15 ski slopes and 11 resorts need an outside gazetteer. The IGSU flood expiry is set aside by the owner.
 
 ## Worth knowing

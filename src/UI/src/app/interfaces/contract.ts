@@ -161,8 +161,7 @@ export type ContractChecks = [
   Expect<Mirrors<CatalogTexts, Published.CatalogTexts>>,
   Expect<Mirrors<CatalogDescriptions, Published.CatalogDescriptions>>,
   Expect<Mirrors<CategoryInfo, Published.CategoryInfo>>,
-  // `featured`: a catalog of contract 3 only (ADR-0065), read for the pinned bundle.
-  Expect<Mirrors<Omit<CountryInfo, 'featured'>, Published.CountryInfo>>,
+  Expect<Mirrors<CountryInfo, Published.CountryInfo>>,
   Expect<Mirrors<GeoLevelInfo, Published.GeoLevelInfo>>,
   Expect<Mirrors<BoundaryTiles, Published.BoundaryTiles>>,
   Expect<Mirrors<SourceInfo, Published.SourceInfo>>,

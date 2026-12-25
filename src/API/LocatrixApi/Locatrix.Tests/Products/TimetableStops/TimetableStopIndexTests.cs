@@ -79,10 +79,9 @@ public sealed class TimetableStopIndexTests
 
     [Theory]
     [InlineData(5, "\"patterns\":[{\"route\":0,\"stops\":[0,1]}],\"profiles\":[[60]],\"trips\":[[0,0,0,10]]", 2)]
-    [InlineData(4, "\"trips\":[{\"route\":0,\"service\":0,\"stops\":[0,1],\"times\":[10,70]}]", 2)] // kept from the last build
-    [InlineData(3, "\"trips\":[]", null)]
+    [InlineData(4, "\"trips\":[]", null)]
     [InlineData(6, "\"trips\":[]", null)]
-    public void A_feeds_stops_are_read_in_this_contract_and_the_one_before_and_any_other_is_reported(int version, string trips, int? stops)
+    public void A_feeds_stops_are_read_in_this_contract_and_any_other_is_reported(int version, string trips, int? stops)
     {
         var dir = Path.Combine(Path.GetTempPath(), $"lx-stops-{Guid.NewGuid():N}");
         try

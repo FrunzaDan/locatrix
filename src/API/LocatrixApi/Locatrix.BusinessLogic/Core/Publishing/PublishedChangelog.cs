@@ -54,7 +54,7 @@ public static class PublishedChangelog
                 throw new InvalidDataException($"{FileName} has no entries; fix it, or delete it to seed it again from the versions' dates.");
             }
 
-            // The version before has the same shape and is rewritten as the current one.
+            // A file of another contract is never read as this one.
             ContractVersion.Check(log.SchemaVersion, FileName);
         }
 

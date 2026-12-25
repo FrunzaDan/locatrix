@@ -57,7 +57,7 @@ export interface ObservationsYearFile extends Partial<ArtifactCredits>, Publishe
  * members since the ADR-0025 amendment of 2026-12-04; older files have only `licence`, or nothing.
  */
 export interface ObservationsArtifact extends Partial<ArtifactCredits> {
-  /** The contract's version (ADR-0063): 5, or 4 in files the data source still reads. */
+  /** The contract's version (ADR-0063). */
   readonly schemaVersion?: number;
   readonly datasetId: string;
   readonly version: string;
@@ -73,7 +73,7 @@ export interface ObservationsArtifact extends Partial<ArtifactCredits> {
  * of holding the values. Each part is a file of that year's values, without the dataset's version.
  */
 export interface ObservationsManifest extends Partial<ArtifactCredits> {
-  /** The contract's version (ADR-0063): 5, or 4 in files the data source still reads. */
+  /** The contract's version (ADR-0063). */
   readonly schemaVersion?: number;
   readonly datasetId: string;
   readonly version: string;
@@ -92,7 +92,7 @@ export interface ObservationsManifest extends Partial<ArtifactCredits> {
 
 /** One year of a dataset published per year as the app reads it (`readObservations`). */
 export interface ObservationsYearPart extends Partial<ArtifactCredits> {
-  /** The contract's version (ADR-0063): 5, or 4 in files the data source still reads. */
+  /** The contract's version (ADR-0063). */
   readonly schemaVersion?: number;
   readonly datasetId: string;
   /** Every period in the file starts with this four-digit year. */

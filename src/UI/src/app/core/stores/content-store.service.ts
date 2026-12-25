@@ -27,8 +27,8 @@ import {
  * and the coverage words, the order of place names (`content/<CC>.json`, small, read on start), and the example
  * questions of Analytics in the build's language only (`content/<CC>.examples.<language>.json`, English where the
  * content names none of that language; idle until a tab asks with {@link loadExamples}). Nothing here names a dataset:
- * every id comes from the published file. Where no content is published (a catalog of contract 3), the pages fall back
- * to the catalog's words and headline indicators, and offer no examples.
+ * every id comes from the published file. Where no content is published, the pages fall back
+ * to the catalog's words, feature no headline indicators and offer no examples.
  */
 @Injectable({ providedIn: 'root' })
 export class ContentStore {
@@ -42,7 +42,7 @@ export class ContentStore {
 
   /** Level id → its plural in the build's language ("Județe"); empty until loaded or where none is published. */
   readonly levelPlurals = computed(() => levelWords(this.content()?.levelPlurals, appLanguage()));
-  /** What the dashboard features; undefined until loaded or where none is published (the catalog's then). */
+  /** What the dashboard features; undefined until loaded or where none is published. */
   readonly dashboard = computed(() => {
     const content = this.content();
     return content ? dashboardContent(content, appLanguage()) : undefined;

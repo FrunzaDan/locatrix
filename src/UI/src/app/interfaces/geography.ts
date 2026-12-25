@@ -9,7 +9,7 @@ export type { GeoLevel };
 
 /**
  * A place as `entities.json` lists it. Its codes in other registers are in `geo/<CC>/codes.json` (`CountryInfo.codesPath`,
- * contract 5), which no page shows; a file of the contract before still has them in each place, unread.
+ * contract 5), which no page shows.
  */
 export interface GeoEntity {
   /** Canonical id: "RO", "RO121", "RO_1017" (ADR-0003). */
@@ -31,7 +31,7 @@ export interface GeoEntity {
  * 2026-12-04, contents type `geography`); older files have none.
  */
 export interface GeographyArtifact extends Partial<ArtifactCredits> {
-  /** The contract's version (ADR-0063): 5, or 4 in files the data source still reads. */
+  /** The contract's version (ADR-0063). */
   readonly schemaVersion?: number;
   readonly countryCode: string;
   readonly edition: string;
@@ -53,7 +53,7 @@ export interface BoundaryFeature {
  */
 export interface BoundaryCollection extends Partial<ArtifactCredits> {
   readonly type: 'FeatureCollection';
-  /** The contract's version (ADR-0063): 5, or 4 in files the data source still reads. */
+  /** The contract's version (ADR-0063). */
   readonly schemaVersion?: number;
   readonly features: readonly BoundaryFeature[];
 }
@@ -63,7 +63,7 @@ export type Bounds = readonly [number, number, number, number];
 
 /** Each place's bounding box at a tiled boundary level (`BoundaryTiles.boundsPath`). */
 export interface BoundsArtifact {
-  /** The contract's version (ADR-0063): 5, or 4 in files the data source still reads. */
+  /** The contract's version (ADR-0063). */
   readonly schemaVersion?: number;
   readonly level: GeoLevel;
   readonly bounds: Readonly<Record<string, Bounds>>;

@@ -203,13 +203,13 @@ public class DerivedDatasetTests
     }
 
     [Fact]
-    public void Reads_published_observations_and_rejects_another_column_layout()
+    public void Reads_published_observations_and_rejects_the_layout_of_rows()
     {
         var read = new List<Observation>();
-        ObservationDecoder.ReadObservations("""{"schemaVersion":4,"columns":["indicator","geo","period","value"],"rows":[["population","RO","2024",19.5]]}"""u8.ToArray(), "x.json", read);
+        ObservationDecoder.ReadObservations("""{"schemaVersion":5,"indicators":["population"],"places":["RO"],"periods":["2024"],"series":[{"indicator":0,"period":0,"values":[19.5]}]}"""u8.ToArray(), "x.json", read);
         Assert.Equal(new Observation("population", "RO", "2024", 19.5), Assert.Single(read));
 
         Assert.Throws<InvalidDataException>(() => ObservationDecoder.ReadObservations(
-            """{"schemaVersion":4,"columns":["geo","indicator","period","value"],"rows":[]}"""u8.ToArray(), "x.json", read));
+            """{"schemaVersion":5,"columns":["indicator","geo","period","value"],"rows":[]}"""u8.ToArray(), "x.json", read));
     }
 }

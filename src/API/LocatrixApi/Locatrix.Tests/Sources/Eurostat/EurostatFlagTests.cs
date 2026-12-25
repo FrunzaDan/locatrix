@@ -147,7 +147,7 @@ public sealed class EurostatFlagTests : IDisposable
         Assert.DoesNotContain("\"flags\"", JsonSerializer.Serialize(entry, JsonSerializerOptions.Web), StringComparison.Ordinal);
         var flagged = new List<Observation>();
         ObservationDecoder.ReadObservations(
-            """{"schemaVersion":4,"columns":["indicator","geo","period","value","flag"],"rows":[["population","RO","2024",19.5,"e"],["population","RO121","2024",1,null]]}"""u8.ToArray(),
+            """{"schemaVersion":5,"indicators":["population"],"places":["RO","RO121"],"periods":["2024"],"flags":["e"],"series":[{"indicator":0,"period":0,"values":[19.5,1],"flags":[0,null]}]}"""u8.ToArray(),
             "x.json", flagged);
         Assert.Equal(["e", null], flagged.Select(o => o.Flag));
     }

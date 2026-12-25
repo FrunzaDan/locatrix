@@ -4,8 +4,8 @@ using Locatrix.Domain.Catalog;
 namespace Locatrix.BusinessLogic.Core.Publishing;
 
 /// <summary>
-/// The <c>schemaVersion</c> of a published file read back by the pipeline (ADR-0063): the current contract's, or the one
-/// before, still read for one release. Anything else throws, so a file of another contract is never read as this one.
+/// The <c>schemaVersion</c> of a published file read back by the pipeline (ADR-0063): the current contract's.
+/// Anything else throws, so a file of another contract is never read as this one.
 /// </summary>
 public static class PublishedFileVersion
 {

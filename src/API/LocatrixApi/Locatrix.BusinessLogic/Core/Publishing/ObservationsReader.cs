@@ -10,7 +10,7 @@ public sealed class ObservationsReader(IArtifactStore store)
     /// <summary>
     /// Reads the observations a catalog entry points to, from one file or, for a dataset published in parts, from every
     /// part its manifest lists (ADR-0009, 2026-12-03 amendment); each file's sorted by indicator, place and period. Files of
-    /// the current contract or of the one before are read; others throw (<see cref="ObservationDecoder"/>).
+    /// another contract throw (<see cref="ObservationDecoder"/>).
     /// </summary>
     public IReadOnlyList<Observation> Read(DatasetInfo dataset)
     {

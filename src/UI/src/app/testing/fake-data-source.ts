@@ -7,7 +7,6 @@ import {
   Catalog,
   CatalogDetails,
   DatasetInfo,
-  FeaturedIndicators,
   IndicatorDescriptions,
   OverlayCollection,
   OverlayInfo,
@@ -150,37 +149,6 @@ export function testDataset(overrides: Partial<DatasetInfo> = {}): DatasetInfo {
       geographyEdition: 'test',
     },
     ...overrides,
-  };
-}
-
-/** Test-only headline indicators as a catalog of contract 3 carries them (`countries[].featured`), like {@link TEST_CONTENT}'s. */
-export const TEST_FEATURED: FeaturedIndicators = {
-  kpis: [{ datasetId: 'xx-population', indicatorId: 'population', label: 'Population', lag: 10 }],
-  rankings: [
-    { datasetId: 'xx-income', indicatorId: 'income', title: 'Highest income', mode: 'value' },
-    {
-      datasetId: 'xx-population',
-      indicatorId: 'population',
-      title: 'Fastest population growth',
-      mode: 'growth',
-      lag: 10,
-    },
-  ],
-};
-
-/**
- * A catalog as contract 3 published it (the pinned bundle, ADR-0065): its headline indicators in the catalog
- * (`featured`, default {@link TEST_FEATURED}) and no content file. Pair it with `withContent(source, null)`.
- */
-export function contract3Catalog(
-  catalog: Catalog = testCatalog(),
-  featured: FeaturedIndicators = TEST_FEATURED,
-): Catalog {
-  return {
-    ...catalog,
-    schemaVersion: 5,
-    // No content file: `content` absent.
-    countries: catalog.countries.map((country) => ({ ...country, content: undefined, featured })),
   };
 }
 

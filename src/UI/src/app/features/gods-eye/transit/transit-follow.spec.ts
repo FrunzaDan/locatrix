@@ -18,7 +18,7 @@ import { prepareFeed, runningTrips } from './transit-schedule';
 
 describe('a city vehicle followed on its route', () => {
   async function open(seconds: number) {
-    const prepared = prepareFeed(readTransitFeed(TEST_ROUTED_FILE, 'current'));
+    const prepared = prepareFeed(readTransitFeed(TEST_ROUTED_FILE));
     const transit = {
       enabled: () => true,
       vehicles: () => [],

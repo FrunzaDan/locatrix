@@ -140,36 +140,21 @@ export function withTables<T extends object>(
 const UNFLAGGED = ['indicator', 'geo', 'period', 'value'] as const;
 const FLAGGED = [...UNFLAGGED, 'flag'] as const;
 
-/** A file of the contract before (ADR-0063): the values as rows. */
-type RowsFile<T> = Omit<T, 'indicators' | 'places' | 'periods' | 'flags' | 'series'> &
-  Pick<ObservationsArtifact, 'columns' | 'rows'>;
-
-/** An observations file with values as published, whole or of one year, of this contract or the one before. */
-export type PublishedValues =
-  | ObservationsFile
-  | ObservationsYearFile
-  | RowsFile<ObservationsFile>
-  | RowsFile<ObservationsYearFile>;
+/** An observations file with values as published, whole or of one year. */
+export type PublishedValues = ObservationsFile | ObservationsYearFile;
 
 /**
- * The one decoder of published observations: a file of series as an artifact the app reads. A file of rows (the contract
- * before, read for one release) already is one. Whatever does not fit the layout throws, naming `path`: an index outside
- * its list, lists of different lengths, a series twice, ids out of order.
+ * The one decoder of published observations: a file of series as an artifact the app reads. Whatever does not fit
+ * the layout throws, naming `path`: an index outside its list, lists of different lengths, a series twice, ids out of
+ * order.
  */
 export function readObservations<T extends ObservationsArtifact | ObservationsYearPart>(
   path: string,
   file: PublishedValues,
 ): T {
-  if ('rows' in file) {
-    const columns = file.columns.join();
-    if (columns !== UNFLAGGED.join() && columns !== FLAGGED.join()) {
-      throw unreadable(path, `unexpected columns ${columns}`);
-    }
-    return file as unknown as T;
-  }
   const { indicators, places, periods, flags = [], series, ...head } = file;
   if (![indicators, places, periods, flags, series].every(Array.isArray)) {
-    throw unreadable(path, 'neither series with their lists nor rows');
+    throw unreadable(path, 'no series with their lists');
   }
   for (const ids of [indicators, places, periods, flags]) {
     const wrong = ids.findIndex((id, i) => i > 0 && ids[i - 1] >= id);

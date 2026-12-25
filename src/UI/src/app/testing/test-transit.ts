@@ -67,7 +67,7 @@ export const TEST_ROUTED_FILE: TransitFeedArtifact = {
 };
 
 /** The same feed as the data source gives it. */
-export const TEST_TRANSIT_FEED: TransitFeed = readTransitFeed(TEST_TRANSIT_FILE, 'current');
+export const TEST_TRANSIT_FEED: TransitFeed = readTransitFeed(TEST_TRANSIT_FILE);
 
 export const TEST_TRANSIT_INDEX: TransitIndexArtifact = {
   schemaVersion: 5,

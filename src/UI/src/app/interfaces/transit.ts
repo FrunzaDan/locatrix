@@ -103,18 +103,7 @@ type FeedHead = Omit<
   'patterns' | 'profiles' | 'trips' | 'shapes' | 'timeKinds' | 'profileTimeKinds'
 >;
 
-/** The same file in the contract before (version 4): each trip with its own stops and times. */
-export interface PreviousTransitFeedArtifact extends FeedHead {
-  readonly trips: readonly {
-    readonly route: number;
-    readonly service: number;
-    readonly headsign?: string;
-    readonly stops: readonly number[];
-    readonly times: readonly number[];
-  }[];
-}
-
-/** One city's scheduled trips as the app uses them, read from a file of either contract. */
+/** One city's scheduled trips as the app uses them (`core/data/transit-feed.ts`). */
 export interface TransitFeed extends FeedHead {
   readonly trips: readonly TransitTrip[];
 }

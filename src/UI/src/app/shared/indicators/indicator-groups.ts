@@ -58,7 +58,7 @@ export function rankedFirst(
 }
 
 /**
- * {@link rankedFirst} with the country's featured indicators (catalog `countries[].featured`: KPIs, then rankings) at the
+ * {@link rankedFirst} with the country's featured indicators (`CatalogStore.featured()`: KPIs, then rankings) at the
  * head, in that order, when they are offered and in the first tier. Analytics opens on the indicators the country is
  * summed up by, chosen by the catalog and never by id, and their files are small national ones (wave 16).
  */

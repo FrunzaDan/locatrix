@@ -38,7 +38,7 @@ async function render(
     ],
   });
   vi.spyOn(TestBed.inject(LocatrixDataSource), 'transitFeed').mockReturnValue(
-    file ?? of(readTransitFeed({ ...TEST_TRANSIT_FILE, ...change }, 'current')),
+    file ?? of(readTransitFeed({ ...TEST_TRANSIT_FILE, ...change })),
   );
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url, GodsEyeComponent);

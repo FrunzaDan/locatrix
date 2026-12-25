@@ -23,8 +23,7 @@ public sealed record TransitFeedSource(string CountryCode, GtfsFeedSpec Feed);
 /// and <c>transit/&lt;CC&gt;/index.json</c>, which the catalog's country entry names (<see cref="CountryInfo.Transit"/>).
 /// No country is named here: the feeds and their countries come from the spec files. A feed whose calendar ended before
 /// the build date is left out with a warning (<c>gtfs.expired</c>), as the counts leave it out; a feed that cannot be
-/// read is an error and its previous file and index entry are kept (as they are: a file of the contract before is read
-/// by the web app and the stop index for one release, ADR-0063). Unchanged content keeps its version; files the index
+/// read is an error and its previous file and index entry are kept. Unchanged content keeps its version; files the index
 /// no longer lists are deleted. Each file's size is reported raw and gzipped; above <see cref="SplitGzipBytes"/> gzipped
 /// it is a warning.
 /// </summary>

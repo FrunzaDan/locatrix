@@ -121,7 +121,7 @@ export class CorrelationSelection {
       this.catalog.indicatorOption(parseIndicatorKey(k)),
     );
   }
-  /** The catalog's featured indicators (KPIs, then rankings) in their order; none in an older catalog. */
+  /** The catalog's featured indicators (KPIs, then rankings) in their order; none where no content is published. */
   private readonly featuredRefs = computed(() => {
     const f = this.catalog.featured();
     return [...(f?.kpis ?? []), ...(f?.rankings ?? [])];

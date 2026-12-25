@@ -20,10 +20,7 @@ export type {
 } from './generated/artifacts';
 
 /** A place as read, without its datasets' credits entries. */
-export interface PlaceArtifact extends Omit<Published.PlaceArtifact, 'contentsPath'> {
-  /** Where the credits entries are; absent in a file of the contract before, which holds them itself. */
-  readonly contentsPath?: string;
-}
+export type PlaceArtifact = Published.PlaceArtifact;
 
 /** The place with its datasets' credits entries: the shape of a contract 4 place file, which the JSON download keeps. */
 export interface WholePlace extends Omit<Published.PlaceArtifact, 'contentsPath'> {

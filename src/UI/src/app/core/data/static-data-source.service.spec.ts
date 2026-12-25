@@ -24,12 +24,7 @@ import {
 import { StaticDataSource } from './static-data-source.service';
 import { placeCatalog, testPlaceContents, testPlaceFile } from '../../testing/place-fixture';
 import { wholePlace } from './place-parts';
-import {
-  CONTRACT_VERSION,
-  DataVersionError,
-  DataVersionState,
-  PREVIOUS_VERSION,
-} from './contract-version';
+import { CONTRACT_VERSION, DataVersionError, DataVersionState } from './contract-version';
 
 const BUILD = '2026-12-04T10:00:00Z';
 const OTHER_BUILD = '2026-12-05T10:00:00Z';
@@ -277,9 +272,14 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
     return loaded;
   }
 
-  it('reads a catalog of the contract before for one release', async () => {
-    expect((await catalogRead(PREVIOUS_VERSION)).schemaVersion).toBe(PREVIOUS_VERSION);
+  it('reads a catalog of the current contract', async () => {
+    expect((await catalogRead(CONTRACT_VERSION)).schemaVersion).toBe(CONTRACT_VERSION);
     expect(versions.problem()).toBeUndefined();
+  });
+
+  it('refuses a catalog of the contract before and tells the views the data is older than the app', async () => {
+    await expect(catalogRead(CONTRACT_VERSION - 1)).rejects.toThrow(/older than the app/);
+    expect(versions.problem()?.newer).toBe(false);
   });
 
   it('refuses a newer catalog and tells the views the data is newer than the app', async () => {
@@ -317,13 +317,6 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
   };
   const observationsUrl = () => `data/${testCatalog().datasets[0].observationsPath}`;
 
-  it('reads observations of the contract before', async () => {
-    await catalogRead(CONTRACT_VERSION);
-    const before = firstValueFrom(source.observationsFile('xx-population'));
-    http.expectOne(observationsUrl()).flush({ ...rows, schemaVersion: PREVIOUS_VERSION });
-    expect(await before).toMatchObject({ datasetId: 'xx-population', rows: rows.rows });
-  });
-
   it('reads observations published as series, and refuses a broken file each time it is asked', async () => {
     await catalogRead(CONTRACT_VERSION);
     const broken = firstValueFrom(source.observations('xx-population'));
@@ -339,7 +332,7 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
     expect(await read).toMatchObject({ columns: rows.columns, rows: rows.rows });
   });
 
-  it('reads a yearly file as series or as rows and joins them under the manifest', async () => {
+  it('reads yearly files and joins them under the manifest', async () => {
     await catalogRead(CONTRACT_VERSION);
     const { datasetId, version, columns } = rows;
     const { indicators, places } = series;
@@ -360,11 +353,13 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
       earlier: {},
     });
     http.expectOne('data/datasets/xx-population/years/2023.json?v=hash2023').flush({
-      schemaVersion: PREVIOUS_VERSION,
+      schemaVersion: CONTRACT_VERSION,
       datasetId,
       year: '2023',
-      columns,
-      rows: [['population', 'XX2', '2023', 90]],
+      indicators,
+      places,
+      periods: ['2023'],
+      series: [{ indicator: 0, period: 0, values: [null, 90] }],
     });
     http.expectOne('data/datasets/xx-population/years/2024.json?v=hash2024').flush({
       schemaVersion: CONTRACT_VERSION,
@@ -392,7 +387,7 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
     expect((await again).schemaVersion).toBe(CONTRACT_VERSION);
   });
 
-  it('reads a city transit file of this contract and of the one before, and refuses any other', async () => {
+  it('refuses a city transit file of another contract', async () => {
     const path = 'transit/XX/gtfs-xx-northtown.json';
     const read = async (file: object) => {
       const feed = firstValueFrom(source.transitFeed(path));
@@ -401,14 +396,8 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
     };
     const head = TEST_TRANSIT_HEAD;
     await expect(read({ ...head, schemaVersion: 6, trips: [] })).rejects.toThrow(/newer than/);
-    await expect(read({ ...head, schemaVersion: 3, trips: [] })).rejects.toThrow(/older than/);
+    await expect(read({ ...head, schemaVersion: 4, trips: [] })).rejects.toThrow(/older than/);
     expect(versions.problem()?.file).toBe(path);
-
-    const trip = { route: 0, service: 0, stops: [0, 1], times: [60, 120] };
-    const before = await read({ ...head, schemaVersion: PREVIOUS_VERSION, trips: [trip] });
-    expect(before.trips).toEqual([
-      { route: 0, service: 0, stops: [0, 1], start: 60, offsets: [0, 60] },
-    ]);
   });
 
   it('expands a city transit file once and keeps it', async () => {
@@ -419,15 +408,11 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
     expect(await firstValueFrom(source.transitFeed(path))).toBe(await first);
   });
 
-  it('refuses a checks file of a version before the last as older', async () => {
+  it('refuses a checks file of an older version', async () => {
     const read = firstValueFrom(source.checks());
     http.expectOne('data/checks.json').flush({ schemaVersion: 2, findings: [] });
     await expect(read).rejects.toThrow(/older than the app/);
     expect(versions.problem()?.newer).toBe(false);
-
-    const before = firstValueFrom(source.links());
-    http.expectOne('data/links.json').flush({ schemaVersion: PREVIOUS_VERSION, levels: [] });
-    expect((await before).schemaVersion).toBe(PREVIOUS_VERSION);
   });
 
   it('reads a level’s relations context, null where none is published, an error for any other failure (ADR-0091)', async () => {
@@ -537,16 +522,6 @@ describe('StaticDataSource: places and their credits entries (contract 5)', () =
 
     const second = await firstValueFrom(source.wholePlace(await open('XX2', south)));
     expect(second.contents.map((c) => c.id)).toEqual(['xx-population']);
-  });
-
-  it('gives a place file of the contract before as it is, with no other request', async () => {
-    const { contentsPath, ...members } = north;
-    expect(contentsPath).toBeDefined();
-    const old = { ...members, contents: [], schemaVersion: PREVIOUS_VERSION };
-    const place = await open('XX1', old);
-    expect(JSON.stringify(await firstValueFrom(source.wholePlace(place)))).toBe(
-      JSON.stringify(old),
-    );
   });
 
   it('reads contents of another build again once past the caches, and keeps the new ones', async () => {

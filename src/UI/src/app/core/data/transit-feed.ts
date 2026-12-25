@@ -1,30 +1,18 @@
 import type {
-  PreviousTransitFeedArtifact,
   TransitFeed,
   TransitFeedArtifact,
   TransitTrip,
   TransitWay,
 } from '../../interfaces/transit';
-import type { ContractRead } from './contract-version';
 
 /**
  * A city's transit file as the app uses it (ADR-0074). The file writes a trip as `[pattern, profile, service, start]`
  * (contract version 5): here each trip is an object again, sharing the stops of its pattern and the times of its profile
  * with the others, so the largest city takes a few megabytes; its way is a line of the file, decoded once, with the
- * metres of each stop along it (ADR-0111), and the letters that say which of its times are approximate (ADR-0116). A
- * file of the contract before (a feed the last build could not renew) gives the same trips. Parts that do not fit
- * together are an error, never a trip drawn wrong.
+ * metres of each stop along it (ADR-0111), and the letters that say which of its times are approximate (ADR-0116). Parts
+ * that do not fit together are an error, never a trip drawn wrong.
  */
-export function readTransitFeed(
-  file: TransitFeedArtifact | PreviousTransitFeedArtifact,
-  read: ContractRead,
-): TransitFeed {
-  return read === 'previous'
-    ? fromPrevious(file as PreviousTransitFeedArtifact)
-    : expand(file as TransitFeedArtifact);
-}
-
-function expand(file: TransitFeedArtifact): TransitFeed {
+export function readTransitFeed(file: TransitFeedArtifact): TransitFeed {
   const {
     patterns,
     profiles,
@@ -95,15 +83,4 @@ function pointsOf(steps: readonly number[]): TransitWay['points'] {
     points.push([longitude / 1e5, latitude / 1e5]);
   }
   return points;
-}
-
-function fromPrevious(file: PreviousTransitFeedArtifact): TransitFeed {
-  return {
-    ...file,
-    trips: file.trips.map(({ times, ...trip }) => ({
-      ...trip,
-      start: times[0],
-      offsets: times.map((time) => time - times[0]),
-    })),
-  };
 }

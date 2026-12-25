@@ -1,16 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 
 /**
- * The artifact contract this app reads (ADR-0063): every published file says its `schemaVersion`. Files of the contract
- * before are still read for one release; any other version is refused with a {@link DataVersionError}, never misread.
+ * The artifact contract this app reads (ADR-0063): every published file says its `schemaVersion`. Any other version is
+ * refused with a {@link DataVersionError}, never misread. After a new number, files of the version before are read for one
+ * release; those of version 4 no longer are.
  */
 export const CONTRACT_VERSION = 5;
-
-/** The contract before, still read for one release: a dataset the last build could not rebuild can be of it. */
-export const PREVIOUS_VERSION = 4;
-
-/** How a file's version reads: the current contract, or the one before (to be mapped by the caller where it differs). */
-export type ContractRead = 'current' | 'previous';
 
 /** A published file of a contract this app does not read: the data is newer (or older) than the app. */
 export class DataVersionError extends Error {
@@ -27,21 +22,17 @@ export class DataVersionError extends Error {
 }
 
 /**
- * Checks a file's `schemaVersion` (ADR-0063): the current contract or the one before. Anything else, a file without a
- * version too, throws a {@link DataVersionError}: newer when it says a higher number, older otherwise.
+ * Checks a file's `schemaVersion` (ADR-0063). Any other than the current contract's, a file without a version too,
+ * throws a {@link DataVersionError}: newer when it says a higher number, older otherwise.
  */
-export function readContract(file: string, data: unknown): ContractRead {
+export function checkContract(file: string, data: unknown): void {
   const found =
     data !== null && typeof data === 'object' && 'schemaVersion' in data
       ? (data as { readonly schemaVersion: unknown }).schemaVersion
       : undefined;
-  if (found === CONTRACT_VERSION) {
-    return 'current';
+  if (found !== CONTRACT_VERSION) {
+    throw new DataVersionError(file, found, typeof found === 'number' && found > CONTRACT_VERSION);
   }
-  if (found === PREVIOUS_VERSION) {
-    return 'previous';
-  }
-  throw new DataVersionError(file, found, typeof found === 'number' && found > CONTRACT_VERSION);
 }
 
 /** The sentence a view shows when the data source refused a file of another contract version. */

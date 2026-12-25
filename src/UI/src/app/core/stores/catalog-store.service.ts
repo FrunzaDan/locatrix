@@ -15,7 +15,6 @@ import {
 } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import { DashboardContent } from '../config/country-content.constants';
-import { IconName } from '../config/icons.constants';
 import { LocatrixDataSource } from '../data/data-source.service';
 import { formatNumber } from '../i18n/format';
 import { categoryOptions, categoryScope, resolveCategory } from './category-tree';
@@ -29,13 +28,6 @@ import { registerUnitForms } from '../i18n/unit-forms';
 import { tap } from 'rxjs';
 
 export type { IndicatorOption } from '../../interfaces/catalog';
-
-/** Icon of a featured value by its dataset's category; a generic chart icon for the others. */
-const CATEGORY_ICONS: Readonly<Record<string, IconName>> = {
-  demographics: 'group',
-  economy: 'euro',
-  labour: 'work',
-};
 
 /** One dataset's descriptions as the store holds them (ADR-0044, wave 15 amendment). */
 export type DescriptionsState =
@@ -59,8 +51,8 @@ export class CatalogStore {
   private readonly loaded = computed(() => valueOf(this.resource));
   /**
    * The catalog, once the country content it names has arrived or failed (ADR-0065: the headline indicators are there,
-   * so no page picks a default indicator, or loads its values, before them). A catalog without content (contract 3)
-   * is given as soon as it is read.
+   * so no page picks a default indicator, or loads its values, before them). A catalog that names
+   * no content is given as soon as it is read.
    */
   readonly catalog = computed(() => {
     const catalog = this.loaded();
@@ -241,45 +233,20 @@ export class CatalogStore {
   /**
    * The active country's headline indicators (KPIs, then rankings): the one reader seam for them (ADR-0065; dashboard,
    * the place page's link to Explore, the Compare, Correlation and Groups default pickers). The country content's tiles and
-   * rankings (`content/<CC>.json`); a catalog of contract 3 has no content and carries its own (`countries[].featured`,
-   * ADR-0029); undefined when neither is published.
+   * rankings (`content/<CC>.json`); undefined when none is published.
    */
   readonly featured = computed<FeaturedIndicators | undefined>(() => {
     const dashboard = this.content.dashboard();
-    return dashboard ? featuredOf(dashboard) : this.country()?.featured;
+    return dashboard ? featuredOf(dashboard) : undefined;
   });
 
   /**
-   * What the dashboard features: the country content's tiles, rankings and coverage words (ADR-0063); for data without
-   * it (contract 3), the catalog's headline indicators (ADR-0029) with an icon by category; nothing for a catalog
-   * without either.
+   * What the dashboard features: the country content's tiles, rankings and coverage words (ADR-0063);
+   * nothing where none is published.
    */
-  readonly dashboard = computed<DashboardContent>(() => {
-    const published = this.content.dashboard();
-    if (published) {
-      return published;
-    }
-    const featured = this.country()?.featured;
-    if (!featured) {
-      return { kpis: [], rankings: [] };
-    }
-    const icon = (datasetId: string): IconName =>
-      CATEGORY_ICONS[this.dataset(datasetId)?.category ?? ''] ?? 'show_chart';
-    return {
-      kpis: featured.kpis.map(({ datasetId, indicatorId, label, lag }) => ({
-        ref: { datasetId, indicatorId },
-        label,
-        icon: icon(datasetId),
-        lag,
-      })),
-      rankings: featured.rankings.map(({ datasetId, indicatorId, title, mode, lag }) => ({
-        ref: { datasetId, indicatorId },
-        title,
-        mode,
-        ...(lag === undefined ? {} : { lag }),
-      })),
-    };
-  });
+  readonly dashboard = computed<DashboardContent>(
+    () => this.content.dashboard() ?? { kpis: [], rankings: [] },
+  );
 
   readonly indicatorOptions = computed<IndicatorOption[]>(() =>
     this.datasets().flatMap((dataset) =>

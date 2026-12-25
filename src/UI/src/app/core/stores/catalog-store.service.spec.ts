@@ -5,13 +5,11 @@ import { CountryContentArtifact } from '../../interfaces/content';
 import { LocatrixDataSource } from '../data/data-source.service';
 import { Observable, Subject } from 'rxjs';
 import {
-  contract3Catalog,
   FakeDataSource,
   provideFakeData,
   TEST_CONFIG,
   TEST_CONTENT,
   testCatalog,
-  testDataset,
   withContent,
 } from '../../testing/fake-data-source';
 import { CatalogStore } from './catalog-store.service';
@@ -117,7 +115,6 @@ describe('CatalogStore: words from the catalog (ADR-0029)', () => {
         },
       ],
     });
-    expect(store.catalog()?.countries[0].featured).toBeUndefined();
     expect(store.featured()?.kpis).toEqual([
       { datasetId: 'xx-population', indicatorId: 'population', label: 'Populație', lag: 10 },
     ]);
@@ -127,29 +124,8 @@ describe('CatalogStore: words from the catalog (ADR-0029)', () => {
     ]);
   });
 
-  it('features the catalog’s headline indicators where no content is published (contract 3)', async () => {
-    const income = testDataset({ id: 'xx-income', category: 'economy' });
-    const store = await loadedStore(contract3Catalog(testCatalog([testDataset(), income])), null);
-    expect(store.featured()?.kpis.map((k) => k.datasetId)).toEqual(['xx-population']);
-    const dashboard = store.dashboard();
-    expect(dashboard.kpis).toEqual([
-      {
-        ref: { datasetId: 'xx-population', indicatorId: 'population' },
-        label: 'Population',
-        icon: 'show_chart',
-        lag: 10,
-      },
-    ]);
-    expect(dashboard.rankings.map((r) => [r.title, r.mode, r.lag])).toEqual([
-      ['Highest income', 'value', undefined],
-      ['Fastest population growth', 'growth', 10],
-    ]);
-  });
-
-  it('features nothing for a catalog without headline indicators and no content', async () => {
-    const catalog = testCatalog();
-    const country = { ...catalog.countries[0], featured: undefined };
-    const store = await loadedStore({ ...catalog, countries: [country] }, null);
+  it('features nothing where no content is published', async () => {
+    const store = await loadedStore(testCatalog(), null);
     expect(store.featured()).toBeUndefined();
     expect(store.dashboard()).toEqual({ kpis: [], rankings: [] });
   });
@@ -187,8 +163,10 @@ describe('CatalogStore: the catalog waits for its content (ADR-0065)', () => {
     expect(store.featured()?.kpis.map((k) => k.label)).toEqual(['Population']);
   });
 
-  it('gives a catalog without content (contract 3) at once', async () => {
-    const source = new SlowContent(contract3Catalog());
+  it('gives a catalog that names no content at once', async () => {
+    const catalog = testCatalog();
+    const country = { ...catalog.countries[0], content: undefined };
+    const source = new SlowContent({ ...catalog, countries: [country] });
     TestBed.configureTestingModule({
       providers: [
         { provide: APP_CONFIG, useValue: TEST_CONFIG },
@@ -199,7 +177,7 @@ describe('CatalogStore: the catalog waits for its content (ADR-0065)', () => {
     TestBed.tick();
     await Promise.resolve();
     expect(store.catalog()?.schemaVersion).toBe(5);
-    expect(store.featured()?.kpis.map((k) => k.label)).toEqual(['Population']);
+    expect(store.isLoading()).toBe(false);
   });
 });
 

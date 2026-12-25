@@ -199,34 +199,6 @@ public sealed class TransitStepTests
     }
 
     [Fact]
-    public async Task A_feed_kept_in_the_contract_before_stays_as_it_is_and_is_replaced_once_it_can_be_read()
-    {
-        // The layout of contract version 4: a trip with its own stops and times.
-        var old = System.Text.Encoding.UTF8.GetBytes("""{"schemaVersion":4,"version":"20261201-00000000","id":"gtfs-ro-iasi","stops":[],"trips":[{"route":0,"service":0,"stops":[0,1],"times":[1,2]}]}""");
-        var store = new Store();
-        var step = new TransitStep(store, [Iasi]);
-        var ct = TestContext.Current.CancellationToken;
-        await step.RunAsync(new FixedRaw(Fixture), December5, ct);
-        store.Files["transit/RO/gtfs-ro-iasi.json"] = old;
-        var broken = Path.Combine(Path.GetTempPath(), $"transit-old-{Guid.NewGuid():N}.zip");
-        await File.WriteAllTextAsync(broken, "not a zip", ct);
-        try
-        {
-            await step.RunAsync(new FixedRaw(broken), December5.AddDays(1), ct);
-            Assert.Equal(old, store.Files["transit/RO/gtfs-ro-iasi.json"]);
-            Assert.Contains("transit/RO/gtfs-ro-iasi.json", step.Files);
-
-            await step.RunAsync(new FixedRaw(Fixture), December5.AddDays(2), ct);
-            var feed = JsonSerializer.Deserialize<TransitFeedArtifact>(store.Files["transit/RO/gtfs-ro-iasi.json"], Web)!;
-            Assert.Equal((ContractVersion.Current, 4), (feed.SchemaVersion, TransitTrips.Expand(feed).Count));
-        }
-        finally
-        {
-            File.Delete(broken);
-        }
-    }
-
-    [Fact]
     public async Task A_feed_file_with_an_unclosed_quote_fails_that_feed_and_keeps_its_previous_file()
     {
         var store = new Store();

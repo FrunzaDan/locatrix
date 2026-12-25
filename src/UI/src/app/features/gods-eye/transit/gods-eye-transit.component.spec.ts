@@ -26,7 +26,7 @@ async function render(url: string, published = true, routed = false) {
   });
   if (routed) {
     vi.spyOn(TestBed.inject(LocatrixDataSource), 'transitFeed').mockReturnValue(
-      of(readTransitFeed(TEST_ROUTED_FILE, 'current')),
+      of(readTransitFeed(TEST_ROUTED_FILE)),
     );
   }
   const harness = await RouterTestingHarness.create();

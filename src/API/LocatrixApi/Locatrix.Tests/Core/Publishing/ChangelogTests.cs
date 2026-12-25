@@ -92,7 +92,7 @@ public sealed class ChangelogTests
     public void A_changelog_of_the_contract_before_is_written_again_in_the_current_one_with_its_entries()
     {
         var catalog = Catalog([Dataset("a", "20261101-aaaaaaaa", 10)], []);
-        var existing = new ChangelogArtifact(ContractVersion.Previous, PublishedChangelog.Seed(catalog));
+        var existing = new ChangelogArtifact(ContractVersion.Current - 1, PublishedChangelog.Seed(catalog));
 
         var updated = PublishedChangelog.Update(existing, catalog, catalog);
 

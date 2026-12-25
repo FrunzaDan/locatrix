@@ -250,8 +250,7 @@ public sealed class TimetableStopsStep(
     }
 
     /// <summary>
-    /// The stops of a feed's file: alike in this contract and the one before (whose trips are written otherwise), so a feed
-    /// kept from the last build still counts. Null, reported, when the file is missing, unreadable or of another contract.
+    /// The stops of a feed's file; a feed kept from the last build still counts. Null, reported, when the file is missing, unreadable or of another contract.
     /// </summary>
     public IReadOnlyList<TransitStop>? FeedStops(string path, IssueLog issues)
     {
@@ -265,7 +264,7 @@ public sealed class TimetableStopsStep(
         {
             var version = feed.SchemaVersion?.ToString(CultureInfo.InvariantCulture) ?? "none";
             issues.Warning(IssueCodes.SourceSchemaChanged,
-                $"{path} has schema version {version}; this build reads versions {ContractVersion.Previous} and {ContractVersion.Current} (ADR-0063): not counted.", path);
+                $"{path} has schema version {version}; this build reads version {ContractVersion.Current} (ADR-0063): not counted.", path);
             return null;
         }
 
