@@ -8,4 +8,4 @@ Code hash (ADR-0038): `Core/Pipeline/StepCode` hashes the shared code plus the s
 
 Rules (`Locatrix.Tests/Architecture/ModuleBoundaryTests`): namespaces follow folders; `Core/` uses no module; a module
 uses only its `Uses`; every module folder and registered builder belongs to a listed module. How to add one:
-[modules](../../../../../../ai_docs/modules.md).
+[modules](../../../../../../ai_docs/pipeline/modules.md).

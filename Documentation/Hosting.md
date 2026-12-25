@@ -22,7 +22,7 @@ This page lists what the host must do, how to check it, and sample configuration
 | Hashed JS/CSS: `Cache-Control: public, max-age=31536000, immutable` | The file name changes with the content |
 | `index.html` files: `Cache-Control: no-cache` | They name the hashed files |
 | Hashed data files (`data/datasets/<id>/years/*`, `data/twins/<CC>/<level>/*`, `data/gaps/<CC>/<level>/*`, `data/relations/<CC>/<level>/*`): `public, max-age=31536000, immutable` | The app asks for them with `?v=<hash>` (the first 8 characters of the SHA-256 of the file; for relations, of its content without the time and the hash itself), so a changed file has a new address. A host that can read the query should do it only with `?v` (the nginx and Caddy samples do) |
-| Every other data file (`data/**`, the basemap): `Cache-Control: no-cache` (revalidate with the ETag) | Their addresses are not versioned (the version is inside the file, `ai_docs/database.md`), so a long lifetime would serve stale data |
+| Every other data file (`data/**`, the basemap): `Cache-Control: no-cache` (revalidate with the ETag) | Their addresses are not versioned (the version is inside the file, `ai_docs/pipeline/database.md`), so a long lifetime would serve stale data |
 | `/en/embed/*` and `/ro/embed/*`: `Content-Security-Policy: frame-ancestors *`, no `X-Frame-Options`; every other page: `frame-ancestors 'self'` | Only the embed map may be framed |
 | CORS: none for same-origin data. A basemap on another origin needs `Access-Control-Allow-Origin`, `Access-Control-Allow-Headers: Range` and `Access-Control-Expose-Headers: Content-Range` | The browser reads it with Range |
 

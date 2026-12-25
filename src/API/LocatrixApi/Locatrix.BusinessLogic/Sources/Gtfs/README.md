@@ -10,7 +10,7 @@ A call without a time is interpolated by stop order (`transit.interpolated`, `tr
 out, each a `transit.*` issue: implausible speed, blank first or last time, decreasing times, unknown routes or
 services, no service date, `frequencies.txt` trips, fewer than two placed stops.
 
-For the stops' departures (ADR-0116, [gods-eye-city-stops](../../../../../../ai_docs/gods-eye-city-stops.md)) the file also says which times
+For the stops' departures (ADR-0116, [gods-eye-city-stops](../../../../../../ai_docs/gods-eye/gods-eye-city-stops.md)) the file also says which times
 the feed does not give exactly (`timeKinds`, a letter per stop: `g` given, `a` marked `timepoint=0`, `i` interpolated; `profileTimeKinds`
 picks one per profile), each stop's `stop_id` and `platform_code`, and in `leftOut` the lines whose trips are missing (by headway, or
 impossible times). Stops only such trips serve are kept, after the others. `GtfsTransitDefects` words the issues.

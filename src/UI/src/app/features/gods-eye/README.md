@@ -1,6 +1,6 @@
 # God's Eye (`lx-gods-eye-page`)
 
-The full-screen map page and its dossier (`ai_docs/gods-eye.md`). Each concern is a feature-local service
+The full-screen map page and its dossier (`ai_docs/gods-eye/gods-eye.md`). Each concern is a feature-local service
 (`gods-eye-<name>.service.ts`) in the page's `providers`; children inject them.
 
 ## Rules

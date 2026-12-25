@@ -29,4 +29,4 @@ Shared rules:
 - Registers with names or addresses (SITUR, ONRC, ANAF) are reduced to counts and sums per place while read; names,
   addresses, phones and rows are never kept or published (ADR-0076, ADR-0077, Research 13).
 
-Adding: see [modules](../../../../../../../ai_docs/modules.md). Providers not tied to Romania go in `Sources/`.
+Adding: see [modules](../../../../../../../ai_docs/pipeline/modules.md). Providers not tied to Romania go in `Sources/`.

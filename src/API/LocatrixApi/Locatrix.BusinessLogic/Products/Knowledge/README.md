@@ -4,7 +4,7 @@
 
 The `knowledge` step (ADR-0100, `--only knowledge`): one file per country, `knowledge/<CC>.json`, with what its
 indicators measure (concepts), how they connect (relations) and its themes. Names only: no value, no coefficient. No
-source of its own. Rules: `ai_docs/knowledge.md`.
+source of its own. Rules: `ai_docs/pipeline/knowledge.md`.
 
 ## Files
 

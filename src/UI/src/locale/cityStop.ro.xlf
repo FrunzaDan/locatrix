@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Romanian translations of the "cityStop" area (ADR-0026, ai_docs/i18n.md): ids start with "cityStop.". A city stop's departures (ADR-0116). -->
+<!-- Romanian translations of the "cityStop" area (ADR-0026, ai_docs/web/i18n.md): ids start with "cityStop.". A city stop's departures (ADR-0116). -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
     <unit id="cityStop.page.card">

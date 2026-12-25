@@ -10,7 +10,7 @@
 - **Additive optional members** need no version bump: optional, absence means "none", nullable and omitted when null,
   not in the schema's `required`; readers treat missing as none and ignore unknown members; the release notes name the
   member. A changed, renamed or removed member, one that changes another's meaning, or a new required member needs a
-  new version. Every addition is listed in `ai_docs/artifact-contract.md`.
+  new version. Every addition is listed in `ai_docs/pipeline/artifact-contract.md`.
 - **Codes:** `codes: [{scheme, value}]` in the pack's order (`ICountryPack.CodeSchemes`, `LocalCodeScheme`);
   `GeoMatcher.ByCode(scheme, value, level)`.
 - **Ids:** every country-scoped id (datasets, overlays, live layers) starts with `<cc>-`; datasets and overlays share

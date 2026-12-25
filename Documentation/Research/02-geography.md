@@ -2,7 +2,7 @@
 
 Every observation must resolve to a known place, or it is rejected and reported. Ids and matching order: ADR-0003
 (amended by ADR-0023). Boundaries: ADR-0004 (counties), ADR-0011 (UATs), ADR-0016 (tiles). How the code does it:
-`ai_docs/geography.md`.
+`ai_docs/pipeline/geography.md`.
 
 ## Hierarchy (verified against SIRUTA 2026-S1)
 

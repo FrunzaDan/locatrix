@@ -55,7 +55,7 @@ dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--on
 ```
 
 `build.sh` and `run.sh` fetch the published data bundle when `src/UI/public/data` is missing (`tools/data/README.md`).
-Every option and the individual commands: [ai_docs/build-and-run.md](ai_docs/build-and-run.md). Hosting:
+Every option and the individual commands: [ai_docs/workflows/build-and-run.md](ai_docs/workflows/build-and-run.md). Hosting:
 [Documentation/Hosting.md](Documentation/Hosting.md).
 
 ## Data licences and attribution
@@ -82,7 +82,7 @@ Code dependencies are MIT, Apache-2.0 or BSD-3-Clause (SQLite, used to read GeoP
 
 ## Documentation
 
-- Working notes: [ai_docs/index.md](ai_docs/index.md); current state and known issues: [ai_docs/status.md](ai_docs/status.md)
+- Working notes: [ai_docs/index.md](ai_docs/index.md); current state and known issues: [ai_docs/workflows/status.md](ai_docs/workflows/status.md)
 - Architecture: [ARCHITECTURE_AND_DESIGN.md](ARCHITECTURE_AND_DESIGN.md), [ADRs](Documentation/ADR/README.md),
   [research](Documentation/Research/)
 - Open work and owner decisions: [roadmap](Documentation/Roadmap/roadmap.md)

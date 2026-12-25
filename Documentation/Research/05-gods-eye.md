@@ -1,6 +1,6 @@
 # God's Eye: verified source facts for the one zoomable map (2026-12-02)
 
-Built (ADRs 0011, 0013, 0016–0019, 0022; how it works now: `ai_docs/gods-eye.md`). This note keeps the verified
+Built (ADRs 0011, 0013, 0016–0019, 0022; how it works now: `ai_docs/gods-eye/gods-eye.md`). This note keeps the verified
 source facts the code cites (§4.1–4.4, §9) and what is still open (§4 table, §8). "Verified" means checked against the
 live service on that date. Section numbers are cited from code: do not renumber.
 

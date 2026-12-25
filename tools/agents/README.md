@@ -1,7 +1,7 @@
 # Agent wave tools
 
 Local development scripts for running a wave of parallel agents in APFS clones (dev tools, not CI; the owner handles
-git). The protocol: [ai_docs/agent-waves.md](../../ai_docs/agent-waves.md). Plans: `Documentation/Roadmap/agent-plan-*.md`.
+git). The protocol: [ai_docs/workflows/multi-agent.md](../../ai_docs/workflows/multi-agent.md). Plans: `Documentation/Roadmap/agent-plan-*.md`.
 All scripts are zsh for macOS.
 
 - `wave-clone.sh <wave-dir> <agent[:port]…>`: `<wave-dir>/base` and one clone per agent, from this repo at one

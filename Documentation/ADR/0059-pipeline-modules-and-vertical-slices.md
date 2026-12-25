@@ -7,7 +7,7 @@
   localisation; names no provider or country), `Sources/<Provider>/` (any country: Eurostat, GISCO, OSM, GTFS, …),
   `Products/` (steps over published artifacts: ratios, point counts, places, links, twins, content),
   `Countries/<CC>/` (the pack and its own publishers under `Sources/<Publisher>/`). Tests mirror the folders. Module
-  READMEs and `ai_docs/modules.md` give the current place of each module.
+  READMEs and `ai_docs/pipeline/modules.md` give the current place of each module.
 - One provider = one folder with a `README.md` (≤ 40 lines: what, licence, ids, defects, how to add).
 - `IPipelineModule` (`Name`, `Folder`, `Uses`, `Kinds`, `Register`) and `PipelineModules.All`, one sorted line per
   module; no reflection. Steps are `IPipelineStep` run by a `StepExecutor`; `PipelineRunner` orders phases only.

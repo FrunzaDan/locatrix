@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Romanian translations of the "scenes" area (ADR-0026, ai_docs/i18n.md): ids start with "scenes.". God&apos;s Eye scenes: cards, banner and the scatter link (wave 13, agent S). -->
+<!-- Romanian translations of the "scenes" area (ADR-0026, ai_docs/web/i18n.md): ids start with "scenes.". God&apos;s Eye scenes: cards, banner and the scatter link (wave 13, agent S). -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
     <unit id="scenes.banner.label">

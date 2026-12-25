@@ -76,7 +76,7 @@ const TAB_LABELS: Record<AnalyticsTab, string> = {
   standouts: $localize`:Analytics tab on the places far from what their size and wealth predict on one indicator (ADR-0087)@@standouts.analytics.tabStandouts:Stand-outs`,
 };
 
-/** The build looks for twins only at a level of at least this many places (ai_docs/twins.md). */
+/** The build looks for twins only at a level of at least this many places (ai_docs/pipeline/twins.md). */
 const MIN_TWIN_PLACES = 10;
 
 /** "“map” is not a tab of this page; showing Compare over time." */

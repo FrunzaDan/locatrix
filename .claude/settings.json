@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./check.sh *)"
+    ],
+    "ask": [
+      "Bash(tools/agents/run-pipeline-locked.sh *)",
+      "Bash(dotnet run --project src/API/LocatrixApi/Locatrix.Cli *)"
+    ]
+  }
+}

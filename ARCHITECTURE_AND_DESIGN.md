@@ -39,7 +39,7 @@ Requirements the design keeps:
 
 The folder tree is in the [README](README.md#repository-layout).
 
-Inside `Locatrix.BusinessLogic` the code is organised in modules (ADR-0059; map: `ai_docs/modules.md`):
+Inside `Locatrix.BusinessLogic` the code is organised in modules (ADR-0059; map: `ai_docs/pipeline/modules.md`):
 `Core/` (engine; names no provider and no country), `Sources/<Provider>/` (providers any country can use),
 `Products/` (built from published artifacts) and `Countries/<CC>/` (the pack, its geography, its publishers under
 `Sources/<Publisher>/`, its `Specs/`). Namespaces equal folders and tests mirror the tree. Each module folder has a
@@ -88,7 +88,7 @@ IDatasetBuilder.BuildAsync(context)
   8. Publish    – observations.json + catalog entry + build-report entry
 ```
 Adding a dataset = a spec file of an existing kind, or an `IDatasetBuilder` in its module (registered by the module
-listed in `PipelineModules.All`); see `ai_docs/pipeline-specs.md`. The frontend needs no change.
+listed in `PipelineModules.All`); see `ai_docs/pipeline/pipeline-specs.md`. The frontend needs no change.
 
 Failures are **isolated per dataset**: a failed source gets status `failed` and issues in the build report; the
 previous published version is kept, marked stale.
@@ -110,7 +110,7 @@ layer 5 becomes API responses and vector tiles.
 
 The contract is the C# records in `Locatrix.Domain`; `Locatrix.Cli -- schema` generates the JSON Schemas in `schema/`,
 every published file is validated against them, and the TypeScript interfaces are generated from them (ADR-0009,
-ADR-0033; `ai_docs/artifact-contract.md`). Every artifact carries contract version 4 (ADR-0063); an optional field
+ADR-0033; `ai_docs/pipeline/artifact-contract.md`). Every artifact carries contract version 4 (ADR-0063); an optional field
 older readers can ignore does not bump it. `catalog.json` is the compact core; notes and source URLs are in
 `catalog-details.json`, translations in `catalog-texts/<lang>.json` (ADR-0044).
 

@@ -1,7 +1,7 @@
 # correlation-panel
 
 The Analytics correlation tabs (2D and 3D): `lx-correlation-panel` and its parts. What they show and why:
-`ai_docs/web-correlation.md`.
+`ai_docs/web/web-correlation.md`.
 
 `correlation-panel.component` holds the inputs, layout and view states and provides the services below (one instance
 per panel); its children inject them. Shared types and helpers: `correlation-model.ts`.

@@ -14,4 +14,4 @@ pin the new hash in `GapsSeriesStepTests.Golden.cs`.
 
 The formulas are the web app's (`shared/analytics/inequality.ts`); the fixtures
 `Locatrix.Tests/Fixtures/analytics/gaps-fixture.json` and `gaps-weighted-fixture.json` are read by both test suites.
-Rules: `ai_docs/web-gaps.md`.
+Rules: `ai_docs/web/web-gaps.md`.

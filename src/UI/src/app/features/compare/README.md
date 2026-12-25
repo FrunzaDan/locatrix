@@ -1,7 +1,7 @@
 # Compare page (`/compare?places=<id>,<id>,<id>&map=&mlevel=&mperiod=`)
 
 Up to three places of one level side by side: every published value each has, from the place files (ADR-0037).
-Messages: area `comparePage`. Notes: `ai_docs/web-compare.md`.
+Messages: area `comparePage`. Notes: `ai_docs/web/web-compare.md`.
 
 - `compare-places.ts`: reads `?places=`; every id left out gets an `lx-link-notice` sentence.
 - `compare-rows.ts`: the tables, filter by name, "only values every place has".

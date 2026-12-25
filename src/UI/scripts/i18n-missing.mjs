@@ -1,4 +1,4 @@
-// What is still untranslated (ADR-0026, ai_docs/i18n.md). Compares the messages extracted from the code
+// What is still untranslated (ADR-0026, ai_docs/web/i18n.md). Compares the messages extracted from the code
 // (`npm run extract-i18n` → tmp/i18n/messages.xlf, XLIFF 2 with source locations) with each locale's translation
 // files listed in angular.json, and reports, per locale:
 //   - missing translations, grouped by the folder of the code that uses them (from the extracted locations);

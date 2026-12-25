@@ -9,4 +9,4 @@ Shared rules:
 - A point outside every lowest-level polygon is kept and counted in one info issue `geo.outside`.
 - An artifact names its sources by id; the licence is read from the `*.source.json`, never written twice.
 
-Adding: see [modules](../../../../../ai_docs/modules.md).
+Adding: see [modules](../../../../../ai_docs/pipeline/modules.md).

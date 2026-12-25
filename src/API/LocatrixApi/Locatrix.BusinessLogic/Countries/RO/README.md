@@ -10,9 +10,9 @@ counties from HDX COD-AB, development regions dissolved from them (ADR-0035) and
 |---|---|
 | [Geography](Geography/README.md) | SIRUTA, boundaries, UAT name matching |
 | [Sources](Sources/README.md) | one module per publisher (27) |
-| `Specs/<category>/` | spec files, one per dataset (`ai_docs/pipeline-specs.md`) |
+| `Specs/<category>/` | spec files, one per dataset (`ai_docs/pipeline/pipeline-specs.md`) |
 | `Content/` | dashboard words and Analytics examples (`Products/Content`) |
-| `scenes.json`, `checks.json` | map scenes; two-source checks (`ai_docs/two-source-checks.md`) |
+| `scenes.json`, `checks.json` | map scenes; two-source checks (`ai_docs/pipeline/two-source-checks.md`) |
 | `Text/` | `RomanianNumber` |
 
 Source defects live in each publisher's README.

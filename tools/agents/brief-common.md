@@ -5,13 +5,13 @@
 You are one agent of wave N of Locatrix, working in your own APFS clone of the
 repo. The main session merges your work afterwards. Plan: `Documentation/Roadmap/agent-plan-<date>.md` (read your
 row, the owner questions — all **assumed** at the recommendation, the owner may overturn them — and the ADRs).
-Protocol: `ai_docs/agent-waves.md`.
+Protocol: `ai_docs/workflows/multi-agent.md`.
 
 Paths (absolute, always):
 - Your clone: `WAVE/<you>` where WAVE = `<session scratchpad>/waveN`.
 - Read-only: `WAVE/base`, the real repo `/Users/danfrunza/Projects/Git/locatrix`, the other agents' clones.
 
-Read first (in your clone): `CLAUDE.md`, `ai_docs/index.md`, `ai_docs/agent-waves.md`, the plan, the ADRs your brief
+Read first (in your clone): `CLAUDE.md`, `ai_docs/index.md`, `ai_docs/workflows/multi-agent.md`, the plan, the ADRs your brief
 names (`<the wave's new ADRs>`), then only the notes your task needs (the index says which note covers what).
 
 ## Phase 0 already in your clone (build on it, do not redo it)
@@ -42,7 +42,7 @@ names (`<the wave's new ADRs>`), then only the notes your task needs (the index 
 - Shell: `command ls` and `command cat`, never bare `ls` (aliased; it hangs background shells).
 
 ## Rules
-- No git command that changes anything; no `run.sh`; no CI files. Do not edit `ai_docs/status.md`, `handoff.md`,
+- No git command that changes anything; no `run.sh`; no CI files. Do not edit `ai_docs/workflows/status.md`, `handoff.md`,
   `index.md`, the roadmap or the plan: put lines for them under "Doc lines".
 - **Every new source:** open the publisher's page, quote its licence (and commercial-use terms) in your report, in the
   `SourceInfo` doc comment and in `01-data-sources.md`. A licence that forbids reuse: stop that source and report.

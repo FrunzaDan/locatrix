@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Romanian translations of the "datasetsUx" area (ADR-0026, ai_docs/i18n.md): ids start with "datasetsUx.". Dashboard, Datasets, About and Data operations usability (UX wave, agent D). -->
+<!-- Romanian translations of the "datasetsUx" area (ADR-0026, ai_docs/web/i18n.md): ids start with "datasetsUx.". Dashboard, Datasets, About and Data operations usability (UX wave, agent D). -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
     <unit id="datasetsUx.detail.exploreLabel">

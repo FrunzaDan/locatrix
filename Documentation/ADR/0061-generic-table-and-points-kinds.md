@@ -6,7 +6,7 @@ home-made language).
 ## Decision
 - Two declarative kinds with closed schemas in `Sources/Tabular/`: `table` (a CSV/XLSX/XLS/ODS mapped to places,
   periods and indicators) and `points` (a CSV with latitude/longitude or GeoJSON points as an overlay). Members:
-  `Sources/Tabular/README.md` and `ai_docs/spec-kinds.md`.
+  `Sources/Tabular/README.md` and `ai_docs/pipeline/spec-kinds.md`.
 - Not allowed: expressions, computed columns, joins, conditionals; anything needing them stays a bespoke builder.
   Every new member needs an amendment here.
 - Input is an https `url` or a CKAN package resource whose licence id is checked every build. Unmatched places, bad

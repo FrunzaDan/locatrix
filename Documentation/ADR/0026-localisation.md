@@ -1,6 +1,6 @@
 # ADR-0026: Localisation: compile-time `$localize`, one build per language, data served once
 
-**Status:** Accepted (owner, 2026-12-03). Conventions: `ai_docs/i18n.md`.
+**Status:** Accepted (owner, 2026-12-03). Conventions: `ai_docs/web/i18n.md`.
 
 ## Decision
 - `$localize` compile-time; one build per language under its own path (`en/`, `ro/`), one shared `data/` and

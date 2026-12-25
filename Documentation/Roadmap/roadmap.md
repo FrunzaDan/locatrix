@@ -1,6 +1,6 @@
 # Roadmap
 
-Open work and what waits for the owner. Current state and known issues: `ai_docs/status.md`. A prepared or running
+Open work and what waits for the owner. Current state and known issues: `ai_docs/workflows/status.md`. A prepared or running
 wave: `agent-plan-<date>.md` in this folder.
 
 ## Milestones
@@ -73,7 +73,7 @@ Other candidates (each needs its licence checked by the agent):
 
 | # | Decision | Options |
 |---|---|---|
-| Ideas for visitors | The Romanian of the wave (`../locatrix-wave-paused-2026-12-22/reports/`), "UAT-uri" in the rank sentence | Owner reads, before a release |
+| Ideas for visitors | "UAT-uri" in the rank sentence (the rest of the wave's Romanian is read) | Owner decides, before a release |
 | Ideas for visitors | Budget beside similar places: 2025 only (three years are about 430 kB on a phone) | Keep / three years |
 | Ideas for visitors | People bars: registered people of the nearest year | Keep / residents of the 2021 census |
 | Ideas for visitors | The limit of 20 (ADR-0103) also for totals in other units (10 ha, 13 km) | Keep / people and firms only |
@@ -102,7 +102,7 @@ Other candidates (each needs its licence checked by the agent):
 | DPIA | Research 13 (business registers) accepted as written | None |
 | ADRs | Every built proposed ADR accepted (0046–0092, except 0052, 0053, 0069) | Done |
 
-Decided rules the work follows are in `ai_docs/handoff.md` ("Owner rules").
+Decided rules the work follows are in `ai_docs/decisions/owner-rules.md`.
 
 ## Risks
 

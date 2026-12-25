@@ -1,0 +1,72 @@
+# Status and known issues
+
+Read when: you want the current state, or something looks broken and may be known.
+Last verified: 2026-12-25, 1c49b69d
+
+Current state only. Next work and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running. Test results of finished work are in git, not here.
+
+## Snapshot
+
+- God's Eye shows one card at a time through `GodsEyeCards` (a new card registers there); a card follows a vehicle through
+  `GodsEyeFollow.followFrom`, which gives the clock and the switch back.
+- Pipeline: .NET 10 modules ([modules](../pipeline/modules.md)), spec files ([spec-kinds](../pipeline/spec-kinds.md)), kept steps by
+  fingerprint (321 steps now). Last measured full build (every step, 2026-12-23): 315 steps, 0 failed, 427 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
+  catalog texts always run).
+- Data (`src/UI/public/data`, 1.5 GB in 10,786 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22; the local data is newer, see below): 268 datasets,
+  2,468 indicators, 30 overlays, 101 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 149 concepts, 1,674 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
+  two live earthquake layers (browser-direct).
+- Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
+  Compare places (up to three), Analytics (Over time, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
+  Stand-outs, Relations), About, Data
+  operations, embeds, search palette.
+- Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
+- **Not released:** everything after the data release of 2026-12-22 (ADRs 0102-0129). A fresh clone gets the pinned bundle, so it lacks the newer data.
+
+## Known issues
+
+- Browser tests that fail now and then, not because of your change: `place-sheet.spec.ts:65` (4 of 10), `place-stand-outs.spec.ts:46` (1 of 10); on a busy machine
+  `timetable.spec.ts:165` (the map doesn't start in 15 s) and `evidence.spec.ts` "weighs 3,181 places in time" (limit 40 ms).
+- VS Code's Playwright server can hold `src/UI/dist`, so a build or e2e run refuses to start: build on a copy of `src/UI`, or close that server.
+- **Due in January 2027:** a new data package. City feeds that end 2026-12-30/31 leave the next build.
+- Never tried: a screen reader, a real phone. Never seen in a browser: the "time may be wrong" sentence on a followed vehicle's card (unit-tested), the Relations tab and the
+  2D ladder on UATs.
+- City stops: trips with a single stop (Zalău, Bistrița, Dej, Oradea) are left out; the build report says so, the card does not. After the railway
+  timetable's last day (2027-12-11) following a later city departure stops the clock at that day. Bucharest's feed is named in English on Romanian pages.
+- 139 of 1,788 train times rest on a station whose position is doubtful (flag `station_place_doubtful`); a municipality that may have lost its
+  station to a neighbour has no mark.
+- Relations: the Relations tab loads `relations/RO/lau.json`, 8.0 MB raw / 2.5 MB gzip (3,181 places; nuts3 0.37 MB); the 2D correlation reads its small context file instead; identity shares in links: 76 of the 300 county links outside the vote pairings involve one (small groups marking
+  cities, e.g. no religion × electric cars), pushing others out (owner chose a ~10-per-dataset cap on 2026-12-17; not built); the evidence ladder
+  is not on 3D; per-inhabitant shuffle uses population by domicile even where a ratio divides by residents; Groups
+  examples cannot open the matched view (`gmatch`) yet (flag decided, not built); register ÷ census not published (a rank copy of the absent
+  share).
+- Build: a change in `Core/` or the pack reruns every step once; a kept step re-hashes every published file (1.3 GB in
+  ~0.8 s); a logo a site changes is picked up only with `--force --refresh`; the build report is 0.88 MB
+  plus 4.6 MB of per-step issue lists; the 3D tab's
+  echarts-gl chunk is ~569 kB gzip (prebuilt bundles, cannot be tree-shaken); a plain build asks no server, so a newer
+  ONRC package needs `--changed`. `--changed` was never timed against live sources (a second run is calculated at 55 MB),
+  and no build has recorded check dates yet, so the Datasets list shows none.
+- Sources (all in the build report; details in module READMEs): TEMPO's pivot can hang (R-01); local budgets
+  2015–2023 have no stated licence (O16); 27 old budget UAT names unmatched after 218 spelling aliases (kept in totals); payment names unplaced after 37
+  spelling aliases (PNDL 35, PNRR 96 issue lines: names under another county's block, ambiguous or county-only; owner list in the roadmap); turnout above 100 % in 330 UAT
+  rows, published as AEP gives them; SEAP places 21–45 % of a year's lei on UATs; POIM multi-county projects not
+  spread; 53 declared-check warnings in 21 datasets (source defects, worded so); climate 2023 grid change flagged as a series break; RAN positions
+  for 3.5 % of sites; locals 2008 not found (reCAPTCHA); ANPM has no
+  logo until www.anpm.ro resolves.
+- City GTFS: 26 feeds "licence not stated"; several end 2026-12-30/31 and will be left out (`gtfs.expired`); Ploiești
+  (calendar to 2080) averaged to 2027-06-18 (`gtfs.calendar-clipped`); Oradea has 14 stops in Hungary.
+- Business: MF 2025 still filling; MF 2025 by CAEN leaves 6.5 % of filers in no section (codes that mean two
+  sections, flagged `caen_rev3`); closures follow registration codes.
+- Map icons (ADR-0109): on tiled or sized layers (never grouped), where points overlap, the icon drawn can be the lower point's.
+- Data notes: population by domicile includes emigrants; UAT areas differ from INS's land fund by a median 0.46 %;
+  OSM coverage is uneven; region boundaries are unions of counties.
+- Map and UI: image download CORS notice untested on a real basemap host. Never seen live: the 3D hover card and label (headless picking does not fire),
+  overlay size labels; no person's look yet.
+- A county's place page still has ~260 stand-out candidates: real extremes among ~2,000 indicators.
+- Tourism: 15 ski slopes and 11 resorts unplaced (the source names only an area); SITUR guides are names only, not
+  counted; "-" bed places or spaces are no number: 2 UATs (Bilca, Cârna) have no bed-places value (`situr.no_number`).
+- e2e: full suite 993 s with the timing specs (target 480 s for the desktop part, 822 s now); with a dozen agents building, place
+  pages and timetable specs time out.
+- Romanian of the new tabs and unit forms await the native review (O1).
+- Hosting: Cloudflare Workers prepared (O8, `Documentation/Hosting.md`), nothing deployed; CPU time and Range on the real
+  network unchecked; `E2E_BASE_URL` untested.
