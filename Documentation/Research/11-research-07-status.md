@@ -8,6 +8,8 @@ candidates **not** built and why. Live sources: [12-keyless-live-sources.md](12-
 
 Gotcha: data.gov.ro ignores suffix range requests (`curl -r -65536` sent a whole 1 GB file). Do not rely on them.
 
+Newer findings (2026-12-26) on ANRE prosumers, ANCPI sales, census commuting, ANRSC licences and minimum income: [16-next-sources.md](16-next-sources.md).
+
 ## 1. Candidates not built
 
 | Candidate (publisher, where) | Licence seen | Why not built | Next step |

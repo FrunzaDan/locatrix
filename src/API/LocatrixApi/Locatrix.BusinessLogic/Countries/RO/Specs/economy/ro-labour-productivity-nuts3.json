@@ -1,0 +1,107 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-labour-productivity-nuts3",
+  "title": {
+    "en": "Labour productivity by county",
+    "ro": "Productivitatea muncii pe județe"
+  },
+  "description": {
+    "en": "The value one working person adds to the economy in a year (nominal labour productivity): in euro and against the EU average, by development region and county, from 2000 (Eurostat).",
+    "ro": "Câtă valoare aduce economiei, într-un an, o persoană care lucrează (productivitatea nominală a muncii): în euro și față de media UE, pe regiuni de dezvoltare și județe, din 2000 (Eurostat)."
+  },
+  "category": "economy",
+  "tags": [
+    "productivity",
+    "economy",
+    "labour",
+    "nuts3"
+  ],
+  "eurostatCode": "nama_10r_3nlp",
+  "sinceYear": 2000,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A",
+    "na_item": "NLPR_PER"
+  },
+  "indicatorDimension": "unit",
+  "indicators": [
+    {
+      "code": "EUR",
+      "id": "labour_productivity_eur",
+      "name": {
+        "en": "Labour productivity per person",
+        "ro": "Productivitatea muncii pe persoană"
+      },
+      "description": {
+        "en": "Gross value added in a year divided by the number of people who work there, employees and self-employed, counted where they work. In euro at the prices of each year, not adjusted for inflation or for price differences between places.",
+        "ro": "Valoarea adăugată brută dintr-un an împărțită la numărul de persoane care lucrează acolo, salariați și lucrători independenți, numărate la locul de muncă. În euro, la prețurile din fiecare an, fără corecție pentru inflație sau pentru diferențele de prețuri dintre locuri."
+      },
+      "unit": {
+        "en": "EUR per person employed",
+        "ro": "EUR pe persoană ocupată"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better"
+    },
+    {
+      "code": "PC_EU27_2020_MEUR_CP",
+      "id": "labour_productivity_eu_share",
+      "name": {
+        "en": "Labour productivity against the EU average",
+        "ro": "Productivitatea muncii față de media UE"
+      },
+      "description": {
+        "en": "Labour productivity per person as a percentage of the average of the EU's 27 countries (EU = 100). Below 100, a working person adds less value than the EU average. In euro at the prices of each year, so it also reflects lower prices.",
+        "ro": "Productivitatea muncii pe persoană, ca procent din media celor 27 de țări ale UE (UE = 100). Sub 100, o persoană care lucrează aduce mai puțină valoare decât media UE. Calculată în euro, la prețurile din fiecare an, deci reflectă și prețurile mai mici."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better"
+    }
+  ],
+  "notes": [
+    {
+      "en": "The value follows the place of work, not of residence. It is high where industries need few people and much capital (energy, refining, vehicles), so it says little about pay.",
+      "ro": "Valoarea ține de locul de muncă, nu de reședință. Este mare acolo unde industriile au nevoie de puțini oameni și de mult capital (energie, rafinare, automobile), așa că spune puțin despre salarii."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3",
+        "indicators": [
+          "labour_productivity_eur"
+        ]
+      }
+    ],
+    "comments": [
+      "Checked 2026-12-26 against Eurostat: 2024 Romania 41,000, Bucharest 83,100, Alba 38,700 EUR; EU share 50, 101, 47."
+    ]
+  }
+}

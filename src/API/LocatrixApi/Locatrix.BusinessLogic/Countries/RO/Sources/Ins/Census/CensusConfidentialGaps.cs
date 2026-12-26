@@ -52,7 +52,7 @@ public static class CensusConfidentialGaps
             return $"{g.Key}: {Count(g.Sum(x => x.Hidden))} persons in {g.Count()} of {uatRows} UATs are in no published part of it "
                    + $"({g.Count(x => x.Hidden > 0.05 * x.RowTotal)} UATs above 5 % of the total); largest: {string.Join("; ", largest)}";
         });
-        var columns = hiddenInCounties.Select((h, i) => (Id: spec.Indicators[i].Id, Hidden: h)).Where(c => c.Hidden > 0.5)
+        var columns = hiddenInCounties.Select((h, i) => (Id: spec.ColumnName(i), Hidden: h)).Where(c => c.Hidden > 0.5)
             .OrderByDescending(c => c.Hidden).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
         var counties = columns.Count == 0
             ? ""

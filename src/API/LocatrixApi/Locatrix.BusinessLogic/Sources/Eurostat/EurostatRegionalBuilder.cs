@@ -23,7 +23,8 @@ public sealed record EurostatDatasetSpec(
     IReadOnlyList<EurostatIndicator> Indicators,
     int SinceYear,
     IReadOnlyList<string> GeoLevels,
-    IReadOnlyList<string>? Notes = null);
+    IReadOnlyList<string>? Notes = null,
+    IReadOnlyList<PlaceFlag>? PlaceFlags = null);
 
 /// <summary>
 /// One published indicator of a Eurostat table: a code of the spec's indicator dimension and, for tables with more than
@@ -143,6 +144,11 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
             flagLabels.TryAdd(b.Code, b.Label);
         }
 
+        (observations, var labels, var breakCodes) = PlaceFlags.Apply(
+            observations, spec.PlaceFlags, flagLabels,
+            [.. EurostatFlags.SeriesBreaks(data.StatusLabels.Keys), .. breaks.Select(b => b.Code).Where(c => !data.StatusLabels.ContainsKey(c))],
+            id => geography.Matcher.ById(id)?.ParentId, context.Issues);
+
         foreach (var level in spec.GeoLevels.Where(l => l != Domain.Geography.GeoLevels.Country))
         {
             var expected = geography.AtLevel(level).Count();
@@ -163,8 +169,8 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
                 "flag codes: https://ec.europa.eu/eurostat/web/main/data/database",
                 .. spec.Notes ?? [],
             ],
-            flagLabels,
-            SeriesBreakFlags: [.. EurostatFlags.SeriesBreaks(data.StatusLabels.Keys), .. breaks.Select(b => b.Code).Where(c => !data.StatusLabels.ContainsKey(c))]);
+            labels,
+            SeriesBreakFlags: breakCodes);
 
         return new DatasetBuildOutput(draft, observations);
     }

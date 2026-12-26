@@ -5,7 +5,7 @@ using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 
-/// <summary>What INS says in its notes, set on the values it concerns: series breaks and the flags of single places.</summary>
+/// <summary>What INS says in its notes, set on the values it concerns: the breaks in its series.</summary>
 public sealed partial class TempoLocalityBuilder
 {
     /// <summary>
@@ -52,34 +52,5 @@ public sealed partial class TempoLocalityBuilder
         }
 
         return (observations, all.DistinctBy(b => b.Break.Code, StringComparer.Ordinal).ToDictionary(b => b.Break.Code, b => b.Break.Label, StringComparer.Ordinal));
-    }
-
-    /// <summary>
-    /// Flags the values of the places and years each <see cref="PlaceFlag"/> names and reports how many carry it. A value
-    /// that already has a flag (a series break) keeps it, and a flag no value carries is a warning: both are reported.
-    /// </summary>
-    public static List<Observation> FlagPlaces(List<Observation> observations, IReadOnlyList<PlaceFlag>? flags, IssueLog issues)
-    {
-        ArgumentNullException.ThrowIfNull(issues);
-        foreach (var flag in flags ?? [])
-        {
-            bool Applies(Observation o) => flag.Places.Contains(o.GeoId, StringComparer.Ordinal) && int.Parse(o.Period, CultureInfo.InvariantCulture) is var year && flag.Years.Any(y => y.Has(year));
-            var kept = observations.Count(o => Applies(o) && o.Flag is not null);
-            observations = observations.Select(o => Applies(o) && o.Flag is null ? o with { Flag = flag.Code } : o).ToList();
-            var flagged = observations.Count(o => o.Flag == flag.Code);
-            var years = string.Join(", ", flag.Years.Select(y => $"{y.From}–{y.To}"));
-            var message = $"{flagged} values of {string.Join(", ", flag.Places)} in {years} carry the flag '{flag.Code}' ({flag.Label})."
-                + (kept > 0 ? $" {kept} more keep the flag they already have." : "");
-            if (flagged == 0)
-            {
-                issues.Warning("value.place_flag", message);
-            }
-            else
-            {
-                issues.Info("value.place_flag", message);
-            }
-        }
-
-        return observations;
     }
 }

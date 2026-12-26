@@ -6,38 +6,16 @@ namespace Locatrix.BusinessLogic.Products.Ratios;
 /// <summary>
 /// The status flags of computed values. A break in the series of an input (a flag the input's catalog entry marks
 /// <c>seriesBreak</c>, ADR-0106) passes to the value by itself, from the numerator and the denominator; the spec's
-/// <see cref="RatioDefinition.CarriedFlags"/> and the small-group flag (ADR-0103) are added. A value has room for one code,
-/// so flags that meet are joined into one ("a+b"), as Eurostat writes "be": its label says both and the catalog gives it
-/// every mark, so none hides another.
+/// <see cref="RatioDefinition.CarriedFlags"/> and the small-group flag (ADR-0103) are added; flags that meet
+/// are joined into one (<see cref="FlagCodes"/>).
 /// </summary>
 public static class RatioFlags
 {
-    private const char Joiner = '+';
-
     /// <summary>The codes a dataset marks as a break in the series.</summary>
     public static IEnumerable<string> Breaks(DatasetInfo dataset)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         return (dataset.Flags ?? []).Where(f => f.SeriesBreak == true).Select(f => f.Code);
-    }
-
-    /// <summary>The single codes of a flag: "a+b" is a and b.</summary>
-    public static IReadOnlyList<string> Parts(string flag)
-    {
-        ArgumentNullException.ThrowIfNull(flag);
-        return flag.Split(Joiner);
-    }
-
-    /// <summary>Whether a value's flag is, or includes, <paramref name="code"/>.</summary>
-    public static bool Has(string? flag, string code) => flag is not null && Parts(flag).Contains(code, StringComparer.Ordinal);
-
-    /// <summary>One flag for a value: the codes given, each once, breaks first; null when there is none.</summary>
-    public static string? Join(IReadOnlySet<string> breaks, params IEnumerable<string?> flags)
-    {
-        ArgumentNullException.ThrowIfNull(breaks);
-        ArgumentNullException.ThrowIfNull(flags);
-        var codes = flags.OfType<string>().SelectMany(Parts).Distinct(StringComparer.Ordinal).OrderBy(c => breaks.Contains(c) ? 0 : 1).ToList();
-        return codes.Count == 0 ? null : string.Join(Joiner, codes);
     }
 
     /// <summary>
@@ -48,7 +26,7 @@ public static class RatioFlags
     public static ObservationFlag Describe(string flag, IReadOnlyList<DatasetInfo> inputs, string smallGroupLabel)
     {
         ArgumentNullException.ThrowIfNull(inputs);
-        var parts = Parts(flag).Select(code => code == SmallGroups.Flag ? new ObservationFlag(code, smallGroupLabel, 0, SmallGroup: true) : Of(code, inputs)).ToList();
+        var parts = FlagCodes.Parts(flag).Select(code => code == SmallGroups.Flag ? new ObservationFlag(code, smallGroupLabel, 0, SmallGroup: true) : Of(code, inputs)).ToList();
         return new ObservationFlag(
             flag,
             parts.Exists(p => p.Label is null) ? null : string.Join(", ", parts.Select(p => p.Label)),

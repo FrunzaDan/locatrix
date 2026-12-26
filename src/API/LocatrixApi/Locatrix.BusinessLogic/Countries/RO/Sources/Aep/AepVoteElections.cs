@@ -106,6 +106,21 @@ public static class AepVoteElections
             new(Results("", "2024", "2024-12-01", "parliamentary election of 1 December 2024 (Chamber of Deputies)", "parlamentare01122024/data/csv/sicpv/pv_part_cntry_cd.csv", Results2024),
                 "e", ["psd", "aur", "pnl", "usr", "sos", "pot", "udmr", "sens", "forta_dreptei", "psdu", "reper", "drept", "per"]) { HasIndependents = true },
         ],
+        ["senate"] =
+        [
+            new(Senate("2012", "2012-12-09", "Senate election of 9 December 2012",
+                    "2012: the Senate was elected in single-member constituencies (\"colegii uninominale\"): a party's votes are its candidates' votes. The file names each station's UAT without SIRUTA codes: Clar matched the names (non-exact and unmatched names are in the update report). Candidates without a party in the file (\"NULL\") are counted as independents.") with
+                { Layout = Turnout("parliamentary", "2012").Layout with { Filter = [("numeTipColegiu", "SENAT")] } },
+                "TotalVoturiValabilExprimateLaNivelSectie", ["usl", "ard", "ppdd", "udmr", "prm", "per"]) { PerRow = ("numeCompetitor", "VoturiCandidat"), HasIndependents = true },
+            new(Senate("2016", "2016-12-11", "Senate election of 11 December 2016") with { File = "siap2016s2016121419150015-3.csv" }, "e",
+                ["psd", "pnl", "usr", "udmr", "alde", "pmp", "pru", "prm", "per", "ppu"])
+            { After = "g", NotCompetitors = ["Data trimiterii Procesului-verbal"], HasIndependents = true },
+            new(Senate("2020", "2020-12-06", "Senate election of 6 December 2020") with { File = "rezultate-finale-vot-sectie-senat.csv" }, "e",
+                ["psd", "pnl", "usr_plus", "aur", "udmr", "pmp", "pro_romania", "per", "ppu", "prm"])
+            { After = "g", HasIndependents = true },
+            new(Results("", "2024", "2024-12-01", "Senate election of 1 December 2024", "parlamentare01122024/data/csv/sicpv/pv_part_cntry_s.csv", Results2024),
+                "e", ["psd", "aur", "pnl", "usr", "sos", "pot", "udmr", "sens", "forta_dreptei", "psdu", "reper", "drept", "per"]) { HasIndependents = true },
+        ],
         ["european"] =
         [
             new(Turnout("european", "2009"), "E", ["psd_pc", "pdl", "pnl", "udmr", "prm", "pntcd", "forta_civica"])
@@ -141,7 +156,19 @@ public static class AepVoteElections
     };
 
     /// <summary>The words of a votes dataset's election type, for its title.</summary>
-    public static string TypeName(string type) => type == "parliamentary" ? "parliamentary election, Chamber of Deputies" : AepElections.TypeName(type);
+    public static string TypeName(string type) => type switch
+    {
+        "parliamentary" => "parliamentary election, Chamber of Deputies",
+        "senate" => "parliamentary election, Senate",
+        _ => ElectionName(type),
+    };
+
+    /// <summary>The words of a votes dataset's election type in its indicators' names.</summary>
+    public static string ElectionName(string type) => type == "senate" ? "Senate election" : AepElections.TypeName(type);
+
+    /// <summary>The Senate's ballot of a parliamentary election: the Chamber's file, layout and package, unless changed.</summary>
+    private static AepElectionFile Senate(string year, string date, string name, string? note = null) =>
+        Turnout("parliamentary", year) with { Date = date, Name = name, Note = note };
 
     private static AepElectionFile Turnout(string type, string year, string round = "") =>
         AepElections.Turnout[type].Single(f => f.Year == year && f.Round == round);

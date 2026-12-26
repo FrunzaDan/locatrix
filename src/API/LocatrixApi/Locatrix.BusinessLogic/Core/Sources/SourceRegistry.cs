@@ -46,6 +46,7 @@ public static class SourceRegistry
     public static SourceInfo AnpmAirQuality => ById("anpm-air-quality");
     public static SourceInfo AnpmAirQualityMeasurements => ById("anpm-air-quality-measurements");
     public static SourceInfo Apia => ById("apia");
+    public static SourceInfo AfirProjects => ById("afir-pndr-projects");
     public static SourceInfo CdepDeputies => ById("cdep-deputies");
     public static SourceInfo CnasDoctors => ById("cnas-doctors");
     public static SourceInfo CnasProviders => ById("cnas-providers");
@@ -58,6 +59,7 @@ public static class SourceRegistry
     public static SourceInfo GiscoEducation => ById("gisco-education");
     public static SourceInfo HdxAncpi => ById("hdx-ancpi");
     public static SourceInfo IgsuRiskZones => ById("igsu-risk-zones");
+    public static SourceInfo IndustrialParks => ById("mdlpa-industrial-parks");
     public static SourceInfo InpMuseums => ById("inp-museums");
     public static SourceInfo InpWorship => ById("inp-worship");
     public static SourceInfo InsCensus => ById("ins-census-2021");

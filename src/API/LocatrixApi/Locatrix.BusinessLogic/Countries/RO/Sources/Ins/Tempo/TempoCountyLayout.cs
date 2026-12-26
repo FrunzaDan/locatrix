@@ -40,7 +40,7 @@ public sealed partial class TempoCountyBuilder
 
     /// <summary>
     /// The dimensions of a "by [category,] county" matrix, checked by name: the last three are the places (a label with
-    /// "Judete"), the periods ("Ani" or "Perioade") and the unit; before them at most one category. The category may also
+    /// "Judete"), the periods ("Ani" or "Perioade"; "Luni" for a matrix of months) and the unit; before them at most one category. The category may also
     /// come right after the places (TFT0522: places, "Sexe", years, unit; <see cref="CategoryAfterPlaces"/>). Dimensions a
     /// spec fixes (<see cref="TempoCountySpec.Fixed"/>, wave 20b: SCL109B's forms of education) are read at that one option
     /// and are not counted above. Any other dimension (a locality dimension: the <c>tempo-locality</c> kind) is a layout
@@ -57,7 +57,7 @@ public sealed partial class TempoCountyBuilder
         /// <summary>Positions in <see cref="Dimensions"/> of the category (-1: none), the places, the years and the unit.</summary>
         public (int Category, int Places, int Years, int Unit) Positions { get; init; } = (-1, -1, -1, -1);
 
-        public static CountyLayout Of(string code, TempoMatrix matrix, bool hasCategory, IReadOnlyDictionary<string, string>? fixedOptions = null)
+        public static CountyLayout Of(string code, TempoMatrix matrix, bool hasCategory, IReadOnlyDictionary<string, string>? fixedOptions = null, bool months = false)
         {
             ArgumentNullException.ThrowIfNull(matrix);
             var all = matrix.Dimensions;
@@ -94,7 +94,7 @@ public sealed partial class TempoCountyBuilder
                     : throw new InvalidDataException($"{code}: dimension '{dim.Label.Trim()}' is not the expected '{keywords[0]}'.");
 
             var categoryAt = hasCategory ? (after ? 1 : 0) : -1;
-            return new CountyLayout(hasCategory ? dims[categoryAt] : null, dims[placesAt], Expect(dims[^2], "ANI", "PERIOADE"), Expect(dims[^1], "UM", "UNITATI DE MASURA"), after)
+            return new CountyLayout(hasCategory ? dims[categoryAt] : null, dims[placesAt], Expect(dims[^2], months ? ["LUNI"] : ["ANI", "PERIOADE"]), Expect(dims[^1], "UM", "UNITATI DE MASURA"), after)
             {
                 Dimensions = all,
                 FixedOptions = fixedAt,

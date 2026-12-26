@@ -1,6 +1,8 @@
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
+using Locatrix.BusinessLogic.Products.Ratios;
+using Locatrix.BusinessLogic.Sources.Eurostat;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
@@ -77,20 +79,61 @@ public class StatedBreaksTests
         var issues = new IssueLog();
         Observation Buses(string place, string year, string? flag = null) => new("pt_buses", place, year, 1) { Flag = flag };
 
-        var flagged = TempoLocalityBuilder.FlagPlaces(
-            [
-                Buses("RO_179132", "1996"), Buses("RO_179132", "1997"), Buses("RO_179132", "2000"), Buses("RO321", "2016"),
-                Buses("RO321", "2017"), Buses("RO", "2010"), Buses("RO_1017", "2010"), Buses("RO321", "2005", "other"),
-            ], flags, issues);
+        List<Observation> Flag(params Observation[] values) => PlaceFlags.Apply(values, flags, new Dictionary<string, string>(), [], _ => null, issues).Observations;
+        var flagged = Flag(
+            Buses("RO_179132", "1996"), Buses("RO_179132", "1997"), Buses("RO_179132", "2000"), Buses("RO321", "2016"),
+            Buses("RO321", "2017"), Buses("RO", "2010"), Buses("RO_1017", "2010"), Buses("RO321", "2005", "other"));
 
         const string Code = "includes_ilfov";
-        Assert.Equal([Code, null, Code, Code, null, null, null, "other"], flagged.Select(o => o.Flag));
+        Assert.Equal([Code, null, Code, Code, null, null, null, "other+" + Code], flagged.Select(o => o.Flag));
         Assert.All(flagged, o => Assert.Equal(1, o.Value));
         var issue = Assert.Single(issues.Issues);
         Assert.Equal(IssueSeverity.Info, issue.Severity);
-        Assert.Equal($"3 values of RO321, RO_179132 in 1990–1996, 2000–2016 carry the flag '{Code}' (includes the vehicles of Ilfov county). 1 more keep the flag they already have.", issue.Message);
+        Assert.Equal($"4 values of RO321, RO_179132 in 1990–1996, 2000–2016 carry the flag '{Code}' (includes the vehicles of Ilfov county). 1 of them keep the flag they already have beside it.", issue.Message);
 
-        TempoLocalityBuilder.FlagPlaces([Buses("RO", "2010")], flags, issues);
+        Flag(Buses("RO", "2010"));
         Assert.Equal(IssueSeverity.Warning, issues.Issues[^1].Severity);
+    }
+
+    [Fact]
+    public void Valceas_deaths_say_too_few_seem_recorded_in_2011_to_2024_wherever_they_are_published()
+    {
+        var files = new[]
+        {
+            Specs.Of<TempoLocalitySpec>().Single(s => s.DatasetId == "ro-vital-events-uat").PlaceFlags,
+            Specs.Of<TempoCountySpec>().Single(s => s.DatasetId == "ro-deaths-by-cause-county").PlaceFlags,
+            Specs.Of<EurostatDatasetSpec>().Single(s => s.DatasetId == "ro-population-change-nuts3").PlaceFlags,
+        };
+        var flags = files.Select(f => Assert.Single(f!)).ToList();
+        Assert.All(flags, f => Assert.Equal(("few_deaths_valcea", flags[0].Label, "RO415", new YearSpan(2011, 2024)), (f.Code, f.Label, Assert.Single(f.Places), Assert.Single(f.Years))));
+        Assert.Equal(["deaths"], flags[0].Indicators);
+        Assert.True(flags[0].PlacesWithin);
+        Assert.Null(flags[1].Indicators);
+        Assert.Equal(["deaths", "natural_change", "crude_death_rate", "natural_change_rate"], flags[2].Indicators);
+
+        // Every rate over these deaths names the flag, and no other does.
+        string[] rates = ["ro-vital-rates-uat", "ro-population-change-rates", "ro-deaths-by-cause-per-100k"];
+        foreach (var ratio in Specs.Of<RatioDatasetSpec>().SelectMany(s => s.Ratios.Select(r => (DatasetId: s.Id, Ratio: r))))
+        {
+            var deaths = ratio.Ratio.Numerator.Terms.Any(t => (t.Input.DatasetId, t.Input.IndicatorId) == ("ro-vital-events-uat", "deaths") || t.Input.DatasetId == "ro-deaths-by-cause-county");
+            Assert.Equal(deaths, ratio.Ratio.CarriedFlags?.Contains("few_deaths_valcea") == true);
+            Assert.True(!deaths || rates.Contains(ratio.DatasetId), ratio.DatasetId);
+        }
+    }
+
+    [Fact]
+    public void A_place_flag_concerns_its_indicators_and_places_within_and_joins_the_sources_own_flag()
+    {
+        PlaceFlag flag = new(["C1"], [new YearSpan(2011, 2024)], "few", "too few", ["deaths"], PlacesWithin: true);
+        var result = PlaceFlags.Apply(
+            [
+                new("deaths", "C1", "2010", 1), new("deaths", "C1", "2011", 1), new("births", "C1", "2011", 1), new("deaths", "U1", "2024", 1), new("deaths", "U2", "2024", 1),
+                new("deaths", "C1", "2013", 1, "e"), new("deaths", "C1", "2012", 1, "b"), new("deaths", "C2", "2013", 1, "e"),
+            ],
+            [flag], new Dictionary<string, string> { ["e"] = "estimated", ["b"] = "break" }, ["b"], id => id == "U1" ? "C1" : null, new IssueLog());
+
+        Assert.Equal([null, "few", null, "few", null, "e+few", "b+few", "e"], result.Observations.Select(o => o.Flag));
+        Assert.Equal(("too few", "estimated, too few", "break, too few"), (result.Labels["few"], result.Labels["e+few"], result.Labels["b+few"]));
+        Assert.Equal(["b", "b+few"], result.SeriesBreaks.Order(StringComparer.Ordinal));
     }
 }

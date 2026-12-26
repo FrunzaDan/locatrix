@@ -102,15 +102,28 @@ public static class AepCompetitors
     /// <summary>The party's registered name contains a person's name, so only its abbreviation is shown (ADR-0048).</summary>
     private static readonly AepCompetitor PpDd = new("ppdd", AepMayorPartyBuilder.ShownParty("PARTIDUL POPORULUI - DAN DIACONESCU"), null, "PARTIDUL POPORULUI - DAN DIACONESCU");
 
+    private static readonly AepCompetitor Aur = new("aur", "AUR", "Alianța pentru Unirea Românilor", "ALIANȚA PENTRU UNIREA ROMÂNILOR");
+    private static readonly AepCompetitor Usr = new("usr", "USR", "Uniunea Salvați România", "UNIUNEA SALVAȚI ROMÂNIA");
+    private static readonly AepCompetitor UsrPlus = new("usr_plus", "USR PLUS", "Alianța USR PLUS", "ALIANȚA USR PLUS");
+    private static readonly AepCompetitor Usl = new("usl", "USL", "Uniunea Social Liberală", "UNIUNEA SOCIAL LIBERALĂ");
+    private static readonly AepCompetitor Pdl = new("pdl", "PDL", "Partidul Democrat Liberal", "PARTIDUL DEMOCRAT LIBERAL");
+    private static readonly AepCompetitor Pusl = new("pusl", "PUSL", "Partidul Umanist Social Liberal", "PARTIDUL UMANIST SOCIAL LIBERAL");
+    private static readonly AepCompetitor PsdPnl = new("psd_pnl", "PSD PNL", "Alianța Electorală PSD PNL", "ALIANȚA ELECTORALĂ PSD PNL");
+    private static readonly AepCompetitor DreaptaUnita = new("dreapta_unita", "Alianța Dreapta Unită",
+        "Alianța Dreapta Unită USR - PMP - Forța Dreptei", "ALIANȚA DREAPTA UNITĂ USR - PMP - FORȚA DREPTEI");
+
     private static AepCompetitor Lumped(string shown, params string[] names) => new(Other, shown, null, names.Length > 0 ? names : [shown]);
 
-    /// <summary>Parties, alliances and minority organisations of the Chamber of Deputies ballots, 2012–2024.</summary>
+    /// <summary>
+    /// Parties, alliances and minority organisations of the two chambers' ballots, 2012–2024. The Senate has the same own
+    /// lines: every competitor from 1 % there has 1 % for the Chamber too.
+    /// </summary>
     public static readonly IReadOnlyList<AepCompetitor> Parliamentary =
     [
         Psd,
-        new("aur", "AUR", "Alianța pentru Unirea Românilor", "ALIANȚA PENTRU UNIREA ROMÂNILOR"),
+        Aur,
         Pnl,
-        new("usr", "USR", "Uniunea Salvați România", "UNIUNEA SALVAȚI ROMÂNIA"),
+        Usr,
         Sos,
         new("pot", "POT", "Partidul Oamenilor Tineri", "PARTIDUL OAMENILOR TINERI"),
         Udmr,
@@ -119,7 +132,7 @@ public static class AepCompetitors
         new("psdu", "PSDU", "Partidul Social Democrat Unit", "PARTIDUL SOCIAL DEMOCRAT UNIT"),
         Reper,
         new("drept", "DREPT", "Dreptate și Respect în Europa pentru Toți", "DREPTATE ȘI RESPECT ÎN EUROPA PENTRU TOȚI"),
-        new("usr_plus", "USR PLUS", "Alianța USR PLUS", "ALIANȚA USR PLUS"),
+        UsrPlus,
         Pmp,
         ProRomania,
         Per,
@@ -127,7 +140,7 @@ public static class AepCompetitors
         Alde,
         new("pru", "PRU", "Partidul România Unită", "PARTIDUL ROMÂNIA UNITĂ"),
         Prm,
-        new("usl", "USL", "Uniunea Social Liberală", "UNIUNEA SOCIAL LIBERALĂ"),
+        Usl,
         new("ard", "ARD", "Alianța România Dreaptă", "ALIANȚA ROMÂNIA DREAPTĂ"),
         PpDd,
         Lumped("Alianța Național Creștină"),
@@ -160,6 +173,7 @@ public static class AepCompetitors
         Lumped("Partidul Oamenilor Credincioși"),
         Lumped("Partidul Patria"),
         Lumped("Partidul Pensionarilor Uniți"),
+        Lumped("Partidul Phralipe al Romilor"),
         Lumped("Partidul Platforma Acțiunea Civică a Tinerilor"),
         Lumped("Partidul Popular"),
         Lumped("Partidul Popular și al Protecției Sociale"),
@@ -191,14 +205,14 @@ public static class AepCompetitors
     /// <summary>Parties and alliances of the European Parliament ballots, 2009–2024.</summary>
     public static readonly IReadOnlyList<AepCompetitor> European =
     [
-        new("psd_pnl", "PSD PNL", "Alianța Electorală PSD PNL", "ALIANȚA ELECTORALĂ PSD PNL"),
+        PsdPnl,
         new("alianta_aur", "Alianța AUR", null, "ALIANȚA AUR"),
-        new("dreapta_unita", "Alianța Dreapta Unită", "Alianța Dreapta Unită USR - PMP - Forța Dreptei", "ALIANȚA DREAPTA UNITĂ USR - PMP - FORȚA DREPTEI"),
+        DreaptaUnita,
         Udmr,
         Sos,
         Reper,
         new("pdu", "Partidul Diaspora Unită", null, "PARTIDUL DIASPORA UNITĂ"),
-        new("pusl", "PUSL", "Partidul Umanist Social Liberal", "PARTIDUL UMANIST SOCIAL LIBERAL"),
+        Pusl,
         Pnl,
         Psd,
         new("usr_plus", "Alianța 2020 USR PLUS", null, "ALIANȚA 2020 USR PLUS"),
@@ -206,7 +220,7 @@ public static class AepCompetitors
         Pmp,
         Alde,
         new("psd_unpr_pc", "PSD-UNPR-PC", "Alianța Electorală PSD-UNPR-PC", "ALIANȚA ELECTORALĂ PSD-UNPR-PC"),
-        new("pdl", "PDL", "Partidul Democrat Liberal", "PARTIDUL DEMOCRAT LIBERAL"),
+        Pdl,
         PpDd,
         Prm,
         new("forta_civica", "Forța Civică", null, "FORȚA CIVICĂ"),
@@ -229,14 +243,58 @@ public static class AepCompetitors
         Lumped("Uniunea Națională pentru Progresul României"),
     ];
 
-    /// <summary>The competitors of an election type ("presidential", "parliamentary", "european").</summary>
+    /// <summary>
+    /// The parties and alliances with their own line in the council ballots of 2012–2024, local and county alike: at least
+    /// 1 % of all valid votes in one election and on the ballot in two counties or more (<see cref="AepCouncilBuilder"/>
+    /// checks it on every build). Some 250 more stood in one town or county only: they are added up as "other", and the
+    /// one that came first in a place is named by the place's own indicator.
+    /// </summary>
+    public static readonly IReadOnlyList<AepCompetitor> Councils =
+    [
+        Psd,
+        Pnl,
+        Aur,
+        Udmr,
+        DreaptaUnita,
+        PsdPnl,
+        Usr,
+        Pusl,
+        Sos,
+        UsrPlus with { Names = ["ALIANȚA USR PLUS", "ALIANȚA U.S.R. PLUS"] },
+        Pmp,
+        ProRomania,
+        Alde with { Names = ["PARTIDUL ALIANȚA LIBERALILOR ȘI DEMOCRAȚILOR", "PARTIDUL ALIANŢA LIBERALILOR ŞI DEMOCRAŢILOR – ALDE"] },
+        Per,
+        new("psd_unpr", "PSD + UNPR", "Alianța Electorală PSD + UNPR", "ALIANŢA ELECTORALĂ PSD + UNPR"),
+        new("unpr", "UNPR", "Uniunea Națională pentru Progresul României", "UNIUNEA NAȚIONALĂ PENTRU PROGRESUL ROMÂNIEI"),
+        new("psro", "PSRO", "Partidul Social Românesc", "PARTIDUL SOCIAL ROMÂNESC"),
+        Usl,
+        Pdl,
+        PpDd,
+        Prm,
+    ];
+
+    /// <summary>The competitors of an election type ("presidential", "parliamentary", "senate", "european", or a council's).</summary>
     public static IReadOnlyList<AepCompetitor> Of(string type) => type switch
     {
         "presidential" => Presidential,
-        "parliamentary" => Parliamentary,
+        "parliamentary" or "senate" => Parliamentary,
         "european" => European,
+        AepCouncilElections.Local or AepCouncilElections.County => Councils,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No votes dataset for this election type."),
     };
+
+    /// <summary>
+    /// A council party's name as shown: one spelling for a party with its own line, else as AEP writes it, and the
+    /// abbreviation of a party whose registered name contains a person's.
+    /// </summary>
+    public static string CouncilParty(string party)
+    {
+        ArgumentNullException.ThrowIfNull(party);
+        return AepMayorPartyBuilder.ShownParty(CouncilNames.GetValueOrDefault(NameNormalizer.Key(party))?.Names[0] ?? party.Trim());
+    }
+
+    private static readonly IReadOnlyDictionary<string, AepCompetitor> CouncilNames = ByName(AepCouncilElections.Local);
 
     /// <summary>The competitors of an election type by the key of each of their names in AEP's files.</summary>
     public static IReadOnlyDictionary<string, AepCompetitor> ByName(string type) =>

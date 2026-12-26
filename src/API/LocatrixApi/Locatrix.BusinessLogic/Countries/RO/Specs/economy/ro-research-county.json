@@ -1,0 +1,192 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-research-county",
+  "title": {
+    "en": "Research and development: spending and staff per county",
+    "ro": "Cercetare-dezvoltare: cheltuieli și salariați, pe județe"
+  },
+  "description": {
+    "en": "What units doing research and development spend on it in a year, from 2005, and how many people work in them at the end of the year, from 1995, per county, development region and for the country (INS).",
+    "ro": "Cât cheltuiesc într-un an pentru cercetare-dezvoltare unitățile care fac cercetare, din 2005, și câți salariați au la sfârșitul anului, din 1995, pe județe, pe regiuni de dezvoltare și pe țară (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "research",
+    "innovation",
+    "economy",
+    "employees",
+    "county"
+  ],
+  "firstYear": 1995,
+  "indicators": [
+    {
+      "matrix": "CDP104B",
+      "option": "Total",
+      "id": "rd_spending",
+      "name": {
+        "en": "Research and development spending",
+        "ro": "Cheltuieli de cercetare-dezvoltare"
+      },
+      "description": {
+        "en": "Current and capital spending on research and development during the year, by the units that do it. In thousand lei at the prices of each year.",
+        "ro": "Cheltuielile curente și de capital pentru cercetare-dezvoltare din cursul anului, ale unităților care fac cercetare. În mii de lei, la prețurile din fiecare an."
+      },
+      "unit": {
+        "en": "thousand lei",
+        "ro": "mii de lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "unitOption": "Mii lei RON"
+    },
+    {
+      "matrix": "CDP104B",
+      "option": "Curente",
+      "id": "rd_spending_current",
+      "name": {
+        "en": "Research and development spending: current",
+        "ro": "Cheltuieli de cercetare-dezvoltare: curente"
+      },
+      "description": {
+        "en": "Pay, materials and other running costs of research and development during the year. In thousand lei at the prices of each year.",
+        "ro": "Costul muncii, materialele și alte cheltuieli curente pentru cercetare-dezvoltare din cursul anului. În mii de lei, la prețurile din fiecare an."
+      },
+      "unit": {
+        "en": "thousand lei",
+        "ro": "mii de lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "unitOption": "Mii lei RON"
+    },
+    {
+      "matrix": "CDP104B",
+      "option": "De capital",
+      "id": "rd_spending_capital",
+      "name": {
+        "en": "Research and development spending: capital",
+        "ro": "Cheltuieli de cercetare-dezvoltare: de capital"
+      },
+      "description": {
+        "en": "Buildings, equipment and instruments bought for research and development during the year. In thousand lei at the prices of each year.",
+        "ro": "Construcții, echipamente și instrumente cumpărate pentru cercetare-dezvoltare în cursul anului. În mii de lei, la prețurile din fiecare an."
+      },
+      "unit": {
+        "en": "thousand lei",
+        "ro": "mii de lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "unitOption": "Mii lei RON"
+    },
+    {
+      "matrix": "CDP102E",
+      "option": "Total",
+      "id": "rd_staff",
+      "name": {
+        "en": "Research and development staff",
+        "ro": "Salariați din cercetare-dezvoltare"
+      },
+      "description": {
+        "en": "Employees of units doing research and development at the end of the year: researchers, technicians and other staff.",
+        "ro": "Salariații unităților care fac cercetare-dezvoltare, la sfârșitul anului: cercetători, tehnicieni și alte categorii."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "CDP102E",
+      "option": "Cercetatori",
+      "id": "rd_researchers",
+      "name": {
+        "en": "Researchers",
+        "ro": "Cercetători"
+      },
+      "description": {
+        "en": "Researchers employed in units doing research and development at the end of the year.",
+        "ro": "Cercetătorii angajați în unitățile care fac cercetare-dezvoltare, la sfârșitul anului."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "CDP102E",
+      "option": "Salariati la 10000 persoane ocupate civile",
+      "id": "rd_staff_per_10000_employed",
+      "name": {
+        "en": "Research and development staff per 10,000 employed people",
+        "ro": "Salariați din cercetare-dezvoltare la 10.000 de persoane ocupate"
+      },
+      "description": {
+        "en": "Employees of units doing research and development for every 10,000 people who work in the county (civil employment), as INS calculates it.",
+        "ro": "Câți salariați ai unităților care fac cercetare-dezvoltare sunt la 10.000 de persoane care lucrează în județ (populația ocupată civilă), calculat de INS."
+      },
+      "unit": {
+        "en": "per 10,000 employed people",
+        "ro": "la 10.000 de persoane ocupate"
+      },
+      "aggregation": "none",
+      "decimals": 1
+    }
+  ],
+  "notes": [
+    {
+      "en": "Spending is published from 2005: INS gives the years before in old lei, in another unit.",
+      "ro": "Cheltuielile sunt publicate din 2005: anii dinainte sunt dați de INS în lei vechi, în altă unitate."
+    },
+    {
+      "en": "A county INS gives no row for in a year has 0 only where the other counties add up to the national total. A year or two of spending by a single unit can change a small county's figure many times over.",
+      "ro": "Un județ pentru care INS nu dă niciun rând într-un an are 0 numai dacă celelalte județe adună exact totalul pe țară. Într-un județ mic, cheltuielile unei singure unități pot schimba cifra de mai multe ori de la un an la altul."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "country",
+        "indicators": [
+          "rd_spending",
+          "rd_spending_current",
+          "rd_spending_capital",
+          "rd_staff",
+          "rd_researchers"
+        ]
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1,
+        "indicators": [
+          "rd_staff"
+        ]
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8,
+        "indicators": [
+          "rd_staff"
+        ]
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42,
+        "indicators": [
+          "rd_staff"
+        ]
+      }
+    ],
+    "comments": [
+      "The rate has no value where INS gives no row (39–42 counties a year); the counts are 0 there, because the total equals the sum.",
+      "Checked 2026-12-26 against TEMPO: 2025 spending 10,076,250 thousand lei, Cluj 441,350; staff 52,393, Cluj 3,724."
+    ]
+  }
+}

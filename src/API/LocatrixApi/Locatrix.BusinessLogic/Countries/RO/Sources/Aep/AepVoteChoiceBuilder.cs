@@ -16,6 +16,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 /// ranked): the valid votes, each competitor's votes and their share, from AEP's polling-station files
 /// (<see cref="AepVoteElections"/>), placed like the turnout's stations (<see cref="AepTurnout.AddUp"/>). Presidential
 /// candidates are named; in parliamentary and European ballots only parties are, independents are one summed line.
+/// The councils' ballots are <see cref="AepCouncilBuilder"/>'s.
 /// </summary>
 public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclaresChecks, IRomaniaSpecific
 {
@@ -49,7 +50,7 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
     /// </summary>
     public static IReadOnlyList<IndicatorDefinition> Indicators(string type)
     {
-        var name = AepElections.TypeName(type);
+        var name = AepVoteElections.ElectionName(type);
         var list = new List<IndicatorDefinition>();
         foreach (var round in AepVoteElections.Files[type].GroupBy(f => f.Election.Round, StringComparer.Ordinal))
         {
@@ -169,7 +170,7 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
         var draft = new DatasetDraft(
             DatasetId,
             $"How each municipality voted: {name} (AEP)",
-            $"Valid votes, and the votes and share of each {(type == "presidential" ? "candidate" : "party")}, per municipality, town and commune for every {AepElections.TypeName(type)} with a polling-station results file from AEP ({string.Join(", ", _files.Select(f => f.Election.Year).Distinct(StringComparer.Ordinal))}).",
+            $"Valid votes, and the votes and share of each {(type == "presidential" ? "candidate" : "party")}, per municipality, town and commune for every {AepVoteElections.ElectionName(type)} with a polling-station results file from AEP ({string.Join(", ", _files.Select(f => f.Election.Year).Distinct(StringComparer.Ordinal))}).",
             Categories.Civic, ["elections", "votes", "results", type, "uat"],
             [.. _files.Select(f => f.Election.SourceId).Distinct(StringComparer.Ordinal)], TemporalResolution.Annual, "After each election",
             Indicators(type), urls, retrieved, null, notes);
@@ -197,7 +198,8 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
 
     /// <summary>
     /// The valid votes, each competitor's votes and share per UAT, county (sums of its UATs) and country (sum of every
-    /// county, only when every county has stations). A competitor on no ballot of a place has no value there. Public for tests.
+    /// county, only when every county has stations). A competitor on no ballot of a place has no value there. A third part
+    /// per competitor, when the stations carry it, is its council seats (<see cref="AepCouncilBuilder"/>). Public for tests.
     /// </summary>
     public static List<Observation> Observations(AepTurnoutResult result, IReadOnlyList<string> slugs, string prefix, string period, BuildContext context)
     {
@@ -211,6 +213,12 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
             var total = parts.Take(slugs.Count).Sum();
             observations.Add(new Observation(prefix + "valid_votes", geo, period, total));
             noVotes += total > 0 ? 0 : 1;
+            var seats = parts.Length > slugs.Count * 2;
+            if (seats)
+            {
+                observations.Add(new Observation(prefix + AepCouncilBuilder.SeatsId, geo, period, parts.Skip(slugs.Count * 2).Sum()));
+            }
+
             for (var i = 0; i < slugs.Count; i++)
             {
                 if (parts[slugs.Count + i] <= 0)
@@ -219,6 +227,11 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
                 }
 
                 observations.Add(new Observation($"{prefix}{slugs[i]}_votes", geo, period, parts[i]));
+                if (seats)
+                {
+                    observations.Add(new Observation($"{prefix}{slugs[i]}_{AepCouncilBuilder.SeatsId}", geo, period, parts[(slugs.Count * 2) + i]));
+                }
+
                 if (total > 0)
                 {
                     observations.Add(new Observation($"{prefix}{slugs[i]}_share", geo, period, Math.Round(parts[i] / total * 100, 2)));
@@ -226,7 +239,8 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
             }
         }
 
-        static double[] Sum(IEnumerable<double[]> all, int length)
+        var length = result.PartsByUat.Values.FirstOrDefault()?.Length ?? slugs.Count * 2;
+        double[] Sum(IEnumerable<double[]> all)
         {
             var sums = new double[length];
             foreach (var parts in all)
@@ -246,7 +260,7 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
         }
 
         var byCounty = result.PartsByUat.GroupBy(p => context.Geography.Matcher.ById(p.Key)!.ParentId!, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => Sum(g.Select(p => p.Value), slugs.Count * 2), StringComparer.Ordinal);
+            .ToDictionary(g => g.Key, g => Sum(g.Select(p => p.Value)), StringComparer.Ordinal);
         foreach (var (county, parts) in byCounty.OrderBy(p => p.Key, StringComparer.Ordinal))
         {
             Add(county, parts);
@@ -264,7 +278,7 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
             .Select(c => c.Name).Order(StringComparer.Ordinal).ToList();
         if (missing.Count == 0)
         {
-            Add(context.Geography.CountryCode, Sum(byCounty.Values, slugs.Count * 2));
+            Add(context.Geography.CountryCode, Sum(byCounty.Values));
         }
         else
         {

@@ -35,6 +35,7 @@ public class SpecSchemaTests
     {
         { "tempoLocality", "", typeof(TempoLocalitySpecFile) },
         { "tempoLocality", "indicators", typeof(TempoIndicatorSpecFile) },
+        { "tempoLocality", "indicators/continuedBy", typeof(TempoContinuationSpecFile) },
         { "tempoLocality", "seriesBreaks", typeof(SeriesBreakSpecFile) },
         { "tempoLocality", "placeFlags", typeof(PlaceFlagSpecFile) },
         { "tempoLocality", "placeFlags/years", typeof(YearSpanSpecFile) },
@@ -51,6 +52,7 @@ public class SpecSchemaTests
         { "osmCounted", "", typeof(OsmCountedSpecFile) },
         { "tempoCounty", "", typeof(TempoCountySpecFile) },
         { "tempoCounty", "places", typeof(TempoCountyPlaceSpecFile) },
+        { "tempoCounty", "unplaced", typeof(TempoUnplacedSpecFile) },
         { "tempoNational", "", typeof(TempoNationalSpecFile) },
         { "tempoNational", "indicators", typeof(TempoNationalIndicatorSpecFile) },
         { "pointCount", "", typeof(PointCountSpecFile) },
@@ -76,6 +78,7 @@ public class SpecSchemaTests
         { "gtfsStatic", "feeds/licence", typeof(GtfsLicenceSpecFile) },
         { "table", "", typeof(TableSpecFile) },
         { "table", "indicators", typeof(TableIndicatorSpecFile) },
+        { "table", "indicators/categories", typeof(TableCategorySpecFile) },
         { "table", "inputs", typeof(TablePeriodInputSpecFile) },
         { "table", "format", typeof(TableFormatSpecFile) },
         { "table", "geo", typeof(TableGeoSpecFile) },

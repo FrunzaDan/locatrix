@@ -1,7 +1,7 @@
 # Spec kinds and declared checks
 
 Read when: you write or change a `*.source.json` or spec file and need its kind's members or checks.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 4f4495f5
 
 ## What it is
 
@@ -23,10 +23,16 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   marks a count whose source gives only totals (`SpecFileChecker.ListingOf`); the catalog drops a related list that is
   not published (`items.related-missing`).
 - `tempo-locality` / `tempo-county`: TEMPO matrices by locality or county; `indicators[].seriesBreaks` for one
-  indicator (moved to the next year with values). `placeFlags` (`tempo-locality` only, ADR-0129): what INS says of some
-  places in some years stands on those values ("includes Ilfov"). `tempo-county` sums regions from complete counties, maps odd labels with `places` (with a published note), takes `fixed` (dimension → one option; one category
+  indicator (moved to the next year with values). `tempo-county` sums regions from complete counties, maps odd labels with `places` (with a published note), takes `fixed` (dimension → one option; one category
   dimension per file). `yearOption: "Anul"` reads only yearly options of a mixed period dimension. Only the first
-  unit option is read.
+  unit option is read, unless `indicators[].unitOption` names one.
+- More of `tempo-county` (ADR-0130): `sumMonths` (months to whole years; an unfinished year is left out,
+  `source.partial_year`), `indicators[].continuedBy` (`matrix`, `fromYear`, `option`, `fixed`: later years from the matrix that
+  replaced this one; its `fixed` replaces the file's), `unplaced` (the row without a county: in the national total only).
+- `placeFlags` in `tempo-locality`, `tempo-county` and `eurostat-regional` (ADR-0129, ADR-0130, `Core/Specs/PlaceFlag.cs`): a
+  remark on some places in some years stands on those values. Optional `indicators` and `placesWithin`. Beside another flag
+  the codes join as `a+b` and the labels as "x, y"; the joined label needs its own row in `Core/Localisation/ro/`. A ratio
+  passes it on only when its `carriedFlags` names the code.
 - `tempo-national`: TEMPO matrices without a place dimension (country only). Each indicator's `at` names one option per
   dimension, the unit too when there are several (an open one stops the step); `seriesBreaks` per indicator; no sums, no zeros.
 - `eurostat-regional`: `geoLevels`, per-indicator `filters` (same dimensions for all), `allowNegative`, `notes`,
@@ -42,11 +48,14 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
 - `gtfs-static` (ADR-0054): `feeds` (each its own source), weekday departures per UAT with a stop; expired feeds left
   out (`gtfs.expired`); a calendar over ten years is averaged from the build date to the end of its dated service with
   the most trips (of those ending within ten years), or one year if all are open-ended (`gtfs.calendar-clipped`).
-- `census-table`, `local-budget`, `roadapt-climate`: members in their `ISpecKind` classes; no
+- `census-table`: one indicator per column, or, with `columns` (the table's number of columns), each indicator names the columns
+  it adds up and `columnSums` checks the rows; a sum with a hidden cell is flagged `at_least`. Layouts `county-rows`,
+  `urban-rural-columns`, `regions` (no UATs).
+- `census-table`, `local-budget`, `roadapt-climate`: other members in their `ISpecKind` classes; no
   `checks`. AEP elections stay C# (`AepElections`).
 - `table` / `points` (ADR-0061, members in `Sources/Tabular/README.md`): `source`; `input` (`url` or `ckan`) + `period`,
   or `inputs`; `format`; `geo` (`column`, `scheme` id/local-code/county-code/nuts/name, `places`, `sumUp`);
-  `indicators`; closed, rows left out are reported. `points` takes lat/lon CSV (`decimalSeparator`,
+  `indicators` (`categories`: words for the codes of a class); closed, rows left out are reported. `points` takes lat/lon CSV (`decimalSeparator`,
   `thousandsSeparator`) or GeoJSON; no XML.
 
 ## Declared checks

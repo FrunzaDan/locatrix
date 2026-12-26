@@ -83,7 +83,8 @@ public sealed partial class EurostatRegionalKind : SpecKind<EurostatRegionalSpec
             file.Id, file.EurostatCode, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags,
             new Dictionary<string, string>(file.Filters, StringComparer.Ordinal), file.IndicatorDimension, indicators, file.SinceYear,
             file.GeoLevels,
-            file.Notes?.Select((n, index) => check.Text(n, $"notes[{index}]")).ToList());
+            file.Notes?.Select((n, index) => check.Text(n, $"notes[{index}]")).ToList(),
+            PlaceFlags.Read(check, file.PlaceFlags, file.Indicators.SelectMany(i => i.SeriesBreaks ?? []).Select(b => b.Code), file.Indicators.Select(i => i.Id)));
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
 
@@ -103,6 +104,7 @@ public sealed partial class EurostatRegionalKind : SpecKind<EurostatRegionalSpec
 /// <param name="Filters">Fixed query filters (dimension → code), sent in file order.</param>
 /// <param name="GeoLevels">The geography levels whose codes are asked for (e.g. country, nuts3).</param>
 /// <param name="Notes">Published after the generated notes: caveats the table's metadata (ESMS) states.</param>
+/// <param name="PlaceFlags">What is known about the values of some places in some years only; see <see cref="PlaceFlag"/>.</param>
 public sealed record EurostatRegionalSpecFile(
     string Kind,
     string Id,
@@ -117,6 +119,7 @@ public sealed record EurostatRegionalSpecFile(
     string IndicatorDimension,
     IReadOnlyList<EurostatIndicatorSpecFile> Indicators,
     IReadOnlyList<LocalisedText>? Notes = null,
+    IReadOnlyList<PlaceFlagSpecFile>? PlaceFlags = null,
     SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 

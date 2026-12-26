@@ -11,4 +11,7 @@ Eurostat's JSON-stat API for NUTS 2 and NUTS 3 tables: `EurostatRegionalBuilder`
 
 - JSON-stat `status` becomes the flag; a code without a label is kept and warned (`source.flag_unknown`).
 - Eurostat `b` is a series break (`seriesBreak: true`).
+- `demo_r_gind3`: too few deaths in Vâlcea in 2011–2024, flagged (`placeFlags`; see [Ins/Tempo](../../Countries/RO/Sources/Ins/Tempo/README.md)).
+- `ro-lau-degurba` reads the LAU workbook (kind `table`, not this builder). The file is "LAU 2025", but its `PERIOD` column
+  says 2024 for Romania: the period comes from the column.
 - Employment by sector ends one year before its total, so some shares lack the last year (noted in the spec).

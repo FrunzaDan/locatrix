@@ -1,0 +1,157 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-net-earnings-county",
+  "title": {
+    "en": "Average net monthly earnings per county",
+    "ro": "Câștigul salarial mediu net lunar, pe județe"
+  },
+  "description": {
+    "en": "Average net pay of employees per month, for all, for men and for women, in lei of each year, per county, development region and for the country, from 2008 (INS).",
+    "ro": "Câștigul salarial mediu net pe lună, în total, pentru bărbați și pentru femei, în lei din fiecare an, pe județe, pe regiuni de dezvoltare și pe țară, din 2008 (INS)."
+  },
+  "category": "labour",
+  "tags": [
+    "earnings",
+    "wages",
+    "income",
+    "employees",
+    "county"
+  ],
+  "fixed": {
+    "CAEN Rev.2  (activitati ale economiei nationale)": "TOTAL"
+  },
+  "indicators": [
+    {
+      "matrix": "FOM106E",
+      "option": "Total",
+      "id": "net_earnings",
+      "name": {
+        "en": "Average net monthly earnings",
+        "ro": "Câștigul salarial mediu net lunar"
+      },
+      "description": {
+        "en": "Net pay per employee and month, averaged over the year: gross pay minus the employee's social contributions and income tax. In lei of each year, not adjusted for inflation. Counted in the county where the employer's unit is, not where the employee lives.",
+        "ro": "Cât câștigă net, în medie, un salariat pe lună: câștigul brut minus contribuțiile sociale ale salariatului și impozitul pe venit, ca medie a anului. În lei din fiecare an, necorectat cu inflația. Se numără în județul unității care angajează, nu în cel în care locuiește salariatul."
+      },
+      "unit": {
+        "en": "lei per month",
+        "ro": "lei pe lună"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better",
+      "continuedBy": {
+        "matrix": "FOM106H",
+        "fromYear": 2024,
+        "fixed": {
+          "CAEN Rev.3 - (activitati ale economiei nationale)": "TOTAL ECONOMIE"
+        }
+      }
+    },
+    {
+      "matrix": "FOM106E",
+      "option": "Masculin",
+      "id": "net_earnings_men",
+      "name": {
+        "en": "Average net monthly earnings, men",
+        "ro": "Câștigul salarial mediu net lunar, bărbați"
+      },
+      "description": {
+        "en": "Net pay per employee and month, averaged over the year: gross pay minus the employee's social contributions and income tax (men). In lei of each year, not adjusted for inflation. Counted in the county where the employer's unit is, not where the employee lives.",
+        "ro": "Cât câștigă net, în medie, un salariat pe lună (bărbați): câștigul brut minus contribuțiile sociale ale salariatului și impozitul pe venit, ca medie a anului. În lei din fiecare an, necorectat cu inflația. Se numără în județul unității care angajează, nu în cel în care locuiește salariatul."
+      },
+      "unit": {
+        "en": "lei per month",
+        "ro": "lei pe lună"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better",
+      "continuedBy": {
+        "matrix": "FOM106H",
+        "fromYear": 2024,
+        "fixed": {
+          "CAEN Rev.3 - (activitati ale economiei nationale)": "TOTAL ECONOMIE"
+        }
+      }
+    },
+    {
+      "matrix": "FOM106E",
+      "option": "Feminin",
+      "id": "net_earnings_women",
+      "name": {
+        "en": "Average net monthly earnings, women",
+        "ro": "Câștigul salarial mediu net lunar, femei"
+      },
+      "description": {
+        "en": "Net pay per employee and month, averaged over the year: gross pay minus the employee's social contributions and income tax (women). In lei of each year, not adjusted for inflation. Counted in the county where the employer's unit is, not where the employee lives.",
+        "ro": "Cât câștigă net, în medie, un salariat pe lună (femei): câștigul brut minus contribuțiile sociale ale salariatului și impozitul pe venit, ca medie a anului. În lei din fiecare an, necorectat cu inflația. Se numără în județul unității care angajează, nu în cel în care locuiește salariatul."
+      },
+      "unit": {
+        "en": "lei per month",
+        "ro": "lei pe lună"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better",
+      "continuedBy": {
+        "matrix": "FOM106H",
+        "fromYear": 2024,
+        "fixed": {
+          "CAEN Rev.3 - (activitati ale economiei nationale)": "TOTAL ECONOMIE"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's yearly survey of labour costs. It covers all enterprises and public institutions with 50 employees or more and a sample of the smaller ones. The armed forces and similar staff (defence, interior, intelligence services) are left out.",
+      "ro": "Sursa: cercetarea anuală a INS privind costul forței de muncă. Cuprinde toate întreprinderile și instituțiile publice cu cel puțin 50 de salariați și un eșantion dintre cele mai mici. Nu cuprinde forțele armate și personalul asimilat (apărare, interne, servicii de informații)."
+    },
+    {
+      "en": "The yearly average includes sums paid late after court rulings, so it differs from the average of INS's monthly figures.",
+      "ro": "Media anuală cuprinde și sumele plătite retroactiv după hotărâri judecătorești, de aceea diferă de media cifrelor lunare publicate de INS."
+    },
+    {
+      "en": "INS moved to a new classification of activities (CAEN Rev.3) and a new table from 2024. The totals published here do not depend on it: 2024 is the same in both tables. In 2018 the social contributions moved from employer to employee; INS says this does not affect the comparison of net earnings.",
+      "ro": "Din 2024, INS a trecut la o nouă clasificare a activităților (CAEN Rev.3) și la un tabel nou. Totalurile publicate aici nu depind de ea: anul 2024 este identic în ambele tabele. În 2018, contribuțiile sociale au trecut de la angajator la salariat; INS precizează că acest lucru nu afectează comparația câștigurilor nete."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 500
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ],
+    "step": [
+      {
+        "level": "nuts3",
+        "maxFactor": 1.35
+      }
+    ],
+    "comments": [
+      "No sums: averages. Checked 2026-12-26 against TEMPO: Romania 1,309 (2008), 4,959 (2024), 5,266 (2025); Alba 4,560, Bucharest 7,150 (2025).",
+      "step: an average wage does not grow by more than ×1.35 in one year."
+    ]
+  }
+}

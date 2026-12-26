@@ -324,6 +324,18 @@ passengers by NUTS 2 (2001–2024, updated 2026-05-11): regions = the country's 
 country total is lower from 2004. Not added: waterways (TRN144B: 2019, 2020 and 2025 only; Eurostat `iww_if_infrastr`
 gives canals 179 → 1,765 km and rivers 2,584 → 6 km from 2024 to 2025, which looks swapped).
 
+### Economy batch (2026-12-26)
+No new source. INS TEMPO, kind `tempo-county`: FOM106E net earnings (2008–2023, CAEN Rev.2) and FOM106H (from 2024, Rev.3), EXP101J exports and EXP102J
+imports (monthly, 2011–Sep 2026; whole years published), CDP104B research spending and CDP102E research staff (1995–2025), TRN102A car
+registrations (new from 2002, used from 2007, electric from 2020). Eurostat `nama_10r_3nlp` output per worker by county (2000–2024) and the LAU workbook
+(https://ec.europa.eu/eurostat/web/nuts/local-administrative-units, "LAU 2025", Romania's rows of 2024): the degree of urbanisation of 3,181 UATs.
+Its area and population columns are not read. Traps in the Ins/Tempo and Eurostat READMEs.
+
+Two new sources, both CC BY 4.0 by CKAN `package_show` on 2026-12-26: `afir-pndr-projects` (data.gov.ro `date-privind-proiectele-pndr`,
+CSV of 21.7 MB, July 2023) and `mdlpa-industrial-parks` (`situatie-parcuri-industriale-octombrie-2024`, XLS). Both files hold people's names or
+contacts, which are never read. From the 2021 census (`ins-census-2021`): tables 5.30 (employed residents by activity, per UAT) and 5.16 (by place of
+work, per county).
+
 ### P (NASA FIRMS)
 - `nasa-firms`, checked 2026-12-04: `https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/<year>/viirs-snpp_<year>_Romania.csv`
   (2012–2025) and `…/data/country/modis/<year>/modis_<year>_Romania.csv` (2000–2025; 2000 starts 2000-11-01, layer from

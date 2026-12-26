@@ -27,6 +27,13 @@ public enum CensusTableLayout
     /// residence (B: "Urban", "Rural" subtotal rows) and locality (C), each row filling one of them.
     /// </summary>
     UrbanRuralColumns,
+
+    /// <summary>
+    /// One label column by region (table 5.16): blocks for both sexes, each sex and each area of residence, every block
+    /// with macroregions, development regions and their counties. Only the first block ("Ambele sexe") is read, down to
+    /// the counties; the table has no municipalities.
+    /// </summary>
+    Regions,
 }
 
 /// <summary>
@@ -35,6 +42,8 @@ public enum CensusTableLayout
 /// columns must satisfy within every row (0-based column indexes: total = sum of parts), checked where nothing is hidden.
 /// <see cref="XlsxSheet"/> is the 0-based worksheet of an .xlsx file (the identity tables keep their per-UAT sheet second);
 /// <see cref="OneConfidentialIssue"/> reports the confidential cells of all columns in one issue instead of one per column.
+/// <see cref="Groups"/> (with <see cref="DataColumns"/>, the table's own number of columns) names the 0-based columns each
+/// indicator adds up, when the table has columns that are not published on their own; null: indicator i is column i.
 /// </summary>
 public sealed record CensusTableSpec(
     string DatasetId,
@@ -50,16 +59,30 @@ public sealed record CensusTableSpec(
     IReadOnlyList<(int Total, int[] Parts)> Identities,
     IReadOnlyList<string> Notes,
     int XlsxSheet = 0,
-    bool OneConfidentialIssue = false)
+    bool OneConfidentialIssue = false,
+    int? DataColumns = null,
+    IReadOnlyList<int[]>? Groups = null)
 {
-    public int Columns => Indicators.Count;
+    /// <summary>The table's data columns, published or not.</summary>
+    public int Columns => DataColumns ?? Indicators.Count;
+
+    /// <summary>The 0-based columns an indicator is made of.</summary>
+    public IReadOnlyList<int> ColumnsOf(int indicator) => Groups is null ? [indicator] : Groups[indicator];
+
+    /// <summary>How the build report names a column: by its indicator, or by INS's number when indicators are groups.</summary>
+    public string ColumnName(int column) => Groups is null ? Indicators[column].Id : string.Create(CultureInfo.InvariantCulture, $"column {column + 1}");
 }
 
 /// <summary>A row of a census table with the rows it must add up to (its localities, or its urban and rural subtotals).</summary>
 public sealed record CensusSubtotal(string Where, CensusRow Total, IReadOnlyList<CensusRow> Parts);
 
-/// <summary>One parse of a census table: INS's ROMANIA row, one block per county, and the subtotals to check.</summary>
-public sealed record CensusTableData(CensusRow National, IReadOnlyList<CensusBlock> Blocks, IReadOnlyList<CensusSubtotal> Subtotals);
+/// <summary>
+/// One parse of a census table: INS's ROMANIA row, one block per county, the subtotals to check, and the development
+/// regions' rows when the table has them. <c>Repairs</c> says what was read otherwise than INS's file labels it (reported).
+/// </summary>
+public sealed record CensusTableData(
+    CensusRow National, IReadOnlyList<CensusBlock> Blocks, IReadOnlyList<CensusSubtotal> Subtotals, IReadOnlyList<CensusRow>? Regions = null,
+    IReadOnlyList<string>? Repairs = null);
 
 /// <summary>
 /// A table of the final results of the 2021 Population and Housing Census (RPL2021) published per municipality (UAT) on
@@ -71,6 +94,11 @@ public sealed record CensusTableData(CensusRow National, IReadOnlyList<CensusBlo
 /// </summary>
 public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetBuilder, IRomaniaSpecific
 {
+    /// <summary>The flag of a group in which INS hides a cell: the value is the sum of the cells it shows.</summary>
+    public const string AtLeastFlag = "at_least";
+
+    public const string AtLeastLabel = "the true value may be slightly higher: INS hides a very small number in one of the groups added up here";
+
     public string DatasetId => spec.DatasetId;
 
     public IReadOnlyCollection<string> IndicatorIds => [.. spec.Indicators.Select(i => i.Id)];
@@ -91,6 +119,17 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         var table = Read(rows, spec, context.Geography);
         var observations = Match(table, spec, context.Geography, context.Issues);
 
+        var notes = spec.Layout == CensusTableLayout.Regions
+            ? new[]
+            {
+                "Every value is INS's: counties, development regions and the country from their rows. Clar checks that counties add up to their region, regions to the country, and the columns of every row to its totals.",
+            }
+            :
+            [
+                "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Clar checks that municipalities add up to their county, counties to the country, and the columns of every row to its totals.",
+                "INS hides some small values as confidential (\"*\"); those values are left out, the rest of the row is kept.",
+                "Places are matched by name within their county, because the table gives no SIRUTA codes. Bucharest is a single row (one UAT, sectors not given).",
+            ];
         var draft = new DatasetDraft(
             spec.DatasetId, spec.Title, spec.Description, spec.Category, spec.Tags,
             [sourceId, SirutaRegister.Source.Id], TemporalResolution.Snapshot, "Every 10 years (census)",
@@ -98,10 +137,9 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             [
                 .. spec.Notes,
                 "Reference moment: 1 December 2021. The period 2021 is the census year." + (CensusAgeBuilder.UploadMonth(url) is { } month ? $" INS uploaded this file in {month}." : ""),
-                "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Clar checks that municipalities add up to their county, counties to the country, and the columns of every row to its totals.",
-                "INS hides some small values as confidential (\"*\"); those values are left out, the rest of the row is kept.",
-                "Places are matched by name within their county, because the table gives no SIRUTA codes. Bucharest is a single row (one UAT, sectors not given).",
-            ]);
+                .. notes,
+            ],
+            observations.Any(o => o.Flag == AtLeastFlag) ? new Dictionary<string, string>(StringComparer.Ordinal) { [AtLeastFlag] = AtLeastLabel } : null);
 
         return new DatasetBuildOutput(draft, observations);
     }
@@ -126,7 +164,57 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
     {
         var start = DataStart(rows, spec);
         var data = rows.Skip(start).TakeWhile(r => !IsFooter(Cell(r, 0))).Where(r => !r.All(string.IsNullOrWhiteSpace)).ToList();
-        return spec.Layout == CensusTableLayout.CountyRows ? ReadCountyRows(data, spec, geography) : ReadUrbanRural(data, spec);
+        return spec.Layout switch
+        {
+            CensusTableLayout.CountyRows => ReadCountyRows(data, spec, geography),
+            CensusTableLayout.Regions => ReadRegions(data, spec, geography),
+            _ => ReadUrbanRural(data, spec, geography),
+        };
+    }
+
+    /// <summary>
+    /// The first block of a <see cref="CensusTableLayout.Regions"/> table: "ROMANIA" (no values), "Ambele sexe" (the
+    /// national row), then macroregions (skipped), regions and their counties, up to the block of the first sex.
+    /// </summary>
+    private static CensusTableData ReadRegions(List<string[]> rows, CensusTableSpec spec, GeographyReference geography)
+    {
+        if (rows.Count < 2 || Compact(Cell(rows[0], 0)) != "ROMANIA" || NameNormalizer.Key(Cell(rows[1], 0)) != "AMBELE SEXE")
+        {
+            throw new InvalidDataException($"Census table {spec.Table}: the first rows are not ROMANIA and 'Ambele sexe'.");
+        }
+
+        var national = ParseRow(rows[1], 1, spec);
+        var regions = new List<(CensusRow Row, List<CensusRow> Counties)>();
+        foreach (var row in rows.Skip(2).TakeWhile(r => NameNormalizer.Key(Cell(r, 0)) != "MASCULIN"))
+        {
+            var label = Cell(row, 0);
+            if (NameNormalizer.Key(label).StartsWith("MACROREGIUNEA", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (geography.Matcher.MatchName(GeoLevels.Nuts2, label).Entity is not null)
+            {
+                regions.Add((ParseRow(row, 1, spec), []));
+                continue;
+            }
+
+            if (regions.Count == 0)
+            {
+                throw new InvalidDataException($"Census table {spec.Table}: '{label}' comes before any development region.");
+            }
+
+            regions[^1].Counties.Add(ParseRow(row, 1, spec));
+        }
+
+        return new CensusTableData(
+            national,
+            [.. regions.SelectMany(r => r.Counties).Select(c => new CensusBlock(c, []))],
+            [
+                .. regions.Select(r => new CensusSubtotal(r.Row.Label, r.Row, r.Counties)),
+                new CensusSubtotal("ROMANIA regions", national, [.. regions.Select(r => r.Row)]),
+            ],
+            [.. regions.Select(r => r.Row)]);
     }
 
     private static CensusTableData ReadCountyRows(List<string[]> rows, CensusTableSpec spec, GeographyReference geography)
@@ -194,8 +282,13 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
                && (nextKey.StartsWith("MUNICIPIUL ", StringComparison.Ordinal) || nextKey.StartsWith("ORAS ", StringComparison.Ordinal));
     }
 
-    private static CensusTableData ReadUrbanRural(List<string[]> rows, CensusTableSpec spec)
+    /// <summary>
+    /// The rows of a <see cref="CensusTableLayout.UrbanRuralColumns"/> table. One slip of INS's is repaired: in table 5.30
+    /// Galați's row is labelled "b" and its name stands on the "Urban" row below it (read 2026-12-26).
+    /// </summary>
+    private static CensusTableData ReadUrbanRural(List<string[]> rows, CensusTableSpec spec, GeographyReference geography)
     {
+        var repairs = new List<string>();
         CensusRow? national = null;
         var blocks = new List<CensusBlock>();
         var subtotals = new List<CensusSubtotal>();
@@ -237,6 +330,15 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         foreach (var row in rows)
         {
             var (place, areaLabel, locality) = (Cell(row, 0), Cell(row, 1), Cell(row, 2));
+            if (place.Length > 0 && areaLabel.Length > 0 && locality.Length == 0
+                && county is not null && area is null && countyParts.Count == 0
+                && geography.Matcher.MatchName(GeoLevels.Nuts3, county.Label).Entity is null
+                && geography.Matcher.MatchName(GeoLevels.Nuts3, place).Entity is not null)
+            {
+                repairs.Add($"the row labelled '{county.Label}' is {place}: INS wrote the county's name on its '{areaLabel}' row");
+                (county, place) = (county with { Label = place }, "");
+            }
+
             var filled = new[] { place, areaLabel, locality }.Count(c => c.Length > 0);
             if (filled != 1)
             {
@@ -277,7 +379,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         }
 
         CloseCounty();
-        return new CensusTableData(national ?? throw new InvalidDataException($"Census table {spec.Table}: no ROMANIA row."), blocks, subtotals);
+        return new CensusTableData(national ?? throw new InvalidDataException($"Census table {spec.Table}: no ROMANIA row."), blocks, subtotals, Repairs: repairs);
     }
 
     /// <summary>
@@ -295,6 +397,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         var gaps = new List<CensusGap>(); // UAT rows whose published parts fall short of their total
         var hiddenTotals = new List<string>(); // UAT rows whose total itself is confidential
         var uatRows = 0;
+        var atLeast = 0; // values of a group with a hidden cell
         var hiddenInCounties = new double[spec.Columns]; // per column: county rows minus their UAT rows, where a UAT cell is hidden
 
         void Add(CensusRow row, string geoId, string name, bool uat = false)
@@ -311,21 +414,29 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
                         continue;
                     }
 
-                    gaps.Add(new CensusGap(geoId, name, spec.Indicators[total].Id, t - parts.Sum(p => row.Values[p] ?? 0), t));
+                    gaps.Add(new CensusGap(geoId, name, spec.ColumnName(total), t - parts.Sum(p => row.Values[p] ?? 0), t));
                 }
             }
 
-            for (var i = 0; i < spec.Columns; i++)
+            for (var i = 0; i < spec.Indicators.Count; i++)
             {
-                if (row.Values[i] is { } value)
+                var cells = spec.ColumnsOf(i).Select(c => row.Values[c]).ToList();
+                if (cells.Any(c => c is not null))
                 {
-                    observations.Add(new Observation(spec.Indicators[i].Id, geoId, period, value));
+                    observations.Add(new Observation(
+                        spec.Indicators[i].Id, geoId, period, cells.Sum(c => c ?? 0), cells.Contains(null) ? AtLeastFlag : null));
+                    atLeast += cells.Contains(null) ? 1 : 0;
                 }
                 else
                 {
                     (hidden.TryGetValue(spec.Indicators[i].Id, out var list) ? list : hidden[spec.Indicators[i].Id] = []).Add(name);
                 }
             }
+        }
+
+        foreach (var repair in table.Repairs ?? [])
+        {
+            issues.Info("source.label_repaired", $"Census table {spec.Table}: {repair}.");
         }
 
         foreach (var subtotal in table.Subtotals)
@@ -353,6 +464,11 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             }
 
             Add(block.County, county.Id, county.Name);
+            if (table.Regions is not null)
+            {
+                continue; // the table stops at the counties
+            }
+
             var uats = geography.AtLevel(GeoLevels.Lau).Where(e => e.ParentId == county.Id).ToList();
             if (block.Localities.Count == 0 && uats.Count == 1)
             {
@@ -386,7 +502,15 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             }
         }
 
-        var unlisted = geography.AtLevel(GeoLevels.Lau).Where(e => !matchedUats.Contains(e.Id)).Select(e => $"{e.Name} ({e.Id})").ToList();
+        foreach (var row in table.Regions ?? [])
+        {
+            var region = geography.Matcher.MatchName(GeoLevels.Nuts2, row.Label).Entity!;
+            Add(row, region.Id, region.Name);
+        }
+
+        var unlisted = table.Regions is not null
+            ? []
+            : geography.AtLevel(GeoLevels.Lau).Where(e => !matchedUats.Contains(e.Id)).Select(e => $"{e.Name} ({e.Id})").ToList();
         if (unlisted.Count > 0)
         {
             issues.Warning(IssueCodes.GeoUnmatched,
@@ -410,6 +534,11 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
 
         Add(table.National, geography.CountryCode, "ROMANIA");
         CensusConfidentialGaps.Report(spec, gaps, hiddenTotals, uatRows, hiddenInCounties, issues);
+        if (atLeast > 0)
+        {
+            issues.Info("value.at_least", $"{atLeast} values add up columns of which INS hides at least one (\"*\"); each is the sum of the cells INS shows, flagged {AtLeastFlag}.");
+        }
+
         if (spec.OneConfidentialIssue && hidden.Count > 0)
         {
             var cells = hidden.Values.Sum(p => p.Count);
@@ -496,7 +625,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
     /// </summary>
     private static int DataStart(IReadOnlyList<string[]> rows, CensusTableSpec spec)
     {
-        var labels = spec.Layout == CensusTableLayout.CountyRows ? new[] { "A" } : ["A", "B", "C"];
+        var labels = spec.Layout == CensusTableLayout.UrbanRuralColumns ? new[] { "A", "B", "C" } : ["A"];
         for (var i = 0; i < rows.Count; i++)
         {
             var row = rows[i];

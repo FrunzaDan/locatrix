@@ -197,6 +197,12 @@ public sealed class TableBuilder(TableSpec spec) : IDatasetBuilder
             return null;
         }
 
+        if (indicator.Definition.Categories is { } categories && !categories.Any(c => c.Code == value))
+        {
+            log.Unreadable.Add($"{indicator.Definition.Id} {where} '{cell}' (not a category)");
+            return null;
+        }
+
         if (value < 0 && !indicator.AllowNegative)
         {
             log.Negative.Add($"{indicator.Definition.Id} {where} {value.ToString(CultureInfo.InvariantCulture)}");

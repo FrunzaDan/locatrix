@@ -98,7 +98,9 @@ public sealed class EurostatRegionalTests : IDisposable
         Assert.Contains(new Observation("population", "RO32", "2024", 2305447, "e"), output.Observations);
         Assert.Equal(10, output.Observations.Count);
         Assert.Equal(["Only 2 of 3 development regions have data.", "Only 2 of 3 counties have data."],
-            issues.Issues.Where(i => i.Severity == IssueSeverity.Warning).Select(i => i.Message));
+            issues.Issues.Where(i => i.Severity == IssueSeverity.Warning && i.Code == IssueCodes.SourceMissingPeriod).Select(i => i.Message));
+        // Vâlcea is not in the sample: a place flag no value carries is reported.
+        Assert.Contains("0 values of deaths", Assert.Single(issues.Issues, i => i.Code == "value.place_flag" && i.Severity == IssueSeverity.Warning).Message, StringComparison.Ordinal);
     }
 
     [Fact]

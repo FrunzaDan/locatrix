@@ -53,6 +53,27 @@ public sealed class TableBuilderTests : IDisposable
     }
 
     [Fact]
+    public void A_categorical_column_keeps_its_labels_and_leaves_out_a_code_that_is_not_listed()
+    {
+        static System.Text.Json.Nodes.JsonObject Category(int code, string label) => new() { ["code"] = code, ["label"] = new System.Text.Json.Nodes.JsonObject { ["en"] = label, ["ro"] = label + " ro" } };
+        var spec = TableKindTests.Load(TableKindTests.Edit(o =>
+        {
+            var rate = o["indicators"]![1]!.AsObject();
+            rate["decimals"] = 0;
+            rate.Remove("direction");
+            rate["categories"] = new System.Text.Json.Nodes.JsonArray(Category(1, "city"), Category(2, "town"));
+        }));
+        string[][] rows = [Rows[0], Rows[1], ["", "AIUD", "ALBA", "1", "2"], ["", "ALBA IULIA", "ALBA", "1", "4"]];
+        var issues = new IssueLog();
+
+        var observations = new TableBuilder(spec).ReadRows(rows, "2024", new BuildContext(new FileRawStore(_directory, new Dictionary<string, byte[]>()), TestGeography.Create(), issues));
+
+        Assert.Equal([(1, "city"), (2, "town")], spec.Indicators[1].Definition.Categories!.Select(c => (c.Code, c.Label)));
+        Assert.Equal(new Dictionary<string, double> { ["RO_1213"] = 2 }, Values(observations, "test_rate"));
+        Assert.Contains(issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.Contains("not a category", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task A_csv_from_a_ckan_package_is_built_with_county_sums_and_the_file_total_kept()
     {
         var spec = TableKindTests.Load(TableKindTests.Edit(o =>

@@ -49,6 +49,11 @@ Leftovers from the waves:
   ranks (O3); TEMPO county sum checks scoped to indicators every county has (wave 18); the ODbL line in Analytics
   CSVs with OSM-derived values (O4).
 
+Next datasets (280 now → 305, [Research 16](../Research/16-next-sources.md); each group waits for the owner's go):
+1. **Politics (5):** local and county councils, Senate, associations, the mayor's party in the council.
+2. **Energy (8):** heating need, home heating, charging points; then plants, CO₂ sites, gas money, prosumers.
+3. **The rest (12 left of 13):** open licences first. Extensions of existing datasets: Research 16 §2.
+
 Other candidates (each needs its licence checked by the agent):
 - **Data:** CORINE land cover shares (ADR-0069 proposed; EEA services answered 503, retry; CLMS login untried);
   business follow-ups (ANAF identification files 2018–2024, MF statements of NGOs, banks and insurers, ONRC
@@ -65,7 +70,7 @@ Other candidates (each needs its licence checked by the agent):
 - Webcams: no source passes ADR-0050's allow-list (Research 09); at most a link out.
 - Aircraft, ANM warnings, transit GTFS-RT: need a key or a proxy (no CORS); wait for M2 (ADR-0053).
 - Building age per UAT: census 2021 publishes it by county only.
-- ANRE energy per UAT, ANCOM coverage, Urban Atlas: no usable file found (Research 11 §1).
+- ANRE energy per UAT, ANCOM coverage, Urban Atlas: no usable file found (Research 11 §1). ANRE prosumers per county do exist (Research 16).
 - Bucharest's general mayor 2024: no AEP file. Locals 2008: no reachable source (roaep.ro reCAPTCHA).
 - Senators' party at election: senat.ro publishes only the party now.
 
@@ -103,6 +108,13 @@ Other candidates (each needs its licence checked by the agent):
 | ADRs | Every built proposed ADR accepted (0046–0092, except 0052, 0053, 0069) | Done |
 
 Decided rules the work follows are in `ai_docs/decisions/owner-rules.md`.
+
+## Owner decisions taken (2026-12-26)
+
+| Decision | Work |
+|---|---|
+| Next datasets: economy, politics, energy, then the rest; open licences first inside each group | Research 16, on the owner's go |
+| Sources whose sites say "all rights reserved" may be used, terms recorded, after the open ones | None |
 
 ## Risks
 

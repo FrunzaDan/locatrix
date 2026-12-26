@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "census-table",
+  "id": "ro-census-2021-commuting-county",
+  "title": {
+    "en": "Census 2021: where people work, per county",
+    "ro": "Recensământul 2021: unde lucrează oamenii, pe județe"
+  },
+  "description": {
+    "en": "Employed residents on 1 December 2021 by where their workplace is: in their own locality, elsewhere in the county, in another county, in another country or in no fixed place, per county, development region and for the country (INS).",
+    "ro": "Câți dintre rezidenții care lucrau la 1 decembrie 2021 aveau locul de muncă în localitatea lor, în altă localitate din județ, în alt județ, în altă țară sau fără un loc fix, pe județe, regiuni de dezvoltare și pe țară (INS)."
+  },
+  "category": "labour",
+  "tags": [
+    "labour",
+    "commuting",
+    "employment",
+    "census",
+    "county"
+  ],
+  "table": "5.16",
+  "layout": "regions",
+  "headerWords": [
+    "5.16",
+    "LOCUL DE MUNCA SITUAT IN",
+    "LOCALITATEA DE RECENZARE",
+    "ALTA LOCALITATE DIN JUDETUL DE RECENZARE",
+    "ALT JUDET DECAT CEL DE RECENZARE",
+    "ALTA TARA",
+    "Fara un loc de munca fix"
+  ],
+  "columns": 10,
+  "columnSums": [
+    {
+      "total": 1,
+      "parts": [
+        2,
+        3,
+        6,
+        9,
+        10
+      ]
+    },
+    {
+      "total": 3,
+      "parts": [
+        4,
+        5
+      ]
+    },
+    {
+      "total": 6,
+      "parts": [
+        7,
+        8
+      ]
+    }
+  ],
+  "indicators": [
+    {
+      "id": "works_in_own_locality",
+      "name": {
+        "en": "Residents who work in their own locality (census 2021)",
+        "ro": "Rezidenți care lucrează în localitatea lor (recensământul 2021)"
+      },
+      "description": {
+        "en": "Employed residents whose workplace on 1 December 2021 was in the municipality, town or commune where they were counted.",
+        "ro": "Rezidenții ocupați care la 1 decembrie 2021 aveau locul de muncă în municipiul, orașul sau comuna unde au fost recenzați."
+      },
+      "columns": [
+        2
+      ]
+    },
+    {
+      "id": "works_elsewhere_in_county",
+      "name": {
+        "en": "Residents who work elsewhere in their county (census 2021)",
+        "ro": "Rezidenți care lucrează în altă localitate din județ (recensământul 2021)"
+      },
+      "description": {
+        "en": "Employed residents whose workplace on 1 December 2021 was in another municipality, town or commune of the same county.",
+        "ro": "Rezidenții ocupați care la 1 decembrie 2021 aveau locul de muncă în alt municipiu, alt oraș sau altă comună din același județ."
+      },
+      "columns": [
+        3
+      ]
+    },
+    {
+      "id": "works_in_other_county",
+      "name": {
+        "en": "Residents who work in another county (census 2021)",
+        "ro": "Rezidenți care lucrează în alt județ (recensământul 2021)"
+      },
+      "description": {
+        "en": "Employed residents whose workplace on 1 December 2021 was in another county.",
+        "ro": "Rezidenții ocupați care la 1 decembrie 2021 aveau locul de muncă în alt județ."
+      },
+      "columns": [
+        6
+      ]
+    },
+    {
+      "id": "works_abroad",
+      "name": {
+        "en": "Residents who work in another country (census 2021)",
+        "ro": "Rezidenți care lucrează în altă țară (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents of the county whose workplace on 1 December 2021 was in another country. People who had moved abroad for a year or more are not residents and are not counted.",
+        "ro": "Rezidenții județului care la 1 decembrie 2021 aveau locul de muncă în altă țară. Cei plecați în străinătate de un an sau mai mult nu mai sunt rezidenți și nu sunt numărați."
+      },
+      "columns": [
+        9
+      ]
+    },
+    {
+      "id": "works_no_fixed_place",
+      "name": {
+        "en": "Residents with no fixed workplace (census 2021)",
+        "ro": "Rezidenți fără un loc de muncă fix (recensământul 2021)"
+      },
+      "description": {
+        "en": "Employed residents who had no fixed workplace on 1 December 2021.",
+        "ro": "Rezidenții ocupați care la 1 decembrie 2021 nu aveau un loc de muncă fix."
+      },
+      "columns": [
+        10
+      ]
+    }
+  ],
+  "identities": [],
+  "notes": [
+    {
+      "en": "INS, 2021 Population and Housing Census, final results: table 5.16, employed residents by where their workplace is. INS gives it per county only.",
+      "ro": "INS, Recensământul populației și locuințelor din 2021, date definitive: tabelul 5.16, populația rezidentă ocupată după localizarea geografică a locului de muncă. INS îl dă doar pe județe."
+    },
+    {
+      "en": "Only people who work are counted, not pupils and students who travel to school. The table does not say to which county people go.",
+      "ro": "Sunt numărați doar oamenii care lucrează, nu și elevii și studenții care fac naveta. Tabelul nu spune în ce județ merg oamenii."
+    },
+    {
+      "en": "Ilfov surrounds Bucharest, so many of its residents work in “another county” that is a few kilometres away.",
+      "ro": "Ilfovul înconjoară Bucureștiul, așa că mulți dintre locuitorii lui lucrează în „alt județ” aflat la câțiva kilometri."
+    },
+    {
+      "en": "The five groups add up to the employed population of dataset “Census 2021: active and inactive population per municipality (UAT)”.",
+      "ro": "Cele cinci grupe dau împreună populația ocupată din setul de date „Recensământul 2021: populația activă și inactivă, pe localități (UAT)”."
+    }
+  ]
+}

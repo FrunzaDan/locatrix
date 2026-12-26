@@ -1,0 +1,107 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "table",
+  "id": "ro-lau-degurba",
+  "title": {
+    "en": "City, town or rural area (degree of urbanisation)",
+    "ro": "Oraș mare, oraș mic sau zonă rurală (gradul de urbanizare)"
+  },
+  "description": {
+    "en": "The European class of every municipality by where its people live: city, town or suburb, rural area. The same rule in every EU country, so it can differ from the legal rank.",
+    "ro": "Clasa europeană a fiecărei localități (UAT), după locul în care stau oamenii: oraș mare, oraș mic sau suburbie, zonă rurală. Regula este aceeași în toate țările UE, deci poate să difere de rangul din lege."
+  },
+  "category": "demographics",
+  "tags": [
+    "urban",
+    "rural",
+    "degree of urbanisation",
+    "cities",
+    "uat"
+  ],
+  "source": "eurostat",
+  "input": {
+    "url": "https://ec.europa.eu/eurostat/documents/345175/501971/EU-27-LAU-2025-NUTS-2024.xlsx/574c9e4a-2dae-99fe-5510-3fd18d8e90c2?t=1771601900130"
+  },
+  "period": {
+    "column": "PERIOD"
+  },
+  "format": {
+    "type": "xlsx",
+    "sheet": "RO",
+    "headerRow": 1
+  },
+  "geo": {
+    "column": "LAU CODE",
+    "scheme": "local-code",
+    "level": "lau"
+  },
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual (Eurostat list of local administrative units)",
+    "ro": "Anual (lista Eurostat a unităților administrative locale)"
+  },
+  "indicators": [
+    {
+      "column": "DEGURBA",
+      "id": "degree_of_urbanisation",
+      "name": {
+        "en": "Degree of urbanisation",
+        "ro": "Gradul de urbanizare"
+      },
+      "description": {
+        "en": "City: at least half of the people live in a dense urban centre (1,500 or more people per km² and at least 50,000 in all). Town or suburb: less than half in a centre, but at most half in rural cells. Rural area: more than half live in rural cells of the 1 km grid.",
+        "ro": "Oraș mare: cel puțin jumătate dintre oameni stau într-un centru urban dens (cel puțin 1.500 de locuitori pe km² și cel puțin 50.000 în total). Oraș mic sau suburbie: mai puțin de jumătate stau într-un astfel de centru, dar cel mult jumătate în celule rurale. Zonă rurală: mai mult de jumătate stau în celulele rurale ale grilei de 1 km."
+      },
+      "unit": {
+        "en": "category",
+        "ro": "categorie"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "categories": [
+        {
+          "code": 1,
+          "label": {
+            "en": "city",
+            "ro": "oraș mare"
+          }
+        },
+        {
+          "code": 2,
+          "label": {
+            "en": "town or suburb",
+            "ro": "oraș mic sau suburbie"
+          }
+        },
+        {
+          "code": 3,
+          "label": {
+            "en": "rural area",
+            "ro": "zonă rurală"
+          }
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "This is not the legal rank: a place that is a town by law can be a rural area here when its people live spread out, and a commune beside a city can be a suburb.",
+      "ro": "Nu este rangul din lege: un oraș declarat prin lege poate fi aici zonă rurală, dacă oamenii locuiesc risipit, iar o comună de lângă un oraș mare poate fi suburbie."
+    },
+    {
+      "en": "The class comes from Eurostat's list of local administrative units published as \"LAU 2025\", which gives 2024 as Romania's period, joined by the SIRUTA code. Eurostat works it out from the census population on a 1 km grid.",
+      "ro": "Clasa vine din lista Eurostat a unităților administrative locale publicată ca „LAU 2025”, care dă anul 2024 ca perioadă pentru România, legată prin codul SIRUTA. Eurostat o calculează din populația de la recensământ, pe o grilă de 1 km."
+    }
+  ],
+  "checks": {
+    "coverage": [
+      {
+        "level": "lau",
+        "atLeast": 3180
+      }
+    ],
+    "comments": [
+      "Checked 2026-12-26 against the file: 36 cities, 437 towns and suburbs, 2,708 rural areas, 3,181 in all. 92 legal towns are rural areas here."
+    ]
+  }
+}

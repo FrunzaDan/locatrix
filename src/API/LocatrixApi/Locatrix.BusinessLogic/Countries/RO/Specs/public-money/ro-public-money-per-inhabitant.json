@@ -7,8 +7,8 @@
     "ro": "Banii publici pe locuitor: achiziții, programe și fonduri UE"
   },
   "description": {
-    "en": "Procurement contract value (SEAP), PNDL, Anghel Saligny and PNRR allocations and payments, EU funds and PNRR EV stations per inhabitant by domicile, for every municipality, county and the country. Computed by Clar from the published datasets of MDLPA, SEAP and the European-investment ministry and from INS's population by domicile.",
-    "ro": "Câți bani publici revin pe locuitor (după domiciliul din acte): contracte de achiziții (SEAP), alocări și plăți PNDL, Anghel Saligny și PNRR și fonduri UE, dar și câte stații de încărcare PNRR sunt, pentru fiecare localitate, județ și pentru țară. Calculat de Clar din seturile de date publicate de MDLPA, SEAP și ministerul investițiilor europene și din populația după domiciliu publicată de INS."
+    "en": "Procurement contract value (SEAP), PNDL, Anghel Saligny and PNRR allocations and payments, EU funds, rural development projects and PNRR EV stations per inhabitant by domicile, for every municipality, county and the country. Computed by Clar from the published datasets of MDLPA, SEAP, AFIR and the European-investment ministry and from INS's population by domicile.",
+    "ro": "Câți bani publici revin pe locuitor (după domiciliul din acte): contracte de achiziții (SEAP), alocări și plăți PNDL, Anghel Saligny și PNRR, fonduri UE și proiecte de dezvoltare rurală, dar și câte stații de încărcare PNRR sunt, pentru fiecare localitate, județ și pentru țară. Calculat de Clar din seturile de date publicate de MDLPA, SEAP, AFIR și ministerul investițiilor europene și din populația după domiciliu publicată de INS."
   },
   "category": "public-money",
   "tags": [
@@ -495,6 +495,41 @@
         "en": "Amounts of a year are divided by the population by domicile on 1 January of that year (INS POP107D), as the other UAT ratios are; it counts legal residents, including people living abroad.",
         "ro": "Sumele dintr-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), ca la ceilalți indicatori pe UAT-uri. Populația după domiciliu numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
       }
+    },
+    {
+      "id": "rural_contracted_per_inhabitant",
+      "name": {
+        "en": "Contracted for rural development projects per inhabitant",
+        "ro": "Contractat pentru proiecte de dezvoltare rurală, pe locuitor"
+      },
+      "description": {
+        "en": "Contract values of the rural development projects 2014–2020 (AFIR), in euro, per inhabitant by domicile (INS). A place without a contracted project in the list has no value.",
+        "ro": "Câți euro valorează contractele proiectelor de dezvoltare rurală 2014–2020 (AFIR), pe locuitor (după domiciliul din acte, INS). O localitate fără proiecte contractate în listă nu are valoare."
+      },
+      "unit": {
+        "en": "EUR per inhabitant",
+        "ro": "EUR pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "contracted for rural development projects (EUR) ÷ population by domicile",
+        "ro": "suma contractată pentru proiecte de dezvoltare rurală (EUR) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-rural-development-projects",
+        "indicator": "rural_contracted"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of the list of July 2023 are divided by the population by domicile on 1 January 2023 (INS POP107D); it counts legal residents, including people living abroad.",
+        "ro": "Sumele din lista din iulie 2023 sunt împărțite la populația după domiciliu de la 1 ianuarie 2023 (INS POP107D). Ea numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
+      },
+      "moneyBasis": "contracted"
     }
   ],
   "checks": {

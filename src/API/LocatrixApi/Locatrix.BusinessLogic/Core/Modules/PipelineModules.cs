@@ -1,5 +1,6 @@
 using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Afir;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anar;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ancpi;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anm;
@@ -66,6 +67,7 @@ public static class PipelineModules
     public static IReadOnlyList<IPipelineModule> All { get; } =
     [
         new AepModule(),
+        new AfirModule(),
         new AnarModule(),
         new AncpiModule(),
         new AnmModule(),

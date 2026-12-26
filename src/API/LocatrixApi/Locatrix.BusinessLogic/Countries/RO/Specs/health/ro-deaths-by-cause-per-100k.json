@@ -27,6 +27,10 @@
     {
       "en": "These are crude rates: they are not age-standardised, so a county with older residents shows more deaths from the causes of old age (circulatory, neoplasms) than a younger one with the same risk per person. INS counts the deaths of people with their domicile in Romania until 2011 and, from 2012, also those with their usual residence in Romania; the population here is Eurostat's resident population on 1 January.",
       "ro": "Acestea sunt rate brute, adică nestandardizate pe vârstă: un județ cu rezidenți mai în vârstă are mai multe decese din cauzele specifice vârstei (boli ale aparatului circulator, tumori) decât unul mai tânăr, chiar dacă riscul pe persoană este același. Până în 2011, INS numără decesele persoanelor cu domiciliul în România; din 2012, și pe cele ale persoanelor cu reședința obișnuită în România. Populația folosită aici este populația rezidentă Eurostat la 1 ianuarie."
+    },
+    {
+      "en": "Vâlcea county: in every year from 2011 to 2024 its share of Romania's deaths was lower than in any year from 1994 to 2010 (1.8–2.1 %), down to 1.2 % in 2023. In 2025 it was 1.9 % again: INS counts 4,661 deaths there, after 3,301 in 2024, while the national total fell. The publisher neither marks nor explains this, and the reason is not known. The values are published unchanged; those the county's deaths enter carry a note for these years. The totals of its region and of the country include the same deaths.",
+      "ro": "Județul Vâlcea: în fiecare an din 2011 până în 2024, ponderea sa în decesele din România a fost mai mică decât în oricare an din 1994–2010 (1,8–2,1 %) și a coborât până la 1,2 % în 2023. În 2025 a revenit la 1,9 %: INS numără acolo 4.661 de decese, după 3.301 în 2024, deși totalul pe țară a scăzut. Instituția care publică datele nu semnalează și nu explică acest lucru, iar motivul nu este cunoscut. Valorile sunt publicate neschimbate; cele în care intră decesele județului au o notă pentru acești ani. Totalurile regiunii și ale țării cuprind aceleași decese."
     }
   ],
   "ratios": [
@@ -58,6 +62,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -94,6 +99,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -130,6 +136,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -166,6 +173,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -202,6 +210,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -238,6 +247,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -274,6 +284,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -310,6 +321,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -346,6 +358,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -382,6 +395,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -418,6 +432,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -454,6 +469,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -490,6 +506,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -526,6 +543,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -562,6 +580,7 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {

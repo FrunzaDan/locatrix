@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "afir-pndr-projects",
+  "name": "Projects of the rural development programme PNDR 2014–2020 (AFIR)",
+  "publisher": "Agenția pentru Finanțarea Investițiilor Rurale (AFIR) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/date-privind-proiectele-pndr",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: AFIR, projects of the National Rural Development Programme 2014–2020, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Package date-privind-proiectele-pndr on data.gov.ro, CKAN licence CC-BY-4.0, modified 2023-07-25 (read 2026-12-26). Re-checked on every build. The file also names beneficiaries and gives project titles and coordinates: those columns are never read."
+  ],
+  "logo": { "from": "https://www.afir.ro/" }
+}

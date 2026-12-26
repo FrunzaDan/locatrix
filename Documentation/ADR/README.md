@@ -134,3 +134,4 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0127](0127-each-population-once-and-whom-it-counts.md) | A place's Overview shows each population once and says whom it counts; the headline tiles are gone from it | Accepted |
 | [0128](0128-milder-words-for-what-a-check-found.md) | Milder words for what a check found: "almost vanishes" needs a real drop, one dataset is not one definition, "size" is named as density | Accepted |
 | [0129](0129-a-note-about-some-places-stands-on-their-values.md) | What a source says about some places in some years is a flag on those values; source codes are published as words | Accepted |
+| [0130](0130-a-note-about-places-in-three-kinds-and-beside-other-flags.md) | `placeFlags` works in three kinds of files, for named indicators and the places within one, beside another flag (Vâlcea's deaths); more members for `tempo-county`, `table` and `census-table` | Accepted |

@@ -63,6 +63,7 @@ public sealed record TablePeriodSpecFile(string? Column = null, int? Year = null
 
 /// <summary>One indicator: the header text of its column and the indicator's members as the other kinds take them.</summary>
 /// <param name="AllowNegative">Values below zero are valid (a balance); otherwise they are reported and left out.</param>
+/// <param name="Categories">The column holds codes, not amounts (DEGURBA's 1, 2, 3): what each says. A code not listed is reported and left out.</param>
 public sealed record TableIndicatorSpecFile(
     string Column,
     string Id,
@@ -78,4 +79,8 @@ public sealed record TableIndicatorSpecFile(
     string? Sensitivity = null,
     string? MoneyBasis = null,
     string? Concept = null,
-    CitedReferenceSpecFile? Reference = null);
+    CitedReferenceSpecFile? Reference = null,
+    IReadOnlyList<TableCategorySpecFile>? Categories = null);
+
+/// <summary>One value of a categorical indicator: the whole number the column holds and the words published for it.</summary>
+public sealed record TableCategorySpecFile(int Code, LocalisedText Label);

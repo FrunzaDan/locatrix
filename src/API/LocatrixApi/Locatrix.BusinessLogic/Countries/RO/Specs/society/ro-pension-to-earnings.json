@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-pension-to-earnings",
+  "title": {
+    "en": "Average pension compared with average pay, per county",
+    "ro": "Pensia medie față de salariul mediu, pe județe"
+  },
+  "description": {
+    "en": "The average state pension as a percentage of the average net monthly pay, per county, development region and for the country, from 2008. Computed by Clar from INS's figures.",
+    "ro": "Cât la sută din salariul mediu net lunar reprezintă pensia medie de asigurări sociale de stat, pe județe, regiuni de dezvoltare și pe țară, din 2008. Calculat de Clar din cifrele INS."
+  },
+  "category": "society",
+  "tags": [
+    "pensions",
+    "earnings",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (follows its inputs)",
+    "ro": "Anual (odată cu datele din care se calculează)"
+  },
+  "notes": [
+    {
+      "en": "Pensioners are counted where they live and pay where the employer is. In a county where many people commute, the two are not about the same people.",
+      "ro": "Pensionarii sunt numărați unde locuiesc, iar salariile, unde este angajatorul. Într-un județ din care mulți oameni fac naveta, cele două nu descriu aceiași oameni."
+    },
+    {
+      "en": "It is not the share of their own last pay that people get as a pension: it compares today's pensioners with today's employees.",
+      "ro": "Nu arată cât din ultimul lor salariu primesc oamenii ca pensie: compară pensionarii de azi cu angajații de azi."
+    },
+    {
+      "en": "From 2011 the pension amounts include the health insurance contribution, while pay is net. The years before and after 2011 are not fully comparable.",
+      "ro": "Din 2011, sumele pensiilor includ contribuția la asigurările de sănătate, pe când salariile sunt nete. Anii de dinainte și de după 2011 nu se pot compara întocmai."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "pension_to_net_earnings",
+      "name": {
+        "en": "Average pension as a share of average net pay",
+        "ro": "Pensia medie, ca procent din salariul mediu net"
+      },
+      "description": {
+        "en": "The average monthly state social insurance pension divided by the average net monthly pay of employees in the same year. 50 % means that the average pension is half of the average pay.",
+        "ro": "Pensia medie lunară de asigurări sociale de stat împărțită la salariul mediu net lunar din același an. 50 % înseamnă că pensia medie este jumătate din salariul mediu."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "average monthly pension, state social insurance ÷ average net monthly earnings × 100",
+        "ro": "pensia medie lunară de asigurări sociale de stat ÷ salariul mediu net lunar × 100"
+      },
+      "numerator": {
+        "dataset": "ro-average-pension-county",
+        "indicator": "average_pension_state_insurance"
+      },
+      "denominator": {
+        "dataset": "ro-net-earnings-county",
+        "indicator": "net_earnings"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "fromYear": 2008,
+      "periodRule": {
+        "en": "Both values are averages of the same year.",
+        "ro": "Ambele valori sunt medii ale aceluiași an."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ]
+  }
+}

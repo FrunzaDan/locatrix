@@ -171,6 +171,20 @@
       ]
     },
     {
+      "id": "degree-of-urbanisation",
+      "name": { "en": "City, town or countryside", "ro": "Oraș sau sat" },
+      "description": {
+        "en": "Whether a place is a city, a town or suburb, or a rural area, by where its people live.",
+        "ro": "Dacă un loc este oraș mare, oraș mic sau suburbie ori zonă rurală, după unde stau oamenii."
+      },
+      "lead": [
+        { "dataset": "ro-lau-degurba", "indicator": "degree_of_urbanisation" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "degree_of_urbanisation" }
+      ]
+    },
+    {
       "id": "births",
       "name": { "en": "Births", "ro": "Nașteri" },
       "description": {
@@ -908,6 +922,53 @@
       ]
     },
     {
+      "id": "labour-productivity",
+      "name": { "en": "Output per worker", "ro": "Producția pe lucrător" },
+      "description": {
+        "en": "How much value one working person adds in a year.",
+        "ro": "Câtă valoare aduce, într-un an, o persoană care lucrează."
+      },
+      "lead": [
+        { "dataset": "ro-labour-productivity-nuts3", "indicator": "labour_productivity_eur" },
+        { "dataset": "ro-labour-productivity-nuts3", "indicator": "labour_productivity_eu_share" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "labour_productivity_*" }
+      ]
+    },
+    {
+      "id": "foreign-trade",
+      "name": { "en": "Exports and imports", "ro": "Exporturi și importuri" },
+      "description": {
+        "en": "How much is sold to and bought from other countries.",
+        "ro": "Cât se vinde în alte țări și cât se cumpără din ele."
+      },
+      "lead": [
+        { "dataset": "ro-foreign-trade-county", "indicator": "exports_goods" },
+        { "dataset": "ro-foreign-trade-county", "indicator": "imports_goods" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "exports_*" },
+        { "dataset": "*", "indicator": "imports_*" }
+      ]
+    },
+    {
+      "id": "earnings",
+      "name": { "en": "Pay", "ro": "Salarii" },
+      "description": {
+        "en": "How much employees earn, on average, after tax.",
+        "ro": "Cât câștigă net, în medie, salariații."
+      },
+      "lead": [
+        { "dataset": "ro-net-earnings-county", "indicator": "net_earnings" },
+        { "dataset": "ro-net-earnings-county", "indicator": "net_earnings_women" },
+        { "dataset": "ro-net-earnings-county", "indicator": "net_earnings_men" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "net_earnings*" }
+      ]
+    },
+    {
       "id": "household-income",
       "name": { "en": "Household income", "ro": "Veniturile gospodăriilor" },
       "description": {
@@ -1076,6 +1137,76 @@
       ]
     },
     {
+      "id": "work-fields",
+      "name": { "en": "What people work in", "ro": "În ce lucrează oamenii" },
+      "description": {
+        "en": "How many of the people who work do so in industry, construction, trade and services, or public services.",
+        "ro": "Câți dintre cei care lucrează sunt în industrie, construcții, comerț și servicii sau servicii publice."
+      },
+      "lead": [
+        { "dataset": "ro-census-2021-activity-rates", "indicator": "works_in_industry_share" },
+        { "dataset": "ro-census-2021-activity-rates", "indicator": "works_in_trade_services_share" },
+        { "dataset": "ro-census-2021-activity-rates", "indicator": "works_in_public_services_share" },
+        { "dataset": "ro-census-2021-activity-rates", "indicator": "works_in_construction_share" },
+        { "dataset": "ro-census-2021-employment-by-activity", "indicator": "employed_industry" }
+      ],
+      "indicators": [
+        { "dataset": "ro-census-2021-activity-rates", "indicator": "works_in_*" },
+        { "dataset": "ro-census-2021-employment-by-activity", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "commuting",
+      "name": { "en": "Commuting", "ro": "Navetă" },
+      "description": {
+        "en": "How many of the people who work do so in another locality, county or country.",
+        "ro": "Câți dintre cei care lucrează au locul de muncă în altă localitate, în alt județ sau în altă țară."
+      },
+      "lead": [
+        { "dataset": "ro-census-2021-commuting-shares", "indicator": "works_outside_locality_share" },
+        { "dataset": "ro-census-2021-commuting-shares", "indicator": "works_in_other_county_share" },
+        { "dataset": "ro-census-2021-commuting-shares", "indicator": "works_abroad_share" },
+        { "dataset": "ro-census-2021-commuting-county", "indicator": "works_in_other_county" }
+      ],
+      "indicators": [
+        { "dataset": "ro-census-2021-commuting-*", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "industrial-parks",
+      "name": { "en": "Industrial parks", "ro": "Parcuri industriale" },
+      "description": {
+        "en": "How many industrial parks there are, how many work and how large they are.",
+        "ro": "Câte parcuri industriale sunt, câte funcționează și ce suprafață au."
+      },
+      "lead": [
+        { "dataset": "ro-industrial-parks", "indicator": "industrial_parks" },
+        { "dataset": "ro-industrial-parks", "indicator": "industrial_parks_working" },
+        { "dataset": "ro-industrial-parks", "indicator": "industrial_parks_area" }
+      ],
+      "indicators": [
+        { "dataset": "ro-industrial-parks", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "rural-development",
+      "name": { "en": "Rural development projects", "ro": "Proiecte de dezvoltare rurală" },
+      "description": {
+        "en": "EU and national money for farms, village businesses and village roads and water.",
+        "ro": "Bani europeni și naționali pentru ferme, afaceri de la sat și drumuri și apă în sate."
+      },
+      "lead": [
+        { "dataset": "ro-public-money-per-inhabitant", "indicator": "rural_contracted_per_inhabitant" },
+        { "dataset": "ro-rural-development-projects", "indicator": "rural_contracted" },
+        { "dataset": "ro-rural-development-projects", "indicator": "rural_projects" },
+        { "dataset": "ro-rural-development-projects", "indicator": "rural_paid" }
+      ],
+      "indicators": [
+        { "dataset": "ro-public-money-per-inhabitant", "indicator": "rural_contracted_per_inhabitant" },
+        { "dataset": "ro-rural-development-projects", "indicator": "*" }
+      ]
+    },
+    {
       "id": "farming-in-the-economy",
       "name": { "en": "Farming in the economy", "ro": "Agricultura în economie" },
       "description": {
@@ -1083,10 +1214,13 @@
         "ro": "Cât din economie și din locurile de muncă ține de agricultură, silvicultură și pescuit."
       },
       "lead": [
+        { "dataset": "ro-census-2021-activity-rates", "indicator": "works_in_farming_share" },
         { "dataset": "ro-agriculture-shares-nuts3", "indicator": "agriculture_employment_share" },
         { "dataset": "ro-agriculture-shares-nuts3", "indicator": "agriculture_gva_share" }
       ],
       "indicators": [
+        { "dataset": "ro-census-2021-activity-rates", "indicator": "works_in_farming_share" },
+        { "dataset": "ro-census-2021-employment-by-activity", "indicator": "employed_farming" },
         { "dataset": "ro-agriculture-shares-*", "indicator": "*" }
       ]
     },
@@ -1094,13 +1228,15 @@
       "id": "research-spending",
       "name": { "en": "Research and development", "ro": "Cercetare și dezvoltare" },
       "description": {
-        "en": "What firms, universities and the state spend on research and development.",
-        "ro": "Cât cheltuiesc firmele, universitățile și statul pentru cercetare și dezvoltare."
+        "en": "What firms, universities and the state spend on research and development, and how many people work in it.",
+        "ro": "Cât cheltuiesc firmele, universitățile și statul pentru cercetare și dezvoltare și câți oameni lucrează acolo."
       },
       "lead": [
         { "dataset": "ro-rd-expenditure-nuts2", "indicator": "rd_total_share_of_gdp" },
         { "dataset": "ro-rd-expenditure-nuts2", "indicator": "rd_total_eur_per_inhabitant" },
-        { "dataset": "ro-rd-expenditure-nuts2", "indicator": "rd_total_eur" }
+        { "dataset": "ro-rd-expenditure-nuts2", "indicator": "rd_total_eur" },
+        { "dataset": "ro-research-county", "indicator": "rd_staff_per_10000_employed" },
+        { "dataset": "ro-research-county", "indicator": "rd_spending" }
       ],
       "indicators": [
         { "dataset": "*", "indicator": "rd_*" }
@@ -1132,9 +1268,11 @@
         { "dataset": "ro-census-2021-activity-rates", "indicator": "pensioners_share" },
         { "dataset": "ro-average-pension-county", "indicator": "average_pension_state_insurance" },
         { "dataset": "ro-pensioners-county", "indicator": "pensioners_state_insurance" },
-        { "dataset": "ro-census-2021-activity", "indicator": "pensioners" }
+        { "dataset": "ro-census-2021-activity", "indicator": "pensioners" },
+        { "dataset": "ro-pension-to-earnings", "indicator": "pension_to_net_earnings" }
       ],
       "indicators": [
+        { "dataset": "ro-pension-to-earnings", "indicator": "*" },
         { "dataset": "*", "indicator": "pensioners*" },
         { "dataset": "*", "indicator": "average_pension_*" }
       ]
@@ -1874,6 +2012,22 @@
       ]
     },
     {
+      "id": "new-cars",
+      "name": { "en": "Cars registered in a year", "ro": "Mașini înmatriculate într-un an" },
+      "description": {
+        "en": "How many new cars and used cars from abroad are registered in a year.",
+        "ro": "Câte mașini noi și câte mașini second-hand din import se înmatriculează într-un an."
+      },
+      "lead": [
+        { "dataset": "ro-car-registrations-county", "indicator": "new_cars" },
+        { "dataset": "ro-car-registrations-county", "indicator": "used_imported_cars" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "new_cars" },
+        { "dataset": "*", "indicator": "used_imported_cars" }
+      ]
+    },
+    {
       "id": "electric-cars",
       "name": { "en": "Electric and hybrid cars", "ro": "Mașini electrice și hibride" },
       "description": {
@@ -1887,7 +2041,9 @@
       ],
       "indicators": [
         { "dataset": "*", "indicator": "electric_car*" },
-        { "dataset": "*", "indicator": "hybrid_car*" }
+        { "dataset": "*", "indicator": "hybrid_car*" },
+        { "dataset": "*", "indicator": "*_electric_cars" },
+        { "dataset": "*", "indicator": "*_hybrid_cars" }
       ]
     },
     {

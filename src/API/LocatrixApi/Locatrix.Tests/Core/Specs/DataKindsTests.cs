@@ -18,9 +18,9 @@ public class DataKindsTests
     private const string Climate = "Countries/RO/Specs/climate/ro-roadapt-temperature.json";
 
     [Fact]
-    public void The_committed_files_give_the_five_census_tables_ten_budgets_and_six_parameters()
+    public void The_committed_files_give_the_seven_census_tables_ten_budgets_and_six_parameters()
     {
-        Assert.Equal(5, KindSpecs.CensusTables.Count);
+        Assert.Equal(7, KindSpecs.CensusTables.Count);
         Assert.Equal(3, KindSpecs.CensusIdentityTables.Count);
         Assert.Equal(10, KindSpecs.LocalBudgets.Count);
         Assert.Equal(6, KindSpecs.RoAdapt.Count);
@@ -37,6 +37,18 @@ public class DataKindsTests
         Assert.Equal(0, identity.Total);
         Assert.Equal(Enumerable.Range(1, 23), identity.Parts);
         Assert.All(religion.Indicators, i => Assert.Equal("persons", i.Unit));
+    }
+
+    [Fact]
+    public void A_census_table_with_grouped_columns_checks_every_column_number()
+    {
+        const string grouped = "Countries/RO/Specs/labour/ro-census-2021-employment-by-activity.json";
+        var spec = KindSpecs.Census("ro-census-2021-employment-by-activity");
+        Assert.Equal(20, spec.Columns);
+        Assert.Equal([2, 3, 4, 5], spec.ColumnsOf(1));
+
+        Assert.Contains("every indicator names its own columns, from 1 to 6", Problem(grouped, Edit(grouped, o => o["columns"] = 6)), StringComparison.Ordinal);
+        Assert.Contains("need the table's 'columns'", Problem(grouped, Edit(grouped, o => o.Remove("columns"))), StringComparison.Ordinal);
     }
 
     [Theory]

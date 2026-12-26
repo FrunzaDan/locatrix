@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mdlpa-industrial-parks",
+  "name": "Industrial parks (MDLPA)",
+  "publisher": "Ministerul Dezvoltării, Lucrărilor Publice și Administrației (MDLPA) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/situatie-parcuri-industriale-octombrie-2024",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: MDLPA, list of industrial parks, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Package situatie-parcuri-industriale-octombrie-2024 on data.gov.ro, CKAN licence CC-BY-4.0, modified 2024-11-04 (read 2026-12-26). Re-checked on every build. The administrator, contact person and telephone columns are never read."
+  ],
+  "logo": { "from": "https://www.mdlpa.ro/" }
+}

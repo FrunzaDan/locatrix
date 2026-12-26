@@ -1,7 +1,7 @@
 # Status and known issues
 
 Read when: you want the current state, or something looks broken and may be known.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 4f4495f5
 
 Current state only. Next work and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running. Test results of finished work are in git, not here.
 
@@ -10,18 +10,18 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
 - God's Eye shows one card at a time through `GodsEyeCards` (a new card registers there); a card follows a vehicle through
   `GodsEyeFollow.followFrom`, which gives the clock and the switch back.
 - Pipeline: .NET 10 modules ([modules](../pipeline/modules.md)), spec files ([spec-kinds](../pipeline/spec-kinds.md)), kept steps by
-  fingerprint (321 steps now). Last measured full build (every step, 2026-12-23): 315 steps, 0 failed, 427 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
+  fingerprint (333 steps now). Last measured full build (every step, 2026-12-23): 315 steps, 0 failed, 427 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.5 GB in 10,786 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22; the local data is newer, see below): 268 datasets,
-  2,468 indicators, 30 overlays, 101 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
-  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 149 concepts, 1,674 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
+- Data (`src/UI/public/data`, 1.5 GB in 11,005 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22; the local data is newer, see below): 280 datasets,
+  2,519 indicators, 30 overlays, 103 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 159 concepts, 1,706 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
   Compare places (up to three), Analytics (Over time, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
   Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
-- **Not released:** everything after the data release of 2026-12-22 (ADRs 0102-0129). A fresh clone gets the pinned bundle, so it lacks the newer data.
+- **Not released:** everything after the data release of 2026-12-22 (ADRs 0102-0130). A fresh clone gets the pinned bundle, so it lacks the newer data.
 
 ## Known issues
 
@@ -52,9 +52,11 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
   rows, published as AEP gives them; SEAP places 21–45 % of a year's lei on UATs; POIM multi-county projects not
   spread; 53 declared-check warnings in 21 datasets (source defects, worded so); climate 2023 grid change flagged as a series break; RAN positions
   for 3.5 % of sites; locals 2008 not found (reCAPTCHA); ANPM has no
-  logo until www.anpm.ro resolves.
+  logo until www.anpm.ro resolves, AFIR none (its site answers 403).
 - City GTFS: 26 feeds "licence not stated"; several end 2026-12-30/31 and will be left out (`gtfs.expired`); Ploiești
   (calendar to 2080) averaged to 2027-06-18 (`gtfs.calendar-clipped`); Oradea has 14 stops in Hungary.
+- Deaths in Vâlcea 2011–2024 are flagged as too few in six datasets (ADR-0130). Sud-Vest Oltenia's totals and Eurostat's life expectancy of
+  that region include them without a flag; ranks still use the flagged values. The cause is not known.
 - Business: MF 2025 still filling; MF 2025 by CAEN leaves 6.5 % of filers in no section (codes that mean two
   sections, flagged `caen_rev3`); closures follow registration codes.
 - Map icons (ADR-0109): on tiled or sized layers (never grouped), where points overlap, the icon drawn can be the lower point's.

@@ -33,6 +33,12 @@ Every indicator names its matrix as `table` (ADR-0084) with the classic interfac
   2023, so 2024 carries their flag (`value.series_break_moved`).
 - Justice (`Specs/safety/`): "Mun. Bucuresti -incl. SAI" (JUS109A/JUS107B to 2002, JUS104C/JUS107A to 2001) maps to
   RO32. Rates use population by domicile 2003-2011, resident from 2012 (flagged); INS does not say which before 2003. TFT0522 starts 1 Feb 2014 (2014 = 11 months).
+- Deaths in Vâlcea (POP206D, POP206C, Eurostat `demo_r_gind3`): below the county's 1994–2010 share of the country in every
+  year of 2011–2024, back in it in 2025; no source says why. Flagged `few_deaths_valcea` (`placeFlags`, ADR-0130).
+- Net earnings: FOM106E (CAEN Rev.2) ends in 2023, FOM106H (Rev.3) goes on (`continuedBy`). Totals only: the sections break.
+- Foreign trade (EXP101J/EXP102J): monthly only; the unfinished year is left out. "Nespecificat" has no county (`unplaced`).
+- Research: CDP104B has several units (`unitOption`: lei after 2005). County rows differ from their sum by 1–2 thousand lei in
+  2023–2024; Ialomița has no staff row in 1995–2002 (no value, not 0).
 - Private land ownership (2010+, `ro-uat-land-fund`) needs a non-Total extra dimension the kind lacks.
 - POP107D: where a county has UATs without a value (created later), INS's TOTAL row is published
   (`value.ins_total_used`); complete sums are checked against it.

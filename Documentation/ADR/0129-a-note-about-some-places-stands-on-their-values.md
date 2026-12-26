@@ -1,6 +1,7 @@
 # ADR 0129: A note about some places stands on their values, and codes are published as words
 
 - Status: accepted (owner took the recommendations, 2026-12-24; the form of the two options is assumed)
+- Changed by: ADR-0130 (two more kinds of files; a value that already has a flag carries both)
 - Extends: ADR-0009 (status flags), ADR-0061 (`points` specs), ADR-0083 (records)
 
 ## Context

@@ -4,6 +4,7 @@ New data from one JSON spec file, no C# (ADR-0061). `TabularInput` reads one htt
 checked every build). The members are in the schemas (`Core/Specs/`).
 
 - `table`: a CSV/XLSX/XLS/ODS file, or one per period, to a dataset.
+- An indicator's `categories` give the codes of a class (1, 2, 3) their words.
 - `points`: a CSV with latitude/longitude or a GeoJSON of Points to an overlay.
 
 None of its own sources: each spec names its publisher's `*.source.json`.

@@ -24,7 +24,8 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
         check.Common(file.Id, file.Category, file.Tags);
         check.That(file.Indicators.Count > 0, "'indicators' is empty.");
         check.Unique(file.Indicators.Select(i => i.Id), "indicator id");
-        check.That(file.Indicators.All(i => i.Fixed is null), "an indicator's 'fixed' is read by tempo-county files only.");
+        check.That(file.Indicators.All(i => i.Fixed is null && i.UnitOption is null && i.ContinuedBy is null),
+            "an indicator's 'fixed', 'unitOption' and 'continuedBy' are read by tempo-county files only.");
         foreach (var matrix in file.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
         {
             check.That(TempoMatrixRegex().IsMatch(matrix.Key), $"'{matrix.Key}' is not a TEMPO matrix code (such as LOC104B).");
@@ -50,7 +51,7 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
             file.FirstYear,
             Breaks(check, file.SeriesBreaks, ""),
             file.YearOption,
-            PlaceFlags(check, file));
+            PlaceFlags.Read(check, file.PlaceFlags, BreakCodes(file.SeriesBreaks, file.Indicators), file.Indicators.Select(i => i.Id)));
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
 
@@ -87,28 +88,9 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
         }
     }
 
-    /// <summary>Checks the flags of single places (their years, codes and labels) and reads them.</summary>
-    private static List<PlaceFlag>? PlaceFlags(SpecFileChecker check, TempoLocalitySpecFile file)
-    {
-        if (file.PlaceFlags is not { } flags)
-        {
-            return null;
-        }
-
-        check.That(flags.Count > 0, "'placeFlags' is empty.");
-        check.Unique(flags.Select(f => f.Code), "'placeFlags' code");
-        var breaks = (file.SeriesBreaks ?? []).Concat(file.Indicators.SelectMany(i => i.SeriesBreaks ?? [])).Select(b => b.Code).ToHashSet(StringComparer.Ordinal);
-        foreach (var flag in flags)
-        {
-            check.That(CodeRegex().IsMatch(flag.Code), $"'placeFlags' code '{flag.Code}' must be lower_snake_case.");
-            check.That(!breaks.Contains(flag.Code), $"'placeFlags' code '{flag.Code}' is also the code of a series break; one flag code has one meaning.");
-            check.That(flag.Places.Count > 0 && flag.Places.All(p => !string.IsNullOrWhiteSpace(p)), $"'placeFlags' {flag.Code}: 'places' needs place ids.");
-            check.Unique(flag.Places, $"'placeFlags' {flag.Code}: place");
-            check.That(flag.Years.Count > 0 && flag.Years.All(y => y.From >= 1900 && y.From <= y.To && y.To <= 2100), $"'placeFlags' {flag.Code}: 'years' needs spans with 'from' no later than 'to'.");
-        }
-
-        return [.. flags.Select(f => new PlaceFlag(f.Places, [.. f.Years.Select(y => new YearSpan(y.From, y.To))], f.Code, check.Text(f.Label, $"placeFlags {f.Code} label")))];
-    }
+    /// <summary>The codes of the breaks of the whole file and of its single indicators.</summary>
+    internal static IEnumerable<string> BreakCodes(IReadOnlyList<SeriesBreakSpecFile>? file, IReadOnlyList<TempoIndicatorSpecFile> indicators) =>
+        (file ?? []).Concat(indicators.SelectMany(i => i.SeriesBreaks ?? [])).Select(b => b.Code);
 
     internal static List<SeriesBreak>? Breaks(SpecFileChecker check, IReadOnlyList<SeriesBreakSpecFile>? breaks, string where) =>
         breaks?.Select(b => new SeriesBreak(b.Year, b.Code, check.Text(b.Label, $"{where}seriesBreaks {b.Year} label"))).ToList();
@@ -137,7 +119,7 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
 /// The word that starts the yearly options of a period dimension that mixes years and months ("Anul": "Anul 2015" is
 /// read, "Luna ianuarie 2015" is not; SOM101E's "Perioade"). Only for matrices whose notes say what the year's value is.
 /// </param>
-/// <param name="PlaceFlags">What INS says about the values of some places in some years only; see <see cref="PlaceFlag"/>.</param>
+/// <param name="PlaceFlags">What is known about the values of some places in some years only; see <see cref="PlaceFlag"/>.</param>
 public sealed record TempoLocalitySpecFile(
     string Kind,
     string Id,

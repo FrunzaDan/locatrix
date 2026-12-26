@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-census-2021-commuting-shares",
+  "title": {
+    "en": "Census 2021: how many commute, per county",
+    "ro": "Recensământul 2021: câți fac naveta, pe județe"
+  },
+  "description": {
+    "en": "Of the residents who worked on 1 December 2021, the share with a workplace in another locality, in another county or in another country, per county, development region and for the country. Computed by Clar from INS's census table 5.16.",
+    "ro": "Cât la sută dintre rezidenții care lucrau la 1 decembrie 2021 aveau locul de muncă în altă localitate, în alt județ sau în altă țară, pe județe, regiuni de dezvoltare și pe țară. Calculat de Clar din tabelul 5.16 al recensământului INS."
+  },
+  "category": "labour",
+  "tags": [
+    "labour",
+    "commuting",
+    "employment",
+    "census",
+    "county"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "ratios": [
+    {
+      "id": "works_outside_locality_share",
+      "name": {
+        "en": "Share of workers who commute",
+        "ro": "Ponderea navetiștilor printre cei care lucrează"
+      },
+      "description": {
+        "en": "Of every 100 residents who work, how many have their workplace in another locality of the county or in another county (census, 1 December 2021).",
+        "ro": "Din 100 de rezidenți care lucrează, câți au locul de muncă în altă localitate din județ sau în alt județ (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "(residents who work elsewhere in the county + residents who work in another county) ÷ all residents who work × 100",
+        "ro": "(rezidenții care lucrează în altă localitate din județ + rezidenții care lucrează în alt județ) ÷ toți rezidenții care lucrează × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-commuting-county",
+        "indicator": "works_elsewhere_in_county",
+        "plus": [
+          "works_in_other_county"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-commuting-county",
+        "indicator": "works_in_own_locality",
+        "plus": [
+          "works_elsewhere_in_county",
+          "works_in_other_county",
+          "works_abroad",
+          "works_no_fixed_place"
+        ]
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "works_in_other_county_share",
+      "name": {
+        "en": "Share of workers who work in another county",
+        "ro": "Ponderea celor care lucrează în alt județ"
+      },
+      "description": {
+        "en": "Of every 100 residents who work, how many have their workplace in another county (census, 1 December 2021).",
+        "ro": "Din 100 de rezidenți care lucrează, câți au locul de muncă în alt județ (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents who work in another county ÷ all residents who work × 100",
+        "ro": "rezidenții care lucrează în alt județ ÷ toți rezidenții care lucrează × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-commuting-county",
+        "indicator": "works_in_other_county"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-commuting-county",
+        "indicator": "works_in_own_locality",
+        "plus": [
+          "works_elsewhere_in_county",
+          "works_in_other_county",
+          "works_abroad",
+          "works_no_fixed_place"
+        ]
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "works_abroad_share",
+      "name": {
+        "en": "Share of workers who work in another country",
+        "ro": "Ponderea celor care lucrează în altă țară"
+      },
+      "description": {
+        "en": "Of every 100 residents who work, how many have their workplace in another country (census, 1 December 2021).",
+        "ro": "Din 100 de rezidenți care lucrează, câți au locul de muncă în altă țară (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents who work in another country ÷ all residents who work × 100",
+        "ro": "rezidenții care lucrează în altă țară ÷ toți rezidenții care lucrează × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-commuting-county",
+        "indicator": "works_abroad"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-commuting-county",
+        "indicator": "works_in_own_locality",
+        "plus": [
+          "works_elsewhere_in_county",
+          "works_in_other_county",
+          "works_abroad",
+          "works_no_fixed_place"
+        ]
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ]
+  }
+}

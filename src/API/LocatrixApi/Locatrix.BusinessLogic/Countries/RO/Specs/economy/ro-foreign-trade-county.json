@@ -1,0 +1,119 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-foreign-trade-county",
+  "title": {
+    "en": "Exports and imports of goods per county",
+    "ro": "Exporturile și importurile de bunuri, pe județe"
+  },
+  "description": {
+    "en": "Goods sold to and bought from other countries in a year, in thousand euro, per county, development region and for the country, from 2011. Clar adds up INS's twelve months.",
+    "ro": "Bunurile vândute în alte țări și cumpărate din alte țări într-un an, în mii de euro, pe județe, pe regiuni de dezvoltare și pe țară, din 2011. Clar adună cele douăsprezece luni publicate de INS."
+  },
+  "category": "economy",
+  "tags": [
+    "trade",
+    "exports",
+    "imports",
+    "economy",
+    "county"
+  ],
+  "sumMonths": true,
+  "unplaced": {
+    "label": "Nespecificat",
+    "note": {
+      "en": "INS gives part of the trade as \"unspecified\" (Nespecificat), without a county: under 1 % at first, up to 4.7 % of exports and 4.4 % of imports in 2022. It is in the national total and in no county, so the counties add up to less than the country.",
+      "ro": "INS dă o parte din comerț ca „Nespecificat”, fără județ: sub 1 % la început, până la 4,7 % din exporturi și 4,4 % din importuri în 2022. Această parte intră în totalul pe țară, dar în niciun județ, așa că județele adună mai puțin decât țara."
+    }
+  },
+  "indicators": [
+    {
+      "matrix": "EXP101J",
+      "option": "Total",
+      "id": "exports_goods",
+      "name": {
+        "en": "Exports of goods",
+        "ro": "Exporturi de bunuri"
+      },
+      "description": {
+        "en": "Value of the goods that left Romania for other countries during the year, inside and outside the EU, at the border of the exporting country (FOB). In thousand euro at the prices of each year. Services are not counted.",
+        "ro": "Valoarea bunurilor plecate din România în alte țări în cursul anului, din UE și din afara ei, la frontiera țării exportatoare (FOB). În mii de euro, la prețurile din fiecare an. Serviciile nu sunt numărate."
+      },
+      "unit": {
+        "en": "thousand EUR",
+        "ro": "mii EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "EXP102J",
+      "option": "Total",
+      "id": "imports_goods",
+      "name": {
+        "en": "Imports of goods",
+        "ro": "Importuri de bunuri"
+      },
+      "description": {
+        "en": "Value of the goods that came into Romania from other countries during the year, inside and outside the EU, with transport and insurance to the border (CIF). In thousand euro at the prices of each year. Services are not counted.",
+        "ro": "Valoarea bunurilor intrate în România din alte țări în cursul anului, din UE și din afara ei, cu transportul și asigurarea până la frontieră (CIF). În mii de euro, la prețurile din fiecare an. Serviciile nu sunt numărate."
+      },
+      "unit": {
+        "en": "thousand EUR",
+        "ro": "mii EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS does not say in the table how a county is chosen. Bucharest holds over a third of the imports and a fifth of the exports, which suggests the seat of the company that trades, not the place where goods are made or used. Read a county's figure as the trade of the companies registered there.",
+      "ro": "INS nu precizează în tabel cum se alege județul. Bucureștiul are peste o treime din importuri și o cincime din exporturi, ceea ce sugerează sediul firmei care face comerț, nu locul în care bunurile sunt produse sau folosite. Citiți cifra unui județ drept comerțul firmelor înregistrate acolo."
+    },
+    {
+      "en": "Trade with EU countries is collected from firms above a yearly threshold and estimated for the others, about 5 % of the value (INS).",
+      "ro": "Comerțul cu țările UE este declarat de firmele care depășesc un prag anual, iar pentru celelalte este estimat: aproximativ 5 % din valoare (INS)."
+    },
+    {
+      "en": "Only years with all twelve months are published. INS revises recent months.",
+      "ro": "Sunt publicați numai anii cu toate cele douăsprezece luni. INS revizuiește lunile recente."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ],
+    "comments": [
+      "Not declared: the counties sum to the country. INS's \"Nespecificat\" (0.2–4.7 %) is in the total only; the builder compares counties plus unspecified with the total every year (largest difference 14 thousand EUR, rounding; 2026-12-26).",
+      "Checked 2026-12-26 against TEMPO's months: exports 45,291,535 (2011), 96,564,091 (2025); imports 129,427,512 (2025), thousand EUR."
+    ]
+  }
+}

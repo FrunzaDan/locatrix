@@ -177,7 +177,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         var flags = observations.Select(o => o.Flag).OfType<string>().Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
             .Select(f => RatioFlags.Describe(f, used, smallLabel ?? SmallGroups.Label)).ToList();
         var small = flags.Exists(f => f.SmallGroup == true);
-        var passedBreaks = flags.SelectMany(f => RatioFlags.Parts(f.Code)).Distinct(StringComparer.Ordinal)
+        var passedBreaks = flags.SelectMany(f => FlagCodes.Parts(f.Code)).Distinct(StringComparer.Ordinal)
             .Where(code => carried.TrueForAll(c => c.Code != code))
             .Select(code => RatioFlags.Describe(code, used, smallLabel ?? SmallGroups.Label)).Where(f => f.SeriesBreak == true).ToList();
 
@@ -321,7 +321,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
                 negativeKept++;
             }
 
-            var flag = RatioFlags.Join(breaks,
+            var flag = FlagCodes.Join(breaks,
                 Passing(n.Flag, ratio.CarriedFlags, breaks),
                 denominatorBreaks.GetValueOrDefault((n.GeoId, n.Period)),
                 ratio.SmallGroup?.FlagOf(d, levelOf?.Invoke(n.GeoId)));
@@ -358,7 +358,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         }
 
         ReportBreaksWithoutValue(ratio, numerator, denominator, result, breaks, issues);
-        var smallCount = result.Count(o => RatioFlags.Has(o.Flag, SmallGroups.Flag));
+        var smallCount = result.Count(o => FlagCodes.Has(o.Flag, SmallGroups.Flag));
         if (smallCount > 0)
         {
             issues.Info("derived.small-group", $"{name}: {smallCount} values rest on fewer than {SmallGroups.Least} people or firms, or are of a level where it is never ranked: published with the flag '{SmallGroups.Flag}', not ranked (ADR-0103).");
@@ -368,11 +368,15 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         return result;
     }
 
-    /// <summary>An input's flag as far as it passes to the value: a break in the series, or a code the ratio carries.</summary>
+    /// <summary>
+    /// An input's flag as far as it passes to the value: a break in the series with every code beside it, or else the codes
+    /// the ratio carries ("e+too_few" passes as "too_few" when only that is carried).
+    /// </summary>
     private static string? Passing(string? flag, IReadOnlyCollection<string>? carried, IReadOnlySet<string> breaks) =>
-        flag is not null && (carried?.Contains(flag, StringComparer.Ordinal) == true || HasBreak(flag, breaks)) ? flag : null;
+        flag is null || HasBreak(flag, breaks) ? flag
+        : FlagCodes.Join(breaks, FlagCodes.Parts(flag).Where(code => carried?.Contains(code, StringComparer.Ordinal) == true));
 
-    private static bool HasBreak(string? flag, IReadOnlySet<string> breaks) => flag is not null && RatioFlags.Parts(flag).Any(breaks.Contains);
+    private static bool HasBreak(string? flag, IReadOnlySet<string> breaks) => flag is not null && FlagCodes.Parts(flag).Any(breaks.Contains);
 
     /// <summary>
     /// Warns of an input's break that no value can show: the ratio has values before and after it but none in its period, so
@@ -480,8 +484,8 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
 
             var values = Enumerable.Range(0, terms.Count).Select(i => byTerm[i][key]).ToList();
             var sum = values.Select((o, i) => operand.Terms[i].Sign * o.Value).Sum();
-            var carried = values.Select(o => o.Flag).FirstOrDefault(f => f is not null && carriedFlags?.Contains(f, StringComparer.Ordinal) == true);
-            var flag = RatioFlags.Join(breaks, [.. values.Select(o => o.Flag).Where(f => HasBreak(f, breaks)), carried]);
+            var carried = values.Where(o => !HasBreak(o.Flag, breaks)).Select(o => Passing(o.Flag, carriedFlags, breaks)).FirstOrDefault(f => f is not null);
+            var flag = FlagCodes.Join(breaks, [.. values.Select(o => o.Flag).Where(f => HasBreak(f, breaks)), carried]);
             result.Add(new Observation(described, key.GeoId, key.Period, Math.Round(sum, 6, MidpointRounding.AwayFromZero), flag));
         }
 
@@ -559,7 +563,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
                 }
 
                 result.Add(new Observation(input.Describe(), place.Key, period.Key, Math.Round(values.Values.Sum(), 2, MidpointRounding.AwayFromZero),
-                    RatioFlags.Join(breaks, place.Select(o => o.Flag).Where(f => HasBreak(f, breaks)))));
+                    FlagCodes.Join(breaks, place.Select(o => o.Flag).Where(f => HasBreak(f, breaks)))));
             }
         }
 

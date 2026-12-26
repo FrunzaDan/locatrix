@@ -1,0 +1,209 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-car-registrations-county",
+  "title": {
+    "en": "New and imported used cars registered per county",
+    "ro": "Autoturisme noi și second-hand din import înmatriculate, pe județe"
+  },
+  "description": {
+    "en": "Cars registered in Romania for the first time in a year: new ones from 2002 and used ones brought from abroad from 2007, with the electric and hybrid ones from 2020, per county, development region and for the country (INS).",
+    "ro": "Autoturismele înmatriculate pentru prima dată în România într-un an: cele noi, din 2002, și cele second-hand aduse din străinătate, din 2007, cu cele electrice și hibride din 2020, pe județe, pe regiuni de dezvoltare și pe țară (INS)."
+  },
+  "category": "transport",
+  "tags": [
+    "cars",
+    "vehicles",
+    "electric cars",
+    "transport",
+    "county"
+  ],
+  "firstYear": 2002,
+  "indicators": [
+    {
+      "matrix": "TRN102A",
+      "option": "Autoturisme",
+      "id": "new_cars",
+      "name": {
+        "en": "New cars registered",
+        "ro": "Autoturisme noi înmatriculate"
+      },
+      "description": {
+        "en": "New cars registered during the year, for private people and companies.",
+        "ro": "Autoturismele noi înmatriculate în cursul anului, de persoane și de firme."
+      },
+      "unit": {
+        "en": "cars",
+        "ro": "autoturisme"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de vehicule": "Vehicule noi"
+      }
+    },
+    {
+      "matrix": "TRN102A",
+      "option": "- Autoturisme electrice",
+      "id": "new_electric_cars",
+      "name": {
+        "en": "New electric cars registered",
+        "ro": "Autoturisme electrice noi înmatriculate"
+      },
+      "description": {
+        "en": "New electric cars registered during the year. They are also in the total of new cars.",
+        "ro": "Autoturismele electrice noi înmatriculate în cursul anului. Sunt cuprinse și în totalul autoturismelor noi."
+      },
+      "unit": {
+        "en": "cars",
+        "ro": "autoturisme"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de vehicule": "Vehicule noi"
+      }
+    },
+    {
+      "matrix": "TRN102A",
+      "option": "- Autoturisme hibride",
+      "id": "new_hybrid_cars",
+      "name": {
+        "en": "New hybrid cars registered",
+        "ro": "Autoturisme hibride noi înmatriculate"
+      },
+      "description": {
+        "en": "New hybrid cars registered during the year. They are also in the total of new cars.",
+        "ro": "Autoturismele hibride noi înmatriculate în cursul anului. Sunt cuprinse și în totalul autoturismelor noi."
+      },
+      "unit": {
+        "en": "cars",
+        "ro": "autoturisme"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de vehicule": "Vehicule noi"
+      }
+    },
+    {
+      "matrix": "TRN102A",
+      "option": "Autoturisme",
+      "id": "used_imported_cars",
+      "name": {
+        "en": "Used imported cars registered",
+        "ro": "Autoturisme second-hand din import înmatriculate"
+      },
+      "description": {
+        "en": "Used cars brought from abroad and registered in Romania during the year. Cars that change owner inside the country are not counted.",
+        "ro": "Autoturismele second-hand aduse din străinătate și înmatriculate în România în cursul anului. Cele care își schimbă proprietarul în țară nu sunt numărate."
+      },
+      "unit": {
+        "en": "cars",
+        "ro": "autoturisme"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de vehicule": "Vehicule importate de ocazie"
+      }
+    },
+    {
+      "matrix": "TRN102A",
+      "option": "- Autoturisme electrice",
+      "id": "used_electric_cars",
+      "name": {
+        "en": "Used imported electric cars registered",
+        "ro": "Autoturisme electrice second-hand din import înmatriculate"
+      },
+      "description": {
+        "en": "Used electric cars brought from abroad and registered during the year. They are also in the total of used imported cars.",
+        "ro": "Autoturismele electrice second-hand aduse din străinătate și înmatriculate în cursul anului. Sunt cuprinse și în totalul celor second-hand din import."
+      },
+      "unit": {
+        "en": "cars",
+        "ro": "autoturisme"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de vehicule": "Vehicule importate de ocazie"
+      }
+    },
+    {
+      "matrix": "TRN102A",
+      "option": "- Autoturisme hibride",
+      "id": "used_hybrid_cars",
+      "name": {
+        "en": "Used imported hybrid cars registered",
+        "ro": "Autoturisme hibride second-hand din import înmatriculate"
+      },
+      "description": {
+        "en": "Used hybrid cars brought from abroad and registered during the year. They are also in the total of used imported cars.",
+        "ro": "Autoturismele hibride second-hand aduse din străinătate și înmatriculate în cursul anului. Sunt cuprinse și în totalul celor second-hand din import."
+      },
+      "unit": {
+        "en": "cars",
+        "ro": "autoturisme"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de vehicule": "Vehicule importate de ocazie"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "A car counts in the county where it is registered. Leasing and rental companies register theirs at their seat, so Bucharest and Ilfov hold between 54 % and 68 % of the new cars. Used imported cars are mostly bought by people and show better where the cars are.",
+      "ro": "Un autoturism se numără în județul în care este înmatriculat. Firmele de leasing și de închirieri le înmatriculează la sediul lor, așa că București și Ilfov au între 54 % și 68 % din autoturismele noi. Cele second-hand din import sunt cumpărate mai ales de oameni și arată mai bine unde se află mașinile."
+    },
+    {
+      "en": "INS gives used imported vehicles from 2007, and electric and hybrid cars apart from 2020.",
+      "ro": "INS dă vehiculele second-hand din import din 2007, iar autoturismele electrice și hibride separat, din 2020."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3",
+        "indicators": [
+          "new_cars",
+          "used_imported_cars"
+        ]
+      }
+    ],
+    "comments": [
+      "Checked 2026-12-26 against TEMPO: 2025 new 156,800, used 391,795; Alba 911 and 8,387."
+    ]
+  }
+}

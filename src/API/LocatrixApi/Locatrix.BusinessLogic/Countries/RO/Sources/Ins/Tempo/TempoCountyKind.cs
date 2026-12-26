@@ -36,7 +36,7 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
         }
 
         // One query per matrix and set of fixed options; within it, the options of the category dimension name the indicators.
-        foreach (var matrix in file.Indicators.GroupBy(i => (i.Matrix, Fixed: TempoCountyBuilder.FixedKey(i.Fixed))))
+        foreach (var matrix in file.Indicators.GroupBy(i => (i.Matrix, Fixed: TempoCountyBuilder.FixedKey(i.Fixed), i.UnitOption)))
         {
             check.That(TempoMatrixRegex().IsMatch(matrix.Key.Matrix), $"'{matrix.Key.Matrix}' is not a TEMPO matrix code (such as TRN104F).");
             var withOption = matrix.Count(i => i.Option is not null);
@@ -45,6 +45,18 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             check.Unique(matrix.Where(i => i.Option is not null).Select(i => i.Option!), $"option of matrix {matrix.Key.Matrix}{(matrix.Key.Fixed.Length > 0 ? $" at {matrix.Key.Fixed}" : "")}");
         }
 
+        foreach (var i in file.Indicators)
+        {
+            check.That(i.UnitOption is null || !string.IsNullOrWhiteSpace(i.UnitOption), $"indicator {i.Id}: 'unitOption' is empty.");
+            if (i.ContinuedBy is { } next)
+            {
+                check.That(TempoMatrixRegex().IsMatch(next.Matrix) && next.Matrix != i.Matrix, $"indicator {i.Id}: 'continuedBy' needs another TEMPO matrix code, not '{next.Matrix}'.");
+                check.That(next.FromYear is >= 1900 and <= 2100 && next.FromYear > (file.FirstYear ?? 0), $"indicator {i.Id}: 'continuedBy' fromYear {next.FromYear} must fall after the first year published.");
+                check.That(next.Option is null || i.Option is not null, $"indicator {i.Id}: 'continuedBy' names an option, but the indicator has none.");
+            }
+        }
+
+        check.That(file.Unplaced is null || !string.IsNullOrWhiteSpace(file.Unplaced.Label), "'unplaced' has no 'label'.");
         check.That(file.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {file.FirstYear} is not a plausible year.");
         TempoLocalityKind.CheckBreaks(check, file.SeriesBreaks, file.Indicators, file.FirstYear ?? 1900);
 
@@ -69,13 +81,16 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags,
             [
                 .. file.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) }, i.Fixed, TempoLocalityKind.Breaks(check, i.SeriesBreaks, $"indicator {i.Id} "))),
+                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) }, i.Fixed, TempoLocalityKind.Breaks(check, i.SeriesBreaks, $"indicator {i.Id} "), i.UnitOption, i.ContinuedBy)),
             ],
             [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))],
             file.FirstYear,
             TempoLocalityKind.Breaks(check, file.SeriesBreaks, ""),
             file.Places?.Select(p => new TempoPlaceLabel(p.Label.Trim(), p.GeoId, check.Text(p.Note, $"places '{p.Label}' note"))).ToList(),
-            file.Fixed);
+            file.Fixed,
+            PlaceFlags.Read(check, file.PlaceFlags, TempoLocalityKind.BreakCodes(file.SeriesBreaks, file.Indicators), file.Indicators.Select(i => i.Id)),
+            file.SumMonths,
+            file.Unplaced is { } unplaced ? new TempoUnplaced(unplaced.Label.Trim(), check.Text(unplaced.Note, "unplaced note")) : null);
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
 
@@ -106,6 +121,9 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
 /// Dimensions besides the category, places, years and unit, each read at one option (dimension label → option label; wave
 /// 20b: SCL109B's "Forme de invatamant" at "Total"). Every matrix of the file must have each one.
 /// </param>
+/// <param name="PlaceFlags">As for <see cref="TempoLocalitySpecFile"/>: see <see cref="PlaceFlag"/>.</param>
+/// <param name="SumMonths">The matrix gives months ("Luna ianuarie 2011", EXP101J): a year is the sum of its twelve, and an unfinished year is left out.</param>
+/// <param name="Unplaced">The label of values INS gives for no county (EXP101J's "Nespecificat"): in the national total only.</param>
 public sealed record TempoCountySpecFile(
     string Kind,
     string Id,
@@ -119,8 +137,15 @@ public sealed record TempoCountySpecFile(
     IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null,
     IReadOnlyList<TempoCountyPlaceSpecFile>? Places = null,
     IReadOnlyDictionary<string, string>? Fixed = null,
+    IReadOnlyList<PlaceFlagSpecFile>? PlaceFlags = null,
+    bool SumMonths = false,
+    TempoUnplacedSpecFile? Unplaced = null,
     SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <param name="Label">The label as the matrix writes it.</param>
+/// <param name="Note">Published in the dataset's notes.</param>
+public sealed record TempoUnplacedSpecFile(string Label, LocalisedText Note);
 
 /// <param name="Label">The label as the matrix writes it.</param>
 /// <param name="GeoId">The place its values are published for (a county or a development region).</param>

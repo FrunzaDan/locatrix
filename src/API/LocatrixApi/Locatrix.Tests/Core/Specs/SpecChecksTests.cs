@@ -6,6 +6,7 @@ using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.BusinessLogic.Sources.Eurostat;
+using Locatrix.BusinessLogic.Sources.Tabular;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
@@ -341,11 +342,11 @@ public class SpecChecksTests
     [Fact]
     public void Every_committed_check_names_indicators_of_its_file()
     {
-        // Loading resolves every block; this pins that the committed blocks exist and cover the four kinds.
+        // Loading resolves every block; this pins that the committed blocks exist and cover these kinds.
         var declared = SpecChecks.Embedded.Declared;
         var files = DatasetSpecs.Embedded.Files.Where(f => declared.ContainsKey(f.DatasetId)).Select(f => f.Kind).Distinct().Order(StringComparer.Ordinal);
         Assert.Equal(
-            [EurostatRegionalKind.Name, "gtfs-static", RatioKind.Name, TempoCountyKind.Name, TempoLocalityKind.Name, TempoNationalKind.Name],
+            [EurostatRegionalKind.Name, "gtfs-static", RatioKind.Name, TableKind.Name, TempoCountyKind.Name, TempoLocalityKind.Name, TempoNationalKind.Name],
             files);
     }
 }

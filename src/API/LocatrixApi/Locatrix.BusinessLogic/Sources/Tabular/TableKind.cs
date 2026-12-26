@@ -37,6 +37,13 @@ public sealed class TableKind : SpecKind<TableSpecFile, TableSpec>
         check.Unique(file.Indicators.Select(i => i.Id), "indicator id");
         check.Unique([file.Geo.Column, .. OptionalColumns(file), .. file.Indicators.Select(i => i.Column)], "column");
         check.That(file.Indicators.All(i => !string.IsNullOrWhiteSpace(i.Column)), "an indicator has an empty 'column'.");
+        foreach (var i in file.Indicators.Where(i => i.Categories is not null))
+        {
+            check.That(i.Categories!.Count > 1, $"indicator {i.Id}: 'categories' needs at least two.");
+            check.Unique(i.Categories.Select(c => c.Code.ToString(System.Globalization.CultureInfo.InvariantCulture)), $"indicator {i.Id}: category code");
+            check.That(i.Aggregation == Aggregation.None && i.Decimals == 0 && i.Direction is null, $"indicator {i.Id}: a categorical indicator has aggregation none, 0 decimals and no direction.");
+        }
+
         var derived = file.Geo.SumUp ? LevelsAbove(file.Geo.Level) : [];
         var indicators = file.Indicators
             .Select(i => new TableIndicator(
@@ -50,6 +57,7 @@ public sealed class TableKind : SpecKind<TableSpecFile, TableSpec>
                     MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis),
                     Concept = check.ConceptOf(i.Id, i.Concept),
                     Reference = check.ReferenceOf(i.Id, i.Reference),
+                    Categories = i.Categories?.Select(c => new ValueCategory(c.Code, check.Text(c.Label, $"indicator {i.Id} category {c.Code}"))).ToList(),
                 },
                 i.AllowNegative))
             .ToList();

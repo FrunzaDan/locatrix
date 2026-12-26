@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa;
 
 /// <summary>
-/// The development ministry (MDLPA): programme allocations and payments, and the PNRR chargers.
+/// The development ministry (MDLPA): programme allocations and payments, the PNRR chargers and the industrial parks.
 /// </summary>
 public sealed class MdlpaModule : IPipelineModule
 {
@@ -19,6 +19,7 @@ public sealed class MdlpaModule : IPipelineModule
     public void Register(IServiceCollection services, DatasetSpecs specs)
     {
         services.AddSingleton<IDatasetBuilder, PnrrChargersBuilder>();
+        services.AddSingleton<IDatasetBuilder, IndustrialParksBuilder>();
         services.AddSingleton<IDatasetBuilder, MdlpaSalignyAllocationsBuilder>();
         services.AddSingleton<IDatasetBuilder, MdlpaPndlAllocationsBuilder>();
         services.AddSingleton<IDatasetBuilder, MdlpaSalignyPaymentsBuilder>();

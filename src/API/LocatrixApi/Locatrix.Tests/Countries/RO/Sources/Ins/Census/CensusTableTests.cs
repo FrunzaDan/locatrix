@@ -1,7 +1,10 @@
 using System.Globalization;
+using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Census;
 using Locatrix.Domain.Build;
+using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
 using Locatrix.Tests.Common;
 using Locatrix.Tests.Core.Specs;
@@ -105,6 +108,87 @@ public class CensusTableTests
         var warnings = issues.Issues.Where(i => i.Severity == IssueSeverity.Warning).ToList();
         Assert.Contains(warnings, w => w.Message.StartsWith("ROMANIA urban + rural", StringComparison.Ordinal));
         Assert.DoesNotContain(warnings, w => w.Message.Contains("ALBA", StringComparison.Ordinal) && w.Code == IssueCodes.ValueInvalid);
+    }
+
+    // Real header and rows of table 5.30 (Tabel_5.30.xlsx, read 2026-12-26); the county, area and national rows are sums of the two test UATs.
+    private const string Header530 = """
+        5.30. POPULATIA REZIDENTA OCUPATA PE ACTIVITATI ALE ECONOMIEI NATIONALE, JUDETE, MEDII DE REZIDENTA SI LOCALITATI, LA 1 DECEMBRIE 2021
+        JUDET|MEDIU DE REZIDENTA|LOCALITATE|POPULATIA REZIDENTA OCUPATA TOTAL|A C T I V I T A T I
+        ||||Agricultura, silvicultura si pescuit|Industria extractiva|Industria prelucratoare|Productia|Distributia apei|Constructii|Comert cu ridicata si cu amanuntul|Transport si depozitare|Hoteluri|Informatii|Intermedieri|Tranzactii|Activitati profesionale|Servicii administrative|Administratie publica si aparare|Invatamant|Sanatate si asistenta sociala|Spectacole|Alte activitati ale economiei nationale
+        A |B|C|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20
+        """;
+
+    private const string AlbaIulia530 = "||MUNICIPIUL ALBA IULIA|30818|317|148|7784|251|426|2781|5919|2610|626|563|540|58|1159|439|2079|1925|2116|346|731";
+    private const string Aiud530 = "||MUNICIPIUL AIUD|9034|323|30|2638|110|166|978|1409|800|173|102|69|7|176|115|611|575|537|32|183";
+
+    [Fact]
+    public void Adds_columns_up_into_groups_and_marks_a_group_with_a_hidden_cell()
+    {
+        var spec = KindSpecs.Census("ro-census-2021-employment-by-activity");
+        var county = Sum(AlbaIulia530, Aiud530, "JUDETUL ALBA||", 3);
+        var hidden = Aiud530.Replace("|1409|800|173|102|69|7|", "|1409|800|173|102|69|*|", StringComparison.Ordinal);
+        var rows = Rows(Header530, county.Replace("JUDETUL ALBA", "R O M A N I A", StringComparison.Ordinal), county, county.Replace("JUDETUL ALBA|", "|Urban", StringComparison.Ordinal), AlbaIulia530, hidden);
+
+        var issues = new IssueLog();
+        var observations = CensusTableBuilder.Match(CensusTableBuilder.Read(rows, spec, TestGeography.Create()), spec, TestGeography.Create(), issues);
+
+        Assert.Equal(20, spec.Columns);
+        Assert.Equal(148 + 7784 + 251 + 426, Value(observations, "employed_industry", "RO_1017"));
+        Assert.Equal(2079 + 1925 + 2116, Value(observations, "employed_public_services", "RO_1017"));
+        var services = Assert.Single(observations, o => o.IndicatorId == "employed_trade_services" && o.GeoId == "RO_1213");
+        Assert.Equal(1409 + 800 + 173 + 102 + 69 + 176 + 115 + 32 + 183, services.Value);
+        Assert.Equal(CensusTableBuilder.AtLeastFlag, services.Flag);
+        Assert.Single(observations, o => o.Flag is not null);
+        Assert.Contains(issues.Issues, i => i.Code == CensusConfidentialGaps.Code && i.Message.Contains("column 1: 7 persons in 1 of 2 UATs", StringComparison.Ordinal));
+        Assert.DoesNotContain(issues.Issues, i => i.Code == IssueCodes.ValueInvalid);
+    }
+
+    [Fact]
+    public void Repairs_a_county_row_whose_name_stands_on_its_urban_row_and_reports_it()
+    {
+        var spec = KindSpecs.Census("ro-census-2021-employment-by-activity");
+        var county = Sum(AlbaIulia530, Aiud530, "b||", 3); // Galați's row in the real file
+        var urban = Sum(AlbaIulia530, Aiud530, "JUDETUL ALBA|Urban|", 3);
+        var rows = Rows(Header530, Sum(AlbaIulia530, Aiud530, "R O M A N I A||", 3), county, urban, AlbaIulia530, Aiud530);
+
+        var issues = new IssueLog();
+        var observations = CensusTableBuilder.Match(CensusTableBuilder.Read(rows, spec, TestGeography.Create()), spec, TestGeography.Create(), issues);
+
+        Assert.Equal(317 + 323, Value(observations, "employed_farming", "RO121"));
+        Assert.Contains(issues.Issues, i => i.Code == "source.label_repaired" && i.Message.Contains("JUDETUL ALBA", StringComparison.Ordinal));
+        var broken = Rows(Header530, Sum(AlbaIulia530, Aiud530, "R O M A N I A||", 3), county, urban.Replace("ALBA", "NICAIERI", StringComparison.Ordinal), AlbaIulia530);
+        Assert.Throws<InvalidDataException>(() => CensusTableBuilder.Read(broken, spec, TestGeography.Create()));
+    }
+
+    [Fact]
+    public void Reads_the_first_block_of_table_5_16_down_to_the_counties()
+    {
+        // Real rows of Tabel_5.16-1.xlsx (read 2026-12-26); the region and national rows are Alba's, the only county of the block here.
+        const string alba = "137135|93683|30420|26057|4363|7847|7058|789|3941|1244";
+        var geography = WithRegion();
+        var rows = Rows(
+            "5.16. POPULATIA REZIDENTA OCUPATA DUPA LOCALIZAREA GEOGRAFICA A LOCULUI DE MUNCA",
+            "JUDET|TOTAL|LOCUL DE MUNCA SITUAT IN:||||||||Fara un loc de munca fix",
+            "||LOCALITATEA DE RECENZARE|ALTA LOCALITATE DIN JUDETUL DE RECENZARE|||ALT JUDET DECAT CEL DE RECENZARE|||ALTA TARA|",
+            "A|1|2|3|4|5|6|7|8|9|10", "ROMANIA||||||||||", "  Ambele sexe|" + alba, " MACROREGIUNEA 1|" + alba, "  CENTRU|" + alba, "   ALBA|" + alba,
+            "  Masculin|74602|48329|17550|15002|2548|5125|4577|548|2531|1067", "   ALBA|74602|48329|17550|15002|2548|5125|4577|548|2531|1067");
+
+        var spec = KindSpecs.Census("ro-census-2021-commuting-county");
+        var issues = new IssueLog();
+        var observations = CensusTableBuilder.Match(CensusTableBuilder.Read(rows, spec, geography), spec, geography, issues);
+
+        Assert.Equal(30420, Value(observations, "works_elsewhere_in_county", "RO121"));
+        Assert.Equal(7847, Value(observations, "works_in_other_county", "RO12"));
+        Assert.Equal(3941, Value(observations, "works_abroad", "RO"));
+        Assert.Equal(15, observations.Count);
+        Assert.DoesNotContain(issues.Issues, i => i.Code == IssueCodes.ValueInvalid || i.Message.Contains("UATs have no row", StringComparison.Ordinal));
+    }
+
+    private static GeographyReference WithRegion()
+    {
+        var known = TestGeography.Create();
+        GeoEntity[] entities = [.. known.Entities, new("RO12", "RO", GeoLevels.Nuts2, "Centru", "RO", RomanianCodes.Of(nuts: "RO12"))];
+        return new GeographyReference("RO", "TEST", "test://siruta", entities, new Dictionary<string, string>(), RomanianGeoAliases.Create(), codeSchemes: RomanianCodes.Schemes, localCodeScheme: RomanianCodes.Siruta);
     }
 
     [Fact]

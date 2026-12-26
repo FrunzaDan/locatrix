@@ -288,7 +288,7 @@
         "placeFlags": {
           "type": "array",
           "minItems": 1,
-          "description": "What INS says about the values of some places in some years only (Bucharest includes Ilfov in 2000–2016): those values carry the flag, unchanged. A value that already has a series break's flag keeps it. Codes are unique.",
+          "description": "What is known about the values of some places in some years only (Bucharest includes Ilfov in 2000–2016; too few deaths registered in a county): those values carry the flag, unchanged. A value that already has a flag carries both, joined. Codes are unique.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -306,7 +306,9 @@
                 }
               },
               "code": { "$ref": "#/$defs/code" },
-              "label": { "$ref": "#/$defs/text" }
+              "label": { "$ref": "#/$defs/text" },
+              "indicators": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/code" }, "description": "The indicators of the file concerned; absent: every one." },
+              "placesWithin": { "type": "boolean", "description": "true: the places whose parent is listed carry the flag too (a county's municipalities)." }
             }
           }
         },
@@ -347,6 +349,19 @@
               "seriesBreaks": {
                 "$ref": "#/$defs/tempoLocality/properties/seriesBreaks",
                 "description": "Breaks INS states in words for this indicator only: its values of each year get that break's flag. A year stands once, here or for the whole file; one code has one label across the file."
+              },
+              "unitOption": { "type": "string", "minLength": 1, "description": "tempo-county only: the option of the unit dimension, for a matrix that writes some years in another unit (CDP104B: \"Mii lei RON\" from 2005). Absent: the first." },
+              "continuedBy": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["matrix", "fromYear"],
+                "description": "tempo-county only: the matrix INS continues this one with (FOM106E to 2024, FOM106H from 2024). Its years replace the first matrix's from fromYear; a year both give is compared in the build report.",
+                "properties": {
+                  "matrix": { "type": "string", "pattern": "^[A-Z]{3}[0-9]{3,4}[A-Z]?$" },
+                  "fromYear": { "$ref": "#/$defs/year" },
+                  "option": { "type": "string", "minLength": 1, "description": "The category option there; absent: the indicator's own." },
+                  "fixed": { "$ref": "#/$defs/tempoCounty/properties/fixed", "description": "The options of the other dimensions there, in place of the indicator's and the file's." }
+                }
               }
             },
             "$ref": "#/$defs/kindRule"
@@ -425,11 +440,20 @@
         "tags": { "$ref": "#/$defs/tags" },
         "firstYear": { "$ref": "#/$defs/year", "description": "First year published; absent: every year the matrix gives." },
         "seriesBreaks": { "$ref": "#/$defs/tempoLocality/properties/seriesBreaks" },
+        "placeFlags": { "$ref": "#/$defs/tempoLocality/properties/placeFlags" },
         "fixed": {
           "type": "object",
           "minProperties": 1,
           "description": "Dimensions besides the category, places, years and unit, each read at one option: dimension label → option label (SCL109B: { \"Forme de invatamant\": \"Total\" }). Every matrix of the file must have each dimension named.",
           "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "sumMonths": { "type": "boolean", "description": "The matrix gives months (EXP101J): a year is the sum of its twelve; an unfinished year is left out and reported." },
+        "unplaced": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "note"],
+          "description": "The label of values INS gives for no county (EXP101J's \"Nespecificat\"), with the note published: they are in the national total only.",
+          "properties": { "label": { "type": "string", "minLength": 1 }, "note": { "$ref": "#/$defs/text" } }
         },
         "places": {
           "type": "array",
@@ -465,6 +489,7 @@
         "category": { "$ref": "#/$defs/category" },
         "tags": { "$ref": "#/$defs/tags" },
         "eurostatCode": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "placeFlags": { "$ref": "#/$defs/tempoLocality/properties/placeFlags" },
         "sinceYear": { "$ref": "#/$defs/year" },
         "geoLevels": {
           "type": "array",
@@ -981,9 +1006,27 @@
         "tags": { "$ref": "#/$defs/tags" },
         "table": { "type": "string", "minLength": 1, "description": "The table's number on the results page, such as 5.29; the page's link to its file must be unique." },
         "sheet": { "type": "string", "minLength": 1, "description": "The sheet of an .xls file, when the table is not the first." },
-        "layout": { "enum": ["county-rows", "urban-rural-columns"], "description": "How the table lays out its places (CensusTableLayout)." },
+        "layout": { "enum": ["county-rows", "regions", "urban-rural-columns"], "description": "How the table lays out its places (CensusTableLayout)." },
         "headerWords": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Words of the header row; the first row holding them all is the header." },
         "xlsxSheet": { "type": "integer", "minimum": 0, "description": "The 0-based worksheet of an .xlsx file. Default 0." },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The table's number of data columns, when not every one is an indicator: each indicator then names its own columns (from 1; several are added up, and a sum with a hidden cell is flagged at_least)."
+        },
+        "columnSums": {
+          "type": "array",
+          "description": "With columns: columns (from 1) that add up within every row (checked where no value is hidden).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["total", "parts"],
+            "properties": {
+              "total": { "type": "integer", "minimum": 1 },
+              "parts": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } }
+            }
+          }
+        },
         "oneConfidentialIssue": { "type": "boolean", "description": "Report the confidential cells of all columns in one issue instead of one per column. Default false." },
         "indicators": {
           "type": "array",
@@ -999,6 +1042,12 @@
               "description": { "$ref": "#/$defs/text" },
               "direction": { "$ref": "#/$defs/direction" },
               "sensitivity": { "$ref": "#/$defs/sensitivity" },
+              "columns": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "integer", "minimum": 1 },
+                "description": "With the file's columns: INS's column numbers this indicator adds up."
+              },
               "partOf": { "$ref": "#/$defs/code", "description": "The indicator this one is a part of (a group of a total)." }
             }
           }
@@ -1181,6 +1230,17 @@
               "aggregation": { "$ref": "#/$defs/aggregation" },
               "decimals": { "$ref": "#/$defs/decimals" },
               "direction": { "$ref": "#/$defs/direction" },
+              "categories": {
+                "type": "array",
+                "minItems": 2,
+                "description": "The column holds codes, not amounts (DEGURBA's 1, 2, 3): what each says. A code not listed is reported and left out.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["code", "label"],
+                  "properties": { "code": { "type": "integer" }, "label": { "$ref": "#/$defs/text" } }
+                }
+              },
               "allowNegative": { "type": "boolean", "description": "Values below zero are valid (a balance); otherwise they are reported and left out." },
               "kind": { "$ref": "#/$defs/indicatorKind" },
               "scenario": { "$ref": "#/$defs/scenario" },

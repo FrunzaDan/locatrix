@@ -23,7 +23,7 @@ const REPORT = process.env['ICONS_REPORT'] === '1';
 const READ: Readonly<Record<string, string>> = {
   climate: 'precipitation hot frost',
   demographics: 'population ageing marriage birth',
-  economy: 'agriculture enterprise income staff turnover employee firm supermarket',
+  economy: 'agriculture enterprise income staff turnover employee firm supermarket spending',
   education: 'school primary university teacher student spend kindergarten pupil lab children',
   environment: 'forest arable protected timber',
   hazards: 'earthquake fire flood',
@@ -31,10 +31,10 @@ const READ: Readonly<Record<string, string>> = {
   heritage: 'museum library performing performance monument',
   housing: 'permit dwelling',
   infrastructure: 'water heat gas sewer green street',
-  labour: 'population pupil employee',
+  labour: 'population pupil employee earning',
   land: 'arable crop agricultural pasture hayfield vineyard orchard forest water',
   safety: 'fire road',
-  society: 'pension',
+  society: 'pension earning',
   tourism: 'accommodation bed food restaurant tourist ski',
   transport:
     'air airport aircraft rail train road waterway sea motorway fuel charging car tram bus trolleybus railway electric hybrid expressway bypass',

@@ -411,6 +411,9 @@ public class DatasetSpecLoaderTests
         Assert.Contains("'years' needs spans", Bad(Flag("includes_b", 2016, 2000, "AA_1")), StringComparison.Ordinal);
         Assert.Contains("'places' needs place ids", Bad(Flag("includes_b", 2000, 2016)), StringComparison.Ordinal);
         Assert.Contains("must be lower_snake_case", Bad(Flag("Includes", 2000, 2016, "AA_1")), StringComparison.Ordinal);
+        var ofUnknown = Flag("includes_b", 2000, 2016, "AA_1");
+        ofUnknown["indicators"] = new JsonArray("not_there");
+        Assert.Contains("'not_there' is not an indicator of the file", Bad(ofUnknown), StringComparison.Ordinal);
         Assert.Contains("is also the code of a series break", Problem(TempoPath, Edit(Tempo, o =>
         {
             o["seriesBreaks"] = new JsonArray(new JsonObject { ["year"] = 2011, ["code"] = "both", ["label"] = new JsonObject { ["en"] = "x", ["ro"] = "y" } });

@@ -65,6 +65,9 @@ public sealed record AepTurnoutResult(
 {
     /// <summary>The sums of the stations' <see cref="AepStation.Parts"/> per UAT; empty when the layout reads no parts.</summary>
     public IReadOnlyDictionary<string, double[]> PartsByUat { get; init; } = new Dictionary<string, double[]>(StringComparer.Ordinal);
+
+    /// <summary>The UAT each station was placed on, by its county and number as the file writes them.</summary>
+    public IReadOnlyDictionary<(string County, string Station), string> UatOfStation { get; init; } = new Dictionary<(string, string), string>();
 }
 
 /// <summary>
@@ -277,6 +280,7 @@ public static class AepTurnout
         var names = new AepUatNames(context, localities, label, CountiesOfLabels(stations, context));
         var fallbacks = new HashSet<string>(StringComparer.Ordinal);
         var coded = new List<(AepStation Station, GeoEntity Uat)>();
+        var placed = new Dictionary<(string, string), string>();
         foreach (var station in stations)
         {
             total = total.Add(station);
@@ -315,6 +319,7 @@ public static class AepTurnout
                 coded.Add((station, uat));
             }
 
+            placed[(station.County, station.Station)] = uat.Id;
             byUat[uat.Id] = byUat.GetValueOrDefault(uat.Id, AepTally.Zero).Add(station);
             if (station.Parts is { } parts)
             {
@@ -351,7 +356,7 @@ public static class AepTurnout
 
         context.Issues.Info("source.stations_abroad", string.Create(CultureInfo.InvariantCulture,
             $"{label}: {stations.Count:N0} stations read, {total.Voters:N0} {unit}{(votes ? "" : string.Create(CultureInfo.InvariantCulture, $" and {total.Registered:N0} registered on permanent lists"))} in the file; {abroadStations:N0} stations abroad ({abroad.Voters:N0} {unit}) belong to no UAT and are not in the county or national values; {unplacedStations:N0} stations ({unplaced.Voters:N0} {unit}) match no UAT."), label);
-        return new AepTurnoutResult(byUat, abroad, abroadStations, unplaced, unplacedStations, total, stations.Count) { PartsByUat = partsByUat };
+        return new AepTurnoutResult(byUat, abroad, abroadStations, unplaced, unplacedStations, total, stations.Count) { PartsByUat = partsByUat, UatOfStation = placed };
     }
 
     /// <summary>

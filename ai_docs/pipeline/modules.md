@@ -1,7 +1,7 @@
 # Modules: the map of Locatrix.BusinessLogic
 
 Read when: you look for a source or product, its README, or the known defects of its data.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 4f4495f5
 
 ## What it is
 
@@ -27,7 +27,7 @@ into ai_docs. `Locatrix.Tests/Architecture` checks country neutrality, file size
 | [Anm](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anm/README.md) [Anpm](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anpm/README.md) [Anofm](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anofm/README.md) [Anpis](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anpis/README.md) | weather, RO-ADAPT, climate grids; air quality; unemployment; minimum income (VMG files) |
 | [Ms](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Ms/README.md) [Cnas](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Cnas/README.md) [Anmcs](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anmcs/README.md) [Drpciv](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Drpciv/README.md) [Edu](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Edu/README.md) | hospitals; doctors, providers; accreditation; vehicles; exams (withholding), schools, teachers |
 | [Infofer](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Infofer/README.md) [Inp](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Inp/README.md) [Cnair](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Cnair/README.md) [Cestrin](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Cestrin/README.md) [Situr](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Situr/README.md) | rail timetables; museums, worship, RAN (CC BY-SA 4.0); main roads; road programme (ADR-0076); tourism registers |
-| [Mdlpa](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mdlpa/README.md), [LocalBudgets](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mdlpa/LocalBudgets/README.md) [Mipe](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mipe/README.md) [Seap](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Seap/README.md) | public money (ADR-0046, `moneyBasis`; allocations and payments never added): programmes, chargers, local budgets; EU projects; procurement |
+| [Mdlpa](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mdlpa/README.md), [LocalBudgets](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mdlpa/LocalBudgets/README.md) [Mipe](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mipe/README.md) [Seap](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Seap/README.md) [Afir](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Afir/README.md) | public money (ADR-0046, `moneyBasis`; allocations and payments never added): programmes, chargers, industrial parks, local budgets; EU projects; procurement; rural development projects |
 | [Onrc](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Onrc/README.md) [Mf](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mf/README.md) | trade register; financial statements and ANAF seats (ADR-0077, [business-registers](business-registers.md)) |
 
 ## How it works

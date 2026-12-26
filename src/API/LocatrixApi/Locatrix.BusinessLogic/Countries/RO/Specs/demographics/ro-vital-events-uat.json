@@ -18,6 +18,21 @@
     "natural change",
     "uat"
   ],
+  "placeFlags": [
+    {
+      "places": ["RO415"],
+      "placesWithin": true,
+      "indicators": ["deaths"],
+      "years": [
+        { "from": 2011, "to": 2024 }
+      ],
+      "code": "few_deaths_valcea",
+      "label": {
+        "en": "too few deaths seem to be recorded in Vâlcea county in 2011–2024; the reason is not known",
+        "ro": "în județul Vâlcea par să fie înregistrate prea puține decese în 2011–2024; motivul nu este cunoscut"
+      }
+    }
+  ],
   "indicators": [
     {
       "matrix": "POP201D",
@@ -59,6 +74,10 @@
     {
       "en": "INS revises the last year as late registrations arrive (events of a year registered up to April three years later); 2023 is revised, earlier years are final.",
       "ro": "INS revizuiește ultimul an pe măsură ce sosesc înregistrările târzii: nașterile și decesele dintr-un an pot fi înregistrate până în aprilie, trei ani mai târziu. 2023 este revizuit, iar anii anteriori sunt definitivi."
+    },
+    {
+      "en": "Vâlcea county: in every year from 2011 to 2024 its share of Romania's deaths was lower than in any year from 1994 to 2010 (1.8–2.1 %), down to 1.2 % in 2023. In 2025 it was 1.9 % again: INS counts 4,661 deaths there, after 3,301 in 2024, while the national total fell. The publisher neither marks nor explains this, and the reason is not known. The values are published unchanged; those the county's deaths enter carry a note for these years. The totals of its region and of the country include the same deaths.",
+      "ro": "Județul Vâlcea: în fiecare an din 2011 până în 2024, ponderea sa în decesele din România a fost mai mică decât în oricare an din 1994–2010 (1,8–2,1 %) și a coborât până la 1,2 % în 2023. În 2025 a revenit la 1,9 %: INS numără acolo 4.661 de decese, după 3.301 în 2024, deși totalul pe țară a scăzut. Instituția care publică datele nu semnalează și nu explică acest lucru, iar motivul nu este cunoscut. Valorile sunt publicate neschimbate; cele în care intră decesele județului au o notă pentru acești ani. Totalurile regiunii și ale țării cuprind aceleași decese."
     }
   ],
   "checks": {

@@ -17,10 +17,16 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// </summary>
 public sealed record TempoPlaceLabel(string Label, string GeoId, string Note);
 
+/// <summary>A label of the place dimension that is no place (EXP101J's "Nespecificat"), and the note published saying so.</summary>
+public sealed record TempoUnplaced(string Label, string Note);
+
 /// <param name="FirstYear">First year published; null = every year the matrix gives.</param>
 /// <param name="SeriesBreaks">As in <see cref="TempoLocalitySpec.SeriesBreaks"/>: every value of the year gets the flag.</param>
 /// <param name="Places">Labels that are no county name and the place each stands for (<see cref="TempoPlaceLabel"/>).</param>
 /// <param name="Fixed">Other dimensions, each read at one option: dimension label → option label (SCL109B's forms of education).</param>
+/// <param name="PlaceFlags">As in <see cref="TempoLocalitySpec.PlaceFlags"/>.</param>
+/// <param name="SumMonths">The matrix gives months: a year is the sum of its twelve (<see cref="YearsOfMonths"/>).</param>
+/// <param name="Unplaced">Values INS gives for no county: counted when the counties are compared with the total, never published.</param>
 /// <remarks>Read from a <c>tempo-county</c> spec file (<see cref="TempoCountySpecFile"/>).</remarks>
 public sealed record TempoCountySpec(
     string DatasetId,
@@ -33,7 +39,10 @@ public sealed record TempoCountySpec(
     int? FirstYear = null,
     IReadOnlyList<SeriesBreak>? SeriesBreaks = null,
     IReadOnlyList<TempoPlaceLabel>? Places = null,
-    IReadOnlyDictionary<string, string>? Fixed = null);
+    IReadOnlyDictionary<string, string>? Fixed = null,
+    IReadOnlyList<PlaceFlag>? PlaceFlags = null,
+    bool SumMonths = false,
+    TempoUnplaced? Unplaced = null);
 
 /// <summary>
 /// A dataset from INS TEMPO matrices laid out "by [category,] county" per year, the place dimension holding the counties
@@ -45,7 +54,8 @@ public sealed record TempoCountySpec(
 /// (Bucharest with Ilfov) is published for the place the spec names. INS's own rows are published as given (country,
 /// regions, counties). Locatrix adds up only additive indicators, and only where INS gives no row: a region's value is
 /// the sum of its counties when every one has a value (NUTS codes nest: RO121 is in RO12); the national value likewise,
-/// when the matrix has no TOTAL. Annual periods only ("Anul …"; quarters of the same dimension are left out).
+/// when the matrix has no TOTAL. Annual periods only ("Anul …"; quarters of the same dimension are left out), or whole
+/// years added up from a matrix of months (<see cref="TempoCountySpec.SumMonths"/>).
 ///
 /// The pivot leaves zero values out (as in the locality matrices), though some matrices write explicit zeros (AGR306A).
 /// A county with no row for an additive whole-number indicator is published as 0 only when the national total equals the
@@ -74,27 +84,31 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
         var countrySummed = new HashSet<string>(StringComparer.Ordinal);
         var zeros = 0;
 
-        foreach (var group in spec.Indicators.GroupBy(i => (i.Matrix, Fixed: FixedKey(i.Fixed))))
+        var firstReads = spec.Indicators.GroupBy(i => (i.Matrix, Fixed: FixedKey(i.Fixed), i.UnitOption)).Select(g => (Indicators: g.ToList(), FileFixed: spec.Fixed, FromYear: firstYear, Continues: false));
+        var continued = spec.Indicators.Where(i => i.ContinuedBy is not null)
+            .GroupBy(i => (i.ContinuedBy!.Matrix, Fixed: FixedKey(i.ContinuedBy.Fixed ?? i.Fixed), i.ContinuedBy.FromYear))
+            .Select(g => (Indicators: g.Select(i => i with { Matrix = i.ContinuedBy!.Matrix, Option = i.ContinuedBy.Option ?? i.Option, Fixed = i.ContinuedBy.Fixed ?? i.Fixed, UnitOption = null }).ToList(), FileFixed: g.First().ContinuedBy!.Fixed is null ? spec.Fixed : null, g.Key.FromYear, Continues: true));
+        foreach (var (group, fileFixed, fromYear, continues) in firstReads.Concat(continued))
         {
-            var code = group.Key.Matrix;
+            var code = group[0].Matrix;
             var matrix = await tempo.GetMatrixAsync(code, ct);
-            var fixedHere = MergeFixed(spec.Fixed, group.First().Fixed);
-            var layout = CountyLayout.Of(code, matrix, group.Any(i => i.Option is not null), fixedHere);
-            var options = Options(code, layout, [.. group]);
-            var years = layout.Years.Options
-                .Where(o => NameNormalizer.Key(o.Label).StartsWith("ANUL ", StringComparison.Ordinal) && TempoLocalityBuilder.ParseYear(o.Label) >= firstYear)
+            var fixedHere = MergeFixed(fileFixed, group[0].Fixed);
+            var layout = CountyLayout.Of(code, matrix, group.Any(i => i.Option is not null), fixedHere, spec.SumMonths);
+            var options = Options(code, layout, group);
+            var years = (spec.SumMonths ? MonthsOfWholeYears(layout.Years, code, context.Issues) : layout.Years.Options.Where(o => NameNormalizer.Key(o.Label).StartsWith("ANUL ", StringComparison.Ordinal)))
+                .Where(o => TempoLocalityBuilder.ParseYear(o.Label) >= fromYear)
                 .Select(o => o.Id)
                 .ToList();
             if (years.Count == 0)
             {
-                throw new InvalidDataException($"{code}: no annual period ('Anul …') from {firstYear} in '{layout.Years.Label.Trim()}'.");
+                throw new InvalidDataException($"{code}: no {(spec.SumMonths ? "year with twelve months ('Luna …')" : "annual period ('Anul …')")} from {fromYear} in '{layout.Years.Label.Trim()}'.");
             }
 
             List<IReadOnlyList<int>> prefix = layout.Category is null
                 ? []
                 : [layout.Category.Options.Where(o => options.ContainsKey(o.Label.Trim())).Select(o => o.Id).ToList()];
             var places = layout.Places.Options.Select(o => o.Id).ToList();
-            var unit = layout.Unit.Options.Select(o => o.Id).Take(1).ToList();
+            List<int> unit = [UnitOf(code, layout, group[0].UnitOption)];
 
             urls.Add($"{TempoClient.BaseUrl}/matrix/{code}");
             notes.Add($"INS TEMPO matrix {code}: {matrix.MatrixName.Trim()}");
@@ -109,7 +123,13 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 rows.AddRange(table.Rows.Select(layout.PivotRow));
             }
 
-            var result = ReadTable(rows, [.. layout.Places.Options.Select(o => o.Label)], options, additive, context.Geography, spec.Places ?? [], firstYear);
+            if (spec.SumMonths)
+            {
+                rows = YearsOfMonths(rows);
+            }
+
+            var result = ReadTable(rows, [.. layout.Places.Options.Select(o => o.Label)], options, additive, context.Geography, spec.Places ?? [], fromYear,
+                spec.Unplaced?.Label, spec.SumMonths ? places.Count * 12 * 0.5 : 0);
             foreach (var problem in result.Problems)
             {
                 if (problem.Warning)
@@ -120,6 +140,11 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 {
                     context.Issues.Info(problem.Code, problem.Message, code);
                 }
+            }
+
+            if (continues)
+            {
+                observations = Continue(observations, result.Observations, group.Select(i => i.Definition.Id).ToHashSet(StringComparer.Ordinal), fromYear, code, context.Issues);
             }
 
             observations.AddRange(result.Observations);
@@ -135,6 +160,8 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
         }
 
         (observations, var breakLabels) = TempoLocalityBuilder.FlagSeriesBreaks(observations, spec.SeriesBreaks, spec.Indicators, context.Issues);
+        (observations, var labels, var breaks) = PlaceFlags.Apply(
+            observations, spec.PlaceFlags, breakLabels, breakLabels.Keys, id => context.Geography.Matcher.ById(id)?.ParentId, context.Issues);
         var indicators = spec.Indicators
             .Select(i => i.Definition with
             {
@@ -149,13 +176,14 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 .. notes,
                 .. spec.Notes,
                 .. (spec.Places ?? []).Select(p => p.Note),
+                .. spec.Unplaced is { } none ? [none.Note] : Array.Empty<string>(),
                 CountyNote,
                 .. regionSummed.Count > 0 ? [RegionSumNote] : Array.Empty<string>(),
                 .. countrySummed.Count > 0 ? [CountrySumNote] : Array.Empty<string>(),
                 .. zeros > 0 ? [ZeroNote] : Array.Empty<string>(),
             ],
-            FlagLabels: breakLabels.Count == 0 ? null : breakLabels,
-            SeriesBreakFlags: breakLabels.Count == 0 ? null : [.. breakLabels.Keys]);
+            FlagLabels: labels.Count == 0 ? null : labels,
+            SeriesBreakFlags: breaks.Count == 0 ? null : breaks);
 
         return new DatasetBuildOutput(draft, observations);
     }
@@ -195,6 +223,9 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
 
         /// <summary>No place found: its values are left out and reported.</summary>
         Unmatched,
+
+        /// <summary>The spec says it is no place: its values are in the total only.</summary>
+        Unplaced,
     }
 
     public sealed record PlaceLabel(string Label, PlaceRole Role, string? GeoId);
@@ -205,7 +236,7 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
     /// name; alias and wildcard matches are reported). A spec place the geography does not have stops the build.
     /// </summary>
     public static IReadOnlyList<PlaceLabel> Classify(
-        IReadOnlyList<string> labels, GeographyReference geography, IReadOnlyList<TempoPlaceLabel> places, List<TempoLocalityBuilder.Problem> problems)
+        IReadOnlyList<string> labels, GeographyReference geography, IReadOnlyList<TempoPlaceLabel> places, List<TempoLocalityBuilder.Problem> problems, string? unplaced = null)
     {
         ArgumentNullException.ThrowIfNull(labels);
         ArgumentNullException.ThrowIfNull(geography);
@@ -223,6 +254,10 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 var entity = geography.Matcher.ById(named.GeoId)
                              ?? throw new InvalidDataException($"The spec publishes '{label}' as {named.GeoId}, which is not a place of the geography.");
                 place = new PlaceLabel(label, PlaceRole.Part, entity.Id);
+            }
+            else if (unplaced is not null && key == NameNormalizer.Key(unplaced))
+            {
+                place = new PlaceLabel(label, PlaceRole.Unplaced, null);
             }
             else if (key == "TOTAL")
             {
@@ -270,16 +305,18 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
     /// <paramref name="indicatorByOption"/> maps the category label to the indicator id; <paramref name="additive"/> holds
     /// the indicators whose values add up (counts, areas): only these are checked against the totals, get zeros and sums.
     /// </summary>
+    /// <param name="unplaced">The label whose values are in the total but belong to no place.</param>
+    /// <param name="rounding">How far the parts may be from the total by rounding alone, when more than one rounded value was added up (months).</param>
     public static TableResult ReadTable(
         IReadOnlyList<string[]> rows, IReadOnlyList<string> placeLabels, IReadOnlyDictionary<string, string> indicatorByOption,
-        IReadOnlySet<string> additive, GeographyReference geography, IReadOnlyList<TempoPlaceLabel> places, int firstYear = 0)
+        IReadOnlySet<string> additive, GeographyReference geography, IReadOnlyList<TempoPlaceLabel> places, int firstYear = 0, string? unplaced = null, double rounding = 0)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(indicatorByOption);
         ArgumentNullException.ThrowIfNull(additive);
         ArgumentNullException.ThrowIfNull(geography);
         var problems = new List<TempoLocalityBuilder.Problem>();
-        var classified = Classify(placeLabels, geography, places, problems);
+        var classified = Classify(placeLabels, geography, places, problems, unplaced);
         var byKey = classified.GroupBy(p => NameNormalizer.Key(p.Label), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var indicatorByKey = indicatorByOption.ToDictionary(kv => NameNormalizer.Key(kv.Key), kv => kv.Value, StringComparer.Ordinal);
 
@@ -289,6 +326,7 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
         var decimals = new Dictionary<string, int>(StringComparer.Ordinal);
         var unmatchedYears = new Dictionary<string, SortedSet<int>>(StringComparer.Ordinal);
         var skipped = new HashSet<string>(StringComparer.Ordinal);
+        var noPlace = new Dictionary<(string Indicator, int Year), double>();
         var duplicates = 0;
 
         // INS's own rows (country, regions) before the parts, so a part a spec maps onto a region never replaces INS's row.
@@ -335,6 +373,9 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 case PlaceRole.Skipped:
                     skipped.Add(place.Label);
                     continue;
+                case PlaceRole.Unplaced:
+                    noPlace[(indicator, year)] = noPlace.GetValueOrDefault((indicator, year)) + value;
+                    continue;
                 case PlaceRole.Unmatched:
                     if (!unmatchedYears.TryGetValue(place.Label, out var set))
                     {
@@ -370,7 +411,7 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
             given[(indicator, place.GeoId!, year)] = value;
         }
 
-        var zeros = Zeros(classified, given, parts, active, additive, decimals, geography, problems);
+        var zeros = Zeros(classified, given, parts, noPlace, active, additive, decimals, geography, rounding, problems);
         var (regionSummed, countrySummed) = Sums(given, additive, decimals, geography, problems);
 
         foreach (var (label, years) in unmatchedYears)
@@ -390,6 +431,14 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 Warning: false));
         }
 
+        foreach (var of in noPlace.GroupBy(v => v.Key.Indicator).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var most = of.Where(v => given.GetValueOrDefault((v.Key.Indicator, geography.CountryCode, v.Key.Year)) > 0)
+                .Select(v => (v.Key.Year, Share: v.Value / given[(v.Key.Indicator, geography.CountryCode, v.Key.Year)])).DefaultIfEmpty().MaxBy(v => v.Share);
+            problems.Add(new("value.unplaced", string.Create(CultureInfo.InvariantCulture,
+                $"{of.Key}: INS gives '{unplaced}' for {of.Count()} years, in the national total and in no county: at most {most.Share:P2} of it ({most.Year})."), Warning: false));
+        }
+
         if (duplicates > 0)
         {
             problems.Add(new("value.same_place_twice", $"{duplicates} values given twice for one place (a label the spec maps onto a region INS also gives); one kept.", Warning: false));
@@ -407,8 +456,8 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
     /// </summary>
     private static int Zeros(
         IReadOnlyList<PlaceLabel> classified, Dictionary<(string, string, int), double> given, Dictionary<(string, int), Dictionary<string, double>> parts,
-        Dictionary<string, (int First, int Last)> active, IReadOnlySet<string> additive, Dictionary<string, int> decimals, GeographyReference geography,
-        List<TempoLocalityBuilder.Problem> problems)
+        Dictionary<(string, int), double> noPlace, Dictionary<string, (int First, int Last)> active, IReadOnlySet<string> additive, Dictionary<string, int> decimals,
+        GeographyReference geography, double rounding, List<TempoLocalityBuilder.Problem> problems)
     {
         var zeros = 0;
         var country = geography.CountryCode;
@@ -419,9 +468,9 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
         foreach (var ((indicator, _, year), total) in totals)
         {
             var values = parts.GetValueOrDefault((indicator, year)) ?? [];
-            var sum = values.Values.Sum();
+            var sum = values.Values.Sum() + noPlace.GetValueOrDefault((indicator, year));
             var digits = decimals.GetValueOrDefault(indicator);
-            if (Math.Abs(sum - total) > SpecChecks.SumTolerance(digits, partLabels.Count))
+            if (Math.Abs(sum - total) > Math.Max(rounding, SpecChecks.SumTolerance(digits, partLabels.Count)))
             {
                 problems.Add(new(IssueCodes.ValueInvalid,
                     $"{indicator} {year}: the national total ({Format(total)}) differs from the sum of the counties ({Format(sum)}); counties without a row are left without a value."));

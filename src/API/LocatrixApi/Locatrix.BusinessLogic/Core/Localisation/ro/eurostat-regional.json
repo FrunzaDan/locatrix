@@ -16,6 +16,7 @@
     "Infant mortality rates by NUTS 2 region": "„Infant mortality rates by NUTS 2 region” (ratele mortalității infantile pe regiuni NUTS 2)",
     "Life expectancy by age, sex and NUTS 2 region": "„Life expectancy by age, sex and NUTS 2 region” (speranța de viață pe vârste, sexe și regiuni NUTS 2)",
     "Employment (thousand persons) by NUTS 3 region": "„Employment (thousand persons) by NUTS 3 region” (populația ocupată, mii de persoane, pe regiuni NUTS 3)",
+    "Nominal Labour productivity by NUTS 3 region": "„Nominal Labour productivity by NUTS 3 region” (productivitatea nominală a muncii pe regiuni NUTS 3)",
     "Employment rates by NUTS 2 region": "„Employment rates by NUTS 2 region” (ratele de ocupare pe regiuni NUTS 2)",
     "Young persons neither in employment nor in education and training by NUTS 2 region (NEET rates)": "„Young persons neither in employment nor in education and training by NUTS 2 region (NEET rates)” (tineri care nu sunt nici ocupați, nici în educație sau formare, pe regiuni NUTS 2; ratele NEET)",
     "Unemployment rates by educational attainment level and NUTS 2 region": "„Unemployment rates by educational attainment level and NUTS 2 region” (ratele șomajului după nivelul de educație și regiuni NUTS 2)",
@@ -23,6 +24,9 @@
     "break in time series, estimated, provisional": "întrerupere în seria de timp, estimat, provizoriu",
     "estimated, provisional": "estimat, provizoriu",
     "break in time series, low reliability": "întrerupere în seria de timp, fiabilitate scăzută",
-    "low reliability": "fiabilitate scăzută"
+    "low reliability": "fiabilitate scăzută",
+    "break in time series, too few deaths seem to be recorded in Vâlcea county in 2011–2024; the reason is not known": "întrerupere în seria de timp, în județul Vâlcea par să fie înregistrate prea puține decese în 2011–2024; motivul nu este cunoscut",
+    "estimated, too few deaths seem to be recorded in Vâlcea county in 2011–2024; the reason is not known": "estimat, în județul Vâlcea par să fie înregistrate prea puține decese în 2011–2024; motivul nu este cunoscut",
+    "Values whose numerator carries the flag 'few_deaths_valcea' (too few deaths seem to be recorded in Vâlcea county in 2011–2024; the reason is not known) carry it too.": "Valorile calculate dintr-un număr cu marcajul „few_deaths_valcea” (în județul Vâlcea par să fie înregistrate prea puține decese în 2011–2024; motivul nu este cunoscut) au și ele acest marcaj."
   }
 }

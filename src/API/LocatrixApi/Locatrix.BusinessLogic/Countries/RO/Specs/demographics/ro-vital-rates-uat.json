@@ -23,6 +23,12 @@
     "en": "Annual",
     "ro": "Anual"
   },
+  "notes": [
+    {
+      "en": "Vâlcea county: in every year from 2011 to 2024 its share of Romania's deaths was lower than in any year from 1994 to 2010 (1.8–2.1 %), down to 1.2 % in 2023. In 2025 it was 1.9 % again: INS counts 4,661 deaths there, after 3,301 in 2024, while the national total fell. The publisher neither marks nor explains this, and the reason is not known. The values are published unchanged; those the county's deaths enter carry a note for these years. The totals of its region and of the country include the same deaths.",
+      "ro": "Județul Vâlcea: în fiecare an din 2011 până în 2024, ponderea sa în decesele din România a fost mai mică decât în oricare an din 1994–2010 (1,8–2,1 %) și a coborât până la 1,2 % în 2023. În 2025 a revenit la 1,9 %: INS numără acolo 4.661 de decese, după 3.301 în 2024, deși totalul pe țară a scăzut. Instituția care publică datele nu semnalează și nu explică acest lucru, iar motivul nu este cunoscut. Valorile sunt publicate neschimbate; cele în care intră decesele județului au o notă pentru acești ani. Totalurile regiunii și ale țării cuprind aceleași decese."
+    }
+  ],
   "ratios": [
     {
       "id": "live_births_per_1000",
@@ -86,6 +92,7 @@
         "dataset": "ro-population-uat",
         "indicator": "population_domicile"
       },
+      "carriedFlags": ["few_deaths_valcea"],
       "scale": 1000,
       "period": "same-year",
       "periodRule": {

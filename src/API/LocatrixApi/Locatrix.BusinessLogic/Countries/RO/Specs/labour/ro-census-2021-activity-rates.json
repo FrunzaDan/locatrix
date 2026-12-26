@@ -3,12 +3,12 @@
   "kind": "ratio",
   "id": "ro-census-2021-activity-rates",
   "title": {
-    "en": "Census 2021: shares of active, employed, unemployed and pensioners",
-    "ro": "Recensământul 2021: ponderea populației active, ocupate, a șomerilor și a pensionarilor"
+    "en": "Census 2021: who works and in what, as shares",
+    "ro": "Recensământul 2021: câți lucrează și în ce, în procente"
   },
   "description": {
-    "en": "Active and employed residents and pensioners as a share of the resident population, and the unemployed as a share of the active population, on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's census table 5.29.",
-    "ro": "Cât la sută dintre rezidenți sunt activi, ocupați sau pensionari și cât la sută dintre persoanele active sunt șomeri, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din tabelul 5.29 al recensământului INS."
+    "en": "Active and employed residents and pensioners as a share of the resident population, and the unemployed as a share of the active population, on 1 December 2021, for every municipality (UAT), county and the country; and what the employed work in. Computed by Clar from INS's census tables 5.29 and 5.30.",
+    "ro": "Cât la sută dintre rezidenți sunt activi, ocupați sau pensionari și cât la sută dintre persoanele active sunt șomeri, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară; și în ce domenii lucrează cei ocupați. Calculat de Clar din tabelele 5.29 și 5.30 ale recensământului INS."
   },
   "category": "labour",
   "tags": [
@@ -143,6 +143,170 @@
         "dataset": "ro-census-2021-activity",
         "indicator": "resident_population"
       },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "works_in_farming_share",
+      "name": {
+        "en": "Share of workers in farming",
+        "ro": "Ponderea celor care lucrează în agricultură"
+      },
+      "description": {
+        "en": "Of every 100 residents who work, how many work in farming (census, 1 December 2021).",
+        "ro": "Din 100 de rezidenți care lucrează, câți lucrează în agricultură (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents who work in farming ÷ employed population × 100",
+        "ro": "rezidenții care lucrează în agricultură ÷ populația ocupată × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-employment-by-activity",
+        "indicator": "employed_farming"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "employed_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "works_in_industry_share",
+      "name": {
+        "en": "Share of workers in industry",
+        "ro": "Ponderea celor care lucrează în industrie"
+      },
+      "description": {
+        "en": "Of every 100 residents who work, how many work in industry (census, 1 December 2021).",
+        "ro": "Din 100 de rezidenți care lucrează, câți lucrează în industrie (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents who work in industry ÷ employed population × 100",
+        "ro": "rezidenții care lucrează în industrie ÷ populația ocupată × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-employment-by-activity",
+        "indicator": "employed_industry"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "employed_population"
+      },
+      "carriedFlags": [
+        "at_least"
+      ],
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "works_in_construction_share",
+      "name": {
+        "en": "Share of workers in construction",
+        "ro": "Ponderea celor care lucrează în construcții"
+      },
+      "description": {
+        "en": "Of every 100 residents who work, how many work in construction (census, 1 December 2021).",
+        "ro": "Din 100 de rezidenți care lucrează, câți lucrează în construcții (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents who work in construction ÷ employed population × 100",
+        "ro": "rezidenții care lucrează în construcții ÷ populația ocupată × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-employment-by-activity",
+        "indicator": "employed_construction"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "employed_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "works_in_trade_services_share",
+      "name": {
+        "en": "Share of workers in trade and other services",
+        "ro": "Ponderea celor care lucrează în comerț și alte servicii"
+      },
+      "description": {
+        "en": "Of every 100 residents who work, how many work in trade and other services (census, 1 December 2021).",
+        "ro": "Din 100 de rezidenți care lucrează, câți lucrează în comerț și alte servicii (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents who work in trade and other services ÷ employed population × 100",
+        "ro": "rezidenții care lucrează în comerț și alte servicii ÷ populația ocupată × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-employment-by-activity",
+        "indicator": "employed_trade_services"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "employed_population"
+      },
+      "carriedFlags": [
+        "at_least"
+      ],
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "works_in_public_services_share",
+      "name": {
+        "en": "Share of workers in public administration, education and health",
+        "ro": "Ponderea celor care lucrează în administrație publică, învățământ și sănătate"
+      },
+      "description": {
+        "en": "Of every 100 residents who work, how many work in public administration, education and health (census, 1 December 2021).",
+        "ro": "Din 100 de rezidenți care lucrează, câți lucrează în administrație publică, învățământ și sănătate (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents who work in public administration, education and health ÷ employed population × 100",
+        "ro": "rezidenții care lucrează în administrație publică, învățământ și sănătate ÷ populația ocupată × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-employment-by-activity",
+        "indicator": "employed_public_services"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "employed_population"
+      },
+      "carriedFlags": [
+        "at_least"
+      ],
       "scale": 100,
       "period": "same-year",
       "periodRule": {

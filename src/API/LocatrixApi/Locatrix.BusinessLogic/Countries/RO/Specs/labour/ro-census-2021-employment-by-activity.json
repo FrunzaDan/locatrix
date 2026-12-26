@@ -1,0 +1,171 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "census-table",
+  "id": "ro-census-2021-employment-by-activity",
+  "title": {
+    "en": "Census 2021: what people work in, per municipality (UAT)",
+    "ro": "Recensământul 2021: în ce domenii lucrează oamenii, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Employed residents on 1 December 2021 by what their work is about: farming, industry, construction, trade and other services, and public administration, education and health, for every municipality, town and commune (UAT), county and the country. From the final results of the 2021 census (INS).",
+    "ro": "Câți dintre rezidenții care lucrau la 1 decembrie 2021 lucrau în agricultură, în industrie, în construcții, în comerț și alte servicii sau în administrația publică, învățământ și sănătate, pentru fiecare municipiu, oraș și comună (UAT), pe județe și pe țară. Din rezultatele definitive ale recensământului din 2021 (INS)."
+  },
+  "category": "labour",
+  "tags": [
+    "labour",
+    "employment",
+    "farming",
+    "industry",
+    "services",
+    "census",
+    "uat"
+  ],
+  "table": "5.30",
+  "layout": "urban-rural-columns",
+  "headerWords": [
+    "5.30",
+    "POPULATIA REZIDENTA OCUPATA",
+    "Agricultura, silvicultura si pescuit",
+    "Industria extractiva",
+    "Industria prelucratoare",
+    "Constructii",
+    "Comert cu ridicata si cu amanuntul",
+    "Transport si depozitare",
+    "Administratie publica si aparare",
+    "Invatamant",
+    "Sanatate si asistenta sociala",
+    "Alte activitati ale economiei nationale"
+  ],
+  "columns": 20,
+  "columnSums": [
+    {
+      "total": 1,
+      "parts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    }
+  ],
+  "indicators": [
+    {
+      "id": "employed_farming",
+      "name": {
+        "en": "Residents who work in farming (census 2021)",
+        "ro": "Rezidenți care lucrează în agricultură (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents whose work on 1 December 2021 was in farming, forestry or fishing, people who work their own land included.",
+        "ro": "Rezidenții care la 1 decembrie 2021 lucrau în agricultură, silvicultură sau pescuit, inclusiv cei care își lucrează propriul pământ."
+      },
+      "columns": [
+        2
+      ]
+    },
+    {
+      "id": "employed_industry",
+      "name": {
+        "en": "Residents who work in industry (census 2021)",
+        "ro": "Rezidenți care lucrează în industrie (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents whose work on 1 December 2021 was in mining, manufacturing, energy, water or waste.",
+        "ro": "Rezidenții care la 1 decembrie 2021 lucrau în industria extractivă, în cea prelucrătoare, în energie, apă sau deșeuri."
+      },
+      "columns": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "id": "employed_construction",
+      "name": {
+        "en": "Residents who work in construction (census 2021)",
+        "ro": "Rezidenți care lucrează în construcții (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents whose work on 1 December 2021 was in construction.",
+        "ro": "Rezidenții care la 1 decembrie 2021 lucrau în construcții."
+      },
+      "columns": [
+        7
+      ]
+    },
+    {
+      "id": "employed_trade_services",
+      "name": {
+        "en": "Residents who work in trade and other services (census 2021)",
+        "ro": "Rezidenți care lucrează în comerț și alte servicii (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents whose work on 1 December 2021 was in trade, transport, hotels and restaurants, IT, banks, real estate, business services, culture or other services.",
+        "ro": "Rezidenții care la 1 decembrie 2021 lucrau în comerț, transporturi, hoteluri și restaurante, IT, bănci, imobiliare, servicii pentru firme, cultură sau alte servicii."
+      },
+      "columns": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        19,
+        20
+      ]
+    },
+    {
+      "id": "employed_public_services",
+      "name": {
+        "en": "Residents who work in public administration, education and health (census 2021)",
+        "ro": "Rezidenți care lucrează în administrație publică, învățământ și sănătate (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents whose work on 1 December 2021 was in public administration and defence, education, or health and social care. Private schools and clinics are included.",
+        "ro": "Rezidenții care la 1 decembrie 2021 lucrau în administrația publică și apărare, în învățământ sau în sănătate și asistență socială. Sunt incluse și școlile și clinicile private."
+      },
+      "columns": [
+        16,
+        17,
+        18
+      ]
+    }
+  ],
+  "identities": [],
+  "notes": [
+    {
+      "en": "INS, 2021 Population and Housing Census, final results: table 5.30, employed residents by activity of the national economy. Clar adds INS's 19 activities up into five groups.",
+      "ro": "INS, Recensământul populației și locuințelor din 2021, date definitive: tabelul 5.30, populația rezidentă ocupată pe activități ale economiei naționale. Clar adună cele 19 activități ale INS în cinci grupe."
+    },
+    {
+      "en": "People are counted where they live, not where they work.",
+      "ro": "Oamenii sunt numărați acolo unde locuiesc, nu acolo unde lucrează."
+    },
+    {
+      "en": "INS hides very small numbers in many communes, usually one or two people in an activity. A group with a hidden number is the sum of the numbers INS shows and carries a mark, so the true value can be slightly higher. Clar does not work out the hidden numbers.",
+      "ro": "În multe comune INS ascunde numerele foarte mici, de obicei unul sau doi oameni dintr-o activitate. O grupă cu un număr ascuns este suma numerelor pe care INS le arată și are un marcaj, așa că valoarea reală poate fi puțin mai mare. Clar nu deduce numerele ascunse."
+    },
+    {
+      "en": "The total of the table is the employed population of dataset “Census 2021: active and inactive population per municipality (UAT)”, so it is not repeated here.",
+      "ro": "Totalul tabelului este populația ocupată din setul de date „Recensământul 2021: populația activă și inactivă, pe localități (UAT)”, așa că nu îl repetăm aici."
+    }
+  ]
+}

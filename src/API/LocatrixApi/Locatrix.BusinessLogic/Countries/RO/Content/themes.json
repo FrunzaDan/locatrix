@@ -53,8 +53,11 @@
       "steps": [
         { "concept": "working-age", "ask": { "en": "How many people are of working age?", "ro": "Câți oameni sunt în vârstă de muncă?" } },
         { "concept": "employment-rate", "ask": { "en": "How many people work?", "ro": "Câți oameni lucrează?" } },
+        { "concept": "farming-in-the-economy", "ask": { "en": "How many of them work in farming?", "ro": "Câți dintre ei lucrează în agricultură?" } },
+        { "concept": "commuting", "ask": { "en": "How many commute to work?", "ro": "Câți fac naveta la muncă?" } },
         { "concept": "unemployment", "ask": { "en": "How many people are unemployed?", "ro": "Câți oameni sunt șomeri?" } },
         { "concept": "employees", "ask": { "en": "How many employees are there?", "ro": "Câți salariați sunt aici?" } },
+        { "concept": "earnings", "ask": { "en": "How much do employees earn after tax?", "ro": "Cât câștigă net un salariat?" } },
         { "concept": "firms", "ask": { "en": "How many firms are there?", "ro": "Câte firme sunt aici?" } },
         { "concept": "new-firms", "ask": { "en": "How many new firms open?", "ro": "Câte firme noi se deschid?" } },
         { "concept": "output-per-inhabitant", "ask": { "en": "How much does the economy here produce?", "ro": "Cât produce economia de aici?" } },

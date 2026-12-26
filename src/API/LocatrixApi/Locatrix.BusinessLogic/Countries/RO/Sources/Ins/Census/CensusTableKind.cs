@@ -14,11 +14,16 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Census;
 /// </summary>
 /// <param name="Table">The table's number on the results page, such as "5.29".</param>
 /// <param name="Sheet">The sheet of an .xls file, when the table is not the first.</param>
-/// <param name="Layout"><c>county-rows</c> or <c>urban-rural-columns</c> (<see cref="CensusTableLayout"/>).</param>
+/// <param name="Layout"><c>county-rows</c>, <c>urban-rural-columns</c> or <c>regions</c> (<see cref="CensusTableLayout"/>).</param>
 /// <param name="HeaderWords">Words that appear in the header row; the first row holding them all is the header.</param>
 /// <param name="Identities">Columns that add up within every row: a total and its parts, by indicator id.</param>
 /// <param name="XlsxSheet">The 0-based worksheet of an .xlsx file.</param>
 /// <param name="OneConfidentialIssue">Report the confidential cells of all columns in one issue instead of one per column.</param>
+/// <param name="Columns">
+/// The table's number of data columns, when not every one is an indicator: each indicator then names its own columns, and
+/// <paramref name="ColumnSums"/> takes the place of <paramref name="Identities"/>.
+/// </param>
+/// <param name="ColumnSums">With <paramref name="Columns"/>: columns (from 1) that add up within every row.</param>
 public sealed record CensusTableSpecFile(
     string Kind,
     string Id,
@@ -35,14 +40,23 @@ public sealed record CensusTableSpecFile(
     string? Sheet = null,
     int XlsxSheet = 0,
     bool OneConfidentialIssue = false,
+    int? Columns = null,
+    IReadOnlyList<CensusColumnSumSpecFile>? ColumnSums = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
-/// <summary>One data column of a census table. <paramref name="PartOf"/> names the indicator it is a part of.</summary>
+/// <summary>
+/// One data column of a census table, or the sum of <paramref name="Columns"/> (INS's numbers, from 1) when the file gives
+/// the table's number of columns. <paramref name="PartOf"/> names the indicator it is a part of.
+/// </summary>
 public sealed record CensusIndicatorSpecFile(
-    string Id, LocalisedText Name, LocalisedText Description, string? Sensitivity = null, string? PartOf = null, string? Direction = null);
+    string Id, LocalisedText Name, LocalisedText Description, string? Sensitivity = null, string? PartOf = null, string? Direction = null,
+    IReadOnlyList<int>? Columns = null);
 
 /// <summary>A column that equals the sum of other columns in every row (checked where nothing is hidden).</summary>
 public sealed record CensusIdentitySpecFile(string Total, IReadOnlyList<string> Parts);
+
+/// <summary>A column (from 1) that equals the sum of other columns in every row (checked where nothing is hidden).</summary>
+public sealed record CensusColumnSumSpecFile(int Total, IReadOnlyList<int> Parts);
 
 /// <summary>The spec kind <c>census-table</c> (ADR-0060): one <see cref="CensusTableBuilder"/> per file.</summary>
 public sealed class CensusTableKind : SpecKind<CensusTableSpecFile, CensusTableSpec>
@@ -51,6 +65,7 @@ public sealed class CensusTableKind : SpecKind<CensusTableSpecFile, CensusTableS
     {
         ["county-rows"] = CensusTableLayout.CountyRows,
         ["urban-rural-columns"] = CensusTableLayout.UrbanRuralColumns,
+        ["regions"] = CensusTableLayout.Regions,
     };
 
     private static readonly LocalisedText Persons = new(new Dictionary<string, string>(StringComparer.Ordinal) { [LocalisedText.English] = "persons" });
@@ -82,11 +97,27 @@ public sealed class CensusTableKind : SpecKind<CensusTableSpecFile, CensusTableS
             return (Total: ids.IndexOf(x.Total), Parts: x.Parts.Select(p => ids.IndexOf(p)).ToArray());
         }).ToList();
 
+        IReadOnlyList<int[]>? groups = null;
+        if (file.Columns is { } columns)
+        {
+            bool Known(IEnumerable<int> numbers) => numbers.All(c => c >= 1 && c <= columns);
+            check.That(file.Identities.Count == 0, "'identities' is for tables whose every column is an indicator; use 'columnSums' with 'columns'.");
+            check.That(file.Indicators.All(i => i.Columns is { Count: > 0 } own && Known(own)), $"with 'columns', every indicator names its own columns, from 1 to {columns}.");
+            check.Unique(file.Indicators.SelectMany(i => i.Columns ?? []).Select(c => c.ToString(System.Globalization.CultureInfo.InvariantCulture)), "indicator column");
+            check.That((file.ColumnSums ?? []).All(s => s.Parts.Count > 0 && Known([s.Total, .. s.Parts])), $"'columnSums' names a column outside 1 to {columns}.");
+            groups = [.. file.Indicators.Select(i => (i.Columns ?? []).Select(c => c - 1).ToArray())];
+            identities = [.. (file.ColumnSums ?? []).Select(s => (Total: s.Total - 1, Parts: s.Parts.Select(p => p - 1).ToArray()))];
+        }
+        else
+        {
+            check.That(file.ColumnSums is null && file.Indicators.All(i => i.Columns is null), "'columnSums' and an indicator's 'columns' need the table's 'columns'.");
+        }
+
         var spec = new CensusTableSpec(
             file.Id, file.Table, file.Sheet, Layouts[file.Layout], file.HeaderWords,
             check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags,
             indicators, identities, [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))],
-            file.XlsxSheet, file.OneConfidentialIssue);
+            file.XlsxSheet, file.OneConfidentialIssue, file.Columns, groups);
         return new SpecFileResult(file.Id, file.Category, spec, indicators);
     }
 

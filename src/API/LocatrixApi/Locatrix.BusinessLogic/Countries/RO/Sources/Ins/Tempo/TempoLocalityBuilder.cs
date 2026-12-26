@@ -17,9 +17,11 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// One indicator read from a TEMPO matrix: the option of the matrix's first (category) dimension that holds it, or null
 /// when the matrix has no category dimension (it starts with the county: "… pe judete si localitati").
 /// <paramref name="SeriesBreaks"/>: breaks INS states for this indicator only; the spec's own hold for every indicator.
+/// <paramref name="UnitOption"/> and <paramref name="ContinuedBy"/> are read by <see cref="TempoCountyBuilder"/> only.
 /// </summary>
 public sealed record TempoIndicator(
-    string Matrix, string? Option, IndicatorDefinition Definition, IReadOnlyDictionary<string, string>? Fixed = null, IReadOnlyList<SeriesBreak>? SeriesBreaks = null);
+    string Matrix, string? Option, IndicatorDefinition Definition, IReadOnlyDictionary<string, string>? Fixed = null, IReadOnlyList<SeriesBreak>? SeriesBreaks = null,
+    string? UnitOption = null, TempoContinuationSpecFile? ContinuedBy = null);
 
 /// <param name="SumOver">
 /// Labels of dimensions between the category and the county that have no "Total" option and whose options Locatrix adds
@@ -35,7 +37,7 @@ public sealed record TempoIndicator(
 /// The word that starts the yearly options of a period dimension mixing years and months ("Anul"): only options labelled
 /// "&lt;word&gt; &lt;year&gt;" are read (see <see cref="TempoLocalityBuilder.YearOptions"/>). Null: every period option is a year.
 /// </param>
-/// <param name="PlaceFlags">What INS says about the values of some places in some years only: they get that flag.</param>
+/// <param name="PlaceFlags">What is known about the values of some places in some years only: they get that flag.</param>
 /// <remarks>Read from a <c>tempo-locality</c> spec file (ADR-0031, <see cref="TempoLocalitySpecFile"/>).</remarks>
 public sealed record TempoLocalitySpec(
     string DatasetId,
@@ -194,8 +196,8 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
         }
 
         (observations, var breakLabels) = FlagSeriesBreaks(observations, spec.SeriesBreaks, spec.Indicators, context.Issues);
-        observations = FlagPlaces(observations, spec.PlaceFlags, context.Issues);
-        var labels = breakLabels.Concat((spec.PlaceFlags ?? []).Select(f => KeyValuePair.Create(f.Code, f.Label))).ToDictionary(StringComparer.Ordinal);
+        (observations, var labels, var breaks) = PlaceFlags.Apply(
+            observations, spec.PlaceFlags, breakLabels, breakLabels.Keys, id => context.Geography.Matcher.ById(id)?.ParentId, context.Issues);
 
         var draft = new DatasetDraft(
             spec.DatasetId, spec.Title, spec.Description, spec.Category, spec.Tags,
@@ -211,7 +213,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
                     : Array.Empty<string>(),
             ],
             FlagLabels: labels.Count == 0 ? null : labels,
-            SeriesBreakFlags: breakLabels.Count == 0 ? null : [.. breakLabels.Keys]);
+            SeriesBreakFlags: breaks.Count == 0 ? null : breaks);
 
         return new DatasetBuildOutput(draft, observations);
     }
