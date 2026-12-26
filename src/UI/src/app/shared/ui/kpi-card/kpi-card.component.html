@@ -17,7 +17,10 @@
 <!-- A new value fades and rises into place (the element is re-created per value); never counted up. -->
 @for (v of [value()]; track v) {
   <div class="value lx-enter-up">
-    {{ v }}
+    {{ parts().number }}
+    @if (parts().unit; as unit) {
+      <span class="unit">{{ unit }}</span>
+    }
     @if (flag(); as f) {
       <lx-value-flag [flag]="f" />
     }

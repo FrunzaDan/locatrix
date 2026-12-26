@@ -6,7 +6,9 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
   signal,
+  untracked,
 } from '@angular/core';
 import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
@@ -32,8 +34,12 @@ import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { breakLineLabel, breakNote, PlacedBreak, placedBreaks, trendTooltip } from '../trend-chart';
 import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
 import { KEY_EVENTS, KeyEventsSetting } from '../../../core/stores/key-events';
+import { axisFloor, axisLeavesOutZero } from '../axis-start';
 import { eventTooltipLines, keyEventSeries, placedEvents } from '../key-events';
 import { KeyEventsKeyComponent } from '../key-events-key/key-events-key.component';
+import { escapeHtml } from '../../map/attribution';
+import { contextId, ContextLine, contextSeries } from './line-context';
+import { lineSummary, lineValueText, valueMarks } from './line-values';
 
 export interface LineSeries {
   readonly id: string;
@@ -76,7 +82,8 @@ interface LegendSelectChanged {
 
 /**
  * Time-series line chart: 2px lines, axis crosshair tooltip, legend for ≥ 2 series and direct end labels
- * for ≤ 4 series. A single axis always (no dual axes). Values the source flags (ADR-0009 amendment) are marked with
+ * for ≤ 4 series (name and last value; one line alone has its first, last, highest and lowest value written on it and
+ * a sentence over it). `context`: the other places as thin grey lines, named in the tooltip when pointed at. A single axis always (no dual axes). Values the source flags (ADR-0009 amendment) are marked with
  * a hollow point, named in the tooltip and explained under the chart; a flag the catalog marks as a break in the time
  * series instead splits the line (no joining segment) and draws a dashed vertical line at its period, labelled
  * "Break in series" with the series it applies to. With `resolution`, a period the dataset's frequency expects but no
@@ -120,6 +127,31 @@ export class LineChartComponent implements ImageTarget {
   /** The dataset's published periods (catalog `periods`): only these can be missing (elections are no gap). */
   readonly periods = input<readonly string[] | null>(null);
 
+  /** The other places of the level, drawn grey behind the lines; none by default. */
+  readonly context = input<readonly ContextLine[]>([]);
+  /** A context line was clicked: its id. */
+  readonly contextPicked = output<string>();
+  /** The context line under the pointer: said in the tooltip. */
+  private readonly pointedLine = signal<ContextLine | null>(null);
+
+  protected pointAt(event: { readonly seriesId?: string } | null): void {
+    const id = contextId(event?.seriesId);
+    this.pointedLine.set(this.context().find((l) => l.id === id) ?? null);
+  }
+
+  protected pick(event: { readonly seriesId?: string }): void {
+    const id = contextId(event.seriesId);
+    if (id) {
+      this.contextPicked.emit(id);
+    }
+  }
+
+  /** What one line alone shows: its first and last value. */
+  protected readonly summary = computed(() => {
+    const [only, ...more] = this.series();
+    return only && more.length === 0 ? lineSummary(only.name, only.points, this.decimals()) : null;
+  });
+
   private readonly keyEvents = inject(KEY_EVENTS, { optional: true });
   private readonly keyEventsSetting = inject(KeyEventsSetting);
   /** The country's key events on this chart's axis (ADR-0093), for the key and its switch. */
@@ -159,6 +191,19 @@ export class LineChartComponent implements ImageTarget {
       ),
     );
   });
+  /** Whether the axis, fitted to the shown lines and bands, starts away from 0 (said under the chart). */
+  protected readonly cutAxis = computed(() => axisLeavesOutZero(this.axisValues()));
+  /** Every value the axis is fitted to. */
+  private readonly axisValues = computed(() =>
+    [
+      ...this.shown().flatMap((s) => [
+        ...s.points,
+        ...(s.band?.low ?? []),
+        ...(s.band?.high ?? []),
+      ]),
+      ...this.context().flatMap((l) => l.points),
+    ].map((p) => p.value),
+  );
   /** "Shaded band: 10th–90th percentile of the models", once per label of the shown series' bands. */
   protected readonly bandNotes = computed(() => [
     ...new Set(this.shown().flatMap((s) => (s.band ? [bandNote(s.band)] : []))),
@@ -187,6 +232,15 @@ export class LineChartComponent implements ImageTarget {
     );
   }
 
+  /** The pointed context line's value in the period of the tooltip, a line of it. */
+  private pointedText(period: string, unit: string, decimals: number): string[] {
+    const line = untracked(this.pointedLine);
+    const value = line?.points.find((p) => p.period === period)?.value;
+    return line && value !== undefined
+      ? [`${escapeHtml(line.name)}: ${escapeHtml(formatValue(value, unit, decimals))}`]
+      : [];
+  }
+
   protected readonly options = computed<EChartsCoreOption>(() => {
     const series = this.series();
     const unit = this.unit();
@@ -195,6 +249,15 @@ export class LineChartComponent implements ImageTarget {
     const shapes = series.map((s) => seriesShape(s.points, this.resolution(), this.periods()));
     const showLegend = series.length >= 2;
     const endLabels = series.length >= 2 && series.length <= 4;
+    const alone = series.length === 1;
+    /** "Cluj" and its last value under it, at the end of its line. */
+    const endLabel = (s: LineSeries) => ({
+      show: true,
+      formatter: () => `${s.name}\n${lineValueText(s.points.at(-1)?.value ?? NaN, decimals)}`,
+      color: ink.secondary,
+      fontSize: 11,
+    });
+    const context = this.context();
     const flags: ReadonlyMap<string, ValueFlag>[] = series.map(
       (s) => new Map(s.points.flatMap((p) => (p.flag ? [[p.period, p.flag] as const] : []))),
     );
@@ -212,7 +275,8 @@ export class LineChartComponent implements ImageTarget {
       grid: {
         left: 8,
         right: endLabels ? 96 : 16,
-        top: showLegend ? 36 : 12,
+        // Room for a value written over the highest point.
+        top: showLegend ? 36 : alone ? 28 : 12,
         bottom: 8,
         outerBoundsMode: 'same',
         outerBoundsContain: 'axisLabel',
@@ -272,6 +336,7 @@ export class LineChartComponent implements ImageTarget {
               ],
               placedBreaks(listed),
             ),
+            ...this.pointedText(period, unit, decimals),
             ...eventTooltipLines(events, period),
           ].join('<br/>');
         },
@@ -308,25 +373,27 @@ export class LineChartComponent implements ImageTarget {
             itemStyle: { color, borderColor: ink.surface, borderWidth: 2 },
             // A split line is two ECharts series: focusing one would fade the other half of the same line.
             emphasis: { focus: split ? 'none' : 'series' },
-            endLabel:
-              endLabels && !runs.endsOdd
-                ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
-                : undefined,
+            endLabel: endLabels && !runs.endsOdd ? endLabel(s) : undefined,
             // Push colliding end labels apart vertically instead of overprinting them.
             labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
             // Flagged values: a hollow point ringed in the series' colour (shape, not colour, says "flagged").
             markPoint:
-              flagged.length > 0
+              flagged.length > 0 || alone
                 ? {
                     silent: true,
                     symbol: 'circle',
                     symbolSize: 9,
                     label: { show: false },
                     itemStyle: { color: ink.surface, borderColor: color, borderWidth: 2 },
-                    data: flagged.map((p) => ({
-                      name: p.flag?.label,
-                      coord: [p.period, p.value],
-                    })),
+                    data: [
+                      ...flagged.map((p) => ({
+                        name: p.flag?.label,
+                        coord: [p.period, p.value],
+                      })),
+                      ...(alone
+                        ? valueMarks(s.points, decimals, color, ink, axisFloor(this.axisValues()))
+                        : []),
+                    ],
                   }
                 : undefined,
             markLine: markLines[i],
@@ -356,14 +423,12 @@ export class LineChartComponent implements ImageTarget {
               itemStyle: { color, borderColor: ink.surface, borderWidth: 2 },
               emphasis: { focus: 'none' },
               tooltip: { show: false },
-              endLabel:
-                endLabels && runs.endsOdd
-                  ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
-                  : undefined,
+              endLabel: endLabels && runs.endsOdd ? endLabel(s) : undefined,
               labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
             },
           ];
         }),
+        ...contextSeries(context, periods, ink),
         // The key events last: no data, so the tooltip and the legend never list them as a series.
         ...eventSeries,
       ],

@@ -164,5 +164,14 @@
         <target>Tasta Spațiu pe glisorul orei pornește sau oprește ceasul.</target>
       </segment>
     </unit>
+    <unit id="timeline.clock.speed900">
+      <notes>
+        <note category="description">Meaning of the scheduled clock&apos;s speed ×900</note>
+      </notes>
+      <segment>
+        <source>Fifteen hours of the timetable each minute</source>
+        <target>Cincisprezece ore din orar în fiecare minut</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

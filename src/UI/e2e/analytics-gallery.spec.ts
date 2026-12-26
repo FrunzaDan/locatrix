@@ -8,7 +8,13 @@ import { expect, param, test } from './fixtures';
 
 async function openGallery(page: Page): Promise<void> {
   await page.goto('analytics?tab=correlation');
+  await pressGallery(page);
+}
+
+/** Opens the closed list: choosing an example closes it. */
+async function pressGallery(page: Page): Promise<void> {
   const panel = page.locator('lx-correlation-panel');
+  await expect(panel.locator('details.examples')).not.toHaveAttribute('open');
   await panel.getByText('Example questions').click();
   await expect(panel.locator('a.example').first()).toBeVisible();
 }
@@ -221,6 +227,9 @@ test('a picked example shows its case at once (time from the click to its box)',
   const cards = panel.locator('a.example');
   const samples: number[] = [];
   for (const i of [1, 2, 3]) {
+    if (i > 1) {
+      await pressGallery(page);
+    }
     // Measured on a page at rest (the previous case drawn), as a user clicks.
     await page.waitForTimeout(1_000);
     const title = ((await cards.nth(i).locator('.example-title').textContent()) ?? '').trim();
@@ -407,6 +416,31 @@ test('switching between 2D and 3D keeps the examples open, without unfolding aga
   await expect(panel.locator('details.examples')).toHaveAttribute('open');
 });
 
+test('works as a dropdown: a choice or Escape closes it, the focus on its summary in view', async ({
+  page,
+}) => {
+  await openGallery(page);
+  const panel = page.locator('lx-correlation-panel');
+  const details = panel.locator('details.examples');
+  const summary = details.locator('summary');
+  const card = panel.locator('a.example').nth(4);
+  const title = ((await card.locator('.example-title').textContent()) ?? '').trim();
+  await card.focus();
+  // Read down the list: the summary is above the window.
+  await card.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await page.keyboard.press('Enter');
+  await expect(details).not.toHaveAttribute('open');
+  await expect(summary).toBeFocused();
+  await expect(summary).toBeInViewport();
+  await expect(panel.locator('.chosen')).toHaveText(title);
+  await expect(panel.locator('.look-for:not(.case-leave) h3')).toHaveText(`Example: ${title}`);
+
+  await pressGallery(page);
+  await panel.getByRole('searchbox', { name: 'Search the examples' }).press('Escape');
+  await expect(details).not.toHaveAttribute('open');
+  await expect(summary).toBeFocused();
+});
+
 test('theme chips, cards and the case carry icons next to their words; stats are chips', async ({
   page,
 }) => {
@@ -467,6 +501,7 @@ test('the open examples, the case and the stat chips pass axe on both tabs', asy
   // The places far from the line come with the case's data, their rows fading in one after another: audit the
   // settled page (axe judges contrast mid-fade otherwise).
   await expect(panel.locator('.extremes li').first()).toBeVisible();
+  await pressGallery(page);
   await page.waitForTimeout(800);
   await audit(page);
   await page.getByRole('tab', { name: /Correlation \(3D\)/ }).click();

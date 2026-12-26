@@ -14,6 +14,12 @@ are inputs; clicks, keys, camera moves and tile errors are outputs. Concepts: `a
 - `marker-canvas.ts` paints a mark on a canvas: the map's images and the legend under a downloaded image (`map-export.ts`).
 - Colours go through `themedColor` (`core/theme/palette.ts`); all text through `$localize` with `@@maps.choroplethMap.*`.
 
+## Places as circles (ADR-0134)
+
+- `circles` (`people-circles/people-circles.ts`) draws each place as a circle instead of its area: `place-circles.ts`, owned by
+  `place-layers.ts`, which sets colours, hover and selection on both and asks the circles first what is at a point, then the areas.
+- They are added above the feature layers: no page uses both.
+
 ## Feature layers, by file
 
 - `feature-kinds.ts`: which features are drawn (year, kinds left on) and whether they are grouped. `feature-style.ts`: colour, size and

@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CatalogStore, IndicatorOption } from '../../core/stores/catalog-store.service';
+import { ContentStore } from '../../core/stores/content-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { ObservationStore } from '../../shared/analytics/observation-store.service';
 import { parseIndicatorKey } from '../../interfaces/catalog';
@@ -30,6 +31,7 @@ import { ExploreQuery } from './explore-query.service';
 @Injectable()
 export class ExploreSelection {
   private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
   private readonly query = inject(ExploreQuery);
@@ -94,14 +96,23 @@ export class ExploreSelection {
   readonly mappableKeys = computed(() =>
     this.indicatorGroups().flatMap((g) => g.items.map((i) => i.value)),
   );
-  /** The indicator shown when the link names none that can be mapped. */
-  readonly defaultKey = computed(() =>
-    defaultMapKey(
-      this.mappableKeys(),
+  /** The indicator shown when the link names none that can be mapped: the first the country features, else the first offered. */
+  readonly defaultKey = computed(() => {
+    // The content says which figure leads: waited for, so the map does not open on one and jump to another.
+    if (!this.content.settled()) {
+      return null;
+    }
+    const offered = this.mappableKeys();
+    const { rankings, kpis } = this.catalog.dashboard();
+    const featured = [...rankings, ...kpis]
+      .map((f) => `${f.ref.datasetId}/${f.ref.indicatorId}`)
+      .filter((key) => offered.includes(key));
+    return defaultMapKey(
+      [...featured, ...offered],
       (key) => this.catalog.indicatorOption(parseIndicatorKey(key))?.dataset.geoLevels,
       this.mapLevels(),
-    ),
-  );
+    );
+  });
 
   readonly indicatorKey = linkedSignal<string | null>(() => {
     const link = this.query.link;

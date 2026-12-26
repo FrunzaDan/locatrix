@@ -236,5 +236,14 @@
         <target> Mersul trenurilor <ph id="0" equiv="INTERPOLATION"/>, valabil între <ph id="1" equiv="INTERPOLATION_1"/> și <ph id="2" equiv="INTERPOLATION_2"/>, descărcat la <ph id="3" equiv="INTERPOLATION_3"/>. </target>
       </segment>
     </unit>
+    <unit id="placeTrain.table.onMap">
+      <notes>
+        <note category="description">Link under a place reached by a direct train, opens the first morning trip to it on the full-screen map</note>
+      </notes>
+      <segment>
+        <source>See the trip on the map</source>
+        <target>Vedeți călătoria pe hartă</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

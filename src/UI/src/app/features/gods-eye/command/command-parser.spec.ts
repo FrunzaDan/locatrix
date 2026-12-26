@@ -38,6 +38,7 @@ const RO_WORDS: CommandWords = {
   pins: wordList('fixate, lista de urmărire'),
   on: wordList('pornit, pornește, arată, afișează, deschide'),
   off: wordList('oprit, oprește, ascunde, închide'),
+  day: wordList('zi, ziua, toată ziua, derulează toată ziua'),
 };
 
 function context(overrides: Partial<CommandContext> = {}): CommandContext {
@@ -230,15 +231,19 @@ describe('command parser', () => {
   });
 
   it('switches the trains or sets their clock', () => {
-    expect(parse('trains').actions).toEqual([{ kind: 'trains', on: true }]);
+    expect(parse('trains').actions).toEqual([{ kind: 'trains', on: true }, { kind: 'trainsDay' }]);
     expect(parse('trains', context({ trainsOn: true })).actions).toEqual([
       { kind: 'trains', on: false },
+      { kind: 'trainsDay' },
     ]);
     expect(parse('trains on').actions).toEqual([{ kind: 'trains', on: true }]);
     expect(parse('train 08:00').actions).toEqual([{ kind: 'trainsTime', seconds: 8 * 3600 }]);
     expect(parse('trains 17.45').actions).toEqual([
       { kind: 'trainsTime', seconds: 17 * 3600 + 45 * 60 },
     ]);
+    for (const text of ['trains day', 'trains whole day', 'trains wh']) {
+      expect(parse(text).actions).toEqual([{ kind: 'trainsDay' }]);
+    }
     expect(parse('trains 25:00').problem).toMatchObject({ kind: 'noMatch', command: 'trains' });
   });
 
@@ -282,6 +287,7 @@ describe('command parser', () => {
         { kind: 'trainsTime', seconds: 8 * 3600 + 30 * 60 },
       ]);
       expect(ro('trenuri oprit').actions).toEqual([{ kind: 'trains', on: false }]);
+      expect(ro('trenuri toată ziua').actions).toEqual([{ kind: 'trainsDay' }]);
       expect(ro('panou ascunde').actions).toEqual([{ kind: 'panel', open: false }]);
       expect(ro('tabel').actions).toEqual([{ kind: 'table', open: true }]);
       expect(ro('resetează').actions).toEqual([{ kind: 'reset' }]);
@@ -345,6 +351,10 @@ describe('command helpers', () => {
       text: 'Go to 51.50000° N, 0.12000° W',
       detail: 'Outside the map of Testland',
       disabled: true,
+    });
+    expect(commandLine({ kind: 'trainsDay' }, 'X')).toMatchObject({
+      text: 'Play the whole day',
+      detail: 'Scheduled trains, not live',
     });
     expect(commandLine({ kind: 'trainsTime', seconds: 8 * 3600 }, 'X').text).toBe(
       'Show the scheduled trains at 08:00',

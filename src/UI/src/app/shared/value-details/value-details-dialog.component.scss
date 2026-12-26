@@ -106,7 +106,7 @@
     margin: 0;
     min-width: 0;
   }
-  @media (max-width: 480px) {
+  @media (max-width: 600px) {
     grid-template-columns: minmax(0, 1fr);
     div:not(:first-child) dt {
       margin-top: 6px;
@@ -120,7 +120,7 @@
 .sources,
 .urls {
   margin: 0;
-  padding-inline-start: 18px;
+  padding-inline-start: 20px;
   font-size: var(--lx-fs-md);
   display: flex;
   flex-direction: column;

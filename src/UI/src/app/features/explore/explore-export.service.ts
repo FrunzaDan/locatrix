@@ -17,6 +17,7 @@ import { formatPeriod } from '../../core/i18n/format';
 import { ImageFooter } from '../../shared/export/image-credits';
 import { valueOf } from '../../core/stores/resource-value';
 import { valueViewQuery } from '../../shared/url/value-view-url';
+import { ExploreDraw } from './draw/explore-draw.service';
 import { ExploreMap } from './explore-map.service';
 import { ExploreRankings } from './explore-rankings.service';
 import { ExploreSelection } from './explore-selection.service';
@@ -37,6 +38,7 @@ export class ExploreExport {
   private readonly words = inject(ExploreWords);
   private readonly layers = inject(ExploreMap);
   private readonly rankings = inject(ExploreRankings);
+  private readonly draw = inject(ExploreDraw);
 
   /** Set while the GeoJSON of a tiled level is downloaded for an export. */
   readonly exporting = signal(false);
@@ -73,6 +75,7 @@ export class ExploreExport {
   readonly imageFooter = computed<ImageFooter | null>(() => {
     const o = this.selection.option();
     const viewed = this.values.viewed();
+    const circles = this.draw.imageLayer();
     return o && viewed
       ? {
           title: this.words.legendTitle(),
@@ -80,10 +83,11 @@ export class ExploreExport {
           format: this.values.formatFn(),
           computed: viewed.computed,
           notes: viewed.notes,
+          ...(circles ? { layers: [circles] } : {}),
           attributions: [
             ...new Set(
               [
-                ...this.selection.sources().map((s) => s.attribution),
+                ...[...this.selection.sources(), ...this.draw.sources()].map((s) => s.attribution),
                 this.layers.attributionFor(this.selection.mapLevel()),
               ].filter((a) => !!a),
             ),

@@ -9,6 +9,7 @@ import {
 } from '../../colour/color-scale';
 import { IndicatorDirection } from '../../../interfaces/catalog';
 import type { MapBoundaries } from './map-types';
+import type { MapCircles } from '../people-circles/people-circles';
 
 describe('map tooltip text', () => {
   const format = (v: number) => `${v.toLocaleString('en-GB')} people`;
@@ -40,6 +41,7 @@ describe('the hover card of a map place (hover wave, idea 1)', () => {
     scale: ColorScale,
     describePlace: ((id: string) => readonly string[]) | null = null,
     placeName: (id: string) => string = (id) => id.toUpperCase(),
+    circles: MapCircles | null = null,
   ) {
     return TestBed.runInInjectionContext(
       () =>
@@ -54,6 +56,7 @@ describe('the hover card of a map place (hover wave, idea 1)', () => {
           direction: signal<IndicatorDirection | undefined>('higher-is-better'),
           placeName: signal(placeName),
           hoverHint: signal('Click for its details'),
+          circles: signal(circles),
           parentName: (id: string) => (id === 'b' ? 'Sibiu' : undefined),
         }),
     );
@@ -73,6 +76,16 @@ describe('the hover card of a map place (hover wave, idea 1)', () => {
     ]);
     expect(card.rank).toContain('2');
     expect(card.hint).toBe('Click for its details');
+  });
+
+  it('says the people a circle stands for, after the value', () => {
+    const text = textOf(quantileScale([100, 200, 300]), null, undefined, {
+      unit: 1,
+      places: [],
+      describe: (id) => (id === 'a' ? 'Residents, 2021: 12' : null),
+    });
+    expect(text.lines('a')).toEqual(['100 people', 'Residents, 2021: 12']);
+    expect(text.lines('b')).toEqual(['200 people']);
   });
 
   it('says the parent of a repeated name aloud, and writes it once on the card', () => {

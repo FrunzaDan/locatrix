@@ -131,15 +131,16 @@ html[data-theme='dark'] {
   --lx-mark-halo: #ffffff;
   --lx-hint-bg: rgba(25, 25, 25, 0.88);
   --lx-hint-text: #ffffff;
-  /* The sidebar is dark in both themes. */
-  --lx-nav-bg: #0f172a;
-  --lx-nav-text: #cbd5e1;
-  --lx-nav-muted: #94a3b8;
+  /* The sidebar is dark in both themes: navy beside the light page, a neutral like its surfaces in dark mode. */
+  --lx-nav-bg: light-dark(#0f172a, #161616);
+  --lx-nav-text: light-dark(#cbd5e1, #d0d3d8);
+  --lx-nav-muted: light-dark(#94a3b8, #a8a8a8);
   --lx-nav-strong: #ffffff;
   --lx-nav-focus: #818cf8;
   --lx-nav-hover: rgba(255, 255, 255, 0.06);
   --lx-nav-active: rgba(99, 102, 241, 0.22);
   --lx-nav-rule: rgba(255, 255, 255, 0.08);
+  /* The logo only: a colour that is not a link, a button or a value says nothing. */
   --lx-brand-from: #6366f1;
   --lx-brand-to: #3b82f6;
   /*
@@ -356,7 +357,7 @@ pre {
   .lx-hc-bar {
     position: relative;
     height: 6px;
-    margin: 3px 0 2px;
+    margin: 4px 0 2px;
     border-radius: var(--lx-radius-xs);
     background: var(--lx-track);
   }

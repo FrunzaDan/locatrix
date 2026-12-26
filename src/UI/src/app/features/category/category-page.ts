@@ -12,6 +12,7 @@ import {
   offeredInPickers,
   rankDirection,
 } from '../../shared/indicators/indicator-traits';
+import type { KeyValue } from '../../shared/map/key-map/key-map-card.component';
 
 /**
  * Pure helpers of a category's page (`/categories/<id>`, UX wave 3, ADR-0079): which category an id opens, what the
@@ -108,12 +109,6 @@ export const KEY_MAPS = 6;
 export const LONG_SERIES = 5;
 /** A dataset whose newest period is at most this many years before the catalog's newest is recent. */
 export const RECENT_YEARS = 3;
-
-/** One key value of the category: a dataset's indicator. */
-export interface KeyValue {
-  readonly dataset: DatasetInfo;
-  readonly indicator: IndicatorDefinition;
-}
 
 /**
  * How strongly an indicator asks to be one of the category's small maps (the place Overview's rule, ADR-0078, read

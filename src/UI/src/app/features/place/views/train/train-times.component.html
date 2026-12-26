@@ -73,6 +73,19 @@
               @if (row.flag; as flag) {
                 <lx-value-flag [flag]="flag" />
               }
+              @if (row.trip; as trip) {
+                <a
+                  class="on-map no-print"
+                  [routerLink]="trip.commands"
+                  [queryParams]="trip.queryParams"
+                  ><ng-container
+                    i18n="
+                      Link under a place reached by a direct train, opens the first morning trip to
+                      it on the full-screen map@@placeTrain.table.onMap"
+                    >See the trip on the map</ng-container
+                  ><span class="lx-visually-hidden">: {{ row.name }}</span></a
+                >
+              }
             </th>
           </tr>
           <tr>

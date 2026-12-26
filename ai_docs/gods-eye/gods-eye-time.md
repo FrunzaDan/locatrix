@@ -24,6 +24,10 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
   `frequencies.txt` trips and expired feeds left out. Feeds without a stated licence credited "licence not stated".
 - One clock: `TimetableClock` (date + seconds) for trains and transit; `tdate`/`ttime` written on pause. A link's `tdate` outside
   the timetable moves to its nearest day and says so once the file is loaded (`checkClockDate`).
+- "Play the whole day" (ADR-0137, `timetable/train-day/`): ×900 from 00:00 to the end of the date, `play(speed, true)`: at most 15
+  steps a second. By the hour under reduced motion. Ready but not playing: `/gods-eye?trains=1`.
+- Who moves the clock for a while (a card's followed vehicle, the whole day) borrows it: `follow/clock-loan.ts`, one borrower at a
+  time, put back at the end unless the reader has changed it.
 - The stops and their departures: [gods-eye-city-stops](gods-eye-city-stops.md).
 - Transit (`transit=1`): a feed loads when its bbox first meets the view; colours by mode, never the trains' violet or red.
 - City vehicles run on the feed's own `shapes.txt` (ADR-0111): `TransitShapes.cs` finds each stop's metres along the line and

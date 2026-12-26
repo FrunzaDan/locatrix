@@ -111,7 +111,7 @@ import { PlaceNames } from '../../../shared/geography/place-names';
       align-items: start;
       margin-bottom: 16px;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .map-block {
         grid-template-columns: 1fr;
       }

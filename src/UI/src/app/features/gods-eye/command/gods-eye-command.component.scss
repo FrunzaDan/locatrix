@@ -22,7 +22,7 @@
   max-height: calc(100% - 72px);
   display: flex;
   flex-direction: column;
-  padding: 8px 12px 10px;
+  padding: 8px 12px 8px;
   border-radius: var(--lx-radius);
   border: 1px solid var(--lx-border);
   background: var(--lx-surface);
@@ -45,7 +45,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius-md);
   background: var(--lx-surface-muted);
@@ -79,7 +79,7 @@ li {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 12px;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border-radius: var(--lx-radius-sm);
   cursor: pointer;
 

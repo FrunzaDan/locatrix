@@ -435,5 +435,59 @@
         <target><ph id="0" equiv="time"/> nu este o oră din zi (de exemplu 0930); ceasul trenurilor pornește de la ora actuală.</target>
       </segment>
     </unit>
+    <unit id="timetable.day.start">
+      <notes>
+        <note category="description">Button of the scheduled trains on the map; it plays the clock through one day of the timetable, 24 hours in about a minute and a half</note>
+      </notes>
+      <segment>
+        <source>Play the whole day</source>
+        <target>Derulați toată ziua</target>
+      </segment>
+    </unit>
+    <unit id="timetable.day.startSteps">
+      <notes>
+        <note category="description">Button of the scheduled trains on the map under reduced motion; the day is stepped through one hour at a time</note>
+      </notes>
+      <segment>
+        <source>See the whole day by the hour</source>
+        <target>Vedeți toată ziua, oră cu oră</target>
+      </segment>
+    </unit>
+    <unit id="timetable.day.count">
+      <notes>
+        <note category="description">Beside the scheduled clock while a whole day is played; how many trains the timetable has under way then</note>
+      </notes>
+      <segment>
+        <source>Trains under way: <ph id="0" equiv="count" disp="formatNumber(this.count())"/></source>
+        <target>Trenuri în mers: <ph id="0" equiv="count" disp="formatNumber(this.count())"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.day.earlier">
+      <notes>
+        <note category="description">Button that takes the scheduled trains one hour back in the day</note>
+      </notes>
+      <segment>
+        <source>An hour earlier</source>
+        <target>Cu o oră mai devreme</target>
+      </segment>
+    </unit>
+    <unit id="timetable.day.later">
+      <notes>
+        <note category="description">Button that takes the scheduled trains one hour on in the day</note>
+      </notes>
+      <segment>
+        <source>An hour later</source>
+        <target>Cu o oră mai târziu</target>
+      </segment>
+    </unit>
+    <unit id="timetable.day.stop">
+      <notes>
+        <note category="description">Button that ends the whole day of trains; the clock and the trains go back to how they were</note>
+      </notes>
+      <segment>
+        <source>Stop the day</source>
+        <target>Opriți ziua</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

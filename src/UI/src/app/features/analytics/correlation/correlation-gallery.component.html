@@ -10,6 +10,8 @@
 
 <details
   class="examples"
+  lxExamplesFold
+  (foldClose)="onDone()"
   [class.unfolded]="fold() === 'open'"
   [open]="fold() !== 'closed'"
   (toggle)="onToggle($event)"

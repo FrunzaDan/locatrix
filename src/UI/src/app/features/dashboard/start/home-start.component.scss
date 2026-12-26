@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+.first {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  &:not(:has(lx-key-map, .room, lx-view-state)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+h2 {
+  margin: 0 0 8px;
+}
+.ranking {
+  flex: 1;
+}
+// Kept while the map loads, so what follows does not jump.
+.room {
+  min-height: 520px;
+  border-radius: var(--lx-radius);
+}
+@media (max-width: 960px) {
+  .first {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .room {
+    min-height: 420px;
+  }
+}

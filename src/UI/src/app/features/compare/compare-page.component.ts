@@ -14,8 +14,8 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
-import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
-import { catchError, forkJoin, of } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Params, Router, RouterLink } from '@angular/router';
+import { catchError, filter, firstValueFrom, forkJoin, of } from 'rxjs';
 import { formatNumber } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
 import { lowerFirst } from '../../core/i18n/text';
@@ -27,6 +27,7 @@ import { SourceInfo } from '../../interfaces/catalog';
 import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 import { ValueDetailsButtonComponent } from '../../shared/value-details/value-details-button.component';
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
+import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { focusIfLost } from '../../shared/ui/lost-focus';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
@@ -44,6 +45,7 @@ import {
   withPlace,
 } from './compare-places';
 import { compareCategories, CompareRow, RowNote } from './compare-rows';
+import { CompareStartComponent } from './start/compare-start.component';
 import { CompareMapQuery } from './maps/compare-maps';
 import { CompareMapsComponent } from './maps/compare-maps.component';
 import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
@@ -78,6 +80,8 @@ interface PlaceHead {
   imports: [
     PointsAtDirective,
     CompareMapsComponent,
+    CompareStartComponent,
+    CopyLinkComponent,
     ScrollHintDirective,
     PlacePickerComponent,
     IconComponent,
@@ -120,7 +124,7 @@ export class ComparePageComponent {
   );
 
   /** The levels with a place file for every place, the country's own level left out (one place, nothing beside it). */
-  private readonly comparableLevels = computed<readonly GeoLevel[]>(() => {
+  protected readonly comparableLevels = computed<readonly GeoLevel[]>(() => {
     const country = this.geography.country();
     return (this.catalog.country()?.places?.levels ?? []).filter((l) => l !== country?.level);
   });
@@ -297,6 +301,13 @@ export class ComparePageComponent {
     // The picker is gone once the last place is added: its card's button then.
     this.focusAfter(added, () => this.pickerField() ?? this.removeButtons().at(-1));
   }
+  /** A ready pair was followed, and its card is gone: on to the first place chosen. */
+  protected started(): void {
+    const arrived = firstValueFrom(
+      this.router.events.pipe(filter((e) => e instanceof NavigationEnd)),
+    );
+    this.focusAfter(arrived, () => this.host.querySelector<HTMLElement>('.place .name'));
+  }
   protected remove(id: string): void {
     const at = this.chosenIds().indexOf(id);
     const removed = this.go(withoutPlace(this.chosenIds(), id), false);
@@ -314,7 +325,7 @@ export class ComparePageComponent {
   private removeButtons(): HTMLElement[] {
     return [...this.host.querySelectorAll<HTMLElement>('.place .remove')];
   }
-  private focusAfter(change: Promise<boolean>, target: () => HTMLElement | null | undefined): void {
+  private focusAfter(change: Promise<unknown>, target: () => HTMLElement | null | undefined): void {
     void focusIfLost(change, target, this.injector);
   }
 

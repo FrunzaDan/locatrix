@@ -93,6 +93,12 @@ ul {
   font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
+.on-map {
+  display: block;
+  width: fit-content;
+  font-size: var(--lx-fs-sm);
+  font-weight: 400;
+}
 summary {
   display: flex;
   align-items: center;

@@ -28,6 +28,13 @@ conditions. An address without it searches the whole country, as it always did.
 A table of three or more conditions stands under the map, at the card's whole width; beside it, it scrolled sideways at
 1280 px. Up to 960 px the count is repeated above the conditions, with a link to the results.
 
+## To the Compare page
+
+Up to three rows can be ticked and opened with "Compare these places" (`results/`), where the Compare page takes the level
+(place files, not the country). A fourth box is `aria-disabled`, not `disabled`, so the keyboard reaches it and hears why. A
+tick goes when its place leaves the results; ticks are not in the address. `COMPARED_AT_MOST` follows Compare's `MAX_PLACES`.
+The boxes stand inside the row's heading: a column of their own would make a table of five conditions scroll sideways.
+
 ## Ready-made questions
 
 The country's view `find-questions` (`Countries/<CC>/Content/views/find-questions.json`, ADR-0104): the figures with one

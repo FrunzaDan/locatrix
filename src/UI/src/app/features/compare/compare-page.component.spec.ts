@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { MY_PLACES_STORAGE, MyPlacesService } from '../../core/stores/my-places.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { FakeDataSource, provideFakeData } from '../../testing/fake-data-source';
@@ -7,15 +8,21 @@ import { withSameNames } from '../../testing/same-names';
 import { placeCatalog } from '../../testing/place-fixture';
 import { ComparePageComponent } from './compare-page.component';
 
-async function render(places: string, source = new FakeDataSource(placeCatalog())) {
+async function render(
+  places: string,
+  source = new FakeDataSource(placeCatalog()),
+  pins: readonly string[] = [],
+) {
   TestBed.configureTestingModule({
     imports: [ComparePageComponent],
     providers: [
       ...provideFakeData(placeCatalog()),
       { provide: LocatrixDataSource, useValue: source },
       provideRouter([]),
+      { provide: MY_PLACES_STORAGE, useValue: null },
     ],
   });
+  pins.forEach((id) => TestBed.inject(MyPlacesService).pin(id, '2026-01-01'));
   TestBed.inject(GeographyStore);
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(ComparePageComponent);
@@ -83,6 +90,31 @@ describe('ComparePageComponent', () => {
     const { el } = await render('');
     expect(el.querySelectorAll('.place').length).toBe(0);
     expect(text(el.querySelector('.hint'))).toContain('Pick up to 3 places');
+  });
+
+  const pairs = (el: Element) => el.querySelector('[data-testid="compare-start"]');
+
+  it('starts with the reader’s pinned places of one level, and goes once places are chosen', async () => {
+    // The country is pinned too: it is no place of the page.
+    const { el, fixture } = await render('', undefined, ['XX', 'XX2', 'XX1']);
+    expect(text(pairs(el))).toContain('From the places you pinned.');
+    const links = [...pairs(el)!.querySelectorAll('li a')];
+    expect(links.map(text)).toEqual(['South and North']);
+    expect(decodeURIComponent(links[0].getAttribute('href')!)).toBe('/compare?places=XX2,XX1');
+    expect(el.querySelector('lx-copy-link')).toBeNull();
+    fixture.componentRef.setInput('places', 'XX2,XX1');
+    await fixture.whenStable();
+    expect(pairs(el)).toBeNull();
+    expect(el.querySelector('lx-copy-link')).not.toBeNull();
+  });
+
+  it('starts with the two highest of a featured figure where fewer are pinned, with its period and source', async () => {
+    const { el } = await render('', undefined, ['XX1']);
+    const card = pairs(el);
+    expect([...card!.querySelectorAll('li')].map(text)).toEqual([
+      expect.stringMatching(/^South and North ?Population, 2024$/),
+    ]);
+    expect(card!.querySelector('lx-source-chip')).not.toBeNull();
   });
 
   it('keeps the notice when it cleans the address, until the places change', async () => {

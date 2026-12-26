@@ -91,7 +91,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
     }
     ul {
       margin: 4px 0 0;
-      padding-left: 18px;
+      padding-left: 20px;
     }
   `,
 })

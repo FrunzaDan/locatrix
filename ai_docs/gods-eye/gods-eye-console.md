@@ -27,7 +27,7 @@ status strip, the command box and page keys, nearby from a point. Page: [gods-ey
   only), drawn layers "N of M", live events; folds to "In view".
 - Layer rows grouped by catalog category; status strip: pointer, zoom, readout, live feeds' last answer, data date.
 - Command box (`Ctrl+K`/`⌘K` or `/`): fixed words from `$localize` lists (`command.words.*`), no language model; go,
-  layer, colour by, year, live, trains, panel, table, reset, help; unknown input names the closest command.
+  layer, colour by, year, live, trains (on, off, a time, `day`), panel, table, reset, help; unknown input names the closest command.
   Keys `H`, `L`, `[` `]` (period), `T` (trains), `/`. Narrow screens: keyboard only.
 - Coordinates in search and "go" (`lat, lng`, comma decimals, `geo:`): selects the place whose polygon holds the point.
 - Nearby from a point: a point card lists active point layers' points within 5–100 km.

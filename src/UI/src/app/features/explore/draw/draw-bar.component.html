@@ -1,0 +1,72 @@
+<div class="row">
+  <span
+    class="label"
+    id="explore-draw-label"
+    i18n="Before the switch Areas or People over a map@@exploreUx.draw.label"
+    >Map shows</span
+  >
+  <mat-button-toggle-group
+    aria-labelledby="explore-draw-label"
+    [attr.aria-describedby]="draw.unavailable() ? 'explore-draw-off' : null"
+    [value]="draw.mode()"
+    (change)="draw.choose($event.value)"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle
+      value="areas"
+      i18n="Switch over a map: each place is drawn as its area@@exploreUx.draw.areas"
+      >Areas</mat-button-toggle
+    >
+    <mat-button-toggle
+      value="people"
+      [disabled]="draw.unavailable() !== null"
+      i18n="
+        Switch over a map: each place is drawn as a circle sized by its
+        people@@exploreUx.draw.people"
+      >People</mat-button-toggle
+    >
+  </mat-button-toggle-group>
+  @if (draw.unavailable(); as reason) {
+    <span class="said" id="explore-draw-off">{{ reason }}</span>
+  } @else if (draw.failed()) {
+    <span
+      class="said"
+      role="status"
+      i18n="Beside the switch Areas or People when a file could not be read@@exploreUx.draw.failed"
+      >The population could not be loaded, so the map shows areas.</span
+    >
+  } @else if (draw.circles()) {
+    <div class="sizes">
+      <span id="explore-draw-sizes">{{ draw.title() }}</span>
+      <ul aria-labelledby="explore-draw-sizes">
+        @for (s of draw.sizes(); track $index) {
+          <li>
+            <span
+              class="circle"
+              [style.width.px]="2 * s.radius"
+              [style.height.px]="2 * s.radius"
+            ></span>
+            {{ number(s.people) }}
+          </li>
+        }
+      </ul>
+    </div>
+  } @else if (draw.loading()) {
+    <span
+      class="said"
+      role="status"
+      i18n="Beside the switch Areas or People while the population loads@@exploreUx.draw.loading"
+      >Loading the population…</span
+    >
+  }
+</div>
+@if (draw.circles() && !draw.unavailable() && !draw.failed()) {
+  <div class="notes">
+    <lx-source-chip [sources]="draw.sources()" />
+    @if (draw.notes().length > 0) {
+      <span>{{ draw.notes().join(' ') }}</span>
+    }
+  </div>
+} @else if (draw.notes().length > 0) {
+  <p class="notes">{{ draw.notes().join(' ') }}</p>
+}

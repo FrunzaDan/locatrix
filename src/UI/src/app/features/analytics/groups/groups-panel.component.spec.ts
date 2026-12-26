@@ -322,6 +322,27 @@ describe('GroupsPanelComponent (wave 19, agent G)', () => {
     expect(element.querySelector('lx-source-attribution')).not.toBeNull();
   });
 
+  it('lists every example with their count, open at first, and closes on a choice', async () => {
+    const { fixture, element, panel } = await open({ gind: MONEY, glevel: 'lau', gby: 'region' });
+    document.body.append(element);
+    const details = element.querySelector<HTMLDetailsElement>('details.examples')!;
+    expect(details.open).toBe(true);
+    expect(details.querySelector('h3')?.textContent?.trim()).toBe('Examples');
+    const count = String(panel.examples().length);
+    expect(details.querySelector('.summary-count')?.textContent).toBe(count);
+    expect(String(details.querySelectorAll('button.example').length)).toBe(count);
+
+    details.querySelector<HTMLElement>('button.example')!.click();
+    await fixture.whenStable();
+    expect(details.open).toBe(false);
+    expect(document.activeElement).toBe(details.querySelector('summary'));
+
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    await fixture.whenStable();
+    expect(String(details.querySelectorAll('button.example').length)).toBe(count);
+  });
+
   it('groups places by the larger place they are in and says how each box sits against the largest', async () => {
     const { panel, last } = await open({ gind: MONEY, glevel: 'lau', gby: 'region' });
     expect(last.state.by).toBe('region');

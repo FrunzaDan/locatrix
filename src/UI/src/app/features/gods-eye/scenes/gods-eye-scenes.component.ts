@@ -40,10 +40,15 @@ export class GodsEyeScenesComponent {
   readonly categories = input<ReadonlyMap<string, string>>(new Map());
   readonly opened = output<SceneInfo>();
   readonly left = output<void>();
+  /** Why the map is where it is, when the scene's values chose its area (ADR-0136); null otherwise. */
+  readonly frame = input<string | null>(null);
+  /** The reader asks for the whole country instead. */
+  readonly country = output<void>();
 
   private readonly injector = inject(Injector);
   private readonly cards = viewChildren<ElementRef<HTMLButtonElement>>('card');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly banner = viewChild<ElementRef<HTMLElement>>('banner');
 
   /** Whether the banner shows what to look for and the caveats. */
   protected readonly expanded = signal(false);
@@ -59,6 +64,10 @@ export class GodsEyeScenesComponent {
   protected open(scene: SceneInfo): void {
     this.expanded.set(false);
     this.opened.emit(scene);
+    // The banner comes in over the cards: a panel scrolled down to a card would hide what the scene asks.
+    afterNextRender(() => this.banner()?.nativeElement.scrollIntoView?.({ block: 'nearest' }), {
+      injector: this.injector,
+    });
   }
 
   protected leave(): void {

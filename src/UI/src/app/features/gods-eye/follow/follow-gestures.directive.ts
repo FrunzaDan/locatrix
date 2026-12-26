@@ -1,5 +1,6 @@
 import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 import { mapKeyAction } from '../../../shared/map/map-keys';
+import { GodsEyeSceneFrame } from '../scenes/gods-eye-scene-frame.service';
 import { GodsEyeFollow } from './gods-eye-follow.service';
 
 /** How far a pressed pointer moves, in px, before it is a drag and not a click (MapLibre's own tolerance). */
@@ -11,7 +12,7 @@ const CAMERA_CONTROLS =
   '.maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out, .maplibregl-ctrl-compass';
 
 /**
- * Stops following a vehicle when the reader moves the map: a drag, the wheel, a double-click, the map's camera keys or
+ * Stops following a vehicle, or waiting to frame a scene, when the reader moves the map: a drag, the wheel, a double-click, the map's camera keys or
  * its zoom buttons. Read from the page's own events: while the clock plays, every tick moves the camera, which ends
  * MapLibre's gestures before it reports them. Listeners of our own rather than host bindings, so a moving pointer
  * checks nothing.
@@ -19,6 +20,7 @@ const CAMERA_CONTROLS =
 @Directive({ selector: 'lx-choropleth-map[lxFollowGestures]' })
 export class FollowGesturesDirective {
   private readonly follow = inject(GodsEyeFollow);
+  private readonly frame = inject(GodsEyeSceneFrame);
   private release: (() => void) | null = null;
 
   constructor() {
@@ -31,7 +33,7 @@ export class FollowGesturesDirective {
       element.addEventListener(
         type,
         (event) => {
-          if (this.follow.following()) {
+          if (this.follow.following() || this.frame.waiting()) {
             handle(event);
           }
         },
@@ -56,8 +58,13 @@ export class FollowGesturesDirective {
 
   private stopIf(moves: boolean): void {
     if (moves) {
-      this.follow.stop();
+      this.stop();
     }
+  }
+
+  private stop(): void {
+    this.follow.stop();
+    this.frame.giveUp();
   }
 
   /** The camera waits while the pointer is down: a drag stops following, a click lets it go on. */
@@ -76,7 +83,7 @@ export class FollowGesturesDirective {
       'pointermove',
       (move) => {
         if (Math.hypot(move.clientX - down.clientX, move.clientY - down.clientY) > DRAG_PX) {
-          this.follow.stop();
+          this.stop();
           release();
         }
       },

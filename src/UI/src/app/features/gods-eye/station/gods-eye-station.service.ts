@@ -15,7 +15,8 @@ import type { MapFeatureLayer } from '../../../shared/map/choropleth-map/map-typ
 import { addDays, DAY_SECONDS, stationIndex } from '../../../shared/timetable/timetable-days';
 import { dayUnderWay } from '../../../shared/timetable/station-day';
 import { trainReach } from '../../../shared/timetable/train-reach';
-import { AskedClock, GodsEyeFollow } from '../follow/gods-eye-follow.service';
+import { AskedClock } from '../follow/clock-loan';
+import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
 import { GodsEyeLink } from '../gods-eye-link.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { formatClockTime } from '../timetable/timetable-clock';

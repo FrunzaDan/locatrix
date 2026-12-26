@@ -85,6 +85,13 @@ describe('foldStep', () => {
     }
   });
 
+  it('closes an open list once the reader is done with it, and never opens it again', () => {
+    expect(foldStep('open', 'done', false)).toBe('closing');
+    expect(foldStep('open', 'done', true)).toBe('closed');
+    expect(foldStep('closing', 'done', false)).toBe('closing');
+    expect(foldStep('closed', 'done', false)).toBe('closed');
+  });
+
   it('ignores a fold end that comes late', () => {
     expect(foldStep('open', 'folded', false)).toBe('open');
     expect(foldStep('closed', 'folded', false)).toBe('closed');

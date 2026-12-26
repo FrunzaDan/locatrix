@@ -5,7 +5,46 @@
 }
 .toolbar {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  // Ticked places stay in sight down a long table, under the shell's 56 px top bar.
+  &.kept {
+    position: sticky;
+    top: 56px;
+    z-index: 2;
+    padding: 8px 0;
+    background: var(--lx-surface);
+    border-bottom: 1px solid var(--lx-border);
+  }
+}
+.chosen {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--lx-fs-md);
+  color: var(--lx-text-secondary);
+  overflow-wrap: anywhere;
+}
+.csv {
+  margin-left: auto;
+}
+.tick {
+  width: 18px;
+  height: 18px;
+  margin: 2px 8px 2px 0;
+  vertical-align: middle;
+  accent-color: var(--lx-accent);
+  cursor: pointer;
+  &[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+// A long name wraps beside its box, not under it.
+.tick + a {
+  max-width: calc(100% - 32px);
+  vertical-align: middle;
 }
 .table-scroll {
   overflow-x: auto;
@@ -87,7 +126,7 @@ th[aria-sort='descending'] .arrow,
 .sort:focus-visible .arrow {
   opacity: 1;
 }
-a {
+a:not([matButton]) {
   color: var(--lx-accent);
   display: inline-block;
   min-height: 24px;
@@ -107,8 +146,13 @@ a {
 }
 @media (pointer: coarse) {
   .toolbar button,
+  .toolbar a,
   .sort,
   .more {
     min-height: 44px;
+  }
+  .tick {
+    width: 24px;
+    height: 24px;
   }
 }

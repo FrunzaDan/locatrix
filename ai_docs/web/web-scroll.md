@@ -27,6 +27,8 @@ a link to its top. Back and Forward, also inside one page, return to where they 
 - `shell/page-title-strategy.ts` goes by the same rule: a change of query keeps the name a page gave its browser tab.
 - A tab changed below its start: place and dataset pages bring the panels to just under the top bar and the tab bar
   (measured: the tabs wrap); Analytics brings its tab group into view (`showViewFromItsStart`).
+- A choice whose result stands above the reader goes up to it with `bringStartIntoView`, and only up: a closed list of Analytics
+  examples to its summary, a row of Clusters' list to the controls, a place's "show on the map" to the map.
 - Scroll targets stop under the bars: `lx-tab-bar` publishes its measured bottom plus 16 px as `--lx-scroll-top` on the
   element around it (its page); targets use `scroll-margin-top: var(--lx-scroll-top, 72px)`. Never a fixed 120 px.
 - A `#fragment` target is held until the page has not grown for 10 s, or the reader scrolls, taps or types.

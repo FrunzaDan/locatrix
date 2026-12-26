@@ -7,6 +7,7 @@ Messages: area `comparePage`. Notes: `ai_docs/web/web-compare.md`.
 - `compare-rows.ts`: the tables, filter by name, "only values every place has".
 - `maps/`: one map per place (`lx-compare-maps`), the same indicator, period and colour scale, moving together
   (`cameraPartner`, relative); loaded when it scrolls into view.
+- `start/`: ready pairs while no place is chosen (pinned places of one level, else the two highest of featured figures).
 - "Add a place": `shared/geography/place-picker/` (Find uses it too).
 
 ## Rules

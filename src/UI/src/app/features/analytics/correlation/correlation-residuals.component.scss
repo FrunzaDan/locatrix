@@ -28,7 +28,7 @@
   font-size: var(--lx-fs-md);
 }
 .intro {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   line-height: 1.5;
 }
 .map-block {
@@ -37,7 +37,7 @@
   gap: 16px;
   align-items: start;
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .map-block {
     grid-template-columns: 1fr;
   }
@@ -53,15 +53,15 @@
   display: block;
 }
 .notes {
-  margin: 10px 0 0;
-  padding-left: 18px;
+  margin: 8px 0 0;
+  padding-left: 20px;
   line-height: 1.5;
 }
 .table-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 14px 0 8px;
+  margin: 12px 0 8px;
 }
 h4 {
   margin: 0;

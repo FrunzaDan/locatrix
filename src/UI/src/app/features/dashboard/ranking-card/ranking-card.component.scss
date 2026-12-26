@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+article {
+  height: 100%;
+  box-sizing: border-box;
+  transition: border-color var(--lx-motion-medium) var(--lx-ease-out);
+  &:hover {
+    border-color: var(--lx-accent);
+  }
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+h2 {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.more {
+  font-size: var(--lx-fs-md);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.card-source {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--lx-fs-sm);
+}

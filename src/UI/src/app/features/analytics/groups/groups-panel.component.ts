@@ -22,6 +22,7 @@ import { GroupsTemplate } from '../../../core/config/country-content.constants';
 import { GeoLevel } from '../../../interfaces/geography';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { ExamplesFoldDirective } from '../examples-fold.directive';
 import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
 import { placeLink, AppLink } from '../../../shared/url/app-links';
 import {
@@ -73,6 +74,7 @@ import { GroupsValues } from './groups-values.service';
 import { differenceUnitText } from '../../../shared/analytics/value-view-difference';
 import { PlaceNames } from '../../../shared/geography/place-names';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
+import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
 
 /**
  * Analytics "Groups" tab (wave 19, agent G): one indicator at one level and period, its places split into groups by
@@ -89,6 +91,8 @@ import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.
   selector: 'lx-groups-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OpenInComponent,
+    ExamplesFoldDirective,
     ScrollHintDirective,
     IconComponent,
     ImageExportComponent,
@@ -354,6 +358,9 @@ export class GroupsPanelComponent {
   protected readonly activeTemplate = computed(() =>
     matchingGroupsTemplate(this.examples(), this.state()),
   );
+
+  /** The examples' list: open at first, closed once one is chosen (`lxExamplesFold`). */
+  protected readonly examplesOpen = signal(true);
 
   protected openExample(template: GroupsTemplate): void {
     void this.router.navigate([], {

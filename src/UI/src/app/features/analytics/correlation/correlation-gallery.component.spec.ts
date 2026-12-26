@@ -6,6 +6,7 @@ import {
   GalleryExample,
 } from './correlation-gallery.component';
 
+const SECOND = 'two';
 const EXAMPLE: GalleryExample = {
   id: 'one',
   title: 'Doctors and people',
@@ -105,6 +106,74 @@ describe('CorrelationGalleryComponent fold', () => {
     fold.dispatchEvent(own);
     await fixture.whenStable();
     expect(el.querySelector('.fold')).toBeNull();
+  });
+
+  describe('as a dropdown', () => {
+    async function opened() {
+      const fixture = create();
+      fixture.componentRef.setInput('shown', [EXAMPLE, { ...EXAMPLE, id: SECOND }]);
+      fixture.componentRef.setInput('items', [EXAMPLE, { ...EXAMPLE, id: SECOND }]);
+      const chosen: string[] = [];
+      fixture.componentInstance.go.subscribe((e) => chosen.push(e.id));
+      const el = fixture.nativeElement as HTMLElement;
+      document.body.append(el);
+      await fixture.whenStable();
+      await press(fixture);
+      const unfolded = () => el.querySelector('details.unfolded') !== null;
+      const card = (id: string) => el.querySelector<HTMLElement>(`a[data-example="${id}"]`)!;
+      return { fixture, el, chosen, unfolded, card };
+    }
+
+    it('closes when an example is chosen, the focus back on the summary', async () => {
+      const { fixture, el, chosen, unfolded, card } = await opened();
+      card(SECOND).focus();
+      // Enter on a link is a click too.
+      card(SECOND).click();
+      await fixture.whenStable();
+      expect(chosen).toEqual([SECOND]);
+      expect(unfolded()).toBe(false);
+      expect(document.activeElement).toBe(el.querySelector('summary'));
+      expect(TestBed.inject(CorrelationGalleryMemory).open()).toBe(false);
+    });
+
+    it('stays open for a new tab and while the arrows step through the cards', async () => {
+      const { fixture, chosen, unfolded, card } = await opened();
+      const newTab = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+      // The test page has no new tab to open: the browser's own part is held back.
+      window.addEventListener('click', (e) => e.preventDefault(), { once: true });
+      card(EXAMPLE.id).dispatchEvent(newTab);
+      await fixture.whenStable();
+      expect(chosen).toEqual([]);
+      expect(unfolded()).toBe(true);
+
+      card(EXAMPLE.id).focus();
+      card(EXAMPLE.id).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+      );
+      await fixture.whenStable();
+      expect(chosen).toEqual([SECOND]);
+      expect(unfolded()).toBe(true);
+      expect(document.activeElement).toBe(card(SECOND));
+    });
+
+    it('closes on Escape, which first empties a search', async () => {
+      const { fixture, el, unfolded } = await opened();
+      const field = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+      const escape = async () => {
+        field.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
+        await fixture.whenStable();
+      };
+      field.value = 'doctors';
+      field.dispatchEvent(new Event('input'));
+      await escape();
+      expect(fixture.componentInstance.query()).toBe('');
+      expect(unfolded()).toBe(true);
+      await escape();
+      expect(unfolded()).toBe(false);
+      expect(document.activeElement).toBe(el.querySelector('summary'));
+    });
   });
 
   it('closes at once under reduced motion', async () => {

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { LayerShortcuts } from '../finder/layer-shortcuts.service';
@@ -9,6 +10,7 @@ import { HeadingKeyComponent } from '../../../shared/map/heading-key/heading-key
 import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
+import { dayLabel } from './train-day/gods-eye-train-day.service';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 
 /**
@@ -21,6 +23,7 @@ import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.com
   selector: 'lx-gods-eye-timetable',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatButton,
     MatSlideToggle,
     HeadingKeyComponent,
     IconComponent,
@@ -35,6 +38,12 @@ export class GodsEyeTimetableComponent {
   protected readonly clock = inject(TimetableClock);
   private readonly theme = inject(COLOR_THEME);
   private readonly shortcuts = inject(LayerShortcuts);
+
+  /** "Play the whole day" pressed; the page runs it (`GodsEyeTrainDay`). */
+  readonly dayAsked = output<void>();
+  /** Something else says how many trains there are. */
+  readonly quiet = input(false);
+  protected readonly dayText = computed(() => dayLabel(this.clock.stepped()));
 
   /** The trains' colour as the layer has it: the marker draws it in the page's theme. */
   protected readonly trainMark = TRAIN_COLOR;

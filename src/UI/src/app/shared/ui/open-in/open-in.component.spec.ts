@@ -23,6 +23,13 @@ describe('OpenInComponent', () => {
     expect(h[2]).toBe('/datasets/d1#indicator-i1');
   });
 
+  it('opens Explore first where the page asks for it, at the level drawn', () => {
+    const h = hrefs(render({ showExplore: true, level: 'nuts3', period: '2020', place: 'RO121' }));
+    expect(h).toHaveLength(4);
+    expect(h[0]).toBe('/explore?dataset=d1&indicator=i1&level=nuts3&period=2020&place=RO121');
+    expect(h[1]).toContain('/gods-eye');
+  });
+
   it('leaves Compare out on the Compare page', () => {
     expect(hrefs(render({ showCompare: false })).length).toBe(2);
   });

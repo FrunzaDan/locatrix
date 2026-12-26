@@ -33,6 +33,9 @@ test('an example sets every key of the tab and draws the groups, largest first',
     .getByRole('button', { name: "Does government money follow the mayor's party?" })
     .click();
   await expect.poll(() => param(page, 'gind')).toBe(PNDL);
+  // The choice closes the list of examples.
+  await expect(panel.locator('details.examples')).not.toHaveAttribute('open');
+  await expect(panel.locator('details.examples > summary')).toBeFocused();
   expect(param(page, 'gperiod')).toBe('2018-10');
   expect(param(page, 'glevel')).toBe('lau');
   expect(param(page, 'gby')).toBe(PARTY);

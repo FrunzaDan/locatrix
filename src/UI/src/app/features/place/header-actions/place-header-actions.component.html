@@ -10,7 +10,16 @@
     >Explore</ng-container
   >
 </a>
-<lx-copy-link />
+<a matButton="outlined" [routerLink]="compare().commands" [queryParams]="compare().queryParams">
+  <lx-icon name="compare_arrows" matButtonIcon />
+  <ng-container
+    i18n="
+      Button on a place's page that opens the page that sets places side by side, with this one
+      chosen@@placeHere.header.compare"
+    >Compare</ng-container
+  >
+</a>
+<lx-copy-link [compact]="true" />
 <lx-pin-place [placeId]="placeId()" />
 <!-- UX wave 7 share (ADR-0080) -->
 <lx-share-place [placeId]="placeId()" />

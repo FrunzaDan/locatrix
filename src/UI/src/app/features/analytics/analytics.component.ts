@@ -132,6 +132,7 @@ export class AnalyticsComponent {
   readonly tab = input<string>();
   readonly indicator = input<string>();
   readonly places = input<string>();
+  readonly others = input<string>();
   readonly x = input<string>();
   readonly xperiod = input<string>();
   readonly y = input<string>();
@@ -269,6 +270,7 @@ export class AnalyticsComponent {
       const query: AnalyticsQuery = {
         indicator: this.indicator(),
         places: this.places(),
+        others: this.others(),
         x: this.x(),
         xperiod: this.xperiod(),
         y: this.y(),

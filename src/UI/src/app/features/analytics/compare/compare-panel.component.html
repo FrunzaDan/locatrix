@@ -101,6 +101,17 @@
             </ng-container>
           </button>
         </div>
+        @if (!ranksChosen() && around.level()) {
+          <mat-checkbox
+            class="others"
+            [checked]="othersWanted()"
+            (change)="othersWanted.set($event.checked)"
+            i18n="
+              Checkbox over the comparison chart that draws every other place of the level (the
+              other counties) as a grey line@@compareUx.others.show"
+            >Show the others behind</mat-checkbox
+          >
+        }
         @if (ranksChosen() && !switching() && rankPeriodList().length > 1) {
           <div class="play">
             <button matButton="outlined" type="button" (click)="play()">
@@ -273,7 +284,12 @@
         [resolution]="option()?.dataset?.temporalResolution ?? null"
         [periods]="option()?.dataset?.periods ?? null"
         [height]="340"
+        [context]="around.lines()"
+        (contextPicked)="add($event)"
       />
+      @if (around.note(); as note) {
+        <p class="flag-legend lx-muted" role="status">{{ note }}</p>
+      }
     }
   }
 

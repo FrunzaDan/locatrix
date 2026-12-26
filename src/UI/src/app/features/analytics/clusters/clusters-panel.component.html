@@ -21,7 +21,7 @@
       i18n-message="Empty state of the Clusters tab; no level@@clusters.panel.noLevel"
     />
   } @else {
-    <div class="controls">
+    <div class="controls" #controls>
       <fieldset class="control">
         <legend>
           <lx-icon name="monitoring" [size]="16" /><ng-container
@@ -385,10 +385,19 @@
           [indicators]="file.indicators"
           [level]="file.level"
           [activeKey]="indicatorKey()"
+          (opened)="showChosen()"
         />
       }
     }
 
+    @if (option(); as o) {
+      <lx-open-in
+        [indicator]="{ datasetId: o.dataset.id, indicatorId: o.indicator.id }"
+        [level]="level()"
+        [period]="period()"
+        [showExplore]="true"
+      />
+    }
     <div class="credits lx-muted">
       <span i18n="Before the sources of the Clusters tab@@clusters.panel.sources">Sources:</span>
       @if (sources().length > 0) {

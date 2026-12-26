@@ -69,5 +69,8 @@ export function findCsv(
   };
 }
 
+/** Places ticked for the Compare page at most: as many as it shows (its `MAX_PLACES`; a page imports no other page). */
+export const COMPARED_AT_MOST = 3;
+
 /** How many rows the table shows at first and adds per "Show more". */
 export const ROWS_PER_PAGE = 50;

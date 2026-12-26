@@ -82,9 +82,10 @@ export type FoldState = 'closed' | 'open' | 'closing';
 
 /**
  * What happens to the fold: `summary` (the user pressed the summary: click, Enter or Space), `opened` / `closed` (the
- * `<details>` reports that state, e.g. a script or find-in-page opened it), `folded` (the closing fold ended).
+ * `<details>` reports that state, e.g. a script or find-in-page opened it), `done` (an example was chosen, or Escape), `folded`
+ * (the closing fold ended).
  */
-export type FoldEvent = 'summary' | 'opened' | 'closed' | 'folded';
+export type FoldEvent = 'summary' | 'opened' | 'closed' | 'done' | 'folded';
 
 /** The fold's next state. Under reduced motion a close is at once (no `closing`). */
 export function foldStep(state: FoldState, event: FoldEvent, reducedMotion: boolean): FoldState {
@@ -94,6 +95,8 @@ export function foldStep(state: FoldState, event: FoldEvent, reducedMotion: bool
         return reducedMotion ? 'closed' : 'closing';
       }
       return 'open';
+    case 'done':
+      return state === 'open' ? foldStep(state, 'summary', reducedMotion) : state;
     case 'opened':
       // Our own open or close is reported after it: only a closed fold follows the element.
       return state === 'closed' ? 'open' : state;

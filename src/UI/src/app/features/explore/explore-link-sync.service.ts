@@ -3,11 +3,12 @@ import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { parseIndicatorKey } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
-import { exploreQuery, parseTab, tabQuery } from '../../shared/url/explore-url-state';
+import { exploreQuery, parseDraw, parseTab, tabQuery } from '../../shared/url/explore-url-state';
 import { formatPeriod } from '../../core/i18n/format';
 import { settledFor } from '../../core/stores/resource-value';
 import { lowerFirst } from '../../core/i18n/text';
 import { valueViewNotice, valueViewQuery } from '../../shared/url/value-view-url';
+import { ExploreDraw } from './draw/explore-draw.service';
 import { ExploreMap } from './explore-map.service';
 import { ExploreQuery } from './explore-query.service';
 import { ExploreSelection } from './explore-selection.service';
@@ -29,6 +30,7 @@ export class ExploreLinkSync {
   private readonly words = inject(ExploreWords);
   private readonly layers = inject(ExploreMap);
   private readonly swipe = inject(ExploreSwipe);
+  private readonly draw = inject(ExploreDraw);
 
   /** Parts of the opening link that could not be used, judged once its data has loaded; cleared when dismissed. */
   readonly linkNotices = signal<readonly string[]>([]);
@@ -68,6 +70,7 @@ export class ExploreLinkSync {
       const values = valueViewQuery(this.values.valueView());
       // The swipe map (ADR-0080): nothing while it is off, so links without it stay as they were.
       const swipe = this.swipe.queryParams();
+      const draw = this.draw.queryValue();
       // Also when the link changes, so a late echo of an earlier write is corrected to the view shown.
       link.place();
       link.period();
@@ -75,6 +78,7 @@ export class ExploreLinkSync {
       link.tab();
       link.swipe();
       link.split();
+      link.draw();
       untracked(() => {
         if (!this.linkChecked) {
           this.linkChecked = true;
@@ -84,7 +88,7 @@ export class ExploreLinkSync {
             this.layers.pendingFit.set(place);
           }
         }
-        this.query.write({ ...params, ...values, ...swipe });
+        this.query.write({ ...params, ...values, ...swipe, draw });
       });
     });
   }
@@ -94,7 +98,7 @@ export class ExploreLinkSync {
   }
 
   /**
-   * Compares the link's parameters (`dataset`, `indicator`, `level`, `period`, `place`, `category`, `tab`) with what
+   * Compares the link's parameters (`dataset`, `indicator`, `level`, `period`, `place`, `category`, `tab`, `draw`) with what
    * the page shows. Runs once, when its data has loaded and before the URL is rewritten, so each fallback is said in words. The indicator
    * is judged against the catalog's indicators of the category shown.
    */
@@ -203,6 +207,12 @@ export class ExploreLinkSync {
     );
     if (values) {
       notices.push(values);
+    }
+    const askedDraw = link.draw();
+    if (!parseDraw(askedDraw).ok) {
+      notices.push(
+        $localize`:Link notice; the way of drawing the map from the link is not one of the two@@exploreUx.draw.noticeBadDraw:“${askedDraw}:draw:” is not a way to draw the map; showing areas.`,
+      );
     }
     const swipe = this.swipe.linkNotice();
     return swipe ? [...notices, swipe] : notices;

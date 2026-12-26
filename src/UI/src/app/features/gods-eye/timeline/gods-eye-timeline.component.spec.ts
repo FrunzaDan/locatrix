@@ -133,6 +133,7 @@ describe("God's Eye timeline bar", () => {
     expect(fast.map((b) => b.getAttribute('aria-label'))).toEqual([
       '×60, One hour of the timetable each minute',
       '×300, Five hours of the timetable each minute',
+      '×900, Fifteen hours of the timetable each minute',
     ]);
     fast[1].click();
     await stable();

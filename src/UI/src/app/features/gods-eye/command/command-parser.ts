@@ -92,8 +92,8 @@ function isQuestionVerb(name: CommandName): name is QuestionVerb {
   return QUESTION_VERBS.includes(name);
 }
 
-/** Each command's words (a word may be two, "colour by"), and the words for on and off. */
-export type CommandWords = Readonly<Record<CommandName | 'on' | 'off', WordList>>;
+/** Each command's words (a word may be two, "colour by"), and the words for on, off and a whole day. */
+export type CommandWords = Readonly<Record<CommandName | 'on' | 'off' | 'day', WordList>>;
 
 /** The words of the build's language (the Romanian ones are in `command.ro.xlf`). */
 export const COMMAND_WORDS: CommandWords = {
@@ -169,6 +169,9 @@ export const COMMAND_WORDS: CommandWords = {
   off: wordList(
     $localize`:Words after a command that switch something off or hide it, comma-separated, the first one shown in the help@@command.words.off:off, hide, close`,
   ),
+  day: wordList(
+    $localize`:Words after the trains command that play the scheduled trains through a whole day, comma-separated, the first one shown in the help@@command.words.day:day, whole day, play day, play the whole day`,
+  ),
 };
 
 /** What the command box may act on: the page's state when the text was typed. */
@@ -221,6 +224,8 @@ export type CommandAction =
   | { readonly kind: 'trains'; readonly on: boolean }
   /** The scheduled trains on, at a time of day (seconds after midnight). */
   | { readonly kind: 'trainsTime'; readonly seconds: number }
+  /** The scheduled trains through a whole day (ADR-0137). */
+  | { readonly kind: 'trainsDay' }
   | { readonly kind: 'panel'; readonly open: boolean }
   | { readonly kind: 'table'; readonly open: boolean }
   | { readonly kind: 'reset' }
@@ -460,7 +465,12 @@ function commandActions(
     }
     case 'trains': {
       if (!query) {
-        return ok([{ kind: 'trains', on: switchTo ?? !context.trainsOn }]);
+        return switchTo === null
+          ? ok([{ kind: 'trains', on: !context.trainsOn }, { kind: 'trainsDay' }])
+          : ok([{ kind: 'trains', on: switchTo }]);
+      }
+      if (words.day.some((w) => w.startsWith(query))) {
+        return ok([{ kind: 'trainsDay' }]);
       }
       const seconds = parseTime(query);
       return seconds === null ? noMatch() : ok([{ kind: 'trainsTime', seconds }]);

@@ -46,7 +46,7 @@
     border-bottom: 1px solid var(--lx-border);
   }
   td {
-    padding: 10px 12px 10px 0;
+    padding: 8px 12px 8px 0;
     border-bottom: 1px solid var(--lx-divider);
   }
   td.lx-num {
@@ -112,16 +112,22 @@
   }
 }
 
+.tile {
+  display: flex;
+  flex-direction: column;
+}
+/* How much of the category each level has: quiet, at the foot of every tile of the row. */
 .level-list {
   list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  font-size: var(--lx-fs-md);
+  margin: auto 0 0;
+  padding: 8px 0 0;
+  font-size: var(--lx-fs-sm);
 }
 
+/* Two cards a row, so none stands alone; in each, what rose and what fell side by side on one scale. */
 .mover-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   h3 {
     margin: 0 0 4px;
@@ -140,16 +146,49 @@
   }
 }
 
-/* The parts of the cards of a row line up (head, rose, fell, note, source): each card spans five rows of the grid. */
+/* The parts of the cards of a row line up (head, lists, note, source): each card spans four rows of the grid. */
 .mover-cards article.mover {
   display: grid;
-  grid-row: span 5;
+  grid-row: span 4;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: subgrid;
-  row-gap: 0;
+  gap: 0 24px;
   align-content: start;
+  > * {
+    grid-column: 1 / -1;
+  }
+  > .mover-up {
+    grid-column: 1;
+  }
+  > .mover-down {
+    grid-column: 2;
+  }
+  /* Nothing fell, or nothing rose: the other list takes the width. */
+  > :is(.mover-up, .mover-down):empty {
+    display: none;
+  }
+  > .mover-up:has(+ .mover-down:empty),
+  > .mover-up:empty + .mover-down {
+    grid-column: 1 / -1;
+  }
 }
 .mover-cards .card-head {
   align-self: start;
+}
+@media (max-width: 1200px) {
+  .mover-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .mover-cards article.mover {
+    grid-row: auto;
+    grid-template-rows: none;
+    > .mover-up,
+    > .mover-down {
+      grid-column: 1 / -1;
+    }
+  }
 }
 
 .newest {
@@ -187,14 +226,12 @@
   font-size: var(--lx-fs-sm);
 }
 .tile,
-.rankings article,
 .mover-cards article {
   transition:
     border-color var(--lx-motion-medium) var(--lx-ease-out),
     box-shadow var(--lx-motion-medium) var(--lx-ease-out);
 }
 .tile:hover,
-.rankings article:hover,
 .mover-cards article:hover {
   border-color: var(--lx-accent);
 }

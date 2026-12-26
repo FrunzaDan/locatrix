@@ -9,6 +9,7 @@ import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { ValueFlagComponent } from '../../../../shared/ui/value-flag/value-flag.component';
 import { indicatorAnchor, mapLayersLink } from '../../../../shared/url/app-links';
+import { PlaceTransportComponent } from '../../transport/place-transport.component';
 import { HereItem, hereItems } from './here-items';
 
 /**
@@ -19,7 +20,13 @@ import { HereItem, hereItems } from './here-items';
 @Component({
   selector: 'lx-place-here',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RouterLink, SourceChipComponent, ValueFlagComponent],
+  imports: [
+    IconComponent,
+    PlaceTransportComponent,
+    RouterLink,
+    SourceChipComponent,
+    ValueFlagComponent,
+  ],
   templateUrl: './place-here.component.html',
   styleUrl: './place-here.component.scss',
 })

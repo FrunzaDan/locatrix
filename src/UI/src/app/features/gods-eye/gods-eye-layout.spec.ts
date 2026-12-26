@@ -203,6 +203,47 @@ describe("God's Eye across the narrow breakpoint", () => {
     expect((fit.mock.lastCall![1] as { bottom: number }).bottom).toBeGreaterThan(400);
   });
 
+  it('closes the layer panel on a phone once a place is chosen in the search or the watch list', async () => {
+    narrowScreen(true);
+    const { el, page, stable, state } = await openGodsEye(
+      '/gods-eye?pins=p:XX2',
+      new OverlayDataSource(),
+    );
+    const canvas = attach(el);
+    const choose: readonly [string, () => void][] = [
+      [
+        'XX1',
+        () =>
+          (
+            page() as unknown as { onSearchSelected(v: string, i: HTMLInputElement): void }
+          ).onSearchSelected('XX1', el.querySelector<HTMLInputElement>('.search input')!),
+      ],
+      ['XX2', () => el.querySelector<HTMLElement>('lx-gods-eye-pins button.open')!.click()],
+    ];
+    for (const [id, pick] of choose) {
+      button(el, 'Layers').click();
+      await stable();
+      expect(el.querySelector('.layers')).not.toBeNull();
+      pick();
+      await stable();
+      expect(state(GodsEyePlace).selectedId()).toBe(id);
+      expect(state(GodsEyePanels).panelOpen()).toBe(false);
+      expect(document.activeElement).toBe(canvas);
+    }
+    el.remove();
+  });
+
+  it('keeps the layer panel on a wide screen when a place is chosen', async () => {
+    const { el, stable, state } = await openGodsEye(
+      '/gods-eye?pins=p:XX2',
+      new OverlayDataSource(),
+    );
+    el.querySelector<HTMLElement>('lx-gods-eye-pins button.open')!.click();
+    await stable();
+    expect(state(GodsEyePlace).selectedId()).toBe('XX2');
+    expect(state(GodsEyePanels).panelOpen()).toBe(true);
+  });
+
   it('folds the legend to a button on a phone, and opens it on request', async () => {
     narrowScreen(true);
     const { el, stable, map } = await openGodsEye(`/gods-eye?${LAYER}`);

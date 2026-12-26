@@ -27,20 +27,12 @@ a {
   }
 }
 
-// The hero: the category's badge, name and counts on a soft wash of the brand.
+// The hero: the category's badge and name, its counts in one row under them.
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 20px 32px;
-  align-items: center;
-  padding: 24px;
-  background:
-    radial-gradient(
-      120% 120% at 100% 0%,
-      color-mix(in srgb, var(--lx-brand-from) 12%, transparent),
-      transparent 70%
-    ),
-    var(--lx-surface);
+  gap: 16px;
+  padding: 20px;
+  background: var(--lx-surface);
 }
 .hero-main {
   display: flex;
@@ -70,7 +62,7 @@ a {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--lx-text-secondary);
+  color: var(--lx-accent);
   a {
     margin-left: 4px;
   }
@@ -80,10 +72,7 @@ h1 {
   font-size: var(--lx-fs-2xl);
   line-height: 1.15;
   letter-spacing: -0.01em;
-  background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+  color: var(--lx-text);
 }
 .lede {
   margin: 0;
@@ -123,14 +112,14 @@ h1 {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
   gap: 8px;
-  min-width: min(100%, 360px);
 }
 .stat-box {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  width: 100%;
   height: 100%;
   box-sizing: border-box;
   padding: 8px 12px;
@@ -220,12 +209,8 @@ button.stat-box {
   gap: 12px;
   align-items: flex-start;
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .hero {
-    grid-template-columns: 1fr;
     padding: 16px;
-  }
-  h1 {
-    font-size: var(--lx-fs-2xl);
   }
 }

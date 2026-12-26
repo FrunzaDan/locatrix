@@ -1,11 +1,13 @@
-import { IndicatorOption, SourceInfo } from '../../../interfaces/catalog';
+import { IndicatorDefinition, IndicatorOption, SourceInfo } from '../../../interfaces/catalog';
 import { dataDisclaimer } from '../../../core/data/download-credits';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { ImageFooter } from '../../../shared/export/image-credits';
-import { bandNote } from '../../../shared/indicators/indicator-traits';
+import { isModelled } from '../../../core/data/indicator-kind';
+import { bandNote, isCategorical, isSensitive } from '../../../shared/indicators/indicator-traits';
 import { pluralCategory } from '../../../core/i18n/locale';
 import { RankPoint } from '../../../shared/analytics/rank-history';
 import { LineSeries } from '../../../shared/charts/line-chart/line-chart.component';
+import { choiceNotice } from '../analytics-url-state';
 import { joinPlaceNames } from '../../../shared/geography/place-names';
 
 /** The compare panel's sentences that are built from data (i18n ids `@@compareUx.*`, `@@exports.image.*`). */
@@ -84,4 +86,48 @@ export function compareImageFooter(
     attributions: [...new Set(sources.map((s) => s.attribution).filter((a) => !!a))],
     disclaimer: dataDisclaimer(appName),
   };
+}
+
+/** Why the rank view is not offered, in a sentence; null for a categorical indicator (it has no chart at all). */
+export function noRanksReason(indicator: IndicatorDefinition | undefined): string | null {
+  if (!indicator || isCategorical(indicator)) {
+    return null;
+  }
+  return isSensitive(indicator)
+    ? $localize`:Why the rank view is missing for sensitive data (ADR-0048)@@compareUx.rank.noRanksSensitive:Ranks are not shown for this indicator: places are not ranked by sensitive data.`
+    : isModelled(indicator)
+      ? $localize`:Why the rank view is missing for a projection (ADR-0041)@@compareUx.rank.noRanksModelled:Ranks are not shown for this indicator: its values are estimated with a model, not measured in each place.`
+      : $localize`:Why the rank view is missing, general@@compareUx.rank.noRanks:Ranks are not shown for this indicator: places are not ranked by it.`;
+}
+
+/** Under the chart with the other places behind the compared ones; `places` is the level's plural in a sentence. */
+export function othersText(places: string, room: boolean): string {
+  return room
+    ? $localize`:Under the comparison chart when the other places of the level are drawn grey behind the chosen ones; places is e.g. counties@@compareUx.others.noteAdd:The grey lines are the other ${places}:places:. Point at one to see its name; click it to add it.`
+    : $localize`:Under the comparison chart when the other places of the level are drawn grey and no more can be added; places is e.g. counties@@compareUx.others.note:The grey lines are the other ${places}:places:. Point at one to see its name.`;
+}
+
+/** Said under the chart when the other places could not be read. */
+export const OTHERS_FAILED = $localize`:Under the comparison chart when the other places of the level failed to load@@compareUx.others.failed:The other places could not be loaded.`;
+
+/** Why parts of the link were not used: an indicator that is not published, then what is said of the places. */
+export function compareNotices(
+  indicator: { readonly rejected: string; readonly used: string | null } | null,
+  places: readonly string[],
+): string[] {
+  return indicator
+    ? [
+        choiceNotice(
+          $localize`:Noun in the notice that a link's indicator is not available@@data.comparePanel.indicatorNoun:indicator`,
+          indicator.rejected,
+          indicator.used,
+        ),
+        ...places,
+      ]
+    : [...places];
+}
+
+/** The arrow of a move in the ranking. */
+export function moverIcon(places: number): 'arrow_upward' | 'arrow_downward' {
+  return places > 0 ? 'arrow_upward' : 'arrow_downward';
 }

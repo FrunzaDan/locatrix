@@ -7,6 +7,19 @@
   font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
 }
+.start {
+  margin: 12px 0 0;
+  font-size: var(--lx-fs-md);
+  color: var(--lx-text-secondary);
+}
+.pinned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  li {
+    border: 0;
+  }
+}
 section + section {
   margin-top: 16px;
 }

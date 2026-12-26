@@ -53,6 +53,7 @@ import { MapHighlight } from '../../../shared/map/map-highlight';
 import { MapLegendComponent } from '../../../shared/map/map-legend/map-legend.component';
 import { placeBounds } from '../../../shared/map/place-bounds';
 import { LinkNoticeComponent } from '../../../shared/ui/link-notice/link-notice.component';
+import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { placeLink } from '../../../shared/url/app-links';
@@ -89,6 +90,7 @@ const FRAME_MAX_ZOOM = 14;
     MatFormFieldModule,
     MatSelectModule,
     MatSlideToggle,
+    OpenInComponent,
     SourceChipComponent,
     ViewStateComponent,
   ],

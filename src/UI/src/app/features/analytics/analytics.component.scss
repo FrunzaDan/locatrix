@@ -8,33 +8,10 @@
     display: none;
   }
 }
-.tabs {
-  // One grid row holds the tab header and the buttons: the header takes what the buttons leave (its labels page with
-  // their arrows), so no width is assumed for the buttons. The group's own box is dropped so its header and body
-  // become grid items.
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: 8px;
-}
-.tabs mat-tab-group {
-  display: contents;
-}
 .copy-link {
   display: flex;
   align-items: center;
   gap: 4px;
-  grid-column: 2;
-  grid-row: 1;
-  margin-top: 4px;
-}
-.tabs ::ng-deep .mat-mdc-tab-header {
-  grid-column: 1;
-  grid-row: 1;
-}
-.tabs ::ng-deep .mat-mdc-tab-body-wrapper {
-  grid-column: 1 / -1;
-  grid-row: 2;
 }
 // Nine tabs: narrower sides, so the row holds as many as it can before it pages with arrows.
 .tabs ::ng-deep .mat-mdc-tab-header .mdc-tab {
@@ -43,22 +20,6 @@
 .tabs ::ng-deep .mat-mdc-tab-body-content {
   overflow-x: clip;
 }
-@media (max-width: 1500px) {
-  .tabs {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .copy-link {
-    grid-column: 1;
-    margin: 0 0 8px;
-  }
-  .tabs ::ng-deep .mat-mdc-tab-header {
-    grid-row: 2;
-  }
-  .tabs ::ng-deep .mat-mdc-tab-body-wrapper {
-    grid-row: 3;
-  }
-}
-
 .twins-link a {
   display: inline-flex;
   align-items: center;

@@ -1,8 +1,9 @@
-import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { SceneInfo } from '../../interfaces/catalog';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
+import { GodsEyeSceneFrame } from './scenes/gods-eye-scene-frame.service';
 import { sceneAllowed, sceneBox, sceneLayerSignature, sceneMapQuery } from './scenes/scene-url';
 import { formerIds, NO_FORMER_IDS } from '../../core/ids/former-ids';
 import { MapView } from '../../shared/map/choropleth-map/choropleth-map.component';
@@ -14,10 +15,12 @@ import { GodsEyePanels } from './gods-eye-panels.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyePins } from './pins/gods-eye-pins.service';
+import { parseView } from './map-url-state';
 
 /**
  * Scenes on God's Eye (ADR-0043, wave 13 agent S): stored views of the catalog, opened from the layer panel. Opening
- * one navigates with its layers and `scene=<id>` and flies to its box or place; "Leave scene" goes back to the map
+ * one navigates with its layers and `scene=<id>` and flies to its box or place, or to the area its values choose
+ * (`GodsEyeSceneFrame`, ADR-0136); "Leave scene" goes back to the map
  * before the first scene; a later change of a layer parameter drops `scene=` (`sceneLayerSignature`).
  */
 @Injectable()
@@ -34,6 +37,7 @@ export class GodsEyeSceneState {
   private readonly area = inject(GodsEyeArea);
   private readonly pins = inject(GodsEyePins);
   private readonly follow = inject(GodsEyeFollow);
+  private readonly frame = inject(GodsEyeSceneFrame);
 
   /** The catalog's former dataset and overlay ids (ADR-0063), so a scene's link names current ids only. */
   private readonly formerIds = computed(() => {
@@ -79,6 +83,11 @@ export class GodsEyeSceneState {
    */
   private beforeScene: { readonly query: Params; readonly view: MapView | null } | null = null;
 
+  /** Why the open scene's map is where it is, when its values chose the area. */
+  readonly frameText = this.frame.text;
+  /** The opening link names a scene, and no view or place of its own; null before the link is read. */
+  private framesLinked: boolean | null = null;
+
   /** Dataset id → catalog category: the scene cards' pictures. */
   readonly datasetCategories = computed(
     () => new Map(this.catalog.datasets().map((d) => [d.id, d.category])),
@@ -97,6 +106,7 @@ export class GodsEyeSceneState {
     }
     // The camera goes to the scene, not after a vehicle.
     this.follow.stop();
+    this.frame.clear();
     // No value of the scene's link is the echo of this page's write, even one that equals what it wrote last.
     this.link.writes.forget();
     this.sceneLayers = null;
@@ -117,6 +127,11 @@ export class GodsEyeSceneState {
     const place = scene.view.place;
     if (place) {
       this.camera.fitTo(place);
+      return;
+    }
+    if (this.frame.applies(scene)) {
+      // One flight, once the values say where to.
+      this.frame.ask(scene, true);
       return;
     }
     const box = sceneBox(scene, this.levels.bbox());
@@ -141,6 +156,7 @@ export class GodsEyeSceneState {
    */
   leaveScene(): void {
     this.follow.stop();
+    this.frame.clear();
     this.sceneLayers = null;
     this.activeScene.set(null);
     const before = this.beforeScene;
@@ -168,6 +184,7 @@ export class GodsEyeSceneState {
       // Left by Back or a link too: the next scene keeps the map from before it, not from before this one.
       this.sceneLayers = null;
       this.beforeScene = null;
+      this.frame.clear();
       return null;
     }
     const signature = sceneLayerSignature(params);
@@ -181,8 +198,25 @@ export class GodsEyeSceneState {
     this.sceneLayers = null;
     // The reader changed a layer: the map is theirs now, "Leave" has nothing to go back to.
     this.beforeScene = null;
+    this.frame.clear();
     this.activeScene.set(null);
     return null;
+  }
+
+  /** Frames the scene of an opening link that has no view or place of its own (run in an effect; once). */
+  frameLinked(): void {
+    const scene = this.activeScene();
+    const loaded = this.scenes().length > 0 && this.geography.entities().length > 0;
+    untracked(() => {
+      const query = this.link.query;
+      this.framesLinked ??= !!query.scene() && !query.place() && !parseView(query.view());
+      if (this.framesLinked && loaded) {
+        this.framesLinked = false;
+        if (scene && this.frame.applies(scene)) {
+          this.frame.ask(scene, false);
+        }
+      }
+    });
   }
 
   /** The page writes no link of its own while a scene's navigation is on its way. */

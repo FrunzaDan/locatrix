@@ -83,6 +83,7 @@ function catalog(): Catalog {
         ],
         boundaries: { ...country.boundaries, lau: 'geo/XX/boundaries-lau.geojson' },
         boundarySources: { ...country.boundarySources, lau: 'src' },
+        places: { path: 'places/XX', levels: ['country', 'lau'] },
       },
     ],
   };
@@ -234,6 +235,16 @@ describe('FindPageComponent', () => {
     expect(el.querySelector('lx-find-map ul.list')?.textContent).toContain(
       'Birch: Does not meet every condition',
     );
+  });
+
+  it('offers the results to the Compare page only at a level it takes, and a link to copy', async () => {
+    const lau = await render({ level: 'lau', c: 'xx-jobs.rate:gt:4' });
+    expect(lau.el.querySelectorAll('lx-find-results input.tick')).toHaveLength(3);
+    expect(lau.el.querySelector('lx-page-header lx-copy-link')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const regions = await render({ level: 'nuts3', c: 'xx-jobs.rate:gt:1' });
+    expect(regions.el.querySelectorAll('lx-find-results tbody tr')).toHaveLength(2);
+    expect(regions.el.querySelectorAll('input.tick')).toHaveLength(0);
   });
 
   it('compares with the country, the parent and the tenths', async () => {

@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 header,
 .form {
@@ -71,7 +71,7 @@ li.open {
 .row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   padding: 8px 4px;
   border: 0;
@@ -128,7 +128,7 @@ section {
   gap: 4px;
 }
 .rules {
-  padding-left: 18px;
+  padding-left: 20px;
   list-style: disc;
   font-size: var(--lx-fs-sm);
   li + li {

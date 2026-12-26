@@ -1,7 +1,7 @@
 # Web: time, take-away, Explore extras, dashboard, dataset page
 
 Read when: you change the player, image download, print, embeds, Find, the dashboard or a dataset page.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
 
 ## What it is
 
@@ -41,10 +41,13 @@ dataset page. Computed values: [web-value-views](web-value-views.md).
 
 ## Dashboard (`features/dashboard`)
 
+- First screen (`start/`): the search for the reader's own place, and the first featured ranking beside a small map of the same figure
+  (`shared/map/key-map/`, also the category pages'); a place pointed at in one is lit in the other. Which figure: the content's `rankings`.
 - My places (pins in `localStorage`, ≤ 12, nothing sent; "new data" dot from `changelog.json`), saved views
   (`localStorage`, ≤ 20, Explore/Analytics/Find; `/dashboard?views=<base64url>` shares them).
 - Category tiles, biggest movers (featured indicators, latest vs previous; better/worse only with a direction),
   newest datasets, recently changed, rankings, freshness, "Data checks" tile. KPIs and movers skip modelled indicators.
+  What rose and what fell share one bar scale (`lx-bar-list [beside]`). A KPI's unit is set smaller (`numberAndUnit`).
 - Tiles load only the years they show (`dashboard-periods.ts`): each one's latest period and the one `lag`
   back: months and quarters on the calendar (the source skips some; then nothing is compared), years by their place in
   the outline's list, never the loaded index (it lacks years between).

@@ -165,6 +165,27 @@ export function featureLink(
   };
 }
 
+/** God's Eye with the scheduled trains running (`trains=1`) and the stations' layer on, framed on a place (none: the country). */
+export function trainsLink(placeId: string | null, stationLayer?: string | null): AppLink {
+  return {
+    commands: ['/gods-eye'],
+    queryParams: params({ trains: '1', overlays: stationLayer, place: placeId }),
+  };
+}
+
+/** God's Eye with the city buses and trams of the published timetables (`transit=1`), framed on a place. */
+export function cityTransitLink(placeId: string): AppLink {
+  return { commands: ['/gods-eye'], queryParams: params({ transit: '1', place: placeId }) };
+}
+
+/** God's Eye with the trip between two stations (their codes) on a day and time ("2026-12-23", "0705"). */
+export function trainTripLink(from: string, to: string, date: string, time: string): AppLink {
+  return {
+    commands: ['/gods-eye'],
+    queryParams: params({ tfrom: from, tto: to, tdate: date, ttime: time }),
+  };
+}
+
 /** Explore with one indicator (`?dataset&indicator&level&period&place`). */
 export function exploreLink(ref: IndicatorRef, view: IndicatorView = {}): AppLink {
   return {

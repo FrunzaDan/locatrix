@@ -19,7 +19,11 @@ import { PlaceViewsService } from './place-views.service';
         <ul>
           @for (v of links(); track v.id) {
             <li>
-              <a [routerLink]="[]" [queryParams]="{ tab: query(v.tab) }" queryParamsHandling="merge"
+              <a
+                [routerLink]="[]"
+                [queryParams]="{ tab: query(v.tab) }"
+                queryParamsHandling="merge"
+                [fragment]="v.anchor"
                 ><lx-icon [name]="v.icon" [size]="18" />{{ v.title }}</a
               >
             </li>

@@ -24,7 +24,7 @@ h2 {
   font-size: var(--lx-fs-md);
 }
 
-// The hero: the map and the facts beside it, a soft wash of the brand behind the facts.
+// The hero: the map and the facts beside it.
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
@@ -46,13 +46,7 @@ h2 {
   flex-direction: column;
   gap: 16px;
   padding: 20px;
-  background:
-    radial-gradient(
-      120% 80% at 100% 0%,
-      color-mix(in srgb, var(--lx-brand-from) 10%, transparent),
-      transparent 70%
-    ),
-    var(--lx-surface-muted);
+  background: var(--lx-surface-muted);
   border-left: 1px solid var(--lx-border);
 }
 .hero:not(:has(.hero-map)) {
@@ -106,10 +100,7 @@ h2 {
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.15;
-  background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+  color: var(--lx-text);
 }
 .fact-meta {
   font-size: var(--lx-fs-sm);
@@ -125,7 +116,7 @@ h2 {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: 999px;
   font-size: var(--lx-fs-sm);
   color: var(--lx-chip-text);
@@ -238,7 +229,7 @@ h2 {
   gap: 4px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .hero {
     grid-template-columns: 1fr;
   }

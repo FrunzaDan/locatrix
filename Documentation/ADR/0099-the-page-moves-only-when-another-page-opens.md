@@ -1,6 +1,6 @@
 # ADR-0099: The page moves only when another page opens
 
-**Status:** Proposed (2026-12-22, from the UI bug hunt); amended 2026-12-23 at the owner's word (see the end). Amends nothing; ADR-0008 (state in the address) made it needed.
+**Status:** Proposed (2026-12-22, from the UI bug hunt); amended 2026-12-23 at the owner's word and 2026-12-26 (see the end). Amends nothing; ADR-0008 (state in the address) made it needed.
 
 ## Context
 Every view keeps its state in the address, so a filter, a tab, a selected row or a period is a router navigation. The
@@ -31,3 +31,8 @@ in Datasets or a tab of a place threw the reader back to the top of the page.
 - A remembered place wins over the address's `#fragment`: the element is revealed only when there is nothing to return to (a
   link, a reload, an address opened directly).
 - A filter still never moves the page. Where one adds a step to the history, Back also returns to where it was changed.
+
+## Amendment (2026-12-26): a choice whose result stands above the reader
+- Choosing an example in Analytics closes its list, and a row of Clusters' list changes the charts above it. The page then goes
+  up to the list's summary, or to the tab's controls, when that is above the window; it never goes down.
+- Every other change of query still leaves the page where it is.

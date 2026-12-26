@@ -21,6 +21,8 @@ export interface MapMark {
   readonly color: string;
   /** What stands in the point or along the line. */
   readonly icon?: IconName | null;
+  /** A disc's or ring's own radius (px) where its size says something; at most half of {@link MARK_SIDE}. */
+  readonly radius?: number;
 }
 
 /** The side of the square a {@link MapMark} is drawn in, in CSS pixels. */
@@ -42,8 +44,9 @@ export function drawMark(
   theme: ColorTheme,
 ): void {
   const color = themedColor(mark.color, theme);
-  const radius = MARK_SIDE / 2;
-  const [cx, cy] = [x + radius, y + radius];
+  const half = MARK_SIDE / 2;
+  const radius = Math.min(mark.radius ?? half, half);
+  const [cx, cy] = [x + half, y + half];
   const icon = (ink: string): void => {
     const path = mark.icon ? iconPath(mark.icon) : '';
     if (path) {
@@ -53,7 +56,7 @@ export function drawMark(
   };
   switch (mark.shape) {
     case 'disc':
-      drawDisc(context, color, cx, cy, mark.icon ? radius : radius / 2);
+      drawDisc(context, color, cx, cy, mark.icon || mark.radius ? radius : radius / 2);
       icon(glyphInk(color, theme));
       return;
     case 'ring':

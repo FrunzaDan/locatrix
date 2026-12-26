@@ -30,7 +30,7 @@ test('a category page shows its hero, small maps, datasets and links, and every 
   }
 
   // Each small map is an SVG with a hidden list of its places, one tab stop, linking to their pages.
-  const maps = page.locator('lx-category-key-map');
+  const maps = page.locator('lx-key-map');
   if ((await maps.count()) > 0) {
     const first = maps.first();
     await expect(first.locator('path.place').first()).toBeVisible();

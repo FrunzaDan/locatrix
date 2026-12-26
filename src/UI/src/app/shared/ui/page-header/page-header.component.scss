@@ -25,6 +25,11 @@ h1 {
 p {
   animation-delay: calc(2 * var(--lx-stagger-step));
 }
+/* The words give way first, so the actions stay beside them until a phone's width. */
+.text {
+  flex: 1 1 var(--lx-header-text, 320px);
+  min-width: 0;
+}
 .eyebrow {
   display: flex;
   align-items: center;

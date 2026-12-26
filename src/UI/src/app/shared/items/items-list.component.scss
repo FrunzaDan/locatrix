@@ -47,7 +47,7 @@
   flex-direction: column;
 }
 .item {
-  padding: 10px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--lx-divider);
   &:last-child {
     border-bottom: 0;
@@ -88,7 +88,7 @@
     overflow-wrap: anywhere;
   }
   // A phone: each field's name above its value, so a long name never squeezes the value (ADR-0081).
-  @media (max-width: 480px) {
+  @media (max-width: 600px) {
     grid-template-columns: minmax(0, 1fr);
     div:not(:first-child) dt {
       margin-top: 4px;

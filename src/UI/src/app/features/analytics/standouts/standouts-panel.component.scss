@@ -40,7 +40,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .chip {
   display: flex;
@@ -65,7 +65,7 @@
   gap: 6px 12px;
   align-items: center;
   font-size: var(--lx-fs-md);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .control-chip {
   display: inline-flex;
@@ -89,7 +89,7 @@
   align-items: start;
   margin-bottom: 16px;
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .map-block {
     grid-template-columns: 1fr;
   }
@@ -197,7 +197,7 @@ td.num {
 }
 .notes {
   margin: 12px 0 0;
-  padding-left: 18px;
+  padding-left: 20px;
   font-size: var(--lx-fs-sm);
   line-height: 1.5;
 }

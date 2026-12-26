@@ -21,6 +21,8 @@ export interface ExploreLink {
   /** The swipe map (`swipe/swipe-state.ts`, ADR-0080): `swipe=<period>` or `swipe=<dataset>.<indicator>`, `split`. */
   readonly swipe: Signal<string | undefined>;
   readonly split: Signal<string | undefined>;
+  /** `draw=people`: places as circles sized by their people (`draw/`, ADR-0134). */
+  readonly draw: Signal<string | undefined>;
 }
 
 /**

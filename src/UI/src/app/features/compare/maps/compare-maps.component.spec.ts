@@ -177,6 +177,19 @@ describe('CompareMapsComponent', () => {
     expect([a.fits.length, b.fits.length]).toEqual([1, 2]);
   });
 
+  it('opens the same figure, year and level on Explore, and the figure on God’s Eye', async () => {
+    const { el } = await render({ level: 'nuts3' });
+    const hrefs = [...el.querySelectorAll('lx-open-in a')].map((a) =>
+      decodeURIComponent(a.getAttribute('href') ?? ''),
+    );
+    expect(hrefs[0]).toMatch(
+      /^\/explore\?dataset=[^&]+&indicator=population&level=nuts3&period=2024$/,
+    );
+    expect(hrefs[1]).toMatch(/^\/gods-eye\?layer=[^&]+\/population&period=2024$/);
+    // Both over time are the page's own links, one per row of its tables.
+    expect(hrefs.some((h) => h.startsWith('/analytics'))).toBe(false);
+  });
+
   it('hands the reader’s choices to the page, another indicator from its own defaults', async () => {
     const { fixture, changed } = await render();
     const section = fixture.componentInstance as unknown as {

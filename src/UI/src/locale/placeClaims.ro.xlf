@@ -456,5 +456,23 @@
         <target>Verificați o afirmație</target>
       </segment>
     </unit>
+    <unit id="placeClaims.start.pinned">
+      <notes>
+        <note category="description">On the page of claims before a place is chosen, over the reader&apos;s pinned places</note>
+      </notes>
+      <segment>
+        <source>Or one of the places you pinned:</source>
+        <target>Sau unul dintre locurile pe care le-ați fixat:</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.start.examples">
+      <notes>
+        <note category="description">On the page of claims before a place is chosen; CLAIMS are a few of the sentences that can be checked</note>
+      </notes>
+      <segment>
+        <source>You can check, for example: <ph id="0" equiv="claims" disp="claims"/></source>
+        <target>Puteți verifica, de exemplu: <ph id="0" equiv="claims"/></target>
+      </segment>
+    </unit>
   </file>
 </xliff>

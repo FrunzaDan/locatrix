@@ -93,12 +93,14 @@ test('an example opens from the keyboard and the gallery passes axe', async ({ p
   await expect
     .poll(() => param(page, 'gapind'))
     .toBe(`${example.indicator.datasetId}/${example.indicator.indicatorId}`);
-  await expect(card).toHaveAttribute('aria-current', 'true');
   await expect(panel.locator('.look-for')).toContainText(example.title);
-  // The summary folds the gallery from the keyboard too.
+  // The choice closes the list; its summary has the focus, opens it again and marks the example. Escape closes it too.
   const summary = panel.locator('lx-gaps-gallery summary');
-  await summary.focus();
+  await expect(card).toBeHidden();
+  await expect(summary).toBeFocused();
   await page.keyboard.press('Enter');
+  await expect(card).toHaveAttribute('aria-current', 'true');
+  await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
   await audit(page);
 });

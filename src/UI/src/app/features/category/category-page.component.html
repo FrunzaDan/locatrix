@@ -139,7 +139,7 @@
         <ul class="maps lx-stagger">
           @for (k of keys(); track k.dataset.id + '/' + k.indicator.id; let i = $index) {
             <li [style.--lx-i]="i">
-              <lx-category-key-map [value]="k" [level]="level" [features]="features()" />
+              <lx-key-map [value]="k" [level]="level" [features]="features()" />
             </li>
           }
         </ul>

@@ -15,6 +15,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, Observable, of } from 'rxjs';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButton } from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
@@ -31,13 +32,16 @@ import { compareCsvNotes, exportComparisonCsv, exportRanksCsv } from './compare-
 import {
   aloneNote,
   compareImageFooter,
+  compareNotices,
   movedSpan,
+  moverIcon,
   moverText,
+  noRanksReason,
   rankChartLabel,
   rankNote,
 } from './compare-words';
 import { compareSeries } from './compare-series';
-import { colourSlots, entityOptions } from './compare-places';
+import { colourSlots, entityOptions, suggested } from './compare-places';
 import { compareRankHistory, peersByLevel } from './compare-ranks';
 import { flagLookup, valueLookup } from './compare-table';
 import { compareData } from './compare-data';
@@ -72,9 +76,10 @@ import { CATEGORICAL, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { valueOf } from '../../../core/stores/resource-value';
-import { fold } from '../../../core/i18n/text';
+import { lowerFirst } from '../../../core/i18n/text';
+import { ON } from '../analytics-url-state.constants';
+import { compareContext } from './compare-context';
 import {
-  choiceNotice,
   CompareUrlState,
   formatList,
   MAX_COMPARED,
@@ -86,8 +91,6 @@ import {
 } from '../analytics-url-state';
 import { ImageExportComponent } from '../../../shared/export/image-export/image-export.component';
 import { ImageFooter } from '../../../shared/export/image-credits';
-import { isModelled } from '../../../core/data/indicator-kind';
-import { isSensitive } from '../../../shared/indicators/indicator-traits';
 import { rankOrder } from '../../../shared/analytics/insights';
 import {
   moverColor,
@@ -120,6 +123,7 @@ type CompareView = 'values' | 'ranks';
     ImageExportComponent,
     MatAutocompleteModule,
     MatButton,
+    MatCheckbox,
     MatChipsModule,
     MatFormFieldModule,
     IconComponent,
@@ -151,6 +155,8 @@ export class ComparePanelComponent {
   readonly indicator = input<string>();
   /** Comma-separated place ids from the URL. */
   readonly places = input<string>();
+  /** `1`: the other places of their level behind them. */
+  readonly others = input<string>();
   /** The resolved state, emitted once the catalog and the places are loaded and whenever it changes. */
   readonly stateChange = output<PanelUrlReport<CompareUrlState>>();
 
@@ -262,14 +268,9 @@ export class ComparePanelComponent {
     () => new Map(this.entityOptions().map((o) => [o.value, o.label] as const)),
   );
 
-  /** Up to 50 matches for the typed text, ignoring case and diacritics (ș/ş, ț/ţ, ă, â, î). */
-  protected readonly suggestions = computed(() => {
-    const q = fold(this.query().trim());
-    const selected = new Set(this.selection());
-    return this.entityOptions()
-      .filter((o) => !selected.has(o.value) && (!q || o.search.includes(q)))
-      .slice(0, 50);
-  });
+  protected readonly suggestions = computed(() =>
+    suggested(this.entityOptions(), this.selection(), this.query()),
+  );
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.playback.pause());
@@ -282,8 +283,12 @@ export class ComparePanelComponent {
       if (!this.ready()) {
         return;
       }
-      const query = { indicator: this.indicator(), places: this.places() };
-      const state: CompareUrlState = { indicator: this.indicatorKey(), places: this.selection() };
+      const query = { indicator: this.indicator(), places: this.places(), others: this.others() };
+      const state: CompareUrlState = {
+        indicator: this.indicatorKey(),
+        places: this.selection(),
+        others: this.othersWanted(),
+      };
       const notices = this.notices();
       untracked(() => {
         this.lastEmitted = state;
@@ -298,21 +303,14 @@ export class ComparePanelComponent {
    */
   private notices(): string[] {
     const last = untracked(() => this.lastEmitted);
-    const notices: string[] = [];
-    const indicator = this.indicatorChoice();
-    if (indicator.rejected && indicator.rejected !== last?.indicator) {
-      notices.push(
-        choiceNotice(
-          $localize`:Noun in the notice that a link's indicator is not available@@data.comparePanel.indicatorNoun:indicator`,
-          indicator.rejected,
-          this.indicatorLabel(indicator.value),
-        ),
-      );
-    }
-    if (!last || this.places() !== formatList(last.places)) {
-      notices.push(...placeNotices(this.placeResolution(), (id) => this.entityName(id)));
-    }
-    return notices;
+    const { value, rejected } = this.indicatorChoice();
+    const places = !last || this.places() !== formatList(last.places);
+    return compareNotices(
+      rejected && rejected !== last?.indicator
+        ? { rejected, used: this.indicatorLabel(value) }
+        : null,
+      places ? placeNotices(this.placeResolution(), (id) => this.entityName(id)) : [],
+    );
   }
 
   private indicatorLabel(key: string | null): string | null {
@@ -373,17 +371,9 @@ export class ComparePanelComponent {
   /** Whether the switch shows Ranks as chosen. */
   protected readonly ranksChosen = computed(() => this.view() === 'ranks' && this.canRank());
   /** Why the rank view is not offered, in a sentence; null for a categorical indicator (it has no chart at all). */
-  protected readonly noRanksReason = computed(() => {
-    const indicator = this.option()?.indicator;
-    if (!indicator || this.canRank() || isCategorical(indicator)) {
-      return null;
-    }
-    return isSensitive(indicator)
-      ? $localize`:Why the rank view is missing for sensitive data (ADR-0048)@@compareUx.rank.noRanksSensitive:Ranks are not shown for this indicator: places are not ranked by sensitive data.`
-      : isModelled(indicator)
-        ? $localize`:Why the rank view is missing for a projection (ADR-0041)@@compareUx.rank.noRanksModelled:Ranks are not shown for this indicator: its values are estimated with a model, not measured in each place.`
-        : $localize`:Why the rank view is missing, general@@compareUx.rank.noRanks:Ranks are not shown for this indicator: places are not ranked by it.`;
-  });
+  protected readonly noRanksReason = computed(() =>
+    this.canRank() ? null : noRanksReason(this.option()?.indicator),
+  );
   protected setView(view: CompareView): void {
     if (view === this.view()) {
       return;
@@ -404,6 +394,20 @@ export class ComparePanelComponent {
 
   /** Entity ids of each level: the places a compared place is ranked among. */
   private readonly peersByLevel = computed(() => peersByLevel(this.geography.entities()));
+
+  /** The other places of the compared ones' level, as grey lines behind them. */
+  protected readonly othersWanted = linkedSignal(() => this.others() === ON);
+  protected readonly around = compareContext({
+    option: this.option,
+    selection: this.selection,
+    levelOf: (id) => this.geography.entity(id)?.level,
+    peers: this.peersByLevel,
+    name: (id) => this.placeNames.name(id),
+    observations: this.observations,
+    wanted: this.othersWanted,
+    plural: (level) => lowerFirst(this.catalog.levelPlural(level)),
+    max: MAX_COMPARED,
+  });
 
   /** Each compared place's rank per period, among the places of its level (same rules as the place page). */
   protected readonly history = computed<readonly RankHistory[]>(() => {
@@ -489,9 +493,7 @@ export class ComparePanelComponent {
   protected moverInk(word: Parameters<typeof moverColor>[0]): string {
     return moverColor(word, this.theme(), comparisonSense(this.option()?.indicator ?? {}));
   }
-  protected moverIcon(places: number): 'arrow_upward' | 'arrow_downward' {
-    return places > 0 ? 'arrow_upward' : 'arrow_downward';
-  }
+  protected readonly moverIcon = moverIcon;
   protected readonly movedSpan = movedSpan;
 
   // ---- Play: the periods appear one at a time, at real periods only ----

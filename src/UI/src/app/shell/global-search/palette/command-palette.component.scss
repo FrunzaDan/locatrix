@@ -21,7 +21,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--lx-border);
   transition: box-shadow var(--lx-motion-fast) var(--lx-ease-out);
 }
@@ -93,7 +93,7 @@ kbd {
 }
 
 .group-label {
-  padding: 8px 10px 4px;
+  padding: 8px 12px 4px;
   font-size: var(--lx-fs-sm);
   font-weight: 600;
   letter-spacing: 0.02em;

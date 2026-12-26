@@ -54,7 +54,7 @@ async function open(
 ) {
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter([{ path: '**', children: [] }]),
       ...provideClusters(clusters),
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
     ],
@@ -120,6 +120,24 @@ describe('ClustersPanelComponent (ADR-0086)', () => {
   it('heads the table’s place column with the level name as written, not in lower case', async () => {
     const { element } = await open({});
     expect(element.querySelector('.table-scroll thead th')?.textContent?.trim()).toBe('Region');
+  });
+
+  it('goes up to the controls when a row of the list is opened, not for a new tab', async () => {
+    const { fixture, element } = await open({});
+    vi.spyOn(element.querySelector('.controls')!, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, -900, 800, 120),
+    );
+    const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
+    const row = element.querySelector<HTMLElement>('lx-clusters-list a.open')!;
+    window.addEventListener('click', (e) => e.preventDefault(), { once: true });
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+    await fixture.whenStable();
+    expect(scroll).not.toHaveBeenCalled();
+    row.click();
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalledOnce());
+    // Just under the top bar.
+    expect(scroll.mock.lastCall![0]).toMatchObject({ top: -900 - 72 });
+    vi.restoreAllMocks();
   });
 
   it('offers numeric indicators, sensitive ones included, never a categorical one', async () => {

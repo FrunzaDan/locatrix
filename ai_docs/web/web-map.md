@@ -1,7 +1,7 @@
 # Web: map, overlays, tiles, basemap
 
 Read when: you change the choropleth map, overlays, tiles or the basemap.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
 
 ## What it is
 
@@ -50,11 +50,15 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
 - Key hints (`.keys-room`, only with keyboard focus): at the bottom, under the hover card. A page with panels over its
   map sets `--lx-map-keys-top/bottom/left/right`; a room under 260 px keeps only "? all keys", under 64 px nothing.
 - Options: `opacityBy`, `outlined`, `dashed`, `noCard`, `cameraPartner` (two maps, one camera; `cameraLink` 'relative': each its own place, moved alike), `pulse()`,
-  `extraKeys`, `cooperativeGestures`, `drawing`. Small maps: `shared/map/small-multiples/` (SVG, no MapLibre).
+  `extraKeys`, `cooperativeGestures`, `drawing`. Small maps: `shared/map/small-multiples/` (SVG, no MapLibre), as a card of one figure `shared/map/key-map/`.
 - Places and people in each colour (`shared/map/people-bars/`, Explore and God's Eye's layer panel): shares of places and of people per
   colour. Population by `concept`, the nearest year with values at the level (`countedPopulation`); built on screen only, kept while a play
   runs. Not for two indicators or Compare. Ranges are the places' own lowest and highest, not the class edges.
   A map of changes says "the change is …" with both periods; places without a value get their own sentence.
+- Places as circles (ADR-0134): Explore's "Areas | People" (`features/explore/draw/`, `draw=people` in the link, areas left out) passes
+  `circles` to the map: area = people (`shared/map/people-circles/`), the fill's colours, one size per person at every level. Middles from
+  `levelCentres`, people from `countedPopulation`, both read only once chosen. A size legend for the zoom shown, also under a downloaded
+  image. Off with a reason beside a split map or without a population; the choice stays in the link.
 - Schools (ADR-0107): three layers of the ministry's units (`ro-edu-kindergartens`, `ro-edu-schools`, `ro-edu-schools-high`) at approximate
   positions, before the OpenStreetMap one, which stays. GeoJSON without tiles, so "nearest" and "Points nearby" can list them.
 - What a layer lacks: the written view `map-gaps` (ADR-0104) gives each layer's known gap, the figures that show it, words for features

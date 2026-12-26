@@ -2,6 +2,33 @@
 <!-- Romanian translations of the "places" area (ADR-0026, ai_docs/web/i18n.md): ids start with "places.". -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
+    <unit id="places.lineChart.cutAxis">
+      <notes>
+        <note category="description">Under a trend chart whose vertical axis starts away from 0</note>
+      </notes>
+      <segment>
+        <source> The vertical axis does not start at 0, so changes look larger than they are. </source>
+        <target> Axa verticală nu începe de la 0, așa că schimbările par mai mari decât sunt. </target>
+      </segment>
+    </unit>
+    <unit id="places.header.eyebrow">
+      <notes>
+        <note category="description">Small heading above the title of the pages about places: find, compare, check a claim</note>
+      </notes>
+      <segment>
+        <source>Places</source>
+        <target>Locuri</target>
+      </segment>
+    </unit>
+    <unit id="places.lineChart.summary">
+      <notes>
+        <note category="description">Over a chart of one line, its name, its first and last value and their periods</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="first" disp="first"/> in <ph id="2" equiv="from" disp="from"/>, <ph id="3" equiv="last" disp="last"/> in <ph id="4" equiv="to" disp="to"/></source>
+        <target><ph id="0" equiv="name"/>: <ph id="1" equiv="first"/> în <ph id="2" equiv="from"/>, <ph id="3" equiv="last"/> în <ph id="4" equiv="to"/></target>
+      </segment>
+    </unit>
     <unit id="places.lineChart.flagLegend">
       <notes>
         <note category="description">Under a trend chart, then e.g. p = provisional; e = estimated</note>

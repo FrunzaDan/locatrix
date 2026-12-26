@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--lx-border);
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-text-secondary);
+}
+
+.row,
+.sizes,
+.notes,
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.label {
+  font-weight: 600;
+  color: var(--lx-text);
+}
+
+ul {
+  // The room of the largest circle, so the map under the bar stays where it is while the reader zooms.
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.circle {
+  flex: none;
+  border: 1px solid var(--lx-text-secondary);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.notes {
+  margin: 4px 0 0;
+}

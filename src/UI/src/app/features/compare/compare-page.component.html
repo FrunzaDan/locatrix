@@ -1,11 +1,19 @@
 <lx-page-header
+  eyebrow="Places"
+  i18n-eyebrow="
+    Small heading above the title of the pages about places: find, compare, check a
+    claim@@places.header.eyebrow"
   title="Compare places"
   i18n-title="Title of the page that shows up to three places side by side@@comparePage.page.title"
   subtitle="Up to three places of one level side by side: every published value, its period and its rank."
   i18n-subtitle="
     Subtitle of the page that shows up to three places side by side@@comparePage.page.subtitle"
   icon="compare_arrows"
-/>
+>
+  @if (chosen().length > 0) {
+    <lx-copy-link />
+  }
+</lx-page-header>
 
 <lx-link-notice [notices]="notices()" (dismissed)="notices.set([])" />
 
@@ -94,6 +102,9 @@
     }
   </section>
 
+  @if (chosen().length === 0) {
+    <lx-compare-start [levels]="comparableLevels()" (opened)="started()" />
+  }
   @if (mapped()) {
     <section class="lx-card maps" aria-labelledby="compare-maps-title">
       <h2 id="compare-maps-title">

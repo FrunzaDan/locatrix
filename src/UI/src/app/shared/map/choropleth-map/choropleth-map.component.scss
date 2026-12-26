@@ -156,7 +156,7 @@
     display: inline-block;
     min-width: 1.4em;
     margin: 0 1px;
-    padding: 0 3px;
+    padding: 0 4px;
     border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: var(--lx-radius-xs);
     font-family: inherit;
@@ -268,7 +268,7 @@
   max-width: calc(100% - 20px);
   max-height: calc(100% - 50px);
   overflow: auto;
-  padding: 8px 12px 12px 14px;
+  padding: 8px 12px 12px;
   border-radius: var(--lx-radius-md);
   background: var(--lx-surface);
   color: var(--lx-text);

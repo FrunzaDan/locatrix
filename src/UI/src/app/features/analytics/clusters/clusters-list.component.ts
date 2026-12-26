@@ -6,12 +6,21 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
   signal,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { RouterLink } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationSkipped,
+  Router,
+  RouterLink,
+} from '@angular/router';
+import { filter, firstValueFrom } from 'rxjs';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { indicatorKey } from '../../../interfaces/catalog';
@@ -22,6 +31,7 @@ import { indicatorIcon } from '../../../shared/indicators/topic-icons';
 import { isSensitive } from '../../../shared/indicators/indicator-traits';
 import { AppLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { plainClick } from '../examples-fold.directive';
 import { ClusterListEntry, filterClusterList } from './clusters-model';
 
 /** Entries a page shows before "Show more". */
@@ -54,6 +64,7 @@ interface ListRow {
   imports: [IconComponent, MatButton, MatFormFieldModule, MatInputModule, RouterLink],
   templateUrl: './clusters-list.component.html',
   styleUrl: './clusters-list.component.scss',
+  host: { '(click)': 'onClick($event)' },
 })
 export class ClustersListComponent {
   private readonly catalog = inject(CatalogStore);
@@ -63,6 +74,9 @@ export class ClustersListComponent {
   readonly level = input.required<GeoLevel>();
   /** The indicator on screen (its row is marked). */
   readonly activeKey = input<string | null>(null);
+
+  /** A row was opened here, not in a new tab: what it changes is above the list. */
+  readonly opened = output<void>();
 
   protected readonly query = signal('');
   protected readonly chosen = signal<readonly string[]>([]);
@@ -112,6 +126,13 @@ export class ClustersListComponent {
       $localize`:Counts line of the list of most alike neighbours; numbers of the build@@clusters.list.counts:${formatNumber(this.entries().length)}:tested: indicators tested · ${formatNumber(this.filteredCount())}:shown: shown`,
   );
 
+  /** On the way up from the row's link, so the router has already heard it. */
+  protected onClick(event: MouseEvent): void {
+    if ((event.target as Element | null)?.closest?.('a.open') && plainClick(event)) {
+      this.opened.emit();
+    }
+  }
+
   protected setQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
@@ -157,6 +178,14 @@ export class ClustersListComponent {
         },
       },
     };
+  }
+}
+
+/** Waits for the navigation under way, if any, however it ends. */
+export async function navigationDone(router: Router): Promise<void> {
+  if (router.currentNavigation()) {
+    const ends = [NavigationEnd, NavigationCancel, NavigationError, NavigationSkipped];
+    await firstValueFrom(router.events.pipe(filter((e) => ends.some((end) => e instanceof end))));
   }
 }
 

@@ -51,6 +51,8 @@ import { ExploreRankings } from './explore-rankings.service';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
 import { ExploreWords } from './explore-words.service';
+import { DrawBarComponent } from './draw/draw-bar.component';
+import { ExploreDraw, uniqueSources } from './draw/explore-draw.service';
 import { ExploreSwipe } from './swipe/explore-swipe.service';
 import { SwipeBarComponent } from './swipe/swipe-bar.component';
 import { SwipeMapComponent } from './swipe/swipe-map.component';
@@ -73,7 +75,8 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
  * URL in place to what it shows, so "Copy link" reopens exactly this view. The main indicator's values are read only
  * through the value view (`shared/analytics/value-view.ts`, wave 11; `values`, `from`, `pop` in the URL): as published, or
  * computed and marked. "Compare" turns on the swipe map (`swipe/`, ADR-0080): a second map under a divider shows an
- * earlier period or another indicator; `swipe` and `split` in the URL.
+ * earlier period or another indicator; `swipe` and `split` in the URL. "People" over the map (`draw/`, ADR-0134) draws
+ * places as circles sized by their people; `draw` in the URL.
  */
 @Component({
   selector: 'lx-explore-page',
@@ -108,6 +111,7 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
     ImageExportComponent,
     SwipeMapComponent,
     SwipeBarComponent,
+    DrawBarComponent,
   ],
   providers: [
     PointedPlace,
@@ -122,6 +126,7 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
     ExploreExport,
     ExploreLinkSync,
     ExploreSwipe,
+    ExploreDraw,
   ],
   templateUrl: './explore.component.html',
   styleUrl: './explore.component.scss',
@@ -146,6 +151,7 @@ export class ExploreComponent {
   private readonly exports = inject(ExploreExport);
   private readonly linkSync = inject(ExploreLinkSync);
   private readonly swipeState = inject(ExploreSwipe);
+  private readonly draws = inject(ExploreDraw);
 
   /** Query params (router input binding). */
   readonly dataset = input<string>();
@@ -163,6 +169,8 @@ export class ExploreComponent {
   /** The swipe map (`swipe/swipe-state.ts`, ADR-0080): `swipe=<period>` or `swipe=<dataset>.<indicator>`, `split`. */
   readonly swipe = input<string>();
   readonly split = input<string>();
+  /** `draw=people`: circles sized by people instead of areas (ADR-0134). */
+  readonly draw = input<string>();
 
   protected readonly map = viewChild(ChoroplethMapComponent);
   private readonly sideHeading = viewChild<ElementRef<HTMLElement>>('sideHeading');
@@ -183,6 +191,7 @@ export class ExploreComponent {
       pop: this.pop,
       swipe: this.swipe,
       split: this.split,
+      draw: this.draw,
     });
     this.layers.connect(this.map);
   }
@@ -328,8 +337,13 @@ export class ExploreComponent {
   // ── The swipe map (ADR-0080) ──
   protected readonly swipeOn = this.swipeState.on;
   protected readonly canCompare = this.swipeState.canCompare;
-  /** The sources of both sides while comparing two indicators, else the indicator's. */
-  protected readonly creditSources = this.swipeState.sources;
+  /** The sources of both sides while comparing two indicators, else the indicator's; with circles, their people's too. */
+  protected readonly creditSources = computed(() =>
+    uniqueSources([...this.swipeState.sources(), ...this.draws.sources()]),
+  );
+  /** The places as circles sized by their people; null: as areas. */
+  protected readonly circles = this.draws.circles;
+  protected readonly mapZoom = this.draws.zoom;
   /** The page map's colours: one scale over both periods while comparing two, else the page's. */
   protected readonly mapScale = computed(() => this.swipeState.rightScale() ?? this.scale());
   /** The bars of the top and bottom places take the map's colours, in the theme on screen. */

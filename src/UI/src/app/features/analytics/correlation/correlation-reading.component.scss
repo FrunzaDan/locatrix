@@ -36,17 +36,17 @@ h3 {
   font-size: var(--lx-fs-base);
 }
 .evidence-intro {
-  margin: 6px 0 10px;
+  margin: 6px 0 8px;
   font-size: var(--lx-fs-md);
 }
 .evidence-problem {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--lx-text);
   font-size: var(--lx-fs-md);
 }
 .reading-lines {
   margin: 8px 0 0;
-  padding-left: 18px;
+  padding-left: 20px;
   font-size: var(--lx-fs-md);
   line-height: 1.55;
 }
@@ -54,7 +54,7 @@ h3 {
   margin-top: 4px;
 }
 .explainer {
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: var(--lx-fs-md);
 }
 .explainer > summary {
@@ -78,7 +78,7 @@ h3 {
 }
 .explainer ul {
   margin: 8px 0 0;
-  padding-left: 18px;
+  padding-left: 20px;
   line-height: 1.55;
   color: var(--lx-text-secondary);
 }

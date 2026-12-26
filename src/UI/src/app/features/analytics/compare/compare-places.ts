@@ -57,3 +57,15 @@ export function colourSlots(
   }
   return slots;
 }
+
+/** Up to 50 places for the typed text, ignoring case and diacritics (ș/ş, ț/ţ, ă, â, î); none already compared. */
+export function suggested(
+  options: ReturnType<typeof entityOptions>,
+  selection: readonly string[],
+  query: string,
+): ReturnType<typeof entityOptions> {
+  const q = fold(query.trim());
+  return options
+    .filter((o) => !selection.includes(o.value) && (!q || o.search.includes(q)))
+    .slice(0, 50);
+}

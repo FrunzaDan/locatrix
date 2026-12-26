@@ -58,6 +58,8 @@ import { PlacePrintComponent } from './sheet/place-print.component';
 import { PlaceRepresentationComponent } from './representation/place-representation.component';
 import { PlaceTwinsComponent } from './twins/place-twins.component';
 import { PlaceStandoutsComponent } from './standouts/place-standouts.component';
+import { PlaceTransportComponent, railwaySection } from './transport/place-transport.component';
+import { COUNT_LAYERS_VIEW } from '../../shared/map/count-layers';
 import { PlaceViewsComponent } from './views/place-views.component';
 import { PlaceInsideMapsComponent } from './inside-maps/place-inside-maps.component';
 import { PlaceNearbyComponent } from '../../shared/map/nearby-points/place-nearby.component';
@@ -134,6 +136,7 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
     PlaceRepresentationComponent,
     PlaceTwinsComponent,
     PlaceStandoutsComponent,
+    PlaceTransportComponent,
     PlaceViewsComponent,
     TabBarComponent,
     PlaceOverviewComponent,
@@ -441,6 +444,10 @@ export class PlacePageComponent {
   /** The Overview's cards: each category's key values (picked, never computed). */
   protected readonly highlights = computed(() =>
     categoryHighlights(this.sections(), new Date().getFullYear(), this.namedFigures()),
+  );
+  /** The tab with the figures of the railway: the links to its trains on the map stand there too. */
+  protected readonly transportTab = computed(() =>
+    railwaySection(this.sections(), this.content.view(COUNT_LAYERS_VIEW)),
   );
   protected readonly profile = computed(() => rankProfile(this.highlights()));
   /** A category tab's key values with a position among peers, drawn at its top like the Overview's chart. */

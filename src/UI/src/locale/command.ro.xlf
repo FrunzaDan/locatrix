@@ -157,11 +157,11 @@
     </unit>
     <unit id="command.usage.trains">
       <notes>
-        <note category="description">Command box help, what follows the trains command; onOff is the on and off words; hh and mm are the hour and minutes of a time of day</note>
+        <note category="description">Command box help, what follows the trains command; onOff is the on and off words; hh and mm are the hour and minutes of a time of day; day is the word for a whole day</note>
       </notes>
       <segment>
-        <source>[<ph id="0" equiv="onOff" disp="onOff"/>|hh:mm]</source>
-        <target>[<ph id="0" equiv="onOff" disp="onOff"/>|hh:mm]</target>
+        <source>[<ph id="0" equiv="onOff" disp="onOff"/>|hh:mm|<ph id="1" equiv="day" disp="words.day.shown[0]"/>]</source>
+        <target>[<ph id="0" equiv="onOff" disp="onOff"/>|hh:mm|<ph id="1" equiv="day" disp="words.day.shown[0]"/>]</target>
       </segment>
     </unit>
     <unit id="command.does.go">
@@ -214,8 +214,8 @@
         <note category="description">Command box help, what the trains command does</note>
       </notes>
       <segment>
-        <source>Scheduled trains on or off, or at a time of day</source>
-        <target>Porniți sau opriți trenurile programate ori vedeți-le la o anumită oră</target>
+        <source>Scheduled trains on or off, at a time of day or through a whole day</source>
+        <target>Porniți sau opriți trenurile programate ori vedeți-le la o anumită oră sau o zi întreagă</target>
       </segment>
     </unit>
     <unit id="command.does.panel">
@@ -695,6 +695,24 @@
       <segment>
         <source>slash opens the command box</source>
         <target>bara oblică deschide caseta de comenzi</target>
+      </segment>
+    </unit>
+    <unit id="command.words.day">
+      <notes>
+        <note category="description">Words after the trains command that play the scheduled trains through a whole day, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>day, whole day, play day, play the whole day</source>
+        <target>zi, ziua, toată ziua, derulează toată ziua</target>
+      </segment>
+    </unit>
+    <unit id="command.line.trainsDay">
+      <notes>
+        <note category="description">Detail of the command box line "Play the whole day"</note>
+      </notes>
+      <segment>
+        <source>Scheduled trains, not live</source>
+        <target>Trenuri programate, nu în timp real</target>
       </segment>
     </unit>
   </file>

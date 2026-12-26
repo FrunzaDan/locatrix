@@ -19,6 +19,7 @@ import { ContentStore } from '../../../core/stores/content-store.service';
 import { MAP_GAPS_VIEW } from '../../../core/stores/country-content';
 import { GodsEyeArea } from '../area/gods-eye-area.service';
 import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
+import { GodsEyeTrainDay } from '../timetable/train-day/gods-eye-train-day.service';
 import { GodsEyePins, PinRef } from '../pins/gods-eye-pins.service';
 import { CommandAction, CommandContext } from './command-parser';
 import { CoordinatePoint, inBox, placeAt } from './coordinates';
@@ -50,6 +51,7 @@ export class GodsEyeCommands {
   private readonly pins = inject(GodsEyePins);
   private readonly cards = inject(GodsEyeCards);
   private readonly follow = inject(GodsEyeFollow);
+  private readonly trainDay = inject(GodsEyeTrainDay);
   private readonly shortcuts = inject(LayerShortcuts);
 
   /** The selected place or feature "pin" acts on, with its name (wave C, ADR-0075). */
@@ -154,6 +156,9 @@ export class GodsEyeCommands {
           this.switchTrains(true);
         }
         this.clock.chosenSeconds.set(action.seconds);
+        break;
+      case 'trainsDay':
+        this.trainDay.start();
         break;
       case 'panel':
         this.panels.setPanelOpen(action.open);

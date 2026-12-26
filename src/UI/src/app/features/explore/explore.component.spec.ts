@@ -342,9 +342,7 @@ describe('Explore level toggle', () => {
       '/explore?dataset=xx-population&indicator=population&level=nuts3',
       new TiledMunicipalities(),
     );
-    expect(
-      el.querySelector('mat-button-toggle-group')?.getAttribute('aria-describedby'),
-    ).toBeNull();
+    expect(el.querySelector('.level-toggle')?.getAttribute('aria-describedby')).toBeNull();
     expect(el.querySelector('.level-hint')).toBeNull();
   });
 });
@@ -410,9 +408,9 @@ describe('Explore level wording', () => {
     expect(el.querySelector('lx-page-header')?.textContent).toContain(
       'map it by province or, where the data exists, by parish (local).',
     );
-    expect([...el.querySelectorAll('mat-button-toggle')].map((t) => t.textContent?.trim())).toEqual(
-      ['Province', 'Parish (local)'],
-    );
+    expect(
+      [...el.querySelectorAll('.level-toggle mat-button-toggle')].map((t) => t.textContent?.trim()),
+    ).toEqual(['Province', 'Parish (local)']);
     expect(tabs(el)).toEqual(['Provinces', 'Parish (local) (select a province)']);
     expect(el.querySelector('lx-geo-value-table input')?.getAttribute('aria-label')).toBe(
       'Filter provinces by name',
@@ -461,7 +459,7 @@ describe('Explore with a level above the drill-down pair (ADR-0035)', () => {
   const tabs = (el: HTMLElement) =>
     [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim());
   const toggles = (el: HTMLElement) =>
-    [...el.querySelectorAll('mat-button-toggle')].map((t) => ({
+    [...el.querySelectorAll('.level-toggle mat-button-toggle')].map((t) => ({
       name: t.textContent?.trim(),
       disabled: t.classList.contains('mat-button-toggle-disabled'),
     }));

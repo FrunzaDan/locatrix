@@ -74,5 +74,122 @@
         <target>Afișați <ph id="0" equiv="OTHER"/></target>
       </segment>
     </unit>
+    <unit id="exploreUx.openIn.explore">
+      <notes>
+        <note category="description">Link from a figure to the same figure on the Explore map</note>
+      </notes>
+      <segment>
+        <source>Explore</source>
+        <target>Explorare</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.offSplit">
+      <notes>
+        <note category="description">Why the places of a map cannot be drawn as circles sized by their people while two maps are compared</note>
+      </notes>
+      <segment>
+        <source>Close the split map to draw places by their people.</source>
+        <target>Închideți harta împărțită pentru a desena locurile după populație.</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.offNoPeople">
+      <notes>
+        <note category="description">Why the places of a map cannot be drawn as circles sized by their people; places is a plural such as counties</note>
+      </notes>
+      <segment>
+        <source>The population or the position of the <ph id="0" equiv="places" disp="places"/> on this map is not published.</source>
+        <target>Populația sau poziția nu este publicată pentru aceste locuri de pe hartă: <ph id="0" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.title">
+      <notes>
+        <note category="description">Before the size legend of a map that draws places as circles; people says whom they count and when, e.g. residents, 2021</note>
+      </notes>
+      <segment>
+        <source>Circle area: <ph id="0" equiv="people" disp="lowerFirst(peopleText(population))"/></source>
+        <target>Aria cercului: <ph id="0" equiv="people"/></target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.smallest">
+      <notes>
+        <note category="description">Under the size legend of a map of circles; people is a rounded number</note>
+      </notes>
+      <segment>
+        <source>Places under about <ph id="0" equiv="people" disp="formatNumber(least)"/> people are drawn larger than to scale, so that they can be seen.</source>
+        <target>Localitățile cu o populație sub aproximativ <ph id="0" equiv="people"/> sunt desenate mai mari decât la scară, ca să poată fi văzute.</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.without">
+      <notes>
+        <note category="description">Under the size legend of a map of circles; count is how many places have none</note>
+      </notes>
+      <segment>
+        <source>Without a circle, as their population or position is not known: <ph id="0" equiv="count" disp="formatNumber(without)"/>.</source>
+        <target>Fără cerc, pentru că populația sau poziția lor nu este cunoscută: <ph id="0" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.flags">
+      <notes>
+        <note category="description">Under the size legend of a map of circles, the source&apos;s marks on its population figures, each with how many places have it</note>
+      </notes>
+      <segment>
+        <source>Population figures with a flag: <ph id="0" equiv="flags" disp="flags"/>.</source>
+        <target>Cifre despre populație cu un marcaj: <ph id="0" equiv="flags"/>.</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.noticeBadDraw">
+      <notes>
+        <note category="description">Link notice; the way of drawing the map from the link is not one of the two</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="draw" disp="askedDraw"/>” is not a way to draw the map; showing areas.</source>
+        <target>„<ph id="0" equiv="draw"/>” nu este un mod de a desena harta; sunt afișate suprafețele.</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.label">
+      <notes>
+        <note category="description">Before the switch Areas or People over a map</note>
+      </notes>
+      <segment>
+        <source>Map shows</source>
+        <target>Harta arată</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.areas">
+      <notes>
+        <note category="description">Switch over a map: each place is drawn as its area</note>
+      </notes>
+      <segment>
+        <source>Areas</source>
+        <target>Suprafețe</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.people">
+      <notes>
+        <note category="description">Switch over a map: each place is drawn as a circle sized by its people</note>
+      </notes>
+      <segment>
+        <source>People</source>
+        <target>Populație</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.failed">
+      <notes>
+        <note category="description">Beside the switch Areas or People when a file could not be read</note>
+      </notes>
+      <segment>
+        <source>The population could not be loaded, so the map shows areas.</source>
+        <target>Populația nu a putut fi încărcată, așa că harta arată suprafețele.</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.draw.loading">
+      <notes>
+        <note category="description">Beside the switch Areas or People while the population loads</note>
+      </notes>
+      <segment>
+        <source>Loading the population…</source>
+        <target>Se încarcă populația…</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

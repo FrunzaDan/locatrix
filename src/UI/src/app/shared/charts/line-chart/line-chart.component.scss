@@ -4,9 +4,19 @@
 .chart {
   width: 100%;
 }
+/* What the line shows, before the line. */
+.summary {
+  margin: 8px 0 4px;
+  font-size: var(--lx-fs-base);
+  font-weight: 600;
+}
+.axis-note,
 .flag-legend {
   margin: 4px 0 0;
   font-size: var(--lx-fs-sm);
+}
+.axis-note {
+  margin-bottom: 4px;
 }
 /* A flagged value's key: a hollow point as on the chart. */
 .hollow {

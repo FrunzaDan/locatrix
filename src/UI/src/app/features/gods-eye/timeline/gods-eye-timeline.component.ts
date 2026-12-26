@@ -26,6 +26,8 @@ import { GodsEyePanels } from '../gods-eye-panels.service';
 import { GodsEyeValues } from '../gods-eye-values.service';
 import { TimetableClock } from '../timetable/timetable-clock.service';
 import { clockText, DAY_SECONDS } from '../timetable/timetable-clock';
+import { GodsEyeTrainDayComponent } from '../timetable/train-day/gods-eye-train-day.component';
+import { GodsEyeTrainDay } from '../timetable/train-day/gods-eye-train-day.service';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
 import {
   applicableSections,
@@ -45,14 +47,15 @@ const STEP_SECONDS = 60;
 const SPEED_LABELS: Readonly<Record<number, string>> = {
   60: $localize`:Meaning of the scheduled clock's speed ×60@@timeline.clock.speed60:One hour of the timetable each minute`,
   300: $localize`:Meaning of the scheduled clock's speed ×300@@timeline.clock.speed300:Five hours of the timetable each minute`,
+  900: $localize`:Meaning of the scheduled clock's speed ×900@@timeline.clock.speed900:Fifteen hours of the timetable each minute`,
 };
 
 /**
  * One timeline bar along the bottom of God's Eye (wave B, ADR-0074), for every kind of time on the map, each section
  * shown only while it applies: **Period** (the fill's periods: the period player, its loading of the years ahead, the
  * level held while it plays, step only under reduced motion), **Clock** (while scheduled trains or city transit are on:
- * the shared `TimetableClock`'s date within the timetable's validity, a 24-hour slider, Now, Play ×60 / ×300 and
- * Pause, the time as text and the chip "Scheduled, not live") and **Live** (while a live layer is on: History | Now and
+ * the shared `TimetableClock`'s date within the timetable's validity, a 24-hour slider, Now, Play ×60, ×300 or ×900,
+ * Pause, "Play the whole day" (ADR-0137), the time as text and the chip "Scheduled, not live") and **Live** (while a live layer is on: History | Now and
  * the window). With more than one, a switch picks the section shown (remembered for the tab); a section switched on
  * opens. The panel keeps the choices (the Period select, the switches); these controls are no longer there.
  *
@@ -69,6 +72,7 @@ const SPEED_LABELS: Readonly<Record<number, string>> = {
     MatSlider,
     MatSliderThumb,
     IconComponent,
+    GodsEyeTrainDayComponent,
     PeriodPlayerComponent,
   ],
   host: {
@@ -83,6 +87,7 @@ export class GodsEyeTimelineComponent {
   protected readonly values = inject(GodsEyeValues);
   private readonly choice = inject(GodsEyeLayerChoice);
   protected readonly clock = inject(TimetableClock);
+  protected readonly day = inject(GodsEyeTrainDay);
   private readonly transit = inject(GodsEyeTransit);
   protected readonly liveLayers = inject(GodsEyeLiveLayers);
   private readonly panels = inject(GodsEyePanels);
@@ -167,7 +172,7 @@ export class GodsEyeTimelineComponent {
   protected readonly speed = signal(CLOCK_SPEEDS[0]);
   /** The speed the choice shows: the clock's while it plays (started elsewhere, maybe), else the one Play starts at. */
   protected readonly speedShown = computed(() =>
-    this.clock.playing() ? this.clock.speed() : this.speed(),
+    this.clock.playing() ? this.clock.speed() : this.day.active() ? this.day.speed() : this.speed(),
   );
   protected readonly dateText = computed(() => {
     const date = this.clock.date();
@@ -182,7 +187,7 @@ export class GodsEyeTimelineComponent {
   protected readonly playLabel = computed(() =>
     this.clock.playing()
       ? $localize`:Timeline bar button that pauses the scheduled clock@@timeline.clock.pause:Pause the scheduled clock`
-      : $localize`:Timeline bar button that plays the scheduled clock; speed is e.g. ×60@@timeline.clock.play:Play the scheduled clock at ${this.speedText(this.speed())}:speed:`,
+      : $localize`:Timeline bar button that plays the scheduled clock; speed is e.g. ×60@@timeline.clock.play:Play the scheduled clock at ${this.speedText(this.speedShown())}:speed:`,
   );
 
   // ── Live ──
@@ -215,6 +220,12 @@ export class GodsEyeTimelineComponent {
       const open = this.open();
       if (open) {
         storeSection(open);
+      }
+    });
+    // The whole day played opens the clock, whatever the bar showed.
+    effect(() => {
+      if (this.day.active()) {
+        untracked(() => this.chosen.set('clock'));
       }
     });
     // The clock started or stopped (here, a key, the end of the validity, the trains switched off): said once.
@@ -265,7 +276,11 @@ export class GodsEyeTimelineComponent {
   }
 
   protected togglePlay(): void {
-    if (this.clock.playing()) {
+    if (this.day.byHour()) {
+      this.day.stepHour(true);
+    } else if (this.day.active()) {
+      this.day.togglePlay();
+    } else if (this.clock.playing()) {
       this.clock.pause();
     } else {
       this.clock.play(this.speed());
@@ -274,6 +289,10 @@ export class GodsEyeTimelineComponent {
 
   /** A speed picked: it plays at once at that speed while the clock runs, else it is the one Play starts at. */
   protected setSpeed(speed: number): void {
+    if (this.day.active()) {
+      this.day.setSpeed(speedChoice(speed));
+      return;
+    }
     this.speed.set(speedChoice(speed));
     if (this.clock.playing()) {
       this.clock.play(this.speed());

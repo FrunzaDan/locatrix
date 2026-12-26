@@ -32,6 +32,7 @@ import {
 /**
  * Analytics keeps its state in the URL so a comparison or a correlation can be shared:
  * `?tab=compare|correlation&indicator=<dataset>/<indicator>&places=<geo id>,…` (up to {@link MAX_COMPARED})
+ * `&others=1` (the other places of their level drawn grey behind them)
  * `&x=<dataset>/<indicator>&xperiod=<period>&y=<dataset>/<indicator>&yperiod=<period>&level=<level id>` (the level
  * whose places are correlated, one of the catalog's levels both indicators are published at), `&cplace=<geo id>` (2D only:
  * a place picked out on the chart; one that is not on it is ignored), and for the 3D tab
@@ -74,6 +75,8 @@ export interface CompareUrlState {
   readonly indicator: string | null;
   /** null: not given (default places); []: none chosen. */
   readonly places: readonly string[] | null;
+  /** The other places of the level drawn grey behind them. */
+  readonly others?: boolean;
 }
 
 export interface CorrelationUrlState {
@@ -142,6 +145,7 @@ export interface AnalyticsQuery
   readonly tab?: string;
   readonly indicator?: string;
   readonly places?: string;
+  readonly others?: string;
   readonly x?: string;
   readonly xperiod?: string;
   readonly y?: string;
@@ -209,6 +213,7 @@ export function parseCompare(query: AnalyticsQuery): CompareUrlState {
   return {
     indicator: query.indicator || null,
     places: query.places === undefined ? null : (parseList(query.places) ?? []),
+    ...(query.others === ON ? { others: true } : {}),
   };
 }
 
@@ -266,6 +271,7 @@ export function toQueryParams(
     tab,
     indicator: compare.indicator,
     places: formatList(compare.places),
+    others: compare.others ? ON : null,
     x: correlation.x,
     xperiod: correlation.xPeriod,
     y: correlation.y,

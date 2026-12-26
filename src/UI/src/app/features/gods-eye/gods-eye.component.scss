@@ -102,23 +102,34 @@
   --lx-map-keys-top: 104px;
 }
 
-.panel {
+.panel,
+.open-panel,
+.under-buttons {
   position: absolute;
   z-index: 2;
+}
+.panel {
   overflow: auto;
   padding: 12px 16px;
-  background: var(--lx-panel-solid);
-  border: 1px solid var(--lx-border);
-  border-radius: var(--lx-radius-md);
   box-shadow: var(--lx-shadow-md);
 }
 
 .layers,
-.table-panel {
+.table-panel,
+.open-panel {
   top: 12px;
   left: 12px;
+}
+.layers,
+.table-panel {
   // Stops above the status strip along the map's bottom edge (24 px): open scenes used to grow the panel over it.
   max-height: calc(100% - 52px);
+}
+.layers header,
+.table-panel header {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
 }
 .layers h1,
 .table-panel h2 {
@@ -139,10 +150,7 @@
   }
 
   header {
-    display: flex;
-    justify-content: space-between;
     align-items: flex-start;
-    gap: 4px;
     margin-bottom: 8px;
   }
   h1 {
@@ -152,9 +160,6 @@
     margin: 4px 0 0;
     font-size: var(--lx-fs-md);
   }
-  mat-form-field {
-    width: 100%;
-  }
   .legend {
     max-width: none;
     margin: 2px 0 8px;
@@ -162,6 +167,7 @@
     box-shadow: none;
     background: transparent;
   }
+  mat-form-field,
   mat-button-toggle-group {
     width: 100%;
   }
@@ -176,23 +182,28 @@
     width: calc(100% - 16px);
   }
   .hint {
-    margin: 6px 0 10px;
+    margin: 6px 0 8px;
     font-size: var(--lx-fs-sm);
   }
   footer {
     margin-top: 12px;
-    padding-top: 10px;
+    padding-top: 8px;
     border-top: 1px solid var(--lx-border);
   }
 }
 
-// The small boxes on the map: the legend, the buttons, the drawing steps.
+// The panels, and the small boxes on the map: the legend, the buttons, the drawing steps.
+.panel,
 .floating-legend,
 .open-panel,
 .draw-steps {
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius-md);
   background: var(--lx-panel-solid);
+}
+.floating-legend,
+.open-panel,
+.draw-steps {
   box-shadow: var(--lx-shadow-sm);
 }
 
@@ -206,20 +217,14 @@
 }
 
 .open-panel {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: 12px;
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: 4px;
 }
 
 // Under the buttons, clear of the zoom controls: the zoom note, then the drawing steps.
 .under-buttons {
-  position: absolute;
-  z-index: 2;
   top: 64px;
   left: 12px;
   display: flex;
@@ -257,10 +262,7 @@
 .table-panel {
   width: var(--lx-table-width);
   header {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 4px;
   }
   .header-actions {
     display: flex;
@@ -268,11 +270,11 @@
     gap: 4px;
   }
   h3 {
-    margin: 18px 0 6px;
+    margin: 16px 0 6px;
     font-size: var(--lx-fs-base);
   }
   p {
-    margin: 4px 0 10px;
+    margin: 4px 0 8px;
     font-size: var(--lx-fs-md);
   }
 }

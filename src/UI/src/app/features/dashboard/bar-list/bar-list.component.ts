@@ -8,6 +8,7 @@ import { AppLink } from '../../../shared/url/app-links';
 import { sharedFlags } from './shared-flags';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
 import { ValueFlagComponent } from '../../../shared/ui/value-flag/value-flag.component';
 
 export interface BarListItem {
@@ -42,12 +43,14 @@ export interface BarListItem {
 @Component({
   selector: 'lx-bar-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, ValueFlagComponent, RouterLink],
+  imports: [IconComponent, PointsAtDirective, ValueFlagComponent, RouterLink],
   templateUrl: './bar-list.component.html',
   styleUrl: './bar-list.component.scss',
 })
 export class BarListComponent {
   readonly items = input.required<readonly BarListItem[]>();
+  /** A list read together with this one (what rose, what fell): both draw their bars on one scale. */
+  readonly beside = input<readonly BarListItem[]>([]);
   /** The theme drawn (D12): bars take the theme's colours ({@link themedColor}). */
   private readonly theme = inject(COLOR_THEME);
   protected readonly color = computed(() => categoricalColor(0, this.theme()));
@@ -60,7 +63,9 @@ export class BarListComponent {
   protected rowFlags(item: BarListItem): readonly ValueFlag[] {
     return this.shared().length > 0 ? [] : (item.flags ?? []);
   }
-  private readonly max = computed(() => Math.max(0, ...this.items().map((i) => i.value)));
+  private readonly max = computed(() =>
+    Math.max(0, ...[...this.items(), ...this.beside()].map((i) => i.value)),
+  );
 
   protected width(value: number): number {
     const max = this.max();

@@ -1,29 +1,41 @@
 @if (examples().length > 0) {
-  <section class="examples" aria-labelledby="groups-examples-heading">
-    <h3 id="groups-examples-heading">
-      <lx-icon class="lx-head-icon" name="lightbulb" /><ng-container
-        i18n="Heading of the Groups tab's example questions@@groups.panel.examples"
-      >
-        Examples
-      </ng-container>
-    </h3>
-    <ul class="example-list">
-      @for (t of examples(); track t.id) {
-        <li>
-          <button
-            matButton="outlined"
-            type="button"
-            class="example"
-            [attr.aria-pressed]="activeTemplate()?.id === t.id"
-            (click)="openExample(t)"
-          >
-            <lx-icon name="lightbulb" matButtonIcon />
-            {{ t.title }}
-          </button>
-        </li>
-      }
-    </ul>
-  </section>
+  <details
+    class="examples"
+    lxExamplesFold
+    (foldClose)="examplesOpen.set(false)"
+    [open]="examplesOpen()"
+    (toggle)="examplesOpen.set($any($event.target).open)"
+  >
+    <summary>
+      <lx-icon class="lx-head-icon" name="lightbulb" />
+      <h3>
+        <ng-container i18n="Heading of the Groups tab's example questions@@groups.panel.examples">
+          Examples
+        </ng-container>
+      </h3>
+      <span class="summary-count lx-num">{{ examples().length }}</span>
+      <lx-icon name="expand_more" class="chevron" [size]="18" />
+    </summary>
+    <!-- Drawn only while open: a closed <details> never ends the transitions inside it. -->
+    @if (examplesOpen()) {
+      <ul class="example-list">
+        @for (t of examples(); track t.id) {
+          <li>
+            <button
+              matButton="outlined"
+              type="button"
+              class="example"
+              [attr.aria-pressed]="activeTemplate()?.id === t.id"
+              (click)="openExample(t)"
+            >
+              <lx-icon name="lightbulb" matButtonIcon />
+              {{ t.title }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </details>
 }
 
 <div class="controls">
@@ -495,5 +507,13 @@
       </div>
     }
   </details>
+}
+@if (option(); as o) {
+  <lx-open-in
+    [indicator]="{ datasetId: o.dataset.id, indicatorId: o.indicator.id }"
+    [level]="level()"
+    [period]="period()"
+    [showExplore]="true"
+  />
 }
 <lx-source-attribution class="attribution" [sources]="sources()" />

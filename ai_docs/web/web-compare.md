@@ -1,7 +1,7 @@
 # Web: Compare page
 
 Read when: you change `/compare`.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
 
 ## What it is
 
@@ -13,6 +13,7 @@ read from the place files ([place-files](../pipeline/place-files.md)). Not Analy
 - `src/UI/src/app/features/compare/` (README there): `compare-places.ts` (address), `compare-rows.ts` (tables),
   `lx-place-picker` (`shared/geography/place-picker/`), the page. Messages: `src/locale/comparePage.ro.xlf`.
 - `maps/` (`lx-compare-maps`): the compared places side by side on the map.
+- `start/` (`lx-compare-start`): ready pairs while no place is chosen.
 - Nav item `/compare` (`core/config/nav-items.constants.ts`, shortcut `g c`); link helper `comparePlacesLink()`
   (`shared/url/app-links.ts`); the place page's side-by-side tab links in with both places.
 
@@ -22,6 +23,10 @@ read from the place files ([place-files](../pipeline/place-files.md)). Not Analy
   place are left out (a notice for each but repeats) and the address is rewritten.
 - One rxResource loads every chosen place's file through `PlaceStore` (cached per place); a failed file shows on its
   card and its column says "No value".
+- No place chosen: pairs of the reader's pinned places of one level (the first pinned with each other one, three at most); without
+  such a pair, the two highest of up to three featured indicators, each with its figure, period and source. Never a figure whose
+  high side is the worse one, nor a tie for second. Reads those datasets' latest period only.
+- The header has "Copy link" once a place is chosen. Find sends up to three ticked results here.
 - Rows: per top-level category (catalog order, a child category under its parent) and dataset (catalog order), every
   indicator at least one place has, each place's `latest` value, period, flag and rank.
 - Best rank only when comparable (same latest period, ranked, no coverage gap, a better side, not all tied); else the
@@ -35,6 +40,7 @@ read from the place files ([place-files](../pipeline/place-files.md)). Not Analy
   places, else their own, else the first with values (`compareMapLevel`).
 - "Move together" (on by default, not in the address): every map is linked to the first with `cameraPartner` and
   `cameraLink="relative"`: the same shift and zoom, each around its own place. "Reset view" unlinks them, flies each home, links again.
+- Under the legend, `lx-open-in` opens the figure on Explore (its level and period) and on God's Eye.
 - `@defer (on viewport)`: MapLibre and the boundaries load only when the section scrolls into view. Cooperative gestures; one column on
   a phone.
 - No overlays (hospitals, stations): building those layers is God's Eye's own code, which another page may not import.

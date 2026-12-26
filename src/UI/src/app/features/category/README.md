@@ -3,7 +3,7 @@
 One page per catalog category, sub-categories included (`CatalogStore.categoryScope`). Everything shown is read,
 picked or counted from the published files; nothing is computed into a new figure. Messages: area `categoryPage`.
 
-- Key maps (`key-maps/`): indicators picked by the place Overview's rule (`keyValues`, ADR-0078); colours from
+- Key maps (`shared/map/key-map/`): indicators picked by the place Overview's rule (`keyValues`, ADR-0078); colours from
   `indicatorScale`.
 - What is measured here (`concepts/`, ADR-0100): the knowledge file's concepts with a figure in the category, most
   figures first, each leading to its best figure's connected data. Nothing where no knowledge is published.

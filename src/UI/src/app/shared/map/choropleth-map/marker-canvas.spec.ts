@@ -1,6 +1,6 @@
 import { iconPath } from '../../../core/config/icon-loader';
 import { CATEGORICAL, glyphInk, themedColor } from '../../../core/theme/palette';
-import { drawMark, MapMark, markIconsReady } from './marker-canvas';
+import { drawMark, MapMark, MARK_SIDE, markIconsReady } from './marker-canvas';
 
 describe('drawMark', () => {
   beforeEach(() => {
@@ -59,6 +59,19 @@ describe('drawMark', () => {
     const { fills, strokes } = draw(mark);
     expect(strokes).toHaveLength(1);
     expect(fills.at(-1)).toEqual({ color, path: iconPath('earthquake') });
+  });
+
+  it('draws a ring as large as its number says, inside its square', () => {
+    const radii: number[] = [];
+    const context = {
+      ...Object.fromEntries(
+        ['save', 'restore', 'beginPath', 'fill', 'stroke'].map((name) => [name, () => undefined]),
+      ),
+      arc: (_x: number, _y: number, radius: number) => radii.push(radius),
+    } as unknown as CanvasRenderingContext2D;
+    drawMark(context, { shape: 'ring', color, radius: 4 }, 0, 0, 'light');
+    drawMark(context, { shape: 'ring', color, radius: 400 }, 0, 0, 'light');
+    expect([radii[0], radii[2]]).toEqual([4, MARK_SIDE / 2]);
   });
 
   it('draws a line, dashed where the map dashes it', () => {

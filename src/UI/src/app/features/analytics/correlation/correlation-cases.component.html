@@ -32,6 +32,8 @@
       >
     </button>
     <span class="position lx-muted" aria-live="polite">{{ stepperText() }}</span>
+    <!-- Which example it is, said too: the list closes on a choice and its box is further down. -->
+    <span class="lx-visually-hidden chosen" role="status">{{ caseList()[0]?.title }}</span>
     <button
       matButton
       type="button"

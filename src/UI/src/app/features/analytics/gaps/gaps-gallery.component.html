@@ -1,4 +1,10 @@
-<details class="examples" [open]="open()" (toggle)="onToggle($event)">
+<details
+  class="examples"
+  lxExamplesFold
+  (foldClose)="open.set(false)"
+  [open]="open()"
+  (toggle)="onToggle($event)"
+>
   <summary>
     <lx-icon name="help" [size]="18" />
     <span

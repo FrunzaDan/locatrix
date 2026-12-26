@@ -1,6 +1,6 @@
 import { map, Observable, of, switchMap } from 'rxjs';
 import { yearOf } from '../../../core/data/observation-parts';
-import { formatPercent } from '../../../core/i18n/format';
+import { formatNumber, formatPercent, formatPeriod } from '../../../core/i18n/format';
 import { DatasetInfo, IndicatorConcept, IndicatorDefinition } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
 import { ValueFlag, valueFlag } from '../../analytics/flags';
@@ -32,6 +32,14 @@ export interface CountedPopulation {
   readonly values: ReadonlyMap<string, number>;
   /** The source's flags on those figures, with how many places each marks. */
   readonly flags: readonly FlagCount[];
+}
+
+/** What is asked of the population: kept while a play runs, so its frames load nothing more. */
+export interface PopulationRequest {
+  readonly level: GeoLevel;
+  readonly period: string;
+  readonly candidates: readonly PopulationCandidate[];
+  readonly placeIds: ReadonlySet<string>;
 }
 
 /** A flag in words and how many places carry it. */
@@ -291,4 +299,59 @@ export function shareText(share: number): string {
     return `> ${formatPercent(0.999, 1)}`;
   }
   return formatPercent(share, 1);
+}
+
+/** The same population would be counted: nothing to load again. */
+function sameRequest(a: PopulationRequest, b: PopulationRequest): boolean {
+  const key = (r: PopulationRequest) =>
+    [
+      r.level,
+      yearOf(r.period),
+      r.placeIds.size,
+      ...r.candidates.map(
+        (c) => `${c.source.dataset.id}/${c.source.indicator.id}/${c.source.dataset.version}`,
+      ),
+    ].join('|');
+  return key(a) === key(b);
+}
+
+/** The population to ask for: the one asked already while the periods play or when it would be the same. */
+export function heldRequest(
+  held: PopulationRequest | undefined,
+  nearest: PopulationRequest | undefined,
+  playing: boolean,
+): PopulationRequest | undefined {
+  return held && nearest && held.level === nearest.level && (playing || sameRequest(held, nearest))
+    ? held
+    : nearest;
+}
+
+/** "provisional (42), estimated (3)"; null without flags. */
+export function flagsText(flags: readonly FlagCount[] | undefined): string | null {
+  return flags?.length
+    ? flags.map((f) => `${f.label} (${formatNumber(f.count)})`).join(', ')
+    : null;
+}
+
+/** "Residents, 2021" or "People registered, 2025": whom the source counts, and when. */
+export function peopleText({ concept, period }: CountedPopulation): string {
+  const year = formatPeriod(period);
+  return concept === 'population.domicile'
+    ? $localize`:Name of the bar and the column of people counted by their official address (domicile), with the year@@peopleBars.bars.registered:People registered, ${year}:year:`
+    : $localize`:Name of the bar and the column of people who usually live in the places, with the year@@peopleBars.bars.residents:Residents, ${year}:year:`;
+}
+
+/** Said when the people are of another year than the map; null when they are not. */
+export function otherYearText(
+  population: CountedPopulation,
+  period: string,
+  playing: boolean,
+): string | null {
+  if (yearOf(population.period) === yearOf(period)) {
+    return null;
+  }
+  const year = formatPeriod(population.period);
+  return playing
+    ? $localize`:While the periods of a map play@@peopleBars.note.playing:While the periods play, the people stay those of ${year}:year:.`
+    : $localize`:When the map shows a year without a population figure@@peopleBars.note.otherYear:The map shows ${formatPeriod(period)}:period:. The nearest population figures are from ${year}:year:.`;
 }

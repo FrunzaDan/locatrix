@@ -29,7 +29,7 @@
     border-radius: 50%;
     background: radial-gradient(
       circle,
-      color-mix(in srgb, var(--stat-tint, var(--lx-brand-from)) 16%, transparent),
+      color-mix(in srgb, var(--stat-tint, transparent) 16%, transparent),
       transparent 70%
     );
     pointer-events: none;

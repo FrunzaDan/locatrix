@@ -1,7 +1,7 @@
 # Web: Analytics, Explore URL, links, downloads, About
 
 Read when: you change Explore or Analytics URLs, tabs, Links found, downloads or About.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
 
 ## What it is
 
@@ -9,7 +9,7 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
 
 ## How it works
 
-- Explore URL (`shared/url/explore-url-state.ts`): `dataset`, `indicator`, `level`, `period`, `place`, `category`,
+- Explore URL (`shared/url/explore-url-state.ts`): `dataset`, `indicator`, `level`, `period`, `place`, `category`, `draw=people` (circles, ADR-0134),
   `tab`; rewritten in place once `ready()`.
 - Explore's and the embedded map's level (`shared/map/map-levels.ts`, `chooseMapLevel`): the link's or the switch's
   stays, even where the indicator is empty (said under the filters, with a button to a level that has values);
@@ -34,6 +34,12 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
   bare. Bare on purpose: a name with its parent beside it (heads, cards, a table's detail line), a list inside one parent,
   and CSV rows, which have the id. Tests: `withSameNames()` (`testing/same-names.ts`).
 - Bad-link notice (`lx-link-notice`): each page says which parameter it could not use and what it shows instead.
+- Explore without an indicator in its link opens on the first figure the country features (rankings, then key figures), once the content has
+  arrived; without content on the first one offered.
+- Lists of examples (Correlation, Groups, Gaps) close on a choice and on Escape (`features/analytics/examples-fold.directive.ts`); the question
+  chosen in Correlation stands right under its list.
+- Over time, `others=1`: the other places of the level as grey lines behind the compared ones (`compare/compare-context.ts`): levels of at most 60
+  places, never sensitive, categorical or modelled figures; the whole dataset is read only then. A place's trend links there.
 - Copy link (`lx-copy-link`): copies `location.href`; falls back to a selected read-only field.
 - Downloads carry credits (`core/data/download-credits.ts`): own licence or each source's, attributions, computed
   notes, disclaimer. CSV: table first, then `#,<text>` note rows; split into parts past Excel's row limit

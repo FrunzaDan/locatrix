@@ -91,7 +91,7 @@ p {
   gap: 4px 16px;
 }
 // Wide: one grid for the whole list, so every bar starts and ends at the same place and lengths can be compared.
-@media (min-width: 720px) {
+@media (min-width: 760.02px) {
   .parts {
     grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto;
   }

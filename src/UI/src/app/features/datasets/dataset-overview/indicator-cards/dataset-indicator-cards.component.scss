@@ -28,7 +28,7 @@
     inset: 0 0 auto;
     height: 3px;
     border-radius: var(--lx-radius) var(--lx-radius) 0 0;
-    background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
+    background: var(--lx-accent);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--lx-motion-medium) var(--lx-ease-out);

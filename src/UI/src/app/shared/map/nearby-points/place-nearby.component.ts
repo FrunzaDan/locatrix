@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { map, Observable } from 'rxjs';
 import { OverlayCollection, OverlayInfo } from '../../../interfaces/catalog';
 import { GeoEntity, GeoLevel } from '../../../interfaces/geography';
@@ -22,6 +23,7 @@ import { byteSizeText } from '../overlay-size';
 import { formatLocale } from '../../../core/i18n/locale';
 import { Box, isListable, NearbyLayerInput } from '../nearby';
 import { valueOf } from '../../../core/stores/resource-value';
+import { mapLayersLink } from '../../url/app-links';
 import { NearbyPointsComponent } from './nearby-points.component';
 
 type FileState = OverlayCollection | 'loading' | 'failed';
@@ -35,7 +37,7 @@ type FileState = OverlayCollection | 'loading' | 'failed';
 @Component({
   selector: 'lx-place-nearby',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NearbyPointsComponent],
+  imports: [NearbyPointsComponent, RouterLink],
   template: `
     @if (offered()) {
       <section class="lx-card no-print" aria-labelledby="place-nearby">
@@ -75,6 +77,18 @@ type FileState = OverlayCollection | 'loading' | 'failed';
           <p class="lx-muted gap" [attr.data-testid]="'nearby-gap-' + gap.id">
             {{ gap.title }}: {{ gap.why }}
           </p>
+        }
+        @if (onMap(); as map) {
+          <a
+            class="on-map"
+            [routerLink]="map.commands"
+            [queryParams]="map.queryParams"
+            data-testid="nearby-on-map"
+            i18n="
+              Link under the ticked map layers of a place's points nearby, opens the full-screen map
+              with them@@nearby.place.onMap"
+            >Show these layers on the map</a
+          >
         }
         @if (ticked().size > 0) {
           @if (boxState() === 'loading') {
@@ -137,6 +151,12 @@ type FileState = OverlayCollection | 'loading' | 'failed';
       margin: 0 0 8px;
       font-size: var(--lx-fs-sm);
     }
+    .on-map {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: var(--lx-fs-md);
+    }
     .layer-choice input {
       width: 18px;
       height: 18px;
@@ -168,6 +188,10 @@ export class PlaceNearbyComponent {
     source: () => this.place().id,
     computation: () => new Set(),
   });
+  /** The ticked layers on the full-screen map, framed on the place; null until one is ticked. */
+  protected readonly onMap = computed(() =>
+    this.ticked().size > 0 ? mapLayersLink([...this.ticked()], this.place().id) : null,
+  );
   private readonly files = signal<ReadonlyMap<string, FileState>>(new Map());
   /** The country's words for points without a name of their own, as on the map page. */
   private readonly named = computed(() => featureNamer(this.content.view(MAP_GAPS_VIEW)));

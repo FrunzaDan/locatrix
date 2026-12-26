@@ -11,8 +11,8 @@ import { headline, rankAt, rankChange } from '../../shared/analytics/insights';
 import { isRanked } from '../../shared/indicators/indicator-traits';
 import { ObservationIndex } from '../../shared/analytics/observation-index';
 import { BarListComponent, BarListItem } from './bar-list/bar-list.component';
-import { MyPlacesSectionComponent } from './my-places/my-places-section.component';
-import { SavedViewsSectionComponent } from './saved-views/saved-views-section.component';
+import { HomeStartComponent } from './start/home-start.component';
+import { RankingCardComponent } from './ranking-card/ranking-card.component';
 import { DataChecksTileComponent } from './data-checks-tile/data-checks-tile.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { GeoLevel } from '../../interfaces/geography';
@@ -114,8 +114,8 @@ import { OnThisPageComponent } from '../../shared/ui/on-this-page/on-this-page.c
     MatButton,
     IconComponent,
     DataChecksTileComponent,
-    MyPlacesSectionComponent,
-    SavedViewsSectionComponent,
+    HomeStartComponent,
+    RankingCardComponent,
     SourceChipComponent,
   ],
   templateUrl: './dashboard.component.html',

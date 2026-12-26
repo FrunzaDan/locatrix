@@ -66,11 +66,11 @@ h2 {
 }
 .me-ring {
   fill: none;
-  stroke: var(--lx-brand-from);
+  stroke: var(--lx-accent);
   stroke-width: 2;
 }
 .me {
-  fill: var(--lx-brand-from);
+  fill: var(--lx-accent);
   stroke: var(--lx-surface);
   stroke-width: 1.5;
 }
@@ -87,7 +87,7 @@ h2 {
   transform: translate(-50%, -100%);
   display: flex;
   gap: 8px;
-  padding: 3px 8px;
+  padding: 4px 8px;
   border-radius: var(--lx-radius-sm);
   font-size: var(--lx-fs-sm);
   white-space: nowrap;
@@ -119,11 +119,11 @@ h2 {
   height: 10px;
   border-radius: 50%;
   &.me {
-    background: var(--lx-brand-from);
+    background: var(--lx-accent);
     box-shadow:
       0 0 0 2px var(--lx-surface),
-      0 0 0 3.5px var(--lx-brand-from);
-    margin: 0 3px;
+      0 0 0 3.5px var(--lx-accent);
+    margin: 0 4px;
   }
   &.other {
     background: var(--lx-text-secondary);
@@ -147,7 +147,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 32px;
-  margin: 6px 0 10px;
+  margin: 6px 0 8px;
   font-size: var(--lx-fs-md);
 }
 .near-title {

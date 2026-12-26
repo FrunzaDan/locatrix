@@ -40,6 +40,25 @@ export function fillOpacityPaint(
   ] as ExpressionSpecification;
 }
 
+/** More places than this and their outlines are a net over the whole map when the country is in view. */
+const MANY_OUTLINES = 200;
+
+/**
+ * How strongly the areas' own marks show: as usual, or behind circles (ADR-0134) as a backdrop to find one's way by. The
+ * hatching stays, fainter: a circle cannot say that its value is a coverage gap. The outlines of thousands of places would
+ * hide the circles far out, so they come in with the zoom (the larger level's outlines stay).
+ */
+export function backdropPaint(circles: number) {
+  if (circles === 0) {
+    return { line: 1, gap: 1, dot: 0.9 };
+  }
+  const line =
+    circles > MANY_OUTLINES
+      ? (['interpolate', ['linear'], ['zoom'], 7.5, 0, 9.5, 0.45] as ExpressionSpecification)
+      : 0.45;
+  return { line, gap: 0.5, dot: 0 };
+}
+
 /**
  * Paint of the places' outlines in `color` (already drawn in the theme). Tinted: the place's colour (feature-state),
  * offset inward by half the width; ring winding is normalised by the tilers (exterior rings clockwise on screen), so a

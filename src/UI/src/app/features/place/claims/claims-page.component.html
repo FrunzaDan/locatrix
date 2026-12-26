@@ -1,4 +1,8 @@
 <lx-page-header
+  eyebrow="Places"
+  i18n-eyebrow="
+    Small heading above the title of the pages about places: find, compare, check a
+    claim@@places.header.eyebrow"
   title="Check a claim"
   i18n-title="
     Title of the page that sets what people say about a place beside the
@@ -33,7 +37,7 @@
     }
     @if (entity(); as p) {
       <h2>
-        <a [routerLink]="placeLink(p.id).commands">{{ p.name }}</a>
+        <a class="chosen" [routerLink]="placeLink(p.id).commands">{{ p.name }}</a>
       </h2>
       <p class="meta">
         {{ level() }}
@@ -48,6 +52,33 @@
       [exclude]="entity() ? [entity()!.id] : []"
       (picked)="choose($event)"
     />
+    @if (!entity()) {
+      @if (pinned().length > 0) {
+        <p class="start" id="claims-pinned">
+          <ng-container
+            i18n="
+              On the page of claims before a place is chosen, over the reader's pinned
+              places@@placeClaims.start.pinned"
+            >Or one of the places you pinned:</ng-container
+          >
+        </p>
+        <ul class="pinned" aria-labelledby="claims-pinned" data-testid="claims-pinned">
+          @for (p of pinned(); track p.id) {
+            <li>
+              <a
+                [routerLink]="[]"
+                [queryParams]="{ place: p.id }"
+                queryParamsHandling="merge"
+                (click)="opened()"
+                >{{ p.name }}</a
+              >
+            </li>
+          }
+        </ul>
+      } @else if (examples(); as list) {
+        <p class="start" data-testid="claims-examples">{{ list }}</p>
+      }
+    }
   </section>
 
   @if (entity(); as p) {

@@ -19,7 +19,18 @@
       >Where the published railway timetables place each passenger train at a chosen date and
       time.</span
     >
-    @if (clock.enabled()) {
+    @if (!clock.enabled()) {
+      <!-- Once the trains are on, the timeline has it beside the clock. -->
+      <button
+        matButton
+        type="button"
+        class="day"
+        (click)="dayAsked.emit()"
+        data-testid="train-day-start"
+      >
+        <lx-icon name="train" matButtonIcon />{{ dayText() }}
+      </button>
+    } @else {
       <div class="detail" animate.enter="lx-enter-down">
         <p class="chip" role="note">
           <lx-icon name="schedule" [size]="16" />
@@ -70,7 +81,7 @@
           <p
             class="lx-muted"
             data-testid="timetable-count"
-            [attr.aria-live]="clock.playing() ? 'off' : 'polite'"
+            [attr.aria-live]="clock.playing() || quiet() ? 'off' : 'polite'"
           >
             {{ countText() }}
           </p>

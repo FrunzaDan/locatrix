@@ -1,7 +1,7 @@
 # Web: colour, flags, accessibility
 
 Read when: you colour a value, show a flag, or touch accessibility.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
 
 ## What it is
 
@@ -40,6 +40,8 @@ the accessibility rules (WCAG 2.2 AA, ADR-0024). Motion: [web-motion](web-motion
 - Source flags (ADR-0009): `ObservationIndex.flag()`, `shared/analytics/flags.ts`, `lx-value-flag` (word + code) in
   tables, tooltips, dossier, CSVs and cards. Never a hard-coded code. It is a link to its meaning (ADR-0122: `flagLink`,
   `flagMeaning()`, `#flag-<code>` on the dataset page), so never inside a link or button.
+- `lx-line-chart` fits its axis to the values and says so under the chart when that leaves out 0 (`shared/charts/axis-start.ts`). One line alone
+  has its first, last, highest and lowest value written on it and a sentence over it (`line-values.ts`); no sentence across a break.
 - Series (`shared/analytics/series-segments.ts`, ADR-0080): a `seriesBreak` splits the line and is said in words; a
   missing expected period keeps its room ("No value for 2020"); other flagged values are hollow points.
   A break counts for every place shown, also one without a value in the break's period (ADR-0106).

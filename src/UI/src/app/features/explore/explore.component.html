@@ -1,10 +1,42 @@
 <lx-page-header
+  icon="map"
   eyebrow="Map explorer"
   i18n-eyebrow="Small heading above the Explore page title@@places.explore.eyebrow"
   title="Explore"
   i18n-title="Title of the Explore page@@places.explore.title"
   [subtitle]="subtitle()"
-/>
+>
+  <div class="actions">
+    <lx-save-view [compact]="true" [name]="saveName()" />
+    <lx-copy-link [compact]="true" />
+    <button
+      matButton="outlined"
+      type="button"
+      (click)="exportGeoJson()"
+      [disabled]="!boundaryCollection() || exporting()"
+    >
+      <lx-icon name="download" matButtonIcon />
+      @if (exporting()) {
+        <ng-container
+          i18n="
+            Export button while the boundaries are downloaded for the GeoJSON
+            file@@places.explore.preparingGeoJson"
+          >Preparing GeoJSON…</ng-container
+        >
+      } @else {
+        GeoJSON
+      }
+    </button>
+    @if (exportFailed()) {
+      <span
+        class="export-error"
+        role="alert"
+        i18n="Error after the GeoJSON export failed@@places.explore.exportFailed"
+        >The boundaries could not be downloaded.</span
+      >
+    }
+  </div>
+</lx-page-header>
 
 <lx-link-notice class="link-notice" [notices]="linkNotices()" (dismissed)="dismissNotices()" />
 
@@ -80,36 +112,6 @@
       }
     </mat-button-toggle-group>
   }
-  <div class="actions">
-    <lx-save-view [compact]="true" [name]="saveName()" />
-    <lx-copy-link [compact]="true" />
-    <button
-      matButton="outlined"
-      type="button"
-      (click)="exportGeoJson()"
-      [disabled]="!boundaryCollection() || exporting()"
-    >
-      <lx-icon name="download" matButtonIcon />
-      @if (exporting()) {
-        <ng-container
-          i18n="
-            Export button while the boundaries are downloaded for the GeoJSON
-            file@@places.explore.preparingGeoJson"
-          >Preparing GeoJSON…</ng-container
-        >
-      } @else {
-        GeoJSON
-      }
-    </button>
-    @if (exportFailed()) {
-      <span
-        class="export-error"
-        role="alert"
-        i18n="Error after the GeoJSON export failed@@places.explore.exportFailed"
-        >The boundaries could not be downloaded.</span
-      >
-    }
-  </div>
   @if (levelHint(); as hint) {
     <div class="level-hint lx-muted" [attr.role]="levelInstead() ? 'status' : null">
       <span id="explore-level-hint">{{ hint }}</span>
@@ -141,6 +143,7 @@
           Error when the dataset's values failed to load@@places.explore.observationsFailed"
       />
     } @else {
+      <lx-explore-draw-bar />
       <div class="map-stack">
         <lx-choropleth-map
           class="map"
@@ -161,6 +164,8 @@
           [attribution]="boundaryAttribution()"
           [overlay]="overlay()"
           [outlineWidth]="isFine() ? 0.4 : 1"
+          [circles]="circles()"
+          (zoomChanged)="mapZoom.set($event)"
           [ariaLabel]="mapLabel()"
           (entitySelected)="selectEntity($event)"
           [hoverTrend]="hoverTrend()"

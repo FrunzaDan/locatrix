@@ -17,6 +17,8 @@ group's box (Q1–Q3) and median. Asks "do groups differ?" without saying they d
 
 - URL: `tab=groups&gind=<ds>/<ind>&gperiod=&glevel=&gby=region|size|urban|<ds>/<ind>&gbyperiod=&gvalues=capita&gwithin=1&gmatch=1`.
   Bad values fall back with a notice.
+- Examples: a list open at first, its summary with their count; choosing one or Escape closes it (`lxExamplesFold`,
+  [web-correlation](web-correlation.md)).
 - Groupings at the level: `region` (parents below the country), `size` (population fifths, ADR-0057), `urban`,
   and every categorical indicator `isForbiddenPair` allows (justice × civic/identity never offered).
 - Values: published, or per inhabitant through `value-view-per-capita.ts`. Gaps and ungrouped places counted.

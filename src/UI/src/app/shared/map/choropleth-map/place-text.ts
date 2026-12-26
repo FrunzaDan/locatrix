@@ -14,6 +14,7 @@ import { HoverCardModel, HoverPosition, shareOf } from '../../hover-card/hover-c
 import { placeRank, PlaceRank, placeSummary, rankedPlaceIds } from '../map-places';
 import { placeIds } from './map-sources';
 import { MapBoundaries } from './map-types';
+import { MapCircles } from '../people-circles/people-circles';
 import { isTiled } from '../geometry';
 
 /**
@@ -34,6 +35,8 @@ export interface PlaceTextInputs {
   readonly placeName: Signal<((id: string) => string | undefined) | null>;
   /** The card's last line: what a click on a place does (idea 1); null: none. */
   readonly hoverHint: Signal<string | null>;
+  /** The circles drawn instead of areas: how many people a place's stands for is said too; null: areas. */
+  readonly circles: Signal<MapCircles | null>;
   /** The name of a place's parent ("Cluj"), for the card's second line. */
   readonly parentName: (id: string) => string | undefined;
 }
@@ -121,11 +124,15 @@ export class PlaceText {
     };
   }
 
-  /** What the tooltip says under a place's name: its value (or both values), flag and better/worse, and the value note. */
+  /**
+   * What the tooltip says under a place's name: its value (or both values), flag and better/worse, the value note and,
+   * drawn as a circle, its people.
+   */
   lines(id: string): readonly string[] {
     const lines = this.valueLines(id);
     const note = this.inputs.valueNote();
-    return note && lines.length > 0 ? [...lines, note] : lines;
+    const people = this.inputs.circles()?.describe(id);
+    return [...lines, ...(note && lines.length > 0 ? [note] : []), ...(people ? [people] : [])];
   }
 
   rankOf(id: string): PlaceRank | null {

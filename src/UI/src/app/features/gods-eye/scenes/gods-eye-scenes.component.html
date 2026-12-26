@@ -1,5 +1,6 @@
 @if (active(); as scene) {
   <section
+    #banner
     class="scene-banner"
     animate.enter="lx-enter-down"
     animate.leave="lx-leave-up"
@@ -16,6 +17,8 @@
       <strong>{{ scene.title }}</strong>
     </p>
     <p class="scene-question">{{ scene.question }}</p>
+    <!-- Always there, so that the sentence is said when the map gets to the area. -->
+    <p class="scene-frame" role="status" data-testid="scene-frame">{{ frame() }}</p>
     @if (expanded()) {
       <div class="scene-details" id="scene-details" animate.enter="lx-enter-fade">
         <p class="scene-detail-heading">
@@ -59,6 +62,17 @@
           >
         }
       </button>
+      @if (frame()) {
+        <button matButton="outlined" type="button" class="scene-country" (click)="country.emit()">
+          <lx-icon name="public" matButtonIcon />
+          <ng-container
+            i18n="
+              Button in the banner of an open scene that was framed on one place; the scene stays
+              open@@scenes.banner.country"
+            >Show the whole country</ng-container
+          >
+        </button>
+      }
       @if (scatterQuery(); as query) {
         <a matButton="outlined" routerLink="/analytics" [queryParams]="query" class="scene-scatter">
           <lx-icon name="scatter_plot" matButtonIcon />

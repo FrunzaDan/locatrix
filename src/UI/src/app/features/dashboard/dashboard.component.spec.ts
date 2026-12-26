@@ -145,7 +145,9 @@ describe('DashboardComponent rankings', () => {
       await fixture.whenStable();
       fixture.detectChanges();
     }
-    const cards = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.rankings article')];
+    const cards = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('lx-ranking-card article'),
+    ];
     const card = (title: string) =>
       cards.find((c) => c.querySelector('h2')?.textContent?.includes(title));
     const flagsOf = (title: string) =>
@@ -197,7 +199,7 @@ describe('DashboardComponent levels', () => {
       'explore provinces and parish (local), compare trends',
     );
     // Ranked over the coarsest boundary level only, never its parishes.
-    const ranked = [...el.querySelectorAll('.rankings li')].map((li) => li.textContent ?? '');
+    const ranked = [...el.querySelectorAll('lx-ranking-card li')].map((li) => li.textContent ?? '');
     expect(ranked.map((t) => t.match(/Lowland|Upland|Ash|Elm/)?.[0])).toEqual([
       'Lowland',
       'Upland',
@@ -223,7 +225,7 @@ describe('DashboardComponent levels', () => {
       fixture.detectChanges();
     }
     const el = fixture.nativeElement as HTMLElement;
-    const ranked = [...el.querySelectorAll('.rankings li')].map((li) => li.textContent ?? '');
+    const ranked = [...el.querySelectorAll('lx-ranking-card li')].map((li) => li.textContent ?? '');
     expect(ranked.map((t) => t.match(/Alba, (East|West)/)?.[0])).toEqual([
       'Alba, West',
       'Alba, East',
@@ -310,7 +312,7 @@ describe('DashboardComponent with a level above the drill-down pair (ADR-0035)',
     }
     const el = fixture.nativeElement as HTMLElement;
     expect(coverageCaption(el)).toBe('2 areas · 3 provinces · 3 parish (local)');
-    const lists = [...el.querySelectorAll('.rankings ol, .rankings ul')].map((list) =>
+    const lists = [...el.querySelectorAll('lx-ranking-card ol, lx-ranking-card ul')].map((list) =>
       [...list.querySelectorAll('li')].map(
         (li) => li.textContent?.match(/[A-Z][a-z]+( area)?/)?.[0],
       ),
@@ -502,6 +504,13 @@ describe('DashboardComponent biggest movers', () => {
     expect(card?.querySelector('.lx-verdict-worse')).toBeNull();
     // A single-period dataset has no movers.
     expect(el.querySelectorAll('.movers article').length).toBe(1);
+  });
+
+  it('draws what rose and what fell on one scale', async () => {
+    const el = await moversDashboard(new MoversDataSource());
+    const bars = [...el.querySelectorAll<HTMLElement>('.movers article .bar')];
+    // +50 % fills its track, −25 % half of its own.
+    expect(bars.map((b) => b.style.width)).toEqual(['100%', '50%']);
   });
 
   it('says better or worse when the indicator has a direction, red only for worse', async () => {

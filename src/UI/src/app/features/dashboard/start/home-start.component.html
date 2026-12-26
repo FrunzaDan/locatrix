@@ -1,0 +1,35 @@
+<div class="first">
+  <div class="side">
+    <section class="lx-card" aria-labelledby="home-start-heading">
+      <h2 id="home-start-heading">
+        <lx-icon class="lx-head-icon" name="pin_drop" /><ng-container
+          i18n="
+            Heading of the dashboard's search for the visitor's own place@@dashboard.start.heading"
+          >Where do you live?</ng-container
+        >
+      </h2>
+      <lx-place-picker [label]="searchLabel" [levels]="levels()" (picked)="open($event)" />
+    </section>
+    @if (ranking(); as r) {
+      <lx-ranking-card class="ranking" [ranking]="r" />
+    }
+  </div>
+  @if (map(); as m) {
+    @if (failed()) {
+      <lx-view-state
+        kind="error"
+        message="The boundaries of the maps could not be loaded."
+        i18n-message="
+          Error on a category's page when the boundaries failed to load@@categoryPage.maps.failed"
+      />
+    } @else if (features().length > 0) {
+      <lx-key-map [value]="m.value" [level]="m.level" [features]="features()" />
+    } @else {
+      <div class="room lx-skeleton" aria-hidden="true"></div>
+    }
+  } @else if (loading()) {
+    <div class="room lx-skeleton" aria-hidden="true"></div>
+  }
+</div>
+<lx-my-places-section />
+<lx-saved-views-section />

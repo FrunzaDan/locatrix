@@ -31,6 +31,9 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](../web/web-map.m
   `CatalogScenes.Load`, a bad scene dropped as `scene.invalid`). Web `features/gods-eye/scenes`: cards, banner with
   look-for and caveats; opening writes every layer param + `scene=<id>`; changing layer, period, overlays etc. drops
   `scene=`; camera, place, basemap keep it. "Leave" keeps pins and area.
+  A scene by municipality without `place` or `bbox` opens on the county with the most of its highest values and says so
+  (ADR-0136: `scenes/scene-frame.ts` the rule, `gods-eye-scene-frame.service.ts` the wait). Whatever moves the camera for the
+  page goes through `GodsEyeCamera` (`moves`), which ends that wait.
 - Scheduled trains (ADR-0051, `features/gods-eye/timetable`): `timetables/<CC>.json` on first need; "scheduled, not
   live"; `trains=1`, `tdate`, `ttime`. Dossier departures behind "Show departures", offered only where the list can find a rail station
   (`timetable-stops`, at the stations' level, over the place and the places inside it, a region's through its counties' `memberOf`; shown as

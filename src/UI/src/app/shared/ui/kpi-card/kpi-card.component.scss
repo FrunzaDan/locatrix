@@ -44,16 +44,23 @@
   }
 }
 .value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
   font-size: var(--lx-fs-2xl);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--lx-text);
   line-height: 1.1;
-  /* A value that carries its unit in words ("33.1 enterprises per 1,000 inhabitants") is smaller, not a tower. */
-  :host(.long) & {
-    font-size: var(--lx-fs-xl);
-    line-height: 1.25;
-  }
+}
+/* The number leads; its unit ("enterprises per 1,000 inhabitants") reads as a label beside it. */
+.unit {
+  font-size: var(--lx-fs-base);
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.3;
+  color: var(--lx-text-secondary);
 }
 /* The flag leads to its explanation: above the stretched link. */
 lx-value-flag {

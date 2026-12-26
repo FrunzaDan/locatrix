@@ -514,5 +514,14 @@
         <target>O valoare sub zero nu are bară.</target>
       </segment>
     </unit>
+    <unit id="placeOverview.known.heading">
+      <notes>
+        <note category="description">Heading of the up to three facts that open a place&apos;s page: figures it is among the highest in</note>
+      </notes>
+      <segment>
+        <source>What stands out here</source>
+        <target>Ce iese în evidență aici</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

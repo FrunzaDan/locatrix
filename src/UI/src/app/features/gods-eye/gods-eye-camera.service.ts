@@ -27,6 +27,10 @@ export class GodsEyeCamera {
   /** The opening link names a place and no view: it is framed once, as a chosen place is; null before the link is read. */
   private framesLinked: boolean | null = null;
 
+  private readonly moved = signal(0);
+  /** Counts the page's own moves to a place, a link's view or the whole country: what waits to move the map gives way. */
+  readonly moves = this.moved.asReadonly();
+
   /** Called once by the page with its map (a view query). */
   bind(map: Signal<ChoroplethMapComponent | undefined>): void {
     this.mapRef = map;
@@ -39,6 +43,7 @@ export class GodsEyeCamera {
 
   /** Moves the camera to a place once its extent is known. */
   fitTo(id: string | null): void {
+    this.moved.update((n) => n + 1);
     if (id && this.geography.entity(id)?.level === this.levels.fineLevel()) {
       this.boundaries.fineBoundsWanted.set(true);
     }
@@ -91,6 +96,7 @@ export class GodsEyeCamera {
 
   /** "Reset view": the whole country, clear of the panels, north up. */
   resetView(): void {
+    this.moved.update((n) => n + 1);
     const box = this.levels.bbox();
     if (box) {
       this.map()?.fitBox(box, this.panels.fitPadding());

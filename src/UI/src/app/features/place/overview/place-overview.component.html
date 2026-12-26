@@ -1,4 +1,6 @@
 <div class="overview" data-testid="place-overview">
+  <lx-place-known-for [standOuts]="standOuts()" [sections]="sections()" />
+
   <!-- What there is in the place, counted (ADR-0104): on a phone before the map, which with its facts fills two screens. -->
   @if (narrow) {
     <lx-place-here [place]="place()" [file]="file()" />
@@ -287,7 +289,7 @@
                 >Every place on the map</a
               >
             }
-            @if (t.compare; as c) {
+            @if (trendAmong(); as c) {
               <a
                 class="onward"
                 [routerLink]="c.commands"

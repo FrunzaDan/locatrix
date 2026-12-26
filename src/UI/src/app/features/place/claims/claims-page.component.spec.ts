@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Observable, of, throwError } from 'rxjs';
+import { MY_PLACES_STORAGE, MyPlacesService } from '../../../core/stores/my-places.service';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { CountryContentArtifact } from '../../../interfaces/content';
 import { ObservationRow, ObservationsArtifact } from '../../../interfaces/observations';
@@ -51,7 +52,11 @@ class ClaimsData extends FakeDataSource {
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 
-async function open(url: string, setUp: (data: ClaimsData) => void = () => undefined) {
+async function open(
+  url: string,
+  setUp: (data: ClaimsData) => void = () => undefined,
+  pins: readonly string[] = [],
+) {
   const data = new ClaimsData();
   setUp(data);
   const copied: string[] = [];
@@ -68,8 +73,10 @@ async function open(url: string, setUp: (data: ClaimsData) => void = () => undef
       ),
       { provide: LocatrixDataSource, useValue: data },
       { provide: Clipboard, useValue: clipboard },
+      { provide: MY_PLACES_STORAGE, useValue: null },
     ],
   });
+  pins.forEach((id) => TestBed.inject(MyPlacesService).pin(id, '2026-01-01'));
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
   const settle = async () => {
@@ -90,6 +97,26 @@ describe('ClaimsPageComponent', () => {
     const { el } = await open('/claims');
     expect(text(el)).toContain('Which place is it about?');
     expect(el.querySelectorAll('[data-claim]')).toHaveLength(0);
+  });
+
+  it('says what can be checked, in the content’s own sentences, while nothing is pinned', async () => {
+    const { at } = await open('/claims');
+    expect(text(at('claims-examples'))).toBe(
+      'You can check, for example: The population has halved · The population is growing · More old people than children',
+    );
+    expect(at('claims-pinned')).toBeNull();
+  });
+
+  it('offers the pinned places that have figures; one opens its claims and the offer goes', async () => {
+    const { el, at, settle, router } = await open('/claims?claim=halved', undefined, ['XX', 'XX1']);
+    const links = [...at('claims-pinned')!.querySelectorAll('a')];
+    expect(links.map(text)).toEqual(['North']);
+    expect(at('claims-examples')).toBeNull();
+    links[0].click();
+    await settle();
+    expect(router.url).toBe('/claims?claim=halved&place=XX1');
+    expect(at('claims-pinned')).toBeNull();
+    expect(text(el.querySelector('h2 a'))).toBe('North');
   });
 
   it('opens the claim the address names, with its figures, limits and source', async () => {

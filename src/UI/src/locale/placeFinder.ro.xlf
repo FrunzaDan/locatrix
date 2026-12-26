@@ -671,5 +671,68 @@
         <target>Rezultatele care îndeplinesc toate condițiile</target>
       </segment>
     </unit>
+    <unit id="placeFinder.chosen.none">
+      <notes>
+        <note category="description">Over the results table of a search, before any row is ticked; MOST is the number 3</note>
+      </notes>
+      <segment>
+        <source>To compare places side by side, tick up to <ph id="0" equiv="most" disp="most"/> in the table.</source>
+        <target>Pentru comparație, bifați în tabel până la <ph id="0" equiv="most"/> rânduri.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.chosen.one">
+      <notes>
+        <note category="description">Over the results table of a search, one row ticked; COUNT is 1, MOST is 3, NAMES the place</note>
+      </notes>
+      <segment>
+        <source>Ticked <ph id="0" equiv="count" disp="count"/> of <ph id="1" equiv="most" disp="most"/> – <ph id="2" equiv="names" disp="names"/>. Tick at least one more.</source>
+        <target>Ați bifat <ph id="0" equiv="count"/> din <ph id="1" equiv="most"/> – <ph id="2" equiv="names"/>. Mai bifați cel puțin un rând.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.chosen.some">
+      <notes>
+        <note category="description">Over the results table of a search, some rows ticked and one more possible; COUNT of MOST, NAMES a list of places</note>
+      </notes>
+      <segment>
+        <source>Ticked <ph id="0" equiv="count" disp="count"/> of <ph id="1" equiv="most" disp="most"/> – <ph id="2" equiv="names" disp="names"/>. You can tick one more.</source>
+        <target>Ați bifat <ph id="0" equiv="count"/> din <ph id="1" equiv="most"/> – <ph id="2" equiv="names"/>. Mai puteți bifa un rând.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.chosen.full">
+      <notes>
+        <note category="description">Over the results table of a search, as many rows ticked as can be compared, so no other can be; COUNT of MOST, NAMES a list of places</note>
+      </notes>
+      <segment>
+        <source>Ticked <ph id="0" equiv="count" disp="count"/> of <ph id="1" equiv="most" disp="most"/> – <ph id="2" equiv="names" disp="names"/>. No more fit side by side; untick one to choose another.</source>
+        <target>Ați bifat <ph id="0" equiv="count"/> din <ph id="1" equiv="most"/> – <ph id="2" equiv="names"/>. Nu se pot compara mai multe deodată; debifați un rând ca să alegeți altul.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.chosen.tick">
+      <notes>
+        <note category="description">Accessible name of the box beside a place in the results table that takes it to the Compare page; NAME is the place</note>
+      </notes>
+      <segment>
+        <source>Tick <ph id="0" equiv="name" disp="name"/> to compare it</source>
+        <target>Bifați <ph id="0" equiv="name"/> pentru comparație</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.chosen.compare">
+      <notes>
+        <note category="description">Link over the results table of a search that opens the ticked places side by side on the Compare page</note>
+      </notes>
+      <segment>
+        <source>Compare these places</source>
+        <target>Comparați ce ați bifat</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.chosen.clear">
+      <notes>
+        <note category="description">Button over the results table of a search that unticks every place</note>
+      </notes>
+      <segment>
+        <source>Untick all</source>
+        <target>Debifați tot</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

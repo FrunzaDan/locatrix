@@ -9,6 +9,11 @@
   margin: 2px 0 8px 46px;
   font-size: var(--lx-fs-sm);
 }
+/* Under the switch's words. */
+.day {
+  display: flex;
+  margin-left: 32px;
+}
 /* The switch with its picture, as the overlays above it. */
 .name {
   display: inline-flex;

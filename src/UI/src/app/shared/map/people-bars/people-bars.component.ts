@@ -21,7 +21,6 @@ import { GeoLevel } from '../../../interfaces/geography';
 import { upperFirst } from '../../analytics/coverage-gaps';
 import { ObservationStore } from '../../analytics/observation-store.service';
 import type { ViewedValues } from '../../analytics/value-view';
-import { yearOf } from '../../../core/data/observation-parts';
 import { ColorScale } from '../../colour/color-scale';
 import { SourceChipComponent } from '../../ui/source-chip/source-chip.component';
 import {
@@ -32,21 +31,17 @@ import {
   CountedPopulation,
   countFlags,
   FlagCount,
-  PopulationCandidate,
+  flagsText,
+  heldRequest,
+  otherYearText,
+  peopleText,
   populationCandidates,
+  PopulationRequest,
   SAME_SHARE,
   shareText,
   signedFormat,
   widestDifference,
 } from './people-bars';
-
-/** What is asked of the population: kept while a play runs, so its frames load nothing more. */
-interface PopulationRequest {
-  readonly level: GeoLevel;
-  readonly period: string;
-  readonly candidates: readonly PopulationCandidate[];
-  readonly placeIds: ReadonlySet<string>;
-}
 
 /** The last figures drawn: they stay while the next period loads. */
 interface Drawn {
@@ -134,15 +129,7 @@ export class PeopleBarsComponent {
     PopulationRequest | undefined
   >({
     source: () => ({ nearest: this.nearest(), playing: this.playing() }),
-    computation: ({ nearest, playing }, previous) => {
-      const held = previous?.value;
-      return held &&
-        nearest &&
-        held.level === nearest.level &&
-        (playing || sameRequest(held, nearest))
-        ? held
-        : nearest;
-    },
+    computation: ({ nearest, playing }, previous) => heldRequest(previous?.value, nearest, playing),
   });
   protected readonly population = rxResource({
     params: () => this.request(),
@@ -207,13 +194,7 @@ export class PeopleBarsComponent {
   /** "Residents, 2021" or "People registered, 2025": whom the source counts, and when. */
   protected readonly peopleTitle = computed(() => {
     const population = this.drawn()?.population;
-    if (!population) {
-      return '';
-    }
-    const year = formatPeriod(population.period);
-    return this.registered()
-      ? $localize`:Name of the bar and the column of people counted by their official address (domicile), with the year@@peopleBars.bars.registered:People registered, ${year}:year:`
-      : $localize`:Name of the bar and the column of people who usually live in the places, with the year@@peopleBars.bars.residents:Residents, ${year}:year:`;
+    return population ? peopleText(population) : '';
   });
   protected readonly registered = computed(
     () => this.drawn()?.population.concept === 'population.domicile',
@@ -290,13 +271,7 @@ export class PeopleBarsComponent {
   /** The people are of another year than the map. */
   protected readonly otherYear = computed(() => {
     const drawn = this.drawn();
-    if (!drawn || yearOf(drawn.population.period) === yearOf(drawn.period)) {
-      return null;
-    }
-    const year = formatPeriod(drawn.population.period);
-    return this.playing()
-      ? $localize`:While the periods of a map play@@peopleBars.note.playing:While the periods play, the people stay those of ${year}:year:.`
-      : $localize`:When the map shows a year without a population figure@@peopleBars.note.otherYear:The map shows ${formatPeriod(drawn.period)}:period:. The nearest population figures are from ${year}:year:.`;
+    return drawn ? otherYearText(drawn.population, drawn.period, this.playing()) : null;
   });
   /** The source's flags on the population, always said. */
   protected readonly populationFlags = computed(() => flagsText(this.drawn()?.population.flags));
@@ -312,20 +287,6 @@ export class PeopleBarsComponent {
   protected readonly number = (value: number): string => formatNumber(value);
 }
 
-/** The same population would be counted: nothing to load again. */
-function sameRequest(a: PopulationRequest, b: PopulationRequest): boolean {
-  const key = (r: PopulationRequest) =>
-    [
-      r.level,
-      yearOf(r.period),
-      r.placeIds.size,
-      ...r.candidates.map(
-        (c) => `${c.source.dataset.id}/${c.source.indicator.id}/${c.source.dataset.version}`,
-      ),
-    ].join('|');
-  return key(a) === key(b);
-}
-
 /** A category's name, the lowest and highest value of the colour's places, or why they have no colour of a value. */
 function labelOf(row: ColourRow, drawn: Drawn): string {
   if (row.range?.label !== undefined) {
@@ -338,11 +299,4 @@ function labelOf(row: ColourRow, drawn: Drawn): string {
   return row.entry === 'gap' && drawn.gapLabel
     ? drawn.gapLabel
     : $localize`:The places of a map without a value@@peopleBars.table.noData:No data`;
-}
-
-/** "provisional (42), estimated (3)"; null without flags. */
-function flagsText(flags: readonly FlagCount[] | undefined): string | null {
-  return flags?.length
-    ? flags.map((f) => `${f.label} (${formatNumber(f.count)})`).join(', ')
-    : null;
 }

@@ -92,5 +92,32 @@
         <target><ph id="0" equiv="scene"/> nu este o scenă a acestei hărți; se afișează straturile din link.</target>
       </segment>
     </unit>
+    <unit id="scenes.frame.both">
+      <notes>
+        <note category="description">In the banner of an open scene with two indicators; why the map opened on this place. PLACE is e.g. a county, COUNT e.g. "21 municipalities"</note>
+      </notes>
+      <segment>
+        <source>Framed on <ph id="0" equiv="place" disp="name"/>, with <ph id="1" equiv="count" disp="count"/> in the highest fifth of the country by both indicators.</source>
+        <target>Harta arată <ph id="0" equiv="place" disp="name"/>, cu <ph id="1" equiv="count" disp="count"/> în cincimea din țară cu cele mai mari valori la ambii indicatori.</target>
+      </segment>
+    </unit>
+    <unit id="scenes.frame.one">
+      <notes>
+        <note category="description">In the banner of an open scene with one indicator; why the map opened on this place. PLACE is e.g. a county, COUNT e.g. "28 municipalities"</note>
+      </notes>
+      <segment>
+        <source>Framed on <ph id="0" equiv="place" disp="name"/>, with <ph id="1" equiv="count" disp="count"/> in the highest tenth of the country by this indicator.</source>
+        <target>Harta arată <ph id="0" equiv="place" disp="name"/>, cu <ph id="1" equiv="count" disp="count"/> în zecimea din țară cu cele mai mari valori ale acestui indicator.</target>
+      </segment>
+    </unit>
+    <unit id="scenes.banner.country">
+      <notes>
+        <note category="description">Button in the banner of an open scene that was framed on one place; the scene stays open</note>
+      </notes>
+      <segment>
+        <source>Show the whole country</source>
+        <target>Arătați toată țara</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

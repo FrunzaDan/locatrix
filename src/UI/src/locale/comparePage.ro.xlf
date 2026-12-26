@@ -518,5 +518,32 @@
         <target>Hartă pentru <ph id="0" equiv="place"/>, <ph id="1" equiv="places"/> colorate după <ph id="2" equiv="indicator"/></target>
       </segment>
     </unit>
+    <unit id="comparePage.start.heading">
+      <notes>
+        <note category="description">Heading of the ready pairs of places on the Compare page before any is chosen</note>
+      </notes>
+      <segment>
+        <source>Or start with two places</source>
+        <target>Sau porniți de la o pereche</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.start.pinned">
+      <notes>
+        <note category="description">Under the heading of the ready pairs of the Compare page when they are of the reader&apos;s own pinned places</note>
+      </notes>
+      <segment>
+        <source>From the places you pinned.</source>
+        <target>Dintre locurile pe care le-ați fixat.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.start.featured">
+      <notes>
+        <note category="description">Under the heading of the ready pairs of the Compare page; each pair is followed by a figure and its period</note>
+      </notes>
+      <segment>
+        <source>The two places with the highest values of the figure beside them.</source>
+        <target>Cele două locuri cu valorile cele mai mari la indicatorul scris alături.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

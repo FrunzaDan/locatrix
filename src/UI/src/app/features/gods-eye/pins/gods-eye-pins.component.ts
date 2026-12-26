@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  output,
+} from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
@@ -49,6 +56,9 @@ import { PlaceNames } from '../../../shared/geography/place-names';
   styleUrl: './gods-eye-pins.component.scss',
 })
 export class GodsEyePinsComponent {
+  /** A row was chosen: its place or feature is selected and its card opens. */
+  readonly opened = output<void>();
+
   protected readonly pins = inject(GodsEyePins);
   private readonly geography = inject(GeographyStore);
   private readonly placeNames = inject(PlaceNames);
@@ -156,6 +166,7 @@ export class GodsEyePinsComponent {
     const pin = row.pin;
     if (pin.kind === 'place') {
       this.selection.goToPlace(pin.id);
+      this.opened.emit();
       return;
     }
     if (row.layerOff) {
@@ -165,6 +176,7 @@ export class GodsEyePinsComponent {
     if (row.box) {
       this.camera.map()?.fitBox(row.box, this.panels.fitPadding());
     }
+    this.opened.emit();
   }
 
   protected showAll(): void {

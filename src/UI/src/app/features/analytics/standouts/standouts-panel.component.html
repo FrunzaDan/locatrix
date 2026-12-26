@@ -365,6 +365,14 @@
       <li>{{ n }}</li>
     }
   </ul>
+  @if (option(); as o) {
+    <lx-open-in
+      [indicator]="{ datasetId: o.dataset.id, indicatorId: o.indicator.id }"
+      [level]="level()"
+      [period]="period()"
+      [showExplore]="true"
+    />
+  }
   <lx-source-attribution class="attribution" [sources]="sources()" />
 } @else if (noFit(); as reason) {
   <p class="lx-muted" role="status" data-testid="standouts-no-fit">{{ reason }}</p>

@@ -28,6 +28,7 @@ import { valueOf } from '../../core/stores/resource-value';
 import { IndicatorOption, indicatorKey } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { SaveViewComponent } from '../../shared/ui/save-view/save-view.component';
 import { focusIfLost } from '../../shared/ui/lost-focus';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
@@ -82,6 +83,7 @@ const NO_VALUES: IndicatorValues = {
   selector: 'lx-find-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CopyLinkComponent,
     SaveViewComponent,
     FindConditionComponent,
     FindMapComponent,
@@ -366,6 +368,15 @@ export class FindPageComponent {
       };
     }),
   );
+  /** Whether the Compare page takes the level's places: it has a file for each, and it is not the country itself. */
+  protected readonly comparable = computed(() => {
+    const level = this.shownLevel();
+    return (
+      !!level &&
+      level !== this.geography.country()?.level &&
+      !!this.catalog.country()?.places?.levels.includes(level)
+    );
+  });
   protected readonly rows = computed(() => this.rowsOf(this.result()?.matches ?? []));
   /** The places a missing value leaves open: counted and listed, never left out in silence. */
   protected readonly unknownRows = computed(() => this.rowsOf(this.result()?.unknown ?? []));

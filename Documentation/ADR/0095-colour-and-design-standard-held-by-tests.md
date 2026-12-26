@@ -27,3 +27,9 @@ by AI agents that see a few files at a time.
 - A new hue, or a naming colour in a new file, fails the build until it is added to a list on purpose. Widening a list
   is the owner's decision and amends this ADR.
 - The tests read source text: a colour computed at run time is not seen. Look at the page as well.
+
+## Amendment (2026-12-26): spaces and window widths
+Text sizes and corners held, but spaces had grown to 169 different padding and gap rules and layouts changed at more than 20 window
+widths. Paddings, margins and gaps now take 0, 1, 2, 4, 6, 8, 12, 16, 20, 24, 32 or 48 px, and layouts change at 600, 760, 960 and
+1200 px. `design-scale.spec.ts` checks both and lists the exceptions: lengths that line something up with an icon or a field, and the
+top bar on very narrow phones. The brand gradient is left to the logo: on a number or a title it looked like a value's colour.

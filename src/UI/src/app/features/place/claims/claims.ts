@@ -69,6 +69,15 @@ export function textFor(
   return texts.text(`${key}-${id}`) || texts.text(`${key}-${level}`) || texts.text(key);
 }
 
+/** A few claims in the content's order, for a page without a place yet: only those worded the same for every level. */
+export function claimExamples(view: WrittenView | undefined, count = 3): string[] {
+  return (view?.figures ?? [])
+    .filter((f) => CLAIM_OPS.some((op) => op === f.op) && f.op !== 'none')
+    .map((f) => f.text('claim'))
+    .filter((text) => !!text)
+    .slice(0, count);
+}
+
 /** The claims that can be made of the place, in the content's order, those no figure answers last. */
 export function claimsOf(
   view: WrittenView | undefined,

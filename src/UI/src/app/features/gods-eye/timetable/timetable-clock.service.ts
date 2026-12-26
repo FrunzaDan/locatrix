@@ -7,7 +7,7 @@ import type { ArtifactCredits, OverlayValue, SourceInfo } from '../../../interfa
 import type { TimetableArtifact } from '../../../interfaces/timetable';
 import { CATEGORICAL } from '../../../core/theme/palette';
 import type { ScheduledVehicle } from './scheduled-vehicle';
-import { addDays, clampDate, clockText, zonedNow } from './timetable-clock';
+import { addDays, clampDate, clockText, DAY_SECONDS, zonedNow } from './timetable-clock';
 import { reducedMotion } from '../../../shared/ui/motion';
 import { licensedAttribution } from '../../../shared/map/attribution';
 import { RailTracks } from './rail-tracks';
@@ -27,11 +27,22 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 export const TIMETABLE_TRAINS_LAYER = 'timetable-trains';
 export const TIMETABLE_SEGMENTS_LAYER = 'timetable-segments';
 
+/** The last second of a date, where the clock stops. */
+export const DAY_END = DAY_SECONDS - 1;
+
 /** The trains' colour (a categorical slot: the trains carry no value, so no rating colour). */
 export const TRAIN_COLOR = CATEGORICAL[6];
 
 /** The zoom the trains show their icon from: fixed, as their number changes with the clock. */
 const TRAIN_ICON_ZOOM = 7;
+
+/**
+ * A whole day played (ADR-0137): the clock moves at most this often, 15 times a second, so a day of about a minute and a
+ * half redraws the trains some 1,440 times on any screen, and less often on a slow one.
+ */
+const DAY_STEP_MS = 66;
+/** And at most this much real time at once: a page that was hidden goes on where it was, it does not skip hours. */
+const DAY_LONGEST_MS = 250;
 
 /** Said under every train's name in the map tooltip. */
 const NOT_LIVE = $localize`:Map tooltip line of a scheduled train@@timetable.clock.notLive:Scheduled position from the timetable, not live`;
@@ -276,9 +287,9 @@ export class TimetableClock {
   /**
    * Runs the clock from the time shown at `speed` (×60: an hour a minute). Past midnight it goes on into the next date
    * while the timetable is valid, then stops at its last day's end. Stops by itself when nothing shows the trains or the
-   * transit (`pause`).
+   * transit (`pause`). `oneDay` stops at the end of the date shown, and bounds the map's work (`DAY_STEP_MS`).
    */
-  play(speed = 60): void {
+  play(speed = 60, oneDay = false): void {
     this.stop();
     if (!this.timetable() || speed <= 0) {
       return;
@@ -288,8 +299,13 @@ export class TimetableClock {
     this.speed.set(speed);
     let last = performance.now();
     const advance = (now: number): void => {
-      this.advance(((now - last) / 1000) * this.speed());
+      const passed = now - last;
+      if (oneDay && passed < DAY_STEP_MS) {
+        return;
+      }
       last = now;
+      const taken = oneDay ? Math.min(passed, DAY_LONGEST_MS) : passed;
+      this.advance((taken / 1000) * this.speed(), oneDay);
     };
     if (this.stepped()) {
       this.timer = setInterval(() => advance(performance.now()), 1000);
@@ -309,8 +325,11 @@ export class TimetableClock {
     this.speed.set(0);
   }
 
-  /** Moves the clock by schedule seconds (from the date and time shown), across midnight; stops at the validity's end. */
-  advance(by: number): void {
+  /**
+   * Moves the clock by schedule seconds (from the date and time shown), across midnight; stops at the validity's end, or
+   * at the date's (`oneDay`).
+   */
+  advance(by: number, oneDay = false): void {
     const t = this.timetable();
     const date = this.date();
     if (!t || !date || by <= 0) {
@@ -320,8 +339,8 @@ export class TimetableClock {
     let day = date;
     while (seconds >= 86400) {
       const next = addDays(day, 1);
-      if (next > t.validTo) {
-        this.chosenSeconds.set(86399);
+      if (oneDay || next > t.validTo) {
+        this.chosenSeconds.set(DAY_END);
         this.pause();
         return;
       }

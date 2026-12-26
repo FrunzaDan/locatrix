@@ -12,7 +12,7 @@
 }
 <ol class="lx-stagger">
   @for (item of items(); track item.id; let i = $index) {
-    <li [style.--lx-i]="i" [class.has-flags]="rowFlags(item).length > 0">
+    <li [style.--lx-i]="i" [class.has-flags]="rowFlags(item).length > 0" [lxPointsAt]="item.id">
       <span class="rank">{{ i + 1 }}</span>
       @if (item.link; as l) {
         <a

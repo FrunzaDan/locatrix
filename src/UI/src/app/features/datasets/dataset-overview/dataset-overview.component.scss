@@ -10,7 +10,7 @@ h2 {
 }
 
 .sub {
-  margin: -4px 0 10px;
+  margin: -4px 0 8px;
   font-size: var(--lx-fs-md);
 }
 
@@ -19,7 +19,7 @@ h2 {
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   gap: 16px;
 
-  @media (max-width: 959.98px) {
+  @media (max-width: 960px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,4 +1,12 @@
-import { exploreQuery, parseTab, pickPeriod, queryChanged, tabQuery } from './explore-url-state';
+import {
+  drawQuery,
+  exploreQuery,
+  parseDraw,
+  parseTab,
+  pickPeriod,
+  queryChanged,
+  tabQuery,
+} from './explore-url-state';
 
 describe('explore URL state', () => {
   it('writes every part of the view, and nothing for a missing part', () => {
@@ -41,6 +49,15 @@ describe('explore URL state', () => {
     expect(parseTab('uat')).toEqual({ tab: 'uat', ok: true });
     expect(parseTab('ranking')).toEqual({ tab: 'ranking', ok: true });
     expect(parseTab('nonsense')).toEqual({ tab: 'ranking', ok: false });
+  });
+
+  it('leaves areas out of the link and rejects a way of drawing it does not know', () => {
+    expect(drawQuery('areas')).toBeNull();
+    expect(drawQuery('people')).toBe('people');
+    expect(parseDraw(undefined)).toEqual({ mode: 'areas', ok: true });
+    expect(parseDraw('people')).toEqual({ mode: 'people', ok: true });
+    expect(parseDraw('areas')).toEqual({ mode: 'areas', ok: true });
+    expect(parseDraw('balloons')).toEqual({ mode: 'areas', ok: false });
   });
 
   it('tells whether the URL needs rewriting', () => {

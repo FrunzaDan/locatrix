@@ -1,19 +1,23 @@
 import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   output,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import {
   boundaryCredit,
@@ -61,7 +65,7 @@ import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-s
 import { CorrelationStatComponent } from '../correlation/correlation-stat.component';
 import { STAT_ICONS } from '../correlation/correlation-icons';
 import { ClustersUrlState } from '../clusters-url-state';
-import { pText, ClustersListComponent } from './clusters-list.component';
+import { navigationDone, pText, ClustersListComponent } from './clusters-list.component';
 import {
   ClusterClass,
   clusterClasses,
@@ -83,8 +87,10 @@ import {
   QUEEN_NOTE,
   SIGNIFICANCE_NOUN,
 } from './clusters-texts';
+import { bringStartIntoView, SCROLL_GAP, TOP_BAR } from '../../../shared/ui/tab-bar/tab-start';
 import { PointedPlace } from '../../../shared/pointed-place/pointed-place.service';
 import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
+import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
 
 /**
  * The Analytics "Clusters" tab (ADR-0086): are neighbouring places alike on one indicator? For one numeric indicator,
@@ -100,6 +106,7 @@ import { PointsAtDirective } from '../../../shared/pointed-place/points-at.direc
   selector: 'lx-clusters-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OpenInComponent,
     PointsAtDirective,
     ClustersListComponent,
     ClustersMapComponent,
@@ -127,6 +134,9 @@ export class ClustersPanelComponent {
   private readonly placeNames = inject(PlaceNames);
   private readonly config = inject(APP_CONFIG);
   private readonly selection = inject(ClustersSelection);
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly controls = viewChild<ElementRef<HTMLElement>>('controls');
 
   readonly clind = input<string>();
   readonly cllevel = input<string>();
@@ -176,6 +186,20 @@ export class ClustersPanelComponent {
         this.stateChange.emit({ state, notices, query });
       });
     });
+  }
+
+  /**
+   * A row of the list under the charts was opened: the page goes up to the controls, which name the indicator now, with
+   * its figures and map under them. After the row's navigation, as the panel is shorter while the values load.
+   */
+  protected async showChosen(): Promise<void> {
+    await navigationDone(this.router);
+    const controls = this.controls()?.nativeElement;
+    if (controls?.isConnected) {
+      afterNextRender(() => bringStartIntoView(controls, TOP_BAR + SCROLL_GAP), {
+        injector: this.injector,
+      });
+    }
   }
 
   // ---- State and the link ----

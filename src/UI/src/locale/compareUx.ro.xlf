@@ -295,5 +295,41 @@
         <target>Fără loc în clasament, fiind singura unitate de la nivelul său: <ph id="0" equiv="places"/>.</target>
       </segment>
     </unit>
+    <unit id="compareUx.others.show">
+      <notes>
+        <note category="description">Checkbox over the comparison chart that draws every other place of the level (the other counties) as a grey line</note>
+      </notes>
+      <segment>
+        <source>Show the others behind</source>
+        <target>Arătați-le și pe celelalte în fundal</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.others.noteAdd">
+      <notes>
+        <note category="description">Under the comparison chart when the other places of the level are drawn grey behind the chosen ones; places is e.g. counties</note>
+      </notes>
+      <segment>
+        <source>The grey lines are the other <ph id="0" equiv="places" disp="places"/>. Point at one to see its name; click it to add it.</source>
+        <target>Liniile gri sunt celelalte <ph id="0" equiv="places"/>. Puneți cursorul pe una ca să-i vedeți numele; apăsați pe ea ca să o adăugați.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.others.note">
+      <notes>
+        <note category="description">Under the comparison chart when the other places of the level are drawn grey and no more can be added; places is e.g. counties</note>
+      </notes>
+      <segment>
+        <source>The grey lines are the other <ph id="0" equiv="places" disp="places"/>. Point at one to see its name.</source>
+        <target>Liniile gri sunt celelalte <ph id="0" equiv="places"/>. Puneți cursorul pe una ca să-i vedeți numele.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.others.failed">
+      <notes>
+        <note category="description">Under the comparison chart when the other places of the level failed to load</note>
+      </notes>
+      <segment>
+        <source>The other places could not be loaded.</source>
+        <target>Celelalte nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

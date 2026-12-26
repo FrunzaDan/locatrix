@@ -8,6 +8,9 @@ asks for nothing more; in the sidebar and the search, and linked from "Told in p
 - `claims-page.component.*`: place, list. `claim-answer.component.*`: the open answer, the rank's data, the copied line.
 - Content: `Countries/<CC>/Content/views/claims.json`. No claim, dataset or country name is in the code.
 
+Before a place is chosen: the reader's pinned places as links; without any, the first three claims worded the same for every
+level (`claimExamples`), as examples of what can be checked.
+
 ## Content file
 
 - One figure per claim: `op` says how it is read (`CLAIM_OPS`), `number` how many years back. Several `refs` are added up.

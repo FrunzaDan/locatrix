@@ -538,4 +538,12 @@
     </div>
   </section>
 }
+@if (option(); as o) {
+  <lx-open-in
+    [indicator]="{ datasetId: o.dataset.id, indicatorId: o.indicator.id }"
+    [level]="level()"
+    [period]="period()"
+    [showExplore]="true"
+  />
+}
 <lx-source-attribution class="attribution" [sources]="sources()" />

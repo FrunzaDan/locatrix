@@ -14,17 +14,17 @@ Open only the docs that match the task. A row with several docs: pick by name, n
 | Published files, records, schemas | [files](pipeline/database.md) · [contract](pipeline/artifact-contract.md) · [places](pipeline/place-files.md) · [modelled](pipeline/indicator-kind.md) | 50 · 30 · 41 · 28 |
 | Computed products (build side) | [links](pipeline/analytics-links.md) · [relations](pipeline/relations.md) · [twins](pipeline/twins.md) · [clusters](pipeline/clusters.md) · [standouts](pipeline/standouts.md) · [knowledge](pipeline/knowledge.md) | 51 · 48 · 33 · 30 · 29 · 49 |
 | Comparing sources; firms; train time | [two-sources](pipeline/two-source-checks.md) · [firms](pipeline/business-registers.md) · [rail](pipeline/rail-travel-time.md) | 27 · 37 · 41 |
-| Adding or moving a component, store or page | [structure](web/web-structure.md) | 67 |
-| Scroll and Back; motion | [scroll](web/web-scroll.md) · [motion](web/web-motion.md) | 50 · 45 |
-| Colour, flags, accessibility | [colour](web/web-colour-a11y.md) | 59 |
+| Adding or moving a component, store or page | [structure](web/web-structure.md) | 70 |
+| Scroll and Back; motion | [scroll](web/web-scroll.md) · [motion](web/web-motion.md) | 52 · 45 |
+| Colour, flags, accessibility | [colour](web/web-colour-a11y.md) | 61 |
 | Any text; translations | [language](web/language.md) · [i18n](web/i18n.md) | 101 · 59 |
-| Map, overlays, computed values | [map](web/web-map.md) · [value views](web/web-value-views.md) | 61 · 33 |
-| Player, print, embeds, Find, dashboard; events on charts | [views](web/web-views.md) · [events](web/key-events.md) | 58 · 46 |
-| Place page, search; Compare | [place page](web/place-page-search.md) · [compare](web/web-compare.md) | 47 · 46 |
+| Map, overlays, computed values | [map](web/web-map.md) · [value views](web/web-value-views.md) | 65 · 33 |
+| Player, print, embeds, Find, dashboard; events on charts | [views](web/web-views.md) · [events](web/key-events.md) | 61 · 46 |
+| Place page, search; Compare | [place page](web/place-page-search.md) · [compare](web/web-compare.md) | 51 · 52 |
 | Details beside a value; "which ones?" | [details](web/value-details.md) · [items](web/items.md) | 44 · 61 |
-| Explore and Analytics URLs, tabs, downloads | [analytics](web/web-analytics.md) | 45 |
-| One Analytics tab | [correlation](web/web-correlation.md) · [evidence](web/evidence.md) · [relations](web/web-relations.md) · [groups](web/web-groups.md) · [gaps](web/web-gaps.md) · [clusters](web/web-clusters.md) · [stand-outs](web/web-standouts.md) | 48 · 50 · 53 · 35 · 44 · 30 · 32 |
-| God's Eye: start with the first | [overview](gods-eye/gods-eye.md) · [console](gods-eye/gods-eye-console.md) · [time](gods-eye/gods-eye-time.md) · [layers](gods-eye/gods-eye-layer-finder.md) · [analyst](gods-eye/gods-eye-analyst.md) | 58 · 33 · 61 · 32 · 38 |
+| Explore and Analytics URLs, tabs, downloads | [analytics](web/web-analytics.md) | 51 |
+| One Analytics tab | [correlation](web/web-correlation.md) · [evidence](web/evidence.md) · [relations](web/web-relations.md) · [groups](web/web-groups.md) · [gaps](web/web-gaps.md) · [clusters](web/web-clusters.md) · [stand-outs](web/web-standouts.md) | 51 · 50 · 53 · 37 · 45 · 30 · 32 |
+| God's Eye: start with the first | [overview](gods-eye/gods-eye.md) · [console](gods-eye/gods-eye-console.md) · [time](gods-eye/gods-eye-time.md) · [layers](gods-eye/gods-eye-layer-finder.md) · [analyst](gods-eye/gods-eye-analyst.md) | 61 · 33 · 65 · 32 · 38 |
 | God's Eye: trains and city transit | [stations](gods-eye/gods-eye-stations.md) · [trips](gods-eye/gods-eye-trips.md) · [city stops](gods-eye/gods-eye-city-stops.md) | 40 · 45 · 51 |
 | Browser tests | [running](testing/e2e-tests.md) · [what each covers](testing/e2e-specs.md) | 49 · 56 |
 | Scripts and options; several agents | [build](workflows/build-and-run.md) · [multi-agent](workflows/multi-agent.md) | 51 · 53 |

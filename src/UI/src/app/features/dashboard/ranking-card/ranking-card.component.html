@@ -1,0 +1,27 @@
+@let r = ranking();
+<article class="lx-card">
+  <header class="card-head">
+    <div>
+      <h2 [id]="r.id"><lx-icon class="lx-head-icon" [name]="r.icon" />{{ r.title }}</h2>
+      <p class="lx-card-subtitle">{{ r.subtitle }}</p>
+    </div>
+    <a
+      class="more"
+      [routerLink]="map().commands"
+      [attr.aria-label]="mapLinkLabel(r.title)"
+      [queryParams]="map().queryParams"
+    >
+      <ng-container i18n="Link from a ranking card to the map@@places.dashboard.mapLink"
+        >Map</ng-container
+      >
+      <lx-icon class="lx-nudge" name="arrow_forward" />
+    </a>
+  </header>
+  <lx-bar-list [items]="r.items" />
+  <lx-source-chip
+    class="card-source"
+    [sources]="r.sources"
+    [datasetId]="r.link.dataset"
+    [indicatorId]="r.link.indicator"
+  />
+</article>

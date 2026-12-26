@@ -206,7 +206,7 @@ a.strong {
   font-size: var(--lx-fs-md);
   text-align: center;
 }
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .pair {
     grid-template-columns: 1fr;
     grid-template-areas: 'ind' 'a' 'b' 'track' 'words';

@@ -4,25 +4,30 @@ import {
   Component,
   computed,
   DOCUMENT,
+  ElementRef,
   inject,
   Injector,
   input,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, firstValueFrom } from 'rxjs';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { ContentStore } from '../../../core/stores/content-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { MyPlacesService } from '../../../core/stores/my-places.service';
 import { PlaceStore } from '../../../core/stores/place-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
 import { PlacePickerComponent } from '../../../shared/geography/place-picker/place-picker.component';
+import { PlaceNames } from '../../../shared/geography/place-names';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { focusIfLost } from '../../../shared/ui/lost-focus';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { placeLink } from '../../../shared/url/app-links';
 import { ClaimAnswerComponent } from './claim-answer.component';
-import { claimAnchor, claimsOf } from './claims';
+import { claimAnchor, claimExamples, claimsOf } from './claims';
 
 /**
  * "Check a claim" (`/claims?place=<id>&claim=<id>`, view `claims`, ADR-0104): the reader picks what is said about a place
@@ -57,6 +62,9 @@ export class ClaimsPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly myPlaces = inject(MyPlacesService);
+  private readonly placeNames = inject(PlaceNames);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly ready = computed(
     () =>
@@ -70,6 +78,35 @@ export class ClaimsPageComponent {
   protected readonly parent = computed(() => this.geography.entity(this.entity()?.parentId));
   protected readonly level = computed(() => this.catalog.levelName(this.entity()?.level));
   protected readonly levels = computed(() => this.catalog.country()?.places?.levels ?? []);
+
+  // ── Before a place is chosen ──
+  /** The reader's pinned places that have figures, in their order. */
+  protected readonly pinned = computed(() =>
+    this.myPlaces.places().flatMap((p) => {
+      const entity = this.geography.entity(this.geography.currentId(p.id));
+      return entity && this.levels().includes(entity.level)
+        ? [{ id: entity.id, name: this.placeNames.name(entity.id) }]
+        : [];
+    }),
+  );
+  /** Without pinned places: a few of the country's own claims, so it is clear what can be checked. */
+  protected readonly examples = computed(() => {
+    const claims = claimExamples(this.view()).join(' · ');
+    return claims
+      ? $localize`:On the page of claims before a place is chosen; CLAIMS are a few of the sentences that can be checked@@placeClaims.start.examples:You can check, for example: ${claims}:claims:`
+      : null;
+  });
+  /** A pinned place was followed, and its link is gone: on to the place's name. */
+  protected opened(): void {
+    const arrived = firstValueFrom(
+      this.router.events.pipe(filter((e) => e instanceof NavigationEnd)),
+    );
+    void focusIfLost(
+      arrived,
+      () => this.host.querySelector<HTMLElement>('a.chosen'),
+      this.injector,
+    );
+  }
 
   private readonly file = rxResource({
     params: () => {

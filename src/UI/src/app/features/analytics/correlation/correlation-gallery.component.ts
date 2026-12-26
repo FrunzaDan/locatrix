@@ -13,12 +13,14 @@ import {
   model,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ExamplesFoldDirective, plainClick } from '../examples-fold.directive';
 import { GalleryItem, markParts, ThemeCount, ThemeFilter } from './correlation-gallery';
 import { FoldEvent, FoldState, foldStep, themeIcon } from './correlation-icons';
 import { IconName } from '../../../core/config/icons.constants';
@@ -66,13 +68,14 @@ const FOLD_END_FALLBACK_MS = 480;
  * The correlation tab's examples as a browsable gallery (analytics wave): a search box (title, question, indicators,
  * datasets, level and theme; diacritics ignored; matches marked), theme chips with counts, and cards that link to each
  * example. On a card ↑/↓ (and ←/→, PageUp/PageDown, Home/End) open the previous or next example of the list and move
- * the focus with it (`go`). The panel owns the filter (`theme`, `query`) so its stepper follows the same list.
+ * the focus with it (`go`), the list open; choosing one (a click or Enter) closes it, and so does Escape. The panel owns the filter (`theme`, `query`) so its stepper follows the same list.
  */
 @Component({
   selector: 'lx-correlation-gallery',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [FORM_FIELD_DEFAULTS],
   imports: [
+    ExamplesFoldDirective,
     MatButton,
     MatIconButton,
     MatFormFieldModule,
@@ -123,6 +126,7 @@ export class CorrelationGalleryComponent {
    * it (our own earlier open), not a change from outside, and is ignored.
    */
   private pressPending = false;
+  private readonly foldBack = viewChild.required(ExamplesFoldDirective);
 
   protected readonly countText = computed(() => exampleCount(this.shown().length));
   protected readonly noMatch = computed(() => noMatchText(this.query().trim()));
@@ -150,19 +154,19 @@ export class CorrelationGalleryComponent {
     const example = this.items().find(
       (e) => e.id === (card as HTMLElement | null)?.dataset['example'],
     );
-    if (
-      !example ||
-      event.button !== 0 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
+    if (!example || !plainClick(event)) {
       return;
     }
     event.preventDefault();
     event.stopPropagation();
     this.go.emit(example);
+    this.foldBack().close();
+  }
+
+  /** An example was chosen, or Escape pressed: the list folds up, also one drawn open on a tab switch. */
+  protected onDone(): void {
+    this.instant.set(false);
+    this.step('done');
   }
 
   /**
@@ -229,7 +233,7 @@ export class CorrelationGalleryComponent {
     this.query.set(value);
   }
 
-  /** Escape clears a search (and stays in the field); with nothing typed it does what it does elsewhere. */
+  /** Escape clears a search (and stays in the field); with nothing typed it closes the list. */
   protected onSearchKey(event: KeyboardEvent): void {
     if (event.key === 'Escape' && this.query() !== '') {
       event.preventDefault();

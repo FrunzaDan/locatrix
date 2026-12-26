@@ -212,5 +212,23 @@
         <target>Toate valorile:</target>
       </segment>
     </unit>
+    <unit id="dashboard.start.heading">
+      <notes>
+        <note category="description">Heading of the dashboard&apos;s search for the visitor&apos;s own place</note>
+      </notes>
+      <segment>
+        <source>Where do you live?</source>
+        <target>Unde locuiți?</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.start.label">
+      <notes>
+        <note category="description">Label of the field on the dashboard where a visitor types their place; picking one opens its page</note>
+      </notes>
+      <segment>
+        <source>Find your place and see its published figures</source>
+        <target>Găsiți localitatea sau județul și vedeți cifrele publicate</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

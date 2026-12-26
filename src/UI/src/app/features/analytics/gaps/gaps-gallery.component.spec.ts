@@ -93,6 +93,46 @@ describe('GapsGalleryComponent (wave 21)', () => {
     expect(el.querySelector('a.example')?.getAttribute('href')).not.toContain('gtheme');
   });
 
+  it('closes when an example is chosen, not when it opens in a new tab', async () => {
+    const el = await create(null);
+    document.body.append(el);
+    const details = el.querySelector('details')!;
+    window.addEventListener('click', (e) => e.preventDefault(), { once: true });
+    el.querySelector('a.example')!.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true }),
+    );
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(details.open).toBe(true);
+
+    el.querySelector<HTMLElement>('a.example')!.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(details.open).toBe(false);
+    expect(el.querySelectorAll('a.example')).toHaveLength(0);
+    expect(document.activeElement).toBe(el.querySelector('summary'));
+  });
+
+  it('goes up to its summary after a choice only when that is above the window', async () => {
+    const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
+    for (const [top, moves] of [
+      [200, 0],
+      [-300, 1],
+    ]) {
+      const el = await create(null);
+      const details = el.querySelector('details')!;
+      // The browser reports the first opening a task later.
+      await new Promise((resolve) => setTimeout(resolve));
+      vi.spyOn(details, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top, 800, 48));
+      el.querySelector<HTMLElement>('a.example')!.click();
+      await TestBed.inject(ApplicationRef).whenStable();
+      details.dispatchEvent(new Event('toggle'));
+      await TestBed.inject(ApplicationRef).whenStable();
+      expect(details.open).toBe(false);
+      expect(scroll).toHaveBeenCalledTimes(moves);
+      TestBed.resetTestingModule();
+    }
+    vi.restoreAllMocks();
+  });
+
   it('draws the cards only while open', async () => {
     const el = await create(null);
     const details = el.querySelector('details')!;

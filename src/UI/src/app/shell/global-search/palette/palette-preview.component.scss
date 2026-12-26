@@ -1,11 +1,11 @@
 :host {
   display: block;
-  padding: 16px 18px;
+  padding: 16px 20px;
   font-size: var(--lx-fs-base);
 }
 
 :host(.compact) {
-  padding: 6px 12px 10px;
+  padding: 6px 12px 8px;
   border-top: 1px solid var(--lx-divider);
 }
 
@@ -23,7 +23,7 @@
 }
 
 .detail {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--lx-text-secondary);
 }
 
@@ -69,7 +69,7 @@ dd {
 
 .datasets {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 20px;
   display: grid;
   gap: 4px;
 }
@@ -86,7 +86,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .action {

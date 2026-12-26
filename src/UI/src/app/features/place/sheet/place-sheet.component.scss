@@ -26,7 +26,7 @@ h3 {
   font-size: var(--lx-fs-base);
 }
 .said ul {
-  padding-left: 18px;
+  padding-left: 20px;
   font-size: var(--lx-fs-md);
   li {
     margin-bottom: 2px;
@@ -34,7 +34,7 @@ h3 {
 }
 .parts {
   columns: 2;
-  column-gap: 28px;
+  column-gap: 24px;
   margin-top: 6px;
   section {
     break-inside: avoid;

@@ -1,4 +1,7 @@
 @if (entity(); as e) {
+  @if (trail().length > 0) {
+    <lx-place-breadcrumbs [trail]="trail()" [current]="e.name" [label]="crumbsLabel" />
+  }
   <lx-page-header [eyebrow]="levelName()" [title]="e.name">
     <lx-place-header-actions
       class="no-print"
@@ -19,9 +22,6 @@
       </li>
     }
   </ul>
-  @if (trail().length > 0) {
-    <lx-place-breadcrumbs [trail]="trail()" [current]="e.name" [label]="crumbsLabel" />
-  }
   @if (place()) {
     <lx-tab-bar
       class="no-print"
@@ -266,6 +266,9 @@
                   [fileName]="c.id"
                 />
               </header>
+              @if (c.id === transportTab()) {
+                <lx-place-transport class="no-print" [place]="e" />
+              }
               @if (categoryKeyRows().get(c.id); as keyRows) {
                 @if (keyRows.length > 0) {
                   <div class="key-values">

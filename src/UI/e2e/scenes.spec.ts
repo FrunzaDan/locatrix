@@ -25,6 +25,8 @@ interface Scene {
     compare?: Indicator;
     overlays?: string[];
     measures?: { overlayId: string; property: string }[];
+    place?: string;
+    bbox?: number[];
   };
   scatter?: { x: Indicator; y: Indicator; level: string };
 }
@@ -158,6 +160,24 @@ for (const scene of representatives(scenes)) {
     await expect.poll(() => param(page, 'layer')).toBe(layerBefore);
   });
 }
+
+test('a scene by municipality opens on a county its values choose, says so, and shows the country on request', async ({
+  page,
+}) => {
+  // Without an area of its own (ADR-0136).
+  const scene = scenes.find((s) => s.view.level === 'lau' && !s.view.place && !s.view.bbox);
+  test.skip(!scene, 'every scene by municipality names its area');
+  await page.goto('gods-eye');
+  await mapReady(page);
+  await card(page, scene!).click();
+  const line = banner(page).getByTestId('scene-frame');
+  await expect(line).toHaveText(/^Framed on .+, with \d+ municipalit(y|ies) in the highest /);
+  await expect.poll(() => zoomOf(page)).toBeGreaterThanOrEqual(8);
+  await banner(page).getByRole('button', { name: 'Show the whole country' }).click();
+  await expect.poll(() => zoomOf(page)).toBeLessThan(8);
+  await expect(line).toHaveText('');
+  expect(param(page, 'scene')).toBe(scene!.id);
+});
 
 test('the scatter link opens Analytics → Correlation with the scene’s x and y', async ({
   page,

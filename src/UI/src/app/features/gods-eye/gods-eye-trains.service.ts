@@ -21,9 +21,13 @@ export class GodsEyeTrains {
    */
   private readonly trainsAsked = linkedSignal({
     source: () => ({ link: { trains: this.link.query.trains() }, deps: null }),
-    computation: this.link.writes.follow<{ trains: string | undefined }, null, boolean>(
-      ({ trains }) => trains === '1',
-      () => untracked(() => this.timetable.enabled()),
+    computation: this.link.writes.follow<
+      { trains: string | undefined },
+      null,
+      { readonly on: boolean; readonly fromOutside: boolean }
+    >(
+      ({ trains }) => ({ on: trains === '1', fromOutside: true }),
+      () => ({ on: untracked(() => this.timetable.enabled()), fromOutside: false }),
     ),
     equal: () => false,
   });
@@ -76,10 +80,10 @@ export class GodsEyeTrains {
 
   /** The clock's switch follows the link (`trains=1`; run in an effect). */
   followSwitch(): void {
-    const on = this.trainsAsked();
+    const { on, fromOutside } = this.trainsAsked();
     untracked(() => {
-      // A link that asks for the trains while a card has them on for the train it follows: they stay on after it.
-      if (this.link.query.trains() === '1') {
+      // A link that asks for the trains while they are lent (a card's train, a whole day): they stay on after it.
+      if (on && fromOutside) {
         this.follow.keepTrains();
       }
       if (this.timetable.enabled() !== on) {

@@ -221,9 +221,63 @@ describe('LineChartComponent source flags', () => {
 
   it('adds nothing for series without flags', () => {
     const { el, option } = render([country]);
-    expect(option.series[0].markPoint).toBeUndefined();
+    // Only the values written at the ends of the line: no hollow point.
+    const marks = option.series[0].markPoint?.data as { label?: { show: boolean } }[];
+    expect(marks.every((m) => m.label?.show)).toBe(true);
     expect(option.series[0].markLine).toBeUndefined();
     expect(el.querySelector('.flag-legend')).toBeNull();
+  });
+});
+
+describe('LineChartComponent context lines', () => {
+  beforeAll(() =>
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    ),
+  );
+  afterAll(() => vi.unstubAllGlobals());
+
+  const line = (id: string, values: number[]): LineSeries => ({
+    id,
+    name: id,
+    color: '#123456',
+    points: values.map((value, i) => ({ period: String(2020 + i), value, flag: null })),
+  });
+
+  it('draws the other places after the lines, out of the legend, and says which one was clicked', () => {
+    const { fixture } = render([line('XX1', [1, 2])]);
+    fixture.componentRef.setInput('context', [line('XX2', [3, 4]), line('XX3', [5, 6])]);
+    fixture.detectChanges();
+    const chart = fixture.componentInstance as unknown as ChartInternals & {
+      pick: (e: { seriesId?: string }) => void;
+    };
+    const ids = chart.options().series.map((s) => s.id);
+    expect(ids).toEqual(['XX1', 'context:XX2#0', 'context:XX3#0']);
+    const picked: string[] = [];
+    fixture.componentInstance.contextPicked.subscribe((id) => picked.push(id));
+    chart.pick({ seriesId: 'context:XX3#0' });
+    chart.pick({ seriesId: 'XX1' });
+    expect(picked).toEqual(['XX3']);
+  });
+
+  it('never joins a context line across a break in its series', () => {
+    const { fixture } = render([line('XX1', [1, 2, 3])]);
+    const broken = line('XX2', [3, 4, 9]);
+    const points = broken.points.map((point, i) => (i === 2 ? { ...point, flag: b } : point));
+    fixture.componentRef.setInput('context', [{ ...broken, points }]);
+    fixture.detectChanges();
+    const pieces = (fixture.componentInstance as unknown as ChartInternals)
+      .options()
+      .series.filter((s) => s.id?.startsWith('context:'));
+    expect(pieces.map((s) => s.data)).toEqual([
+      [3, 4, null],
+      [null, null, 9],
+    ]);
   });
 });
 

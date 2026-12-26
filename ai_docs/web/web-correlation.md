@@ -23,6 +23,9 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
 - Options (`correlation-options.ts`): % change axes (computed, labelled), log axes (only if all > 0), lag (2D,
   |k| ≤ 10), dot size ∝ population.
 - Gallery (`correlation-gallery.ts`): search, theme chips, stepper; dots move between examples (up to `MOVE_MAX_DOTS`, 5000: ECharts stops animating past 2000 by default).
+  The list is a dropdown (`analytics/examples-fold.directive.ts`, also on Gaps and Groups): choosing an example or Escape closes it,
+  the focus goes to its summary, the example's name is said. ↑/↓ on a card and a click for a new tab keep it open. A click
+  outside does not close it: it is in the page's flow, and what was clicked would move.
 - Residuals ("Above or below the trend", 2D): a map of standardised distance from the chart's own fit (±0.5/1/2 SD;
   rating colours only with a direction on Y), table, CSV (a percentage Y's difference in "pp", ro "p.p."; "%" only in the ratio mode). Sensitive X or Y: only named ≥ 2 SD places, A–Z.
 - Paradox check: r within each parent (groups ≥ 8); chip "Same sign in k of m"; a sentence only when most flip.

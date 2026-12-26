@@ -9,8 +9,8 @@ export type TimelineSection = 'period' | 'clock' | 'live';
 /** The order the sections are listed in (and the tabs read). */
 export const TIMELINE_SECTIONS: readonly TimelineSection[] = ['period', 'clock', 'live'];
 
-/** The clock's play speeds: schedule seconds per real second (×60 is an hour a minute, ×300 five hours a minute). */
-export const CLOCK_SPEEDS: readonly number[] = [60, 300];
+/** The clock's play speeds: schedule seconds per real second (×60 is an hour a minute, ×900 fifteen). */
+export const CLOCK_SPEEDS: readonly number[] = [60, 300, 900];
 
 /** What is on the map now, for the sections that apply. */
 export interface TimelineState {

@@ -51,7 +51,7 @@ async function open(query: string, source: IndicatorLevels = new IndicatorLevels
     level: () => new URL(TestBed.inject(Router).url, 'http://x').searchParams.get('level'),
     hint: () => el.querySelector('.level-hint')?.textContent?.replace(/\s+/g, ' ').trim() ?? null,
     toggles: () =>
-      [...el.querySelectorAll('mat-button-toggle')].map((t) => ({
+      [...el.querySelectorAll('.level-toggle mat-button-toggle')].map((t) => ({
         name: t.textContent?.trim(),
         on: t.classList.contains('mat-button-toggle-checked'),
         disabled: t.classList.contains('mat-button-toggle-disabled'),
@@ -145,7 +145,7 @@ describe('Explore opens an indicator at a level where it has values', () => {
 
   it('keeps the level chosen with the switch when another indicator is picked', async () => {
     const page = await open('dataset=xx-mixed&indicator=everywhere');
-    const area = [...page.el.querySelectorAll<HTMLButtonElement>('mat-button-toggle button')][0];
+    const area = [...page.el.querySelectorAll<HTMLButtonElement>('.level-toggle button')][0];
     area.click();
     await page.stable();
     expect(page.values()).toEqual(['A1', 'A2']);

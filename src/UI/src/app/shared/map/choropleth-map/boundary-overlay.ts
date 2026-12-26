@@ -3,6 +3,7 @@ import { Map as MapLibreMap } from 'maplibre-gl';
 import { chartInk, ColorTheme, themedColor } from '../../../core/theme/palette';
 import { boundarySource, firstSymbolLayer, layerSource, tilesOf } from './map-sources';
 import { MapOverlay, MapTileSource } from './map-types';
+import { CIRCLE_LAYER } from './place-circles';
 
 /**
  * The second set of boundaries drawn as outlines above the fill (`overlay` input, e.g. county borders over
@@ -63,7 +64,7 @@ export class BoundaryOverlay {
             ...from,
             paint: { 'line-color': themedColor(overlay.color, theme), 'line-width': overlay.width },
           },
-          firstSymbolLayer(map),
+          map.getLayer(CIRCLE_LAYER) ? CIRCLE_LAYER : firstSymbolLayer(map),
         );
         map.addLayer({
           id: OVERLAY_SELECTED_LAYER,

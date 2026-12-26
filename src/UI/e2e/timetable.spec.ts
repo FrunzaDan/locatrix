@@ -57,6 +57,24 @@ async function setTime(page: Page, seconds: number): Promise<void> {
   }, seconds);
 }
 
+test('plays a whole day on request, never from the link, and puts the clock back', async ({
+  page,
+}) => {
+  await page.goto(`gods-eye?trains=1&tdate=${DATE}&ttime=2345`);
+  await mapReady(page);
+  const time = timeline(page).getByTestId('timetable-time');
+  await expect(time).toHaveText('23:45');
+  await timeline(page).getByRole('button', { name: 'Play the whole day' }).click();
+  await expect(timeline(page).getByTestId('train-day-count')).toContainText('Trains under way:');
+  await expect(timeline(page)).toContainText('Scheduled, not live');
+  // The clock has started again from midnight.
+  await expect(time).toHaveText(/^0\d:/);
+  await timeline(page).getByRole('button', { name: 'Pause the scheduled clock' }).click();
+  await audit(page);
+  await timeline(page).getByRole('button', { name: 'Stop the day' }).click();
+  await expect(time).toHaveText('23:45');
+});
+
 test('places a known train between its two stops at a fixed date and time', async ({ page }) => {
   await openClock(page);
   // IR-N 1644 (CFR Călători) leaves Sighișoara at 23:39 (OraP 85140) and reaches Vânători at 00:01 (OraS 86460).

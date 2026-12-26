@@ -89,6 +89,7 @@ import {
 } from './standouts-report';
 import { PointedPlace } from '../../../shared/pointed-place/pointed-place.service';
 import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
+import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
 
 const SIDES = ['above', 'below'] as const;
 type Side = (typeof SIDES)[number];
@@ -106,6 +107,7 @@ type Side = (typeof SIDES)[number];
   selector: 'lx-standouts-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OpenInComponent,
     PointsAtDirective,
     IconComponent,
     IndicatorSelectComponent,

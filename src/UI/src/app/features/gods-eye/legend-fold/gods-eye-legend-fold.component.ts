@@ -52,7 +52,7 @@ const LEGEND_ID = 'gods-eye-legend';
     }
     .button {
       flex: none;
-      padding: 3px;
+      padding: 4px;
       border: 1px solid var(--lx-border);
       border-radius: var(--lx-radius-md);
       background: var(--lx-panel-solid);

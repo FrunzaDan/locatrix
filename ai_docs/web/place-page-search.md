@@ -1,7 +1,7 @@
 # Web: place page, search, position words
 
 Read when: you change the place page, the search palette or category pages.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
 
 ## What it is
 
@@ -16,6 +16,10 @@ old place ids and position words. Pipeline side: [place-files](../pipeline/place
 - Place page (`features/place`): tabs in `?tab=` (ADR-0078: Overview, Stands out, each category, Around, Data and
   sources), shared `lx-tab-bar`; a panel is built on first open and
   waits for the catalog and content (`loading`). "What is here" comes before the map if the page opens at 600 px or less. Breadcrumbs from `GeographyStore` parents.
+- What stands out here (`overview/known-for/`): up to three facts open the Overview, picked from the stand-outs: recent rates on the high side,
+  one per category, never totals, flagged values or anything where lower is better. The Stands out tab has them all.
+- To the trains and city buses (`transport/`): links to God's Eye with `trains=1` or `transit=1` in What is here and on the tab with the railway
+  figures, only where `timetable-stops/<CC>.json` counts a stop in the place. Each destination of "By train to work" opens its trip.
 - Overview (`features/place/overview/README.md`): map, "Understand this place" (themes, [knowledge](../pipeline/knowledge.md)), key values, where it ranks, among all places, what changed
   (the only computed figure, said so), time under the map. The map, neighbours, distribution and trend show one figure, `?figure=`
   (ADR-0121), picked in the neighbours card. Each population is there once, with whom it counts (`lx-population-who`, ADR-0127).

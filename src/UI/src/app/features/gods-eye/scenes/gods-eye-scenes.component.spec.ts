@@ -116,6 +116,22 @@ describe('GodsEyeScenesComponent', () => {
     expect(card.getAttribute('aria-current')).toBeNull();
   });
 
+  it('says why the map is where it is, with the way back to the whole country', () => {
+    const fixture = render(scene);
+    const root = fixture.nativeElement as HTMLElement;
+    const line = () => root.querySelector('[data-testid="scene-frame"]')!;
+    expect(line().getAttribute('role')).toBe('status');
+    expect(line().textContent).toBe('');
+    expect(root.querySelector('button.scene-country')).toBeNull();
+    fixture.componentRef.setInput('frame', 'Framed on North.');
+    fixture.detectChanges();
+    expect(line().textContent).toBe('Framed on North.');
+    let asked = 0;
+    fixture.componentInstance.country.subscribe(() => asked++);
+    root.querySelector<HTMLButtonElement>('button.scene-country')!.click();
+    expect(asked).toBe(1);
+  });
+
   it('offers no scatter for a scene without one', () => {
     const root = render(plain).nativeElement as HTMLElement;
     expect(root.querySelector('a.scene-scatter')).toBeNull();

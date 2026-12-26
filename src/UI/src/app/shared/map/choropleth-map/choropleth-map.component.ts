@@ -23,6 +23,7 @@ import { ColorScale } from '../../colour/color-scale';
 import { ImageSnapshot, ImageTarget } from '../../export/image-credits';
 import { MapKeyBinding, mapKeysDescription, mapKeysFor } from '../map-keys';
 import { ColorTheme, MAP_INK, themedColor } from '../../../core/theme/palette';
+import { MapCircles } from '../people-circles/people-circles';
 import { MapHighlight } from '../map-highlight';
 import { LegendEntry, legendEntryOf } from '../map-motion';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
@@ -123,6 +124,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly format = input<(value: number) => string>((v) => String(v));
   /** Basemap (`BasemapService.styleOf`): a style or its URL; `null` = boundaries only, as is `undefined` (not known yet). */
   readonly basemapStyle = input<BasemapStyle | undefined>(undefined);
+  /** Draws each place as a circle sized by its people instead of filling its area (ADR-0134); null: areas. */
+  readonly circles = input<MapCircles | null>(null);
   readonly initialView = input<MapView | null>(null);
   readonly fillOpacity = input(0.88);
   readonly showOutlines = input(true);
@@ -192,15 +195,11 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly boundsChanged = output<MapBounds>();
   /** The zoom (not rounded), at the same moments as `boundsChanged`: which tiled layers have tiles to draw. */
   readonly zoomChanged = output<number>();
-  /**
-   * The mouse position on the map, at most once per frame; null when the pointer leaves the map (wave A, God's Eye's
-   * status strip). Mouse only: touch and keyboard never report one.
-   */
+  /** The mouse position on the map, at most once per frame; null when it leaves. Never from touch or keyboard. */
   readonly pointerMoved = output<MapPosition | null>();
   /**
-   * A click's position on the map while `drawing` is on (wave C, God's Eye's area and measure tools); a click then
-   * selects nothing (nor do Enter and Space on the focused map), the cursor is a crosshair and a double-click does not
-   * zoom (it is the drawing's second click at the same point).
+   * A click's position while `drawing` is on (God's Eye's area and measure tools): a click, Enter or Space then selects
+   * nothing, the cursor is a crosshair and a double-click (the drawing's second click at one point) does not zoom.
    */
   readonly mapClicked = output<MapPosition>();
   /** A place chosen from the keyboard (N / P): the page selects it and brings it into view. */
@@ -267,6 +266,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     outlineColor: this.outlineColor,
     outlineWidth: this.outlineWidth,
     tintOutlines: this.tintOutlines,
+    circles: this.circles,
     highlight: computed(() => this.highlight() ?? this.legendHover()),
     theme: this.theme,
     styleReady: () => this.styleReady,
@@ -287,7 +287,8 @@ export class ChoroplethMapComponent implements ImageTarget {
     this.features,
     this.text,
     this.hoverTrend,
-    this.values,
+    // What a card is made of: a card kept while the pointer stays is made anew when one changes.
+    computed(() => [this.values(), this.circles()]),
   );
   /** The place the page points at (ADR-0123): told from here, outlined here when another view points at it. */
   private readonly pointed = inject(PointedPlace, { optional: true });
@@ -422,6 +423,7 @@ export class ChoroplethMapComponent implements ImageTarget {
       this.outlineColor();
       this.outlineWidth();
       this.tintOutlines();
+      this.circles();
       this.overlay();
       this.attribution();
       this.featureLayers();
@@ -486,10 +488,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     return true;
   }
 
-  /**
-   * Puts a position at the centre at once, keeping zoom, pitch and bearing (wave B: the camera following a scheduled
-   * vehicle while the clock plays, called each frame, or once a second under reduced motion). False before the map.
-   */
+  /** Puts a position at the centre at once (following a vehicle while the clock plays); false before the map exists. */
   centerOn(position: MapPosition): boolean {
     if (!this.map) {
       return false;

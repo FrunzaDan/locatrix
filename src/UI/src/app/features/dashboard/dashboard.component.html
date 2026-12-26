@@ -1,4 +1,5 @@
 <lx-page-header
+  icon="dashboard"
   eyebrow="Overview"
   i18n-eyebrow="Small heading above the dashboard's title@@places.dashboard.eyebrow"
   title="{{
@@ -30,8 +31,7 @@
     i18n-message="While the catalog loads@@places.dashboard.catalogLoading"
   />
 } @else {
-  <lx-my-places-section />
-  <lx-saved-views-section />
+  <lx-home-start [ranking]="rankings()[0] ?? null" [loading]="loadingData()" />
 
   <section
     class="kpis lx-stagger"
@@ -155,33 +155,8 @@
     aria-label="Insights"
     i18n-aria-label="Accessible name of the ranking cards@@places.dashboard.insights"
   >
-    @for (r of rankings(); track r.title; let i = $index) {
-      <article class="lx-card" [style.--lx-i]="i + 2">
-        <header class="card-head">
-          <div>
-            <h2 [id]="r.id"><lx-icon class="lx-head-icon" [name]="r.icon" />{{ r.title }}</h2>
-            <p class="lx-card-subtitle">{{ r.subtitle }}</p>
-          </div>
-          <a
-            class="more"
-            [routerLink]="exploreOf(r.link).commands"
-            [attr.aria-label]="mapLinkLabel(r.title)"
-            [queryParams]="exploreOf(r.link).queryParams"
-          >
-            <ng-container i18n="Link from a ranking card to the map@@places.dashboard.mapLink"
-              >Map</ng-container
-            >
-            <lx-icon class="lx-nudge" name="arrow_forward" />
-          </a>
-        </header>
-        <lx-bar-list [items]="r.items" />
-        <lx-source-chip
-          class="card-source"
-          [sources]="r.sources"
-          [datasetId]="r.link.dataset"
-          [indicatorId]="r.link.indicator"
-        />
-      </article>
+    @for (r of rankings().slice(1); track r.title; let i = $index) {
+      <lx-ranking-card [ranking]="r" [style.--lx-i]="i + 2" />
     }
   </section>
 
@@ -236,7 +211,7 @@
                     >Rose most</ng-container
                   >
                 </h4>
-                <lx-bar-list [items]="m.up" />
+                <lx-bar-list [items]="m.up" [beside]="m.down" />
               }
             </div>
             <div class="mover-down">
@@ -247,7 +222,7 @@
                     >Fell most</ng-container
                   >
                 </h4>
-                <lx-bar-list [items]="m.down" />
+                <lx-bar-list [items]="m.down" [beside]="m.up" />
               }
             </div>
             <p class="lx-muted note">

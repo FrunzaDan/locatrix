@@ -8,30 +8,36 @@ import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
 import { themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
+import { DatasetInfo, IndicatorDefinition } from '../../../interfaces/catalog';
 import { BoundaryFeature, GeoLevel } from '../../../interfaces/geography';
-import { splitCoverageGaps, withCoverageGaps } from '../../../shared/analytics/coverage-gaps';
-import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/dataset-outline';
-import { ObservationStore } from '../../../shared/analytics/observation-store.service';
-import { publishedValues } from '../../../shared/analytics/value-view';
-import { indicatorScale, quantileScale } from '../../../shared/colour/color-scale';
-import { compactLegend } from '../../../shared/colour/compact-legend';
-import { traitFormat } from '../../../shared/indicators/indicator-traits';
-import { indicatorIcon } from '../../../shared/indicators/topic-icons';
-import { SmallMapComponent } from '../../../shared/map/small-multiples/small-map.component';
-import { AppLink, datasetLink, exploreLink, placeLink } from '../../../shared/url/app-links';
-import { IconComponent } from '../../../shared/ui/icon/icon.component';
-import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
-import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import { KeyValue } from '../category-page';
+import { splitCoverageGaps, withCoverageGaps } from '../../analytics/coverage-gaps';
+import { sameYearsRequest, yearsRequest } from '../../analytics/dataset-outline';
+import { ObservationStore } from '../../analytics/observation-store.service';
+import { publishedValues } from '../../analytics/value-view';
+import { indicatorScale, quantileScale } from '../../colour/color-scale';
+import { compactLegend } from '../../colour/compact-legend';
+import { traitFormat } from '../../indicators/indicator-traits';
+import { indicatorIcon } from '../../indicators/topic-icons';
+import { SmallMapComponent } from '../small-multiples/small-map.component';
+import { AppLink, datasetLink, exploreLink, placeLink } from '../../url/app-links';
+import { IconComponent } from '../../ui/icon/icon.component';
+import { SourceChipComponent } from '../../ui/source-chip/source-chip.component';
+import { ViewStateComponent } from '../../ui/view-state/view-state.component';
+
+/** One key value drawn as a small map: a dataset's indicator. */
+export interface KeyValue {
+  readonly dataset: DatasetInfo;
+  readonly indicator: IndicatorDefinition;
+}
 
 /**
- * One of a category's small maps (UX wave 3, ADR-0079): a key value at the page's map level, its latest period (a
+ * A small map of one key value (a category's page, the dashboard; ADR-0079) at the page's map level, its latest period (a
  * modelled one is never picked), coloured on the scale Explore uses (against the country's value or the average; red
  * only for worse where the catalog gives a direction). Drawn by `lx-small-map` from the level's GeoJSON; a click on a
  * place opens its page. Title to Explore at this indicator, level and period; dataset to its page; the sources' chip.
  */
 @Component({
-  selector: 'lx-category-key-map',
+  selector: 'lx-key-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent, RouterLink, SmallMapComponent, SourceChipComponent, ViewStateComponent],
   templateUrl: './key-map-card.component.html',

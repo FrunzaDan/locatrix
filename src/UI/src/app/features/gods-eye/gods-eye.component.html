@@ -242,9 +242,11 @@
         class="scenes"
         [scenes]="sceneState.scenes()"
         [active]="sceneState.activeScene()"
+        [frame]="sceneState.frameText()"
         [categories]="sceneState.datasetCategories()"
         (opened)="sceneState.openScene($event)"
         (left)="sceneState.leaveScene()"
+        (country)="camera.resetView(); focusMap()"
       />
 
       <mat-form-field subscriptSizing="dynamic" class="search">
@@ -512,7 +514,7 @@
       <!-- While a layer is searched, the finder's results stand in for every layer switch below. -->
       @if (!finder.searching()) {
         <lx-gods-eye-overlay-list />
-        <lx-gods-eye-timetable />
+        <lx-gods-eye-timetable [quiet]="trainDay.active()" (dayAsked)="trainDay.start()" />
       }
       <lx-gods-eye-trip-entry />
       @if (!finder.searching()) {
@@ -531,7 +533,7 @@
       }
       <!-- Wave C (ADR-0075): drawing tools (agent C1) and the watch list (agent C2). -->
       <lx-gods-eye-area-tools />
-      <lx-gods-eye-pins />
+      <lx-gods-eye-pins (opened)="uncoverMap()" />
       <lx-gods-eye-stories />
 
       @if (look.basemaps.length > 1) {

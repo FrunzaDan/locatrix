@@ -182,5 +182,14 @@
         <target>· <ph id="0" equiv="size"/></target>
       </segment>
     </unit>
+    <unit id="nearby.place.onMap">
+      <notes>
+        <note category="description">Link under the ticked map layers of a place&apos;s points nearby, opens the full-screen map with them</note>
+      </notes>
+      <segment>
+        <source>Show these layers on the map</source>
+        <target>Arătați aceste straturi pe hartă</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

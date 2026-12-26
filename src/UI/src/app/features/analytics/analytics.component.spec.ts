@@ -297,6 +297,12 @@ async function openGallery(el: HTMLElement, stable: () => Promise<void>): Promis
   await stable();
 }
 
+/** Presses the summary of the examples gallery, as a reader opens it again. */
+async function pressGallery(el: HTMLElement, stable: () => Promise<void>): Promise<void> {
+  el.querySelector<HTMLElement>('lx-correlation-panel details.examples > summary')!.click();
+  await stable();
+}
+
 /** Clicks a panel's CSV button and returns the downloaded file's lines. */
 async function csvOf(el: HTMLElement, panel: string): Promise<string[]> {
   const blobs: Blob[] = [];
@@ -551,6 +557,12 @@ describe('Analytics page URL state', () => {
     expect(lookFor()?.textContent).toContain('Doctors where people live');
     expect(lookFor()?.textContent).toContain('The towns far from the line.');
     expect(lookFor()?.textContent).toContain('Doctors are counted where they work.');
+    // The list closes on the choice; opened again, it marks the example, whose name was said.
+    expect(el.querySelector('lx-correlation-panel details.unfolded')).toBeNull();
+    expect(el.querySelector('lx-correlation-panel .chosen')?.textContent).toBe(
+      'Doctors where people live',
+    );
+    await pressGallery(el, stable);
     expect(links()[0].getAttribute('aria-current')).toBe('true');
 
     // Any change to the view leaves the example: its notes go.

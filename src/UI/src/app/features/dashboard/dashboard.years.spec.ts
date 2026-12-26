@@ -131,7 +131,7 @@ async function tiles(rows: readonly ObservationRow[], lag: number, split: boolea
     [...el.querySelectorAll(selector)].map((e) => e.textContent?.replace(/\s+/g, ' ').trim());
   return {
     kpi: text('.kpis lx-kpi-card')[0],
-    rankings: text('.rankings article'),
+    rankings: text('lx-ranking-card article'),
     years: [...new Set(source.fetchedYears)].sort(),
   };
 }

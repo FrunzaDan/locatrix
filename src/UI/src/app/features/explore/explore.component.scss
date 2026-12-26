@@ -1,12 +1,23 @@
-// A wrapping row: with three or more map levels the toggle and the actions move to a second line instead of
-// overflowing the card.
+// What is done with the whole view (save, copy, download) sits in the page's header.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.export-error {
+  color: var(--lx-text-secondary);
+  font-size: var(--lx-fs-base);
+}
+
+// A wrapping row: with three or more map levels the toggle moves to a second line instead of overflowing the card.
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 12px 16px;
   align-items: center;
   margin-bottom: 16px;
-  padding: 16px 20px;
+  padding: 16px;
 
   .category {
     flex: 1 1 160px;
@@ -45,19 +56,9 @@
     white-space: normal;
     text-align: center;
   }
-  .actions {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .export-error {
-    color: var(--lx-text-secondary);
-    font-size: var(--lx-fs-base);
-  }
-  // Why a level is greyed out: a row of its own under the filters.
+  // Why a level is greyed out: beside the levels, under them where there is no room.
   .level-hint {
-    flex-basis: 100%;
+    flex: 1 1 220px;
     margin: 0;
     font-size: var(--lx-fs-sm);
   }
@@ -107,7 +108,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 10px 16px;
+    padding: 8px 16px;
     border-top: 1px solid var(--lx-border);
     font-size: var(--lx-fs-sm);
   }
@@ -156,7 +157,7 @@
     font-size: var(--lx-fs-sm);
     color: var(--lx-text-secondary);
     border-left: 3px solid var(--lx-border);
-    padding-left: 10px;
+    padding-left: 12px;
   }
 }
 

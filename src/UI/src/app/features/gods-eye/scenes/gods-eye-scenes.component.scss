@@ -16,12 +16,19 @@
   p {
     margin: 0 0 6px;
   }
+  .scene-frame {
+    color: var(--lx-text-secondary);
+    font-size: var(--lx-fs-md);
+    &:empty {
+      margin: 0;
+    }
+  }
   .scene-detail-heading {
     margin: 8px 0 2px;
   }
   ul {
     margin: 0;
-    padding-left: 18px;
+    padding-left: 20px;
   }
 }
 .scene-banner-title {

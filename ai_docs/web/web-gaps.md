@@ -18,6 +18,7 @@ caught up. Ask and point (ADR-0048 amendment): numbers and chips only, never a v
 - URL: `tab=gaps&gapind=&gaplevel=&gapmeasure=gini|cv|ratio|gap|sd&gapperiod=&gapcatch=1&gapfrom=&gapchange=diff|pct&gapw=1&gtheme=`.
 - Gallery theme chips (`gtheme`): the examples' own catalog categories, shown when more than one; an unknown id is
   ignored; example links leave it as it is.
+- The gallery is open at first; choosing an example or Escape closes it (`lxExamplesFold`, [web-correlation](web-correlation.md)).
 - Indicators: `isRanked` only. Levels with ≥ 5 places. Coverage gaps left out and counted.
 - Measures over time: a dataset published per year has `gaps/<CC>/<level>/<id>.json` (step `gaps-series`, index
   `gaps/<CC>/index.json`): n, mean, SD, Gini, fifths, values below 0 and break flags per period; CV and ratio derived

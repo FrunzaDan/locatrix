@@ -36,7 +36,7 @@ import {
 } from './category-page';
 import { CategoryConceptsComponent } from './concepts/category-concepts.component';
 import { CategoryDatasetsComponent } from './datasets/category-datasets.component';
-import { KeyMapCardComponent } from './key-maps/key-map-card.component';
+import { KeyMapCardComponent } from '../../shared/map/key-map/key-map-card.component';
 import { CategoryLinksComponent } from './links/category-links.component';
 import {
   MorphLinkDirective,
@@ -57,7 +57,7 @@ interface HeroStat {
 
 /**
  * A category's page, `/categories/<id>` (UX wave 3, ADR-0079): the hero (icon, name, parent, counts read from the
- * catalog, sub-categories), small maps of up to six key values at one level (`key-maps/`, drawn as SVG by
+ * catalog, sub-categories), small maps of up to six key values at one level (`shared/map/key-map/`, drawn as SVG by
  * `lx-small-map`), what its figures measure (`concepts/`, ADR-0100), the datasets grouped by sub-category (`datasets/`) and the strongest links the build found with
  * other categories (`links/`). An old id (an alias) opens the category that took its place; an unknown one says so
  * and links to the categories that exist.

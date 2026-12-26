@@ -53,6 +53,7 @@ import { PlaceDistributionComponent } from './distribution/place-distribution.co
 import { PlaceChangesComponent } from './changes/place-changes.component';
 import { PlaceThemesComponent } from './themes/place-themes.component';
 import { PlaceHereComponent } from './here/place-here.component';
+import { PlaceKnownForComponent } from './known-for/known-for.component';
 import { PlaceInShortComponent } from '../sheet/place-in-short.component';
 import { PlaceViewLinksComponent } from '../views/place-view-links.component';
 import { PopulationWhoComponent } from './population-who.component';
@@ -98,6 +99,7 @@ const STAND_OUTS_SHOWN = 4;
     PlaceThemesComponent,
     PlaceHereComponent,
     PlaceInShortComponent,
+    PlaceKnownForComponent,
     PlaceViewLinksComponent,
     PlaceTrendTilesComponent,
     PopulationWhoComponent,
@@ -178,6 +180,11 @@ export class PlaceOverviewComponent {
         ? picked
         : null
       : featuredTrend(this.highlights());
+  });
+  /** The trend among the other places: a few dozen of a level show as grey lines behind it (`compare-context.ts`). */
+  protected readonly trendAmong = computed(() => {
+    const link = this.trend()?.compare;
+    return link && { ...link, queryParams: { ...link.queryParams, others: '1' } };
   });
   protected readonly compositions = computed(() => overviewCompositions(this.sections()));
 

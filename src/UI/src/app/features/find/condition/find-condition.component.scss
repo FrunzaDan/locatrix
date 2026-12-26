@@ -50,7 +50,7 @@
   }
 }
 // Phones: the fields stack, the remove button stays at the end of the indicator's row.
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .fields,
   .fields:not(:has(.value)) {
     grid-template-columns: minmax(0, 1fr) auto;

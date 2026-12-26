@@ -39,7 +39,7 @@
   align-items: center;
   gap: 2px 8px;
   margin: 0;
-  padding: 10px 14px;
+  padding: 8px 16px;
   font-size: var(--lx-fs-md);
 }
 .tag {
@@ -66,7 +66,7 @@
   // The height is the card's: the map's own minimum would run over what is under it.
   min-height: 0;
 
-  @media (max-width: 599.98px) {
+  @media (max-width: 600px) {
     height: 280px;
   }
 }

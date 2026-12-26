@@ -1,7 +1,7 @@
 # Web structure (Angular)
 
 Read when: you add or move a component, store or page, or use the UI kit.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
 
 ## What it is
 
@@ -49,7 +49,10 @@ folders (ADR-0062). It reads only the published artifacts.
   tables and the catalog; only a new marker state or legend is added by hand).
 - Theme (ADR-0040): `ThemeService`; CSS colours are `--lx-*` `light-dark()` tokens, drawing code reads `COLOR_THEME`;
   hex values only in `core/theme/palette.ts` ([web-colour-a11y](web-colour-a11y.md)). Languages: [i18n](i18n.md).
-- Design scale (ADR-0095): only `--lx-fs-*`, `--lx-radius*`, `--lx-shadow-*` tokens, no `h2` size (`design-scale.spec.ts`).
+- Design scale (ADR-0095): only `--lx-fs-*`, `--lx-radius*`, `--lx-shadow-*` tokens, no `h2` size; paddings, margins and gaps from one row of px
+  steps, layout changes at 600, 760, 960 and 1200 px (`design-scale.spec.ts` holds both and names the exceptions). The brand gradient is the logo's only.
+- Page header (`lx-page-header`): eyebrow with the page's nav icon, title, subtitle; what acts on the whole view (save, copy, download) is
+  projected into it, never a row above the map or chart. A breadcrumb stands before it.
   A map's legend has its own column (`floatingLegend`: God's Eye only). Ranges: `core/i18n/range-text.ts`.
 - Layout (ADR-0081): the shell column is `minmax(0, 1fr)`; `.content` has `overflow-x: clip` and `position: relative`
   as a safety net only: `e2e/layout-overflow.spec.ts` (`@smoke`, en, 1440/1024/390) ignores it and fails on anything
@@ -58,7 +61,7 @@ folders (ADR-0062). It reads only the published artifacts.
   `matIconButton` holds a bare `lx-icon` (no `matButtonIcon`): `styles.scss` centres it; an empty host that is a
   flex item hides itself (`:host:empty`), or it adds a second gap.
   A box that scrolls sideways (table wrappers) carries `lxScrollHint` (`shared/ui/scroll-hint/`): it fades at an edge
-  with more past it. `lx-tab-bar` takes a second line above 900 px instead of scrolling.
+  with more past it. `lx-tab-bar` takes a second line above 960 px instead of scrolling.
   A `mat-tab-group` whose labels page carries `lxTabInView`, or a far tab opened by a link stays under the arrow.
 - Lists never squeeze a name: `lx-bar-list` puts row flags on their own line and says flags common to all rows once
   ("All values:", `sharedFlags`); place names wrap to two lines with a `title`, never a one-line ellipsis.

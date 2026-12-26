@@ -9,6 +9,11 @@ import {
 import { ANALYST_WORDS, AnalystWords } from './analyst-parser';
 import { questionLine, questionProblemText } from './analyst-text';
 import { coordinateText } from './coordinates';
+import { dayLabel } from '../timetable/train-day/gods-eye-train-day.service';
+import { reducedMotion } from '../../../shared/ui/motion';
+
+/** After "Play the whole day": of what, and that it is not live. */
+const TRAINS_DETAIL = $localize`:Detail of the command box line "Play the whole day"@@command.line.trainsDay:Scheduled trains, not live`;
 
 /** The words of the command box's lines and messages (wave A, ADR-0073), in the build's language. */
 
@@ -57,7 +62,7 @@ function usage(
     case 'live':
       return $localize`:Command box help, what follows the live command; onOff is the on and off words@@command.usage.live:[${onOff}:onOff:|‹layer›]`;
     case 'trains':
-      return $localize`:Command box help, what follows the trains command; onOff is the on and off words; hh and mm are the hour and minutes of a time of day@@command.usage.trains:[${onOff}:onOff:|hh:mm]`;
+      return $localize`:Command box help, what follows the trains command; onOff is the on and off words; hh and mm are the hour and minutes of a time of day; day is the word for a whole day@@command.usage.trains:[${onOff}:onOff:|hh:mm|${words.day.shown[0]}:day:]`;
     case 'panel':
     case 'table':
       return `[${onOff}]`;
@@ -80,7 +85,7 @@ function does(command: CommandName): string {
     case 'live':
       return $localize`:Command box help, what the live command does@@command.does.live:Turn live layers on or off`;
     case 'trains':
-      return $localize`:Command box help, what the trains command does@@command.does.trains:Scheduled trains on or off, or at a time of day`;
+      return $localize`:Command box help, what the trains command does@@command.does.trains:Scheduled trains on or off, at a time of day or through a whole day`;
     case 'panel':
       return $localize`:Command box help, what the panel command does@@command.does.panel:Show or hide the layer panel`;
     case 'table':
@@ -191,6 +196,8 @@ export function commandLine(
       return line(
         $localize`:Command box line; time is a time of day, hours and minutes@@command.line.trainsTime:Show the scheduled trains at ${clockText(action.seconds)}:time:`,
       );
+    case 'trainsDay':
+      return line(dayLabel(reducedMotion()), TRAINS_DETAIL);
     case 'panel':
       return line(
         action.open

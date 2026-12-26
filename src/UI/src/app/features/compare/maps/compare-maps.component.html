@@ -164,6 +164,15 @@
           [datasetId]="option()?.dataset?.id"
           [indicatorId]="option()?.indicator?.id"
         />
+        @if (option(); as o) {
+          <lx-open-in
+            [indicator]="o.ref"
+            [period]="shownPeriod()"
+            [level]="mapLevel()"
+            [showExplore]="true"
+            [showCompare]="false"
+          />
+        }
       </div>
     </div>
   }

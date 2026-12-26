@@ -26,7 +26,7 @@ import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { ValueFlagComponent } from '../../../../shared/ui/value-flag/value-flag.component';
 import { ViewStateComponent } from '../../../../shared/ui/view-state/view-state.component';
-import { placeLink } from '../../../../shared/url/app-links';
+import { placeLink, trainTripLink } from '../../../../shared/url/app-links';
 import {
   Direction,
   Ride,
@@ -155,11 +155,24 @@ export class TrainTimesComponent {
       ? trainPlan(t, this.place().id, this.day(), this.settings(), (id) => this.jobsAt(id)?.value)
       : null;
   });
+  /** The first morning ride on the map: its stations, the day of the table, the minute it leaves. */
+  private tripOf(ride: Ride | undefined) {
+    return ride
+      ? trainTripLink(
+          ride.from.code,
+          ride.to.code,
+          this.day(),
+          clockText(ride.departs).replace(':', ''),
+        )
+      : null;
+  }
+
   protected readonly rows = computed(() =>
     (this.plan()?.destinations ?? []).map((d) => ({
       id: d.placeId,
       name: this.placeNames.name(d.placeId),
       link: placeLink(d.placeId).commands,
+      trip: this.tripOf(d.there[0]),
       jobs: this.jobsText(d.jobs),
       flag: this.jobsAt(d.placeId)?.flag ?? null,
       cells: [this.cell('there', d.there), this.cell('back', d.back)],

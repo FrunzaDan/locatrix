@@ -75,6 +75,7 @@ describe('timeline live windows and clock speeds', () => {
 
   it('keeps a known speed and starts at the first otherwise', () => {
     expect(speedChoice(300)).toBe(300);
+    expect(speedChoice(900)).toBe(900);
     expect(speedChoice(0)).toBe(60);
     expect(speedChoice(7)).toBe(60);
   });

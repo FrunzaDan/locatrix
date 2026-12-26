@@ -65,5 +65,59 @@
         <target>Arătați pe hartă: <ph id="0" equiv="what" disp="item.label"/></target>
       </segment>
     </unit>
+    <unit id="placeHere.transport.trains">
+      <notes>
+        <note category="description">Link from a place&apos;s page to the full-screen map with the trains of the timetable</note>
+      </notes>
+      <segment>
+        <source>See the trains on the map</source>
+        <target>Vedeți trenurile pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.transport.city">
+      <notes>
+        <note category="description">Link from a place&apos;s page to the full-screen map with the city buses and trams of the timetable</note>
+      </notes>
+      <segment>
+        <source>See the buses and trams on the map</source>
+        <target>Vedeți autobuzele și tramvaiele pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.transport.scheduled">
+      <notes>
+        <note category="description">Beside the links to the trains and buses on the map: they move by the timetable, their real position is not known</note>
+      </notes>
+      <segment>
+        <source>By the timetable, not live.</source>
+        <target>După orar, nu în timp real.</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.transport.label">
+      <notes>
+        <note category="description">Accessible name of the links from a place&apos;s page to its trains and buses on the map</note>
+      </notes>
+      <segment>
+        <source>Trains and buses on the map</source>
+        <target>Trenuri și autobuze pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.header.compare">
+      <notes>
+        <note category="description">Button on a place&apos;s page that opens the page that sets places side by side, with this one chosen</note>
+      </notes>
+      <segment>
+        <source>Compare</source>
+        <target>Comparați</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.transport.everywhere">
+      <notes>
+        <note category="description">Link from a place&apos;s page to the full-screen map with every train of the country&apos;s timetable, where the whole day can be played</note>
+      </notes>
+      <segment>
+        <source>Trains across the whole country</source>
+        <target>Trenurile din toată țara</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

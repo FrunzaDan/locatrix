@@ -150,17 +150,15 @@ describe('CategoryPageComponent', () => {
 
   it('draws a small map per key value with links to Explore, the dataset and the places', async () => {
     const { el, href, text } = await render('environment');
-    const cards = el.querySelectorAll('lx-category-key-map');
+    const cards = el.querySelectorAll('lx-key-map');
     // The population (a population concept) and the climate dataset's population, one per dataset.
     expect(cards.length).toBe(2);
-    expect(href('lx-category-key-map h3 a')[0]).toBe(
+    expect(href('lx-key-map h3 a')[0]).toBe(
       '/explore?dataset=xx-population&indicator=population&level=nuts3&period=2024',
     );
     expect(cards[0].querySelectorAll('path.place')).toHaveLength(2);
     expect(cards[0].querySelectorAll('.legend .ramp .swatch').length).toBeGreaterThan(0);
-    expect(href('lx-category-key-map ul.list a')).toContain(
-      '/places/XX1#value-xx-population/population',
-    );
+    expect(href('lx-key-map ul.list a')).toContain('/places/XX1#value-xx-population/population');
     expect(text()).toContain('By regions, each at its latest period.');
     expect(text()).toContain('Up to six values, one per dataset, with values by regions');
   });

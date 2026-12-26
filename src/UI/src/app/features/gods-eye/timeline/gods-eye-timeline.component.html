@@ -110,37 +110,40 @@
               (valueChange)="onTime($event)"
             />
           </mat-slider>
-          <button
-            matIconButton
-            type="button"
-            class="play"
-            data-testid="timeline-clock-play"
-            [attr.aria-label]="playLabel()"
-            (click)="togglePlay()"
-          >
-            @for (icon of [playIcon()]; track icon) {
-              <lx-icon [name]="icon" class="lx-enter-pop" />
-            }
-          </button>
-          <mat-button-toggle-group
-            class="speeds"
-            [value]="speedShown()"
-            (change)="setSpeed($event.value)"
-            aria-label="Speed of the scheduled clock"
-            i18n-aria-label="
-              Accessible name of the speed choice of the timeline's scheduled
-              clock@@timeline.clock.speed"
-            hideSingleSelectionIndicator
-          >
-            @for (s of speeds; track s) {
-              <mat-button-toggle
-                [value]="s"
-                [title]="speedLabel(s)"
-                [aria-label]="speedText(s) + ', ' + speedLabel(s)"
-                >{{ speedText(s) }}</mat-button-toggle
-              >
-            }
-          </mat-button-toggle-group>
+          @if (!day.byHour()) {
+            <button
+              matIconButton
+              type="button"
+              class="play"
+              data-testid="timeline-clock-play"
+              [attr.aria-label]="playLabel()"
+              (click)="togglePlay()"
+            >
+              @for (icon of [playIcon()]; track icon) {
+                <lx-icon [name]="icon" class="lx-enter-pop" />
+              }
+            </button>
+            <mat-button-toggle-group
+              class="speeds"
+              [value]="speedShown()"
+              (change)="setSpeed($event.value)"
+              aria-label="Speed of the scheduled clock"
+              i18n-aria-label="
+                Accessible name of the speed choice of the timeline's scheduled
+                clock@@timeline.clock.speed"
+              hideSingleSelectionIndicator
+            >
+              @for (s of speeds; track s) {
+                <mat-button-toggle
+                  [value]="s"
+                  [title]="speedLabel(s)"
+                  [aria-label]="speedText(s) + ', ' + speedLabel(s)"
+                  >{{ speedText(s) }}</mat-button-toggle
+                >
+              }
+            </mat-button-toggle-group>
+          }
+          <lx-gods-eye-train-day />
           <button matButton type="button" class="now" (click)="now()">
             <lx-icon matButtonIcon name="schedule" />
             <ng-container
@@ -150,7 +153,7 @@
               >Now</ng-container
             >
           </button>
-          @if (clock.stepped()) {
+          @if (clock.stepped() && !day.active()) {
             <p
               class="note"
               i18n="

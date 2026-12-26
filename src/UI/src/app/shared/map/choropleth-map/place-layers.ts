@@ -4,6 +4,7 @@ import { ColorScale } from '../../colour/color-scale';
 import { DIMMED_OUTLINE, highlightCondition, MapHighlight } from '../map-highlight';
 import { reducedMotion } from '../map-motion';
 import { chartInk, ColorTheme, MAP_INK, themedColor } from '../../../core/theme/palette';
+import { MapCircles } from '../people-circles/people-circles';
 import { FillFade } from './fill-fade';
 import {
   boundarySource,
@@ -14,7 +15,9 @@ import {
   tilesOf,
 } from './map-sources';
 import { MapBoundaries, MapTileSource } from './map-types';
+import { PlaceCircles } from './place-circles';
 import {
+  backdropPaint,
   fadeWanted,
   fillOpacityPaint,
   hatchImage,
@@ -26,7 +29,8 @@ import {
 /**
  * The filled places (the choropleth itself) from one GeoJSON or PMTiles source: each place's colour and value as
  * feature-state (uploaded once, recoloured without re-uploading polygons), the coverage-gap hatching, the places'
- * outlines, the hover glow and outline, and the selected place's outline.
+ * outlines, the hover glow and outline, and the selected place's outline. With `circles` the places are circles instead
+ * (`place-circles.ts`): the fill is off and the outlines stay as a faint backdrop, still hovered and clicked.
  */
 
 const SOURCE_ID = 'lx-boundaries';
@@ -42,6 +46,8 @@ const HOVER_GLOW_LAYER = 'lx-hover-glow';
 /** Hatching over the places whose value is a coverage gap ("none mapped", ADR-0027). */
 const GAP_LAYER = 'lx-gap';
 const HATCH_IMAGE = 'lx-hatch';
+/** The outlines' width (px) behind circles. */
+const BACKDROP_WIDTH = 0.5;
 
 /** What the places are drawn from (the map's inputs). */
 export interface PlaceLayerInputs {
@@ -57,6 +63,8 @@ export interface PlaceLayerInputs {
   readonly tintOutlines: Signal<boolean>;
   /** The legend entry whose places stand out (the page's, else the one pointed at in the map's own legend). */
   readonly highlight: Signal<MapHighlight>;
+  /** Draws the places as circles sized by their people instead of filled areas; null: areas. */
+  readonly circles: Signal<MapCircles | null>;
   readonly theme: Signal<ColorTheme>;
   /** Whether the map's style has loaded (a colour change deferred to the next frame is dropped once it has not). */
   readonly styleReady: () => boolean;
@@ -78,12 +86,16 @@ export class PlaceLayers {
   private readonly fade = new FillFade();
   /** Set while a still is awaited: the next frame takes it, then sets the new colours ({@link applyStates}). */
   private fadePending = false;
+  private readonly circles: PlaceCircles;
 
-  constructor(private readonly inputs: PlaceLayerInputs) {}
+  constructor(private readonly inputs: PlaceLayerInputs) {
+    this.circles = new PlaceCircles(inputs);
+  }
 
   /** Forgets what is drawn (a new map style): the next {@link needsLayers} is true. */
   reset(): void {
     this.uploaded = undefined;
+    this.circles.reset();
   }
 
   /** The archive of the places when `sourceId` is their source and it is tiled; else null. */
@@ -105,6 +117,7 @@ export class PlaceLayers {
     const attribution = this.inputs.attribution();
     this.hoveredId = null;
     this.pointedId.set(null);
+    this.circles.remove(map);
     for (const layer of [
       SELECTED_LAYER,
       HOVER_LAYER,
@@ -220,6 +233,7 @@ export class PlaceLayers {
   sync(map: MapLibreMap, boundaries: MapBoundaries): void {
     const scale = this.inputs.scale();
     const gaps = scale.gap?.ids;
+    const newCircles = this.circles.sync(map);
     // Setting the feature-state re-uploads every drawn tile's paint arrays, so a choice that changes nothing of them
     // (opacity, selection, outlines, overlays) must not repeat it (UX wave: buttons answer at once).
     const stated = { boundaries, values: this.inputs.values(), scale, theme: this.inputs.theme() };
@@ -237,15 +251,24 @@ export class PlaceLayers {
       } else {
         this.applyStates(map);
       }
+    } else if (newCircles && !this.fadePending) {
+      this.applyStates(map);
     }
     map.setFilter(GAP_LAYER, ['in', ['get', 'id'], ['literal', gaps ? [...gaps] : []]]);
     map.setFilter(SELECTED_LAYER, ['==', ['get', 'id'], this.inputs.selectedId() ?? '']);
     map.setPaintProperty(FILL_LAYER, 'fill-opacity', this.fillOpacity());
     const highlighted = this.highlighted();
+    this.circles.paint(map, this.inputs.selectedId(), highlighted);
+    const backdrop = backdropPaint(this.circles.ids.length);
+    map.setPaintProperty(GAP_LAYER, 'fill-opacity', backdrop.gap);
+    map.setPaintProperty(DOT_LAYER, 'circle-opacity', backdrop.dot);
+    map.setPaintProperty(DOT_LAYER, 'circle-stroke-opacity', backdrop.dot);
     map.setPaintProperty(
       LINE_LAYER,
       'line-opacity',
-      highlighted ? (['case', highlighted, 1, DIMMED_OUTLINE] as ExpressionSpecification) : 1,
+      highlighted && !this.circles.wanted
+        ? (['case', highlighted, 1, DIMMED_OUTLINE] as ExpressionSpecification)
+        : backdrop.line,
     );
     const outline = this.outlines();
     map.setPaintProperty(LINE_LAYER, 'line-color', outline['line-color']);
@@ -264,6 +287,8 @@ export class PlaceLayers {
     if (map.hasImage(HATCH_IMAGE)) {
       map.updateImage(HATCH_IMAGE, hatchImage(theme));
     }
+    // Added again in the new colours by the sync that follows.
+    this.circles.remove(map);
     const primary = chartInk(theme).primary;
     for (const layer of [SELECTED_LAYER, HOVER_LAYER, HOVER_GLOW_LAYER]) {
       if (map.getLayer(layer)) {
@@ -298,10 +323,14 @@ export class PlaceLayers {
     return typeof id === 'string' ? id : undefined;
   }
 
-  /** The place's rendered feature at a screen point (its `id` and `name` properties). */
+  /**
+   * The place's rendered feature at a screen point (its `id` and, for an area, `name` properties): the circle there, else
+   * the area, so a village's dot need not be hit exactly.
+   */
   featureAt(map: MapLibreMap, point: { x: number; y: number }) {
     return map.getLayer(FILL_LAYER)
-      ? map.queryRenderedFeatures([point.x, point.y], { layers: [FILL_LAYER, DOT_LAYER] })[0]
+      ? (this.circles.featureAt(map, point) ??
+          map.queryRenderedFeatures([point.x, point.y], { layers: [FILL_LAYER, DOT_LAYER] })[0])
       : undefined;
   }
 
@@ -313,10 +342,13 @@ export class PlaceLayers {
     const sourceLayer = this.tiles?.layer;
     if (this.hoveredId !== null) {
       map.setFeatureState({ source: SOURCE_ID, sourceLayer, id: this.hoveredId }, { hover: false });
+      this.circles.setState(map, this.hoveredId, { hover: false });
     }
     if (id !== null) {
       map.setFeatureState({ source: SOURCE_ID, sourceLayer, id }, { hover: true });
+      this.circles.setState(map, id, { hover: true });
     }
+    this.circles.setHovered(map, id);
     map.setFilter(HOVER_LAYER, ['==', ['get', 'id'], id ?? '']);
     map.setFilter(HOVER_GLOW_LAYER, ['==', ['get', 'id'], id ?? '']);
     this.hoveredId = id;
@@ -335,26 +367,34 @@ export class PlaceLayers {
     const gaps = scale.gap?.ids;
     // On tiles, feature-state is kept per vector layer and applied to every tile as it loads.
     const sourceLayer = this.tiles?.layer;
+    const circled = new Set(this.circles.ids);
     for (const id of placeIds(boundaries)) {
       // A coverage gap gets the no-data fill under its hatching, never a class colour (ADR-0027).
       const color = themedColor(
         gaps?.has(id) ? scale.noDataColor : scale.colorFor(values.get(id)),
         theme,
       );
-      map.setFeatureState(
-        { source: SOURCE_ID, sourceLayer, id },
-        { color, value: values.get(id) ?? null },
-      );
+      const state = { color, value: values.get(id) ?? null };
+      map.setFeatureState({ source: SOURCE_ID, sourceLayer, id }, state);
+      if (circled.has(id)) {
+        this.circles.setState(map, id, state);
+      }
     }
     this.stated = { boundaries, values, scale, theme };
   }
 
   private fillOpacity(): ExpressionSpecification | number {
-    return fillOpacityPaint(this.inputs.fillOpacity(), this.highlighted());
+    return this.circles.wanted
+      ? 0
+      : fillOpacityPaint(this.inputs.fillOpacity(), this.highlighted());
   }
 
   private outlines() {
     const theme = this.inputs.theme();
+    if (this.circles.wanted) {
+      // On the bare basemap the light separator would not show.
+      return outlinePaint(themedColor(MAP_INK.line, theme), BACKDROP_WIDTH, false);
+    }
     return outlinePaint(
       themedColor(this.inputs.outlineColor(), theme),
       this.inputs.outlineWidth(),

@@ -3,6 +3,14 @@
   i18n="Before the links that open the indicator on other pages@@exploreUx.openIn.label"
   >Open in:</span
 >
+@if (showExplore()) {
+  <a [routerLink]="explore().commands" [queryParams]="explore().queryParams"
+    ><lx-icon name="map" [size]="14" /><span
+      i18n="Link from a figure to the same figure on the Explore map@@exploreUx.openIn.explore"
+      >Explore</span
+    ></a
+  >
+}
 <a [routerLink]="godsEye().commands" [queryParams]="godsEye().queryParams"
   ><lx-icon name="public" [size]="14" /><span
     i18n="Link from Explore to the same indicator in God's Eye@@exploreUx.openIn.godsEye"

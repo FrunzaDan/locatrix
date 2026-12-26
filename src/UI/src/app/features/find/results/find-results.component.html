@@ -1,6 +1,35 @@
 @if (!unknown()) {
-  <div class="toolbar">
-    <button matButton="outlined" type="button" (click)="exportCsv()">
+  <div class="toolbar" [class.kept]="chosen().length > 0">
+    @if (choosable()) {
+      <p class="chosen" role="status" [id]="statusId" data-testid="find-chosen">{{ status() }}</p>
+      @if (chosen().length > 1) {
+        <a
+          matButton="filled"
+          [routerLink]="compare().commands"
+          [queryParams]="compare().queryParams"
+          data-testid="find-compare"
+        >
+          <lx-icon name="compare_arrows" matButtonIcon />
+          <ng-container
+            i18n="
+              Link over the results table of a search that opens the ticked places side by side on
+              the Compare page@@placeFinder.chosen.compare"
+            >Compare these places</ng-container
+          >
+        </a>
+      }
+      @if (chosen().length > 0) {
+        <button matButton type="button" (click)="untickAll()">
+          <ng-container
+            i18n="
+              Button over the results table of a search that unticks every
+              place@@placeFinder.chosen.clear"
+            >Untick all</ng-container
+          >
+        </button>
+      }
+    }
+    <button class="csv" matButton="outlined" type="button" (click)="exportCsv()">
       <lx-icon name="download" matButtonIcon />
       <ng-container i18n="Button that downloads the results table as CSV@@placeFinder.results.csv"
         >Download CSV</ng-container
@@ -8,7 +37,14 @@
     </button>
   </div>
 }
-<div class="table-scroll" lxScrollHint tabindex="0" role="region" [attr.aria-label]="regionLabel()">
+<div
+  #scroller
+  class="table-scroll"
+  lxScrollHint
+  tabindex="0"
+  role="region"
+  [attr.aria-label]="regionLabel()"
+>
   <table class="lx-table">
     <thead>
       <tr>
@@ -75,6 +111,17 @@
       @for (row of visible(); track row.id) {
         <tr [lxPointsAt]="row.id">
           <th scope="row">
+            @if (choosable()) {
+              <input
+                type="checkbox"
+                class="tick"
+                [checked]="isChosen(row.id)"
+                [attr.aria-label]="chooseLabel(row.id)"
+                [attr.aria-disabled]="full() && !isChosen(row.id) ? 'true' : null"
+                [attr.aria-describedby]="full() && !isChosen(row.id) ? statusId : null"
+                (click)="choose(row.id, $event)"
+              />
+            }
             <a
               [routerLink]="link(row.id).commands"
               [fragment]="link(row.id).fragment"

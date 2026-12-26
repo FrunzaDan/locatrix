@@ -87,6 +87,8 @@ import { GodsEyeYearPulse } from './overlays/overlay-time/gods-eye-year-pulse.se
 import { FollowGesturesDirective } from './follow/follow-gestures.directive';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeVehicleCardComponent } from './follow/gods-eye-vehicle-card.component';
+import { GodsEyeSceneFrame } from './scenes/gods-eye-scene-frame.service';
+import { GodsEyeTrainDay } from './timetable/train-day/gods-eye-train-day.service';
 import { GodsEyeTimelineComponent } from './timeline/gods-eye-timeline.component';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
@@ -221,11 +223,13 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
     GodsEyeYearPulse,
     MapPointing,
     GodsEyeFollow,
+    GodsEyeTrainDay,
     GodsEyeStation,
     GodsEyeTrip,
     GodsEyeStop,
     GodsEyeArea,
     GodsEyePins,
+    GodsEyeSceneFrame,
     GodsEyeSceneState,
     GodsEyeDossier,
     GodsEyeTable,
@@ -321,6 +325,8 @@ export class GodsEyeComponent {
   protected readonly areaState = inject(GodsEyeArea);
   private readonly pinState = inject(GodsEyePins);
   protected readonly follow = inject(GodsEyeFollow);
+  /** A whole day of scheduled trains (ADR-0137). */
+  protected readonly trainDay = inject(GodsEyeTrainDay);
   /** The trip by train planned (ADR-0115) and the city stop chosen (ADR-0116). */
   protected readonly trip = inject(GodsEyeTrip);
   protected readonly cityStop = inject(GodsEyeStop);
@@ -402,6 +408,8 @@ export class GodsEyeComponent {
     // polygon is loaded. The box in view is read so that it runs again once the map can move (boundaries kept from
     // another page come before the map).
     effect(() => this.camera.frameLinkedPlace());
+    // The same for a scene that names no area: its values choose it (ADR-0136).
+    effect(() => this.sceneState.frameLinked());
     effect(() => {
       this.viewport.box();
       this.camera.fitPending();
@@ -492,6 +500,19 @@ export class GodsEyeComponent {
       this.selection.goToFeature(value);
     } else {
       this.commands.goToPoint(value);
+    }
+    this.uncoverMap();
+  }
+
+  /**
+   * A place or a feature was chosen in the layer panel, whose card opens now. On a narrow screen the panel and the card
+   * together cover the map: the panel closes, and the reader goes on from the map.
+   */
+  protected uncoverMap(): void {
+    if (this.panels.narrow()) {
+      this.panels.setPanelOpen(false);
+      // After the search field has taken the focus back from its list.
+      afterNextRender(() => this.focusMap(), { injector: this.injector });
     }
   }
 

@@ -1,19 +1,21 @@
 <lx-page-header
+  icon="show_chart"
   eyebrow="Analytics"
   i18n-eyebrow="Small text above the Analytics page title@@data.analytics.eyebrow"
   title="Compare and correlate"
   i18n-title="Title of the Analytics page@@data.analytics.title"
   subtitle="Compare an indicator over time across places, or test how two or three indicators move together across places. Every view has a table and CSV export."
   i18n-subtitle="Subtitle of the Analytics page@@data.analytics.subtitle"
-/>
+>
+  <!-- The tabs and the panels' controls are all in the link. -->
+  <div class="copy-link">
+    <lx-save-view [compact]="true" [name]="tabLabel(activeTab())" />
+    <lx-copy-link />
+  </div>
+</lx-page-header>
 <section class="lx-card">
   <lx-link-notice class="link-notice" [notices]="notices()" (dismissed)="dismissNotices()" />
   <div class="tabs">
-    <!-- On the tab row, at its right: the tabs and the panels' controls are all in the link. -->
-    <div class="copy-link">
-      <lx-save-view [compact]="true" [name]="tabLabel(activeTab())" />
-      <lx-copy-link />
-    </div>
     <mat-tab-group
       lxTabInView
       animationDuration="0ms"
@@ -31,6 +33,7 @@
             [class]="enterClass()"
             [indicator]="indicator()"
             [places]="places()"
+            [others]="others()"
             (stateChange)="onCompare($event)"
         /></ng-template>
       </mat-tab>
