@@ -17,7 +17,7 @@ come from the place files, coefficients from `links.json`.
   `partOf` total. `lead` lists the indicators that show the concept best, best first.
 - Relations by kind: `made-from`, `divided-by`, `part-of` (specs), `same-thing` (`checks.json`), `goes-with`
   (`links.json`), `asked-with` (the correlation examples). Left out: an unpublished indicator, justice × civic or identity.
-- Themes: `themes.json`, a question and a chain of concepts, each with its own short question. RO has four, 34 steps.
+- Themes: `themes.json`, a question and a chain of concepts, each with its own short question. RO has five, 41 steps.
   The place page's address names the one shown (`topic=<theme id>`; `theme` is light or dark in embeds).
 - Web (`shared/knowledge/`): `KnowledgeService` reads the file once, when asked; `ConnectionsService` adds the
   patterns of `links.json` (apart: the search box is on every page and must not read that file). `connectionsOf` groups

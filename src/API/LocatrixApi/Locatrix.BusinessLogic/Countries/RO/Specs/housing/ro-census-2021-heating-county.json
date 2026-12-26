@@ -1,0 +1,180 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "census-table",
+  "id": "ro-census-2021-heating-county",
+  "title": {
+    "en": "Census 2021: how homes are heated, per county",
+    "ro": "Recensământul 2021: cum sunt încălzite locuințele, pe județe"
+  },
+  "description": {
+    "en": "Homes on 1 December 2021 by how they are heated: district heating, their own boiler, a stove on wood or gas, electricity or not at all, per county, development region and for the country (INS).",
+    "ro": "Locuințele la 1 decembrie 2021 după felul în care sunt încălzite: termoficare, centrală proprie, sobă cu lemne sau pe gaz, energie electrică ori deloc, pe județe, regiuni de dezvoltare și pe țară (INS)."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "heating",
+    "energy",
+    "census",
+    "county"
+  ],
+  "table": "8.23",
+  "layout": "regions",
+  "headerWords": [
+    "8.23",
+    "LOCUINTE CONVENTIONALE",
+    "termoficare",
+    "centrala termica proprie",
+    "aragaz cu",
+    "soba",
+    "nu exista incalzire deloc"
+  ],
+  "columns": 27,
+  "indicators": [
+    {
+      "id": "dwellings_heating_total",
+      "name": {
+        "en": "Homes in the heating table (census 2021)",
+        "ro": "Locuințe din tabelul despre încălzire (recensământul 2021)"
+      },
+      "description": {
+        "en": "Conventional dwellings on 1 December 2021, lived in or not.",
+        "ro": "Locuințe convenționale la 1 decembrie 2021, locuite sau nu."
+      },
+      "columns": [
+        1
+      ]
+    },
+    {
+      "id": "dwellings_heating_district",
+      "name": {
+        "en": "Homes with district heating (census 2021)",
+        "ro": "Locuințe cu termoficare (recensământul 2021)"
+      },
+      "description": {
+        "en": "Homes heated from a district heating network.",
+        "ro": "Locuințe încălzite de la o rețea de termoficare."
+      },
+      "columns": [
+        2
+      ]
+    },
+    {
+      "id": "dwellings_heating_own_boiler",
+      "name": {
+        "en": "Homes with their own boiler (census 2021)",
+        "ro": "Locuințe cu centrală termică proprie (recensământul 2021)"
+      },
+      "description": {
+        "en": "Homes with central heating from their own boiler, on any fuel.",
+        "ro": "Locuințe cu încălzire centrală de la o centrală termică proprie, indiferent de combustibil."
+      },
+      "columns": [
+        3
+      ]
+    },
+    {
+      "id": "dwellings_heating_gas_boiler",
+      "name": {
+        "en": "Homes with their own boiler on mains gas (census 2021)",
+        "ro": "Locuințe cu centrală proprie pe gaz din rețea (recensământul 2021)"
+      },
+      "description": {
+        "en": "Homes whose own boiler burns gas from the public network. Part of the homes with their own boiler.",
+        "ro": "Locuințe a căror centrală proprie arde gaz din rețeaua publică. Fac parte din locuințele cu centrală proprie."
+      },
+      "columns": [
+        4
+      ]
+    },
+    {
+      "id": "dwellings_heating_wood_boiler",
+      "name": {
+        "en": "Homes with their own boiler on wood (census 2021)",
+        "ro": "Locuințe cu centrală proprie pe lemne (recensământul 2021)"
+      },
+      "description": {
+        "en": "Homes whose own boiler burns firewood, wood waste included. Part of the homes with their own boiler.",
+        "ro": "Locuințe a căror centrală proprie arde lemne de foc, inclusiv deșeuri de lemn. Fac parte din locuințele cu centrală proprie."
+      },
+      "columns": [
+        7
+      ]
+    },
+    {
+      "id": "dwellings_heating_gas_stove",
+      "name": {
+        "en": "Homes with a stove on mains gas (census 2021)",
+        "ro": "Locuințe cu sobă pe gaz din rețea (recensământul 2021)"
+      },
+      "description": {
+        "en": "Homes without central heating, heated by a stove or fireplace on gas from the public network.",
+        "ro": "Locuințe fără încălzire centrală, încălzite cu sobă sau șemineu pe gaz din rețeaua publică."
+      },
+      "columns": [
+        16
+      ]
+    },
+    {
+      "id": "dwellings_heating_wood_stove",
+      "name": {
+        "en": "Homes with a stove on wood (census 2021)",
+        "ro": "Locuințe cu sobă cu lemne (recensământul 2021)"
+      },
+      "description": {
+        "en": "Homes without central heating, heated by a stove or fireplace that burns firewood, wood waste included.",
+        "ro": "Locuințe fără încălzire centrală, încălzite cu sobă sau șemineu cu lemne de foc, inclusiv deșeuri de lemn."
+      },
+      "columns": [
+        19
+      ]
+    },
+    {
+      "id": "dwellings_heating_electric",
+      "name": {
+        "en": "Homes with electricity (census 2021)",
+        "ro": "Locuințe cu energie electrică (recensământul 2021)"
+      },
+      "description": {
+        "en": "Homes without central heating, heated with electricity.",
+        "ro": "Locuințe fără încălzire centrală, încălzite cu energie electrică."
+      },
+      "columns": [
+        25
+      ]
+    },
+    {
+      "id": "dwellings_heating_none",
+      "name": {
+        "en": "Homes with no heating at all (census 2021)",
+        "ro": "Locuințe fără nicio încălzire (recensământul 2021)"
+      },
+      "description": {
+        "en": "Homes with no heating of any kind. Empty and holiday homes are counted too.",
+        "ro": "Locuințe fără niciun fel de încălzire. Sunt numărate și cele nelocuite sau de vacanță."
+      },
+      "columns": [
+        27
+      ]
+    }
+  ],
+  "identities": [],
+  "notes": [
+    {
+      "en": "INS, 2021 Population and Housing Census, final results: table 8.23, conventional dwellings by how they are heated. INS gives it per county only.",
+      "ro": "INS, Recensământul populației și locuințelor din 2021, date definitive: tabelul 8.23, locuințe convenționale după modul de încălzire. INS îl dă doar pe județe."
+    },
+    {
+      "en": "A home could give more than one answer (109 answers for every 100 homes), so the kinds of heating add up to more than all homes and must not be summed.",
+      "ro": "Pentru o locuință se putea da mai mult de un răspuns (109 răspunsuri la 100 de locuințe). De aceea felurile de încălzire dau împreună mai mult decât toate locuințele și nu trebuie adunate."
+    },
+    {
+      "en": "All conventional dwellings are counted, also the empty and the holiday homes: a county with many of them has more homes without heating.",
+      "ro": "Sunt numărate toate locuințele convenționale, și cele nelocuite sau de vacanță: un județ care are multe astfel de locuințe are și mai multe fără încălzire."
+    },
+    {
+      "en": "The rarer fuels of the table (coal, bottled gas, oil and others) have no line of their own here.",
+      "ro": "Combustibilii mai rari din tabel (cărbuni, butelie, păcură și alții) nu au aici un rând al lor."
+    }
+  ]
+}

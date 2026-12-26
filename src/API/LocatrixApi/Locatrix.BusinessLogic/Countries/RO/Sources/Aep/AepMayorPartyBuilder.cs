@@ -57,10 +57,13 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
         with
         { Sensitivity = IndicatorSensitivity.Civic, Categories = categories };
 
-    public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
+    /// <summary>The party of the elected mayor per election year and UAT, as AEP writes it, and where it was read.</summary>
+    internal sealed record Mayors(Dictionary<string, IReadOnlyDictionary<string, string>> ByYear, List<string> Urls, DateTimeOffset Retrieved);
+
+    /// <summary>Reads the four elections' files; <see cref="AepMayorMajorityBuilder"/> reads them this way too.</summary>
+    internal static async Task<Mayors> WinnersAsync(BuildContext context, UatLocalities localities, CancellationToken ct)
     {
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
-        var localities = await UatLocalities.LoadAsync(context.Raw, context.Geography, ct);
         var package = await ckan.PackageShowAsync(Local2020Package, ct);
         CountySeries.RequireLicence(package, SourceRegistry.CkanCcBy40);
         var resource = package.Resources.FirstOrDefault(r => Uri.UnescapeDataString(r.Url).EndsWith("/" + Local2020File, StringComparison.OrdinalIgnoreCase))
@@ -113,8 +116,25 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
             }
         }
 
-        winners["2024"] = by2024;
         CompareWithMandates([.. AepTurnout.Rows(national.OpenRead, xls: false)], by2024, context);
+
+        // The general mayor's ballot is in the file of the county councils' presidents, a row per station.
+        var general = await context.Raw.GetAsync(SourceRegistry.AepPrezenta.Id, Local2024Base + "pv_final_cnty_pcj_b.csv", ct);
+        urls.Add(general.Url);
+        foreach (var (uat, party) in GeneralMayor2024([.. AepTurnout.Rows(general.OpenRead, xls: false)], parties, context))
+        {
+            by2024[uat] = party;
+        }
+
+        winners["2024"] = by2024;
+        return new Mayors(winners, urls, retrieved);
+    }
+
+    public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var localities = await UatLocalities.LoadAsync(context.Raw, context.Geography, ct);
+        var (winners, urls, retrieved) = await WinnersAsync(context, localities, ct);
 
         // A registered party name that contains a person's name is shown by the party's own abbreviation (owner,
         // 2026-12-04: no person is named except members of parliament and, since 2026-12-21, presidential candidates; ADR-0048).
@@ -127,8 +147,6 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
                     $"{year}: a party whose registered name contains a person's name is shown by its abbreviation ({string.Join(", ", PersonNamedParties.Values)}).", year);
             }
         }
-        context.Issues.Info("source.bucharest_mayor_2024",
-            "2024: the general mayor of Bucharest is not in prezenta.roaep.ro's per-county mayor files (its own file was not found), so Bucharest has no value for 2024.", "2024");
 
         var categories = CategoryList(winners);
         var codes = categories.ToDictionary(c => NameNormalizer.Key(c.Label), c => c.Code, StringComparer.Ordinal);
@@ -155,7 +173,7 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
                 "2012: local elections of 10 June 2012 (data.gov.ro, OGL-ROU-1.0): the candidate AEP's file marks as elected mayor on each constituency's mayor ballot, the constituency matched to its UAT by name; Bucharest's general mayor from the general-mayor ballot. Constituencies whose name matches no UAT are in the update report.",
                 "2016: local elections of 5 June 2016 (data.gov.ro, OGL-ROU-1.0): each constituency's mayor is the one on AEP's list of the competitors who won a mandate, placed by the UAT's SIRUTA code; Bucharest's general mayor from the general-mayor ballot. Independents are read from the competitor's type, never from the name.",
                 "2020: local elections of 27 September 2020 (data.gov.ro, CC BY 4.0): valid votes per polling station and competitor on the mayor ballot, added up per UAT by SIRUTA code; Bucharest's general mayor from the general-mayor ballot of its six sectors.",
-                "2024: local elections of 9 June 2024 (prezenta.roaep.ro, licence not stated): the final count per UAT of each county's mayor file. Bucharest's general mayor is not in these files: no value for 2024.",
+                "2024: local elections of 9 June 2024 (prezenta.roaep.ro, licence not stated): the final count per UAT of each county's mayor file; Bucharest's general mayor from the general-mayor ballot of its polling stations.",
                 "The party is the one the winning candidate stood for, as AEP writes it (alliances by their own name); \"independent\" for independent candidates. Mayors who changed party later are not followed. Candidates' names are not shown.",
                 "A tie for first place, the rounds run again on later dates (24 June 2012, 19 June 2016, 11 October 2020, 23 June and 7 July 2024) and by-elections are not merged: the UAT has no value for that year and the update report names it.",
                 "Bucharest's sector mayors are not UATs and are not shown.",

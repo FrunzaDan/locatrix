@@ -19,6 +19,9 @@ seats by the type column (Ilfov has none); another count stops the dataset that 
 6. A bracketed former name ("fost X").
 7. Ambiguous or unmatched: reported, with lei. `UatMatchTally` writes one `geo.match_tally` issue.
 
+`SeatPlacer` places free-text addresses through it ("SAT DANCU, COM. HOLBOCA"): associations, combustion plants, CO2 sites. `PostalCounties`: the county of a
+postal code by its first two digits.
+
 Source defects: none of its own; each publisher's README lists its place problems.
 
 ## Adding to it

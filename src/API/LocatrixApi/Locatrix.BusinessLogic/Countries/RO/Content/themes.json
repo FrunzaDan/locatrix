@@ -80,7 +80,25 @@
         { "concept": "new-dwellings", "ask": { "en": "How many new homes were built?", "ro": "Câte locuințe noi s-au construit?" } },
         { "concept": "living-space", "ask": { "en": "How much living space do people have?", "ro": "Cât spațiu de locuit au oamenii?" } },
         { "concept": "water-network", "ask": { "en": "How long is the water network?", "ro": "Cât de lungă este rețeaua de apă?" } },
-        { "concept": "sewer-network", "ask": { "en": "And the sewer network?", "ro": "Dar rețeaua de canalizare?" } }
+        { "concept": "sewer-network", "ask": { "en": "And the sewer network?", "ro": "Dar rețeaua de canalizare?" } },
+        { "concept": "associations", "ask": { "en": "How many associations are registered here?", "ro": "Câte asociații sunt înregistrate aici?" } }
+      ]
+    },
+    {
+      "id": "energy-and-heating",
+      "icon": "mode_heat",
+      "title": { "en": "Energy and heating", "ro": "Energie și încălzire" },
+      "question": {
+        "en": "How cold and how hot it gets, how homes are heated, how far the gas network reaches and how many cars run on electricity: where does this place get its energy?",
+        "ro": "Cât de frig și cât de cald este, cum se încălzesc locuințele, până unde ajunge gazul și câte mașini merg cu electricitate: de unde își ia energia acest loc?"
+      },
+      "steps": [
+        { "concept": "home-heating", "ask": { "en": "How many homes are heated with a wood stove?", "ro": "Câte locuințe se încălzesc cu sobă cu lemne?" } },
+        { "concept": "frost-and-heating", "ask": { "en": "How cold are the winters?", "ro": "Cât de reci sunt iernile?" } },
+        { "concept": "hot-days-and-cooling", "ask": { "en": "How much cooling do the hot days call for?", "ro": "Câtă răcire cer zilele călduroase?" } },
+        { "concept": "natural-gas", "ask": { "en": "How long is the gas network?", "ro": "Cât de lungă este rețeaua de gaze?" } },
+        { "concept": "electric-cars", "ask": { "en": "How many of the cars are electric?", "ro": "Câte dintre mașini sunt electrice?" } },
+        { "concept": "ev-charging", "ask": { "en": "And how many charging stations are there?", "ro": "Și câte stații de încărcare sunt?" } }
       ]
     }
   ]

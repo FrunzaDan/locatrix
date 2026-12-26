@@ -20,7 +20,7 @@ specs `ro-census-2021-{activity,birthplace,commuting-county,employment-by-activi
 - A confidential cell is not zero (INS hides a small count plus a second cell, often "information not available"):
   `census.confidential-gap` (warning, one per `census-table` with identities) Shares: `ro-census-2021-identity-shares` (ratio spec).
 - Layouts `CountyRows` (table 1.06.2), `UrbanRuralColumns` (5.29 and 5.30, urban/rural rows checked) and `Regions` (5.16: only its
-  first block, both sexes; regions and counties, no UATs); file names without
+  first block, both sexes or the national total before the urban places; regions and counties, no UATs); file names without
   "Tabel-" are found too.
 - Table 5.30 hides 5,560 of 60,420 cells, one or two people each: its 19 activities are published as five groups (`columns`).
   A group with a hidden cell is the sum of the visible ones, flagged `at_least`; a hidden cell is never worked out. Its total is

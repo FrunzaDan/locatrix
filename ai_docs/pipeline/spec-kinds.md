@@ -50,7 +50,7 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   the most trips (of those ending within ten years), or one year if all are open-ended (`gtfs.calendar-clipped`).
 - `census-table`: one indicator per column, or, with `columns` (the table's number of columns), each indicator names the columns
   it adds up and `columnSums` checks the rows; a sum with a hidden cell is flagged `at_least`. Layouts `county-rows`,
-  `urban-rural-columns`, `regions` (no UATs).
+  `urban-rural-columns`, `regions` (no UATs; the first block, before the sexes or the urban places).
 - `census-table`, `local-budget`, `roadapt-climate`: other members in their `ISpecKind` classes; no
   `checks`. AEP elections stay C# (`AepElections`).
 - `table` / `points` (ADR-0061, members in `Sources/Tabular/README.md`): `source`; `input` (`url` or `ckan`) + `period`,

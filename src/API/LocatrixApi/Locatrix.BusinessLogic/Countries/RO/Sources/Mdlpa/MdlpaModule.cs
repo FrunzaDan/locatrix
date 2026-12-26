@@ -21,6 +21,7 @@ public sealed class MdlpaModule : IPipelineModule
         services.AddSingleton<IDatasetBuilder, PnrrChargersBuilder>();
         services.AddSingleton<IDatasetBuilder, IndustrialParksBuilder>();
         services.AddSingleton<IDatasetBuilder, MdlpaSalignyAllocationsBuilder>();
+        services.AddSingleton<IDatasetBuilder, SalignyGasBuilder>();
         services.AddSingleton<IDatasetBuilder, MdlpaPndlAllocationsBuilder>();
         services.AddSingleton<IDatasetBuilder, MdlpaSalignyPaymentsBuilder>();
         services.AddSingleton<IDatasetBuilder, MdlpaPndlPaymentsBuilder>();

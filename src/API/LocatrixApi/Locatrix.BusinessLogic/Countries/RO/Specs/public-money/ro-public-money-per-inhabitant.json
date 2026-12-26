@@ -530,6 +530,41 @@
         "ro": "Sumele din lista din iulie 2023 sunt împărțite la populația după domiciliu de la 1 ianuarie 2023 (INS POP107D). Ea numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
       },
       "moneyBasis": "contracted"
+    },
+    {
+      "id": "saligny_gas_per_inhabitant",
+      "name": {
+        "en": "Allocated for gas networks per inhabitant (Anghel Saligny)",
+        "ro": "Alocat pentru rețele de gaze, pe locuitor (Anghel Saligny)"
+      },
+      "description": {
+        "en": "State-budget money set aside for 2022–2028 for gas networks through the Anghel Saligny programme (MDLPA, list of May 2024), per inhabitant by domicile (INS). County and national values also have the projects several places share.",
+        "ro": "Câți lei de la bugetul de stat sunt alocați în 2022–2028 pentru rețele de gaze prin programul Anghel Saligny (MDLPA, lista din mai 2024), pe locuitor (după domiciliul din acte, INS). La județ și la țară intră și proiectele comune ale mai multor localități."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "lei allocated for gas networks ÷ population by domicile",
+        "ro": "lei alocați pentru rețele de gaze ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-saligny-gas-allocations",
+        "indicator": "saligny_gas_allocated"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of the list of May 2024 are divided by the population by domicile on 1 January 2024 (INS POP107D); it counts legal residents, including people living abroad.",
+        "ro": "Sumele din lista din mai 2024 sunt împărțite la populația după domiciliu de la 1 ianuarie 2024 (INS POP107D). Ea numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
+      },
+      "moneyBasis": "allocated"
     }
   ],
   "checks": {
@@ -537,12 +572,27 @@
       {
         "level": "nuts3",
         "atLeast": 40,
-        "indicators": ["seap_local_per_inhabitant", "seap_town_hall_per_inhabitant", "seap_county_council_per_inhabitant", "pndl1_allocated_per_inhabitant", "pndl2_allocated_per_inhabitant", "saligny_allocated_per_inhabitant", "pndl_paid_per_inhabitant", "eu_funds_per_inhabitant", "eu_contracted_per_inhabitant", "eu_paid_per_inhabitant", "pnrr_ev_stations_per_10k"]
+        "indicators": [
+          "seap_local_per_inhabitant",
+          "seap_town_hall_per_inhabitant",
+          "seap_county_council_per_inhabitant",
+          "pndl1_allocated_per_inhabitant",
+          "pndl2_allocated_per_inhabitant",
+          "saligny_allocated_per_inhabitant",
+          "pndl_paid_per_inhabitant",
+          "eu_funds_per_inhabitant",
+          "eu_contracted_per_inhabitant",
+          "eu_paid_per_inhabitant",
+          "pnrr_ev_stations_per_10k"
+        ]
       },
       {
         "level": "nuts3",
         "atLeast": 40,
-        "indicators": ["saligny_paid_per_inhabitant", "pnrr_mdlpa_paid_per_inhabitant"],
+        "indicators": [
+          "saligny_paid_per_inhabitant",
+          "pnrr_mdlpa_paid_per_inhabitant"
+        ],
         "fromYear": 2023
       }
     ],

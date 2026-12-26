@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mdlpa-saligny-gas",
+  "name": "Anghel Saligny programme: gas distribution projects (MDLPA)",
+  "publisher": "Ministerul Dezvoltării, Lucrărilor Publice și Administrației (MDLPA) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/pni-anghel-saligny-lista-obiectivelor-finantate-distributie-gaze-naturale",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: MDLPA, gas distribution projects of the Anghel Saligny programme, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Package pni-anghel-saligny-lista-obiectivelor-finantate-distributie-gaze-naturale on data.gov.ro, CKAN licence CC-BY-4.0, modified 2024-05-14 (read 2026-12-26). Re-checked on every build. None of its 807 project numbers is in the programme's full list (package of ro-saligny-allocations)."
+  ],
+  "logo": {
+    "from": "https://www.mdlpa.ro/"
+  }
+}

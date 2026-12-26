@@ -754,7 +754,38 @@ request at a time, generic User-Agent). No new publisher: AEP, sources `aep-ogl`
 - **By post:** separate files with the suffix `_c.csv` (2024, 2025), not read: these votes belong to no place. Station files
   plus postal files give the final counts of the Central Electoral Bureau (BEC) as the press printed them: 18 May 2025 Dan 6,168,642, Simion 5,339,053;
   Chamber 2024 PSD 2,030,144, AUR 1,665,143. European 2024 needs no postal file (8,942,629 valid votes, PSD PNL 4,341,686).
-- **Left out:** the Senate, local elections (different competitors in every place), and elections older than the
+- **Left out:** elections older than the
   turnout's files (president and European before 2009, Chamber before 2012; not searched for again).
 - **Chamber 2012:** competitor "NULL" for the candidates of 11 colleges (12,389 votes); AEP's `rezultatecandidati2012.xls`
   has the same gap. They are counted with the independents, and the dataset's notes say so.
+
+
+### W (politics: Senate, councils, associations)
+Checked 2026-12-26 for ADR-0131. AEP: the sources above; every total compared with AEP's own, none differs.
+
+| Data | File | Licence |
+|---|---|---|
+| Senate 2012, 2016, 2020 | data.gov.ro, the Chamber's packages (2012: the same file, `numeTipColegiu` SENAT) | OGL-ROU-1.0; 2020 CC BY 4.0 |
+| Senate 2024 | `https://prezenta.roaep.ro/parlamentare01122024/data/csv/sicpv/pv_part_cntry_s.csv` | not stated (O16) |
+| Councils 2012 | data.gov.ro, the mayors' eight regional files (`TIPPV` 2 local, 3 county; seats `MAN_1`-`MAN_4`) | OGL-ROU-1.0 |
+| Councils 2016 | data.gov.ro, `exportpvpag2.csv` (votes), `exportmandate.csv` (seats) | OGL-ROU-1.0 |
+| Local councils 2020, 2024 | `…/{locale27092020,locale09062024v2}/data/csv/sicpv/pv_final_cnty_cl_<county>.csv` | not stated |
+| County councils 2020 | data.gov.ro, the station file (`Tip` CJ, CGMB), `pv_final_cntry_cj.csv` (seats) | CC BY 4.0 |
+| County councils 2024 | `…/locale09062024v2/data/csv/sicpv/pv_final_cnty_cj_<county>.csv`, `pv_final_cntry_cj.csv` (seats, without Bucharest) | not stated |
+| Associations, foundations | data.gov.ro, `registrul-national-ong-2026`, files of 2026-07-06 | CC BY 4.0 |
+
+### X (energy)
+Checked 2026-12-26 for ADR-0132.
+
+| Data | File | Licence |
+|---|---|---|
+| Heating and cooling need | Eurostat `nrg_chddr2_a` | Eurostat |
+| Public charging points | Eurostat `road_if_rchtot` ("under development") | Eurostat |
+| Home heating | INS census table 8.23 | INS |
+| Large combustion plants 2024, 2025 | data.gov.ro, `instalatii-si-emisii-lcp_directiva-ied_<year>` (ANPM) | CC BY 4.0 |
+| Verified CO2 2007-2025 | data.gov.ro, `emisii-verificate-ets-2007-2025` (ANPM) | CC BY 4.0 |
+| Places of the CO2 sites | Union Registry, `operators_daily.csv.gz`, listed by `https://union-registry-data.ec.europa.eu/api/data-download` | CC BY 4.0 (Commission's legal notice; none on the file) |
+| Gas projects | data.gov.ro, `pni-anghel-saligny-lista-obiectivelor-finantate-distributie-gaze-naturale` (MDLPA) | CC BY 4.0 |
+
+- **Not usable:** ANPM's `lista`, `lista-instalatiilor-lcp`, `lista-instalatiilor-lcp-emisii-totale-nox` (2014-2022): the same values in every year.
+- **Not reachable:** anre.ro (403 for every path, 2026-12-26). **Not needed:** the Zenodo EUTL package (geocoded, some points tens of km off).

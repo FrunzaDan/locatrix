@@ -159,7 +159,6 @@ public static class AepCouncils
         var local = type == AepCouncilElections.Local;
         var slugs = Slugs(file);
         var byName = AepCompetitors.ByName(type);
-        var totals = new Dictionary<string, (string Party, double Votes, HashSet<string> Counties)>(StringComparer.Ordinal);
         int SlotOf(string? party)
         {
             if (party is null)
@@ -186,14 +185,6 @@ public static class AepCouncils
                 {
                     parts[(slugs.Count * 2) + slot] += list.Seats;
                 }
-
-                if (list.Party is { } party)
-                {
-                    var key = NameNormalizer.Key(AepCompetitors.CouncilParty(party));
-                    var (name, votes, counties) = totals.GetValueOrDefault(key, (party, 0, []));
-                    counties.Add(ballot.County);
-                    totals[key] = (name, votes + list.Votes, counties);
-                }
             }
 
             stations.Add(new AepStation(ballot.County, ballot.Siruta, ballot.Uat, ballot.Unit, 0, ballot.Lists.Sum(l => l.Votes), parts));
@@ -206,6 +197,7 @@ public static class AepCouncils
 
         var result = AepTurnout.AddUp(stations, context, file.Election.Name, localities, votes: true);
         var places = new Dictionary<string, AepCouncilPlace>(StringComparer.Ordinal);
+        var totals = new Dictionary<string, (string Party, double Votes, HashSet<string> Counties)>(StringComparer.Ordinal);
         foreach (var ballot in ballots)
         {
             if (!result.UatOfStation.TryGetValue((ballot.County, ballot.Unit), out var uat))
@@ -213,7 +205,19 @@ public static class AepCouncils
                 continue;
             }
 
-            string[] ids = local ? [uat] : [uat, context.Geography.Matcher.ById(uat)!.ParentId!];
+            var county = context.Geography.Matcher.ById(uat)!.ParentId!;
+            foreach (var list in ballot.Lists)
+            {
+                if (list.Party is { } party)
+                {
+                    var key = NameNormalizer.Key(AepCompetitors.CouncilParty(party));
+                    var (name, votes, counties) = totals.GetValueOrDefault(key, (party, 0, []));
+                    counties.Add(county);
+                    totals[key] = (name, votes + list.Votes, counties);
+                }
+            }
+
+            string[] ids = local ? [uat] : [uat, county];
             foreach (var id in ids)
             {
                 if (!places.TryGetValue(id, out var place))

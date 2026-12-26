@@ -1,0 +1,113 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-heating-need-nuts3",
+  "title": {
+    "en": "Heating and cooling need by county (degree days)",
+    "ro": "Nevoia de încălzire și de răcire pe județe (grade-zile)"
+  },
+  "description": {
+    "en": "How cold and how hot each year was, as a measure of how much heating and cooling buildings need: heating and cooling degree days by development region and county, from 1980 (Eurostat).",
+    "ro": "Cât de rece și cât de cald a fost fiecare an, ca măsură a nevoii de încălzire și de răcire a clădirilor: grade-zile de încălzire și de răcire, pe regiuni de dezvoltare și județe, din 1980 (Eurostat)."
+  },
+  "category": "climate",
+  "tags": [
+    "heating",
+    "cooling",
+    "degree days",
+    "energy",
+    "nuts3"
+  ],
+  "eurostatCode": "nrg_chddr2_a",
+  "sinceYear": 1980,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "NR"
+  },
+  "indicatorDimension": "indic_nrg",
+  "indicators": [
+    {
+      "code": "HDD",
+      "id": "heating_degree_days_observed",
+      "name": {
+        "en": "Heating need (heating degree days)",
+        "ro": "Nevoia de încălzire (grade-zile de încălzire)"
+      },
+      "description": {
+        "en": "How cold the year was. On each day with a mean temperature of 15 °C or less, the degrees missing to 18 °C are counted; the year is their sum. A higher number means a colder year and more heat needed for the same building.",
+        "ro": "Cât de rece a fost anul. În fiecare zi cu temperatura medie de cel mult 15 °C se numără gradele care lipsesc până la 18 °C; valoarea anului este suma lor. Un număr mai mare înseamnă un an mai rece și mai multă căldură necesară pentru aceeași clădire."
+      },
+      "unit": {
+        "en": "degree days",
+        "ro": "grade-zile"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "code": "CDD",
+      "id": "cooling_degree_days_observed",
+      "name": {
+        "en": "Cooling need (cooling degree days)",
+        "ro": "Nevoia de răcire (grade-zile de răcire)"
+      },
+      "description": {
+        "en": "How hot the year was. On each day with a mean temperature of 24 °C or more, the degrees above 21 °C are counted; the year is their sum. A higher number means a hotter year and more cooling needed.",
+        "ro": "Cât de cald a fost anul. În fiecare zi cu temperatura medie de cel puțin 24 °C se numără gradele de peste 21 °C; valoarea anului este suma lor. Un număr mai mare înseamnă un an mai cald și mai multă nevoie de răcire."
+      },
+      "unit": {
+        "en": "degree days",
+        "ro": "grade-zile"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Computed by the EU's Joint Research Centre from weather observations on a grid, then averaged over each county. It says how much heat the weather asks for, not how much people used or paid.",
+      "ro": "Calculate de Centrul Comun de Cercetare al UE din observații meteo pe o rețea de puncte, apoi ca medie pe județ. Arată câtă căldură cere vremea, nu câtă au folosit sau au plătit oamenii."
+    },
+    {
+      "en": "These are observed years. The heating degree days of dataset “Heating degree days, projected (RO-ADAPT)” are climate projections on another base: the two series cannot be joined.",
+      "ro": "Aceștia sunt ani măsurați. Setul de date „Grade-zile de încălzire, proiecție (RO-ADAPT)” dă proiecții climatice, calculate pe altă bază: cele două serii nu pot fi lipite."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3",
+        "indicators": [
+          "heating_degree_days_observed"
+        ]
+      }
+    ],
+    "comments": [
+      "Checked 2026-12-26 against Eurostat: heating 2025 Romania 2,729.61, Bucharest 2,224.99, Bihor 2,550.08; cooling 2024 Bucharest 559.93. No direction: weather is not better or worse, and a mild winter is not only good news."
+    ]
+  }
+}

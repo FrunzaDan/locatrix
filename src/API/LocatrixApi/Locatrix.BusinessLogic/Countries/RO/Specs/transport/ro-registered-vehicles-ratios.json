@@ -155,15 +155,62 @@
         "en": "Both counts are DRPCIV's for 31 December of the same year. Neither side is better: hybrids still burn fuel, and DRPCIV's hybrid codes mix plug-in and non-plug-in cars.",
         "ro": "Ambele numere sunt ale DRPCIV, pentru 31 decembrie al aceluiași an. Nici mai mult, nici mai puțin nu înseamnă mai bine: hibridele ard totuși combustibil, iar codurile DRPCIV nu deosebesc hibridele care se încarcă de la priză de celelalte."
       }
+    },
+    {
+      "id": "electric_cars_per_charging_point",
+      "name": {
+        "en": "Electric cars per public charging point",
+        "ro": "Autoturisme electrice la un punct public de încărcare"
+      },
+      "description": {
+        "en": "How many registered electric passenger cars there are for each public charging point. A higher number means more cars for the same points. Hybrids are not counted, although plug-in ones use the points too.",
+        "ro": "Câte autoturisme electrice înmatriculate revin la un punct public de încărcare. Un număr mai mare înseamnă mai multe mașini la aceleași puncte. Mașinile hibride nu sunt numărate, deși cele care se încarcă la priză folosesc și ele punctele."
+      },
+      "unit": {
+        "en": "cars per charging point",
+        "ro": "mașini la un punct de încărcare"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "electric passenger cars ÷ public charging points",
+        "ro": "autoturisme electrice ÷ puncte publice de încărcare"
+      },
+      "numerator": {
+        "dataset": "ro-registered-vehicles",
+        "indicator": "electric_cars"
+      },
+      "denominator": {
+        "dataset": "ro-ev-recharging-points-nuts3",
+        "indicator": "charging_points_public"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The cars registered on 31 December (DRPCIV) and the points of the same year (Eurostat, from 2023).",
+        "ro": "Mașinile înmatriculate la 31 decembrie (DRPCIV) și punctele din același an (Eurostat, din 2023)."
+      }
     }
   ],
   "checks": {
     "range": [
-      { "indicators": ["electric_car_share", "hybrid_car_share"], "min": 0, "max": 100 }
+      {
+        "indicators": [
+          "electric_car_share",
+          "hybrid_car_share"
+        ],
+        "min": 0,
+        "max": 100
+      }
     ],
     "coverage": [
-      { "level": "country", "atLeast": 1 },
-      { "level": "nuts3", "atLeast": 42 }
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
     ]
   }
 }

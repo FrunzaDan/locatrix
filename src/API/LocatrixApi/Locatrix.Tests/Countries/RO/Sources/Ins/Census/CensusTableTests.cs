@@ -184,6 +184,26 @@ public class CensusTableTests
         Assert.DoesNotContain(issues.Issues, i => i.Code == IssueCodes.ValueInvalid || i.Message.Contains("UATs have no row", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Reads_the_first_block_of_a_table_by_urban_and_rural_places()
+    {
+        // Table 8.23's headings (cut) and Alba's row (read 2026-12-26): ROMANIA has the values itself, and the urban block follows.
+        const string alba = "161868|0|104307|77640|4000|100|22000|900|0|0|0|0|866|500|1500|6000|50|60|45000|200|0|0|0|0|1500|9000|6000";
+        var geography = WithRegion();
+        var rows = Rows(
+            "8.23. LOCUINTE CONVENTIONALE DUPA MODUL DE INCALZIRE",
+            "JUDET|LOCUINTE CONVENTIONALE TOTAL|termoficare|centrala termica proprie|aragaz cu:|soba (semineu) cu:|nu exista incalzire deloc",
+            "A|" + string.Join('|', Enumerable.Range(1, 27)), "ROMANIA|" + alba, " MACROREGIUNEA 1|" + alba, "  CENTRU|" + alba, "   ALBA|" + alba,
+            "URBAN|" + alba.Replace("161868", "90000", StringComparison.Ordinal), "   ALBA|" + alba.Replace("161868", "90000", StringComparison.Ordinal));
+
+        var spec = KindSpecs.Census("ro-census-2021-heating-county");
+        var observations = CensusTableBuilder.Match(CensusTableBuilder.Read(rows, spec, geography), spec, geography, new IssueLog());
+
+        Assert.Equal(161868, Value(observations, "dwellings_heating_total", "RO121"));
+        Assert.Equal(45000, Value(observations, "dwellings_heating_wood_stove", "RO121"));
+        Assert.Equal(6000, Value(observations, "dwellings_heating_none", "RO"));
+    }
+
     private static GeographyReference WithRegion()
     {
         var known = TestGeography.Create();

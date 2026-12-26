@@ -4,22 +4,22 @@ One folder per publisher, each a module with its `*.source.json` files (one per 
 
 | Module | Data | Module | Data |
 |---|---|---|---|
-| [Aep](Aep/README.md) | elections | [Infofer](Infofer/README.md) | rail timetables |
+| [Aep](Aep/README.md) | elections, councils | [Infofer](Infofer/README.md) | rail timetables |
 | [Afir](Afir/README.md) | rural development projects | [Inp](Inp/README.md) | museums, worship, RAN |
-| [Anar](Anar/README.md) | rivers, dams, wastewater | [Ins/Census](Ins/Census/README.md) | 2021 census |
-| [Ancpi](Ancpi/README.md) | UAT polygons, cadastre | [Ins/Tempo](Ins/Tempo/README.md) | TEMPO, population |
-| [Anm](Anm/README.md) | weather, climate | [Ins](Ins/README.md) | statistics office |
-| [Anmcs](Anmcs/README.md) | hospital accreditation | [Mdlpa/LocalBudgets](Mdlpa/LocalBudgets/README.md) | local budgets |
-| [Anofm](Anofm/README.md) | unemployment | [Mdlpa](Mdlpa/README.md) | programmes, chargers, industrial parks |
+| [Anar](Anar/README.md) | rivers, dams, wastewater | [Ins](Ins/README.md) | statistics office |
+| [Ancpi](Ancpi/README.md) | UAT polygons, cadastre | [Ins/Census](Ins/Census/README.md) | 2021 census |
+| [Anm](Anm/README.md) | weather, climate | [Ins/Tempo](Ins/Tempo/README.md) | TEMPO, population |
+| [Anmcs](Anmcs/README.md) | hospital accreditation | [Mdlpa](Mdlpa/README.md) | programmes, chargers, parks, gas projects |
+| [Anofm](Anofm/README.md) | unemployment | [Mdlpa/LocalBudgets](Mdlpa/LocalBudgets/README.md) | local budgets |
 | [Anpis](Anpis/README.md) | minimum income | [Mf](Mf/README.md) | firms' statements, ANAF seats |
-| [Anpm](Anpm/README.md) | air quality | [Mipe](Mipe/README.md) | EU projects |
-| [Apia](Apia/README.md) | agricultural land | [Mmap](Mmap/README.md) | protected areas |
-| [Cestrin](Cestrin/README.md) | road programme, roadside | [Ms](Ms/README.md) | hospitals |
-| [Cnair](Cnair/README.md) | main roads (noise maps) | [Onrc](Onrc/README.md) | trade register |
-| [Cnas](Cnas/README.md) | doctors, providers | [Parliament](Parliament/README.md) | deputies, senators |
-| [Drpciv](Drpciv/README.md) | vehicles | [Seap](Seap/README.md) | procurement |
-| [Edu](Edu/README.md) | schools, exams | [Situr](Situr/README.md) | tourism registers |
-| [Igsu](Igsu/README.md) | flood zones |  |  |
+| [Anpm](Anpm/README.md) | air quality, power plants, CO2 | [Mipe](Mipe/README.md) | EU projects |
+| [Apia](Apia/README.md) | agricultural land | [Mj](Mj/README.md) | associations, foundations |
+| [Cestrin](Cestrin/README.md) | road programme, roadside | [Mmap](Mmap/README.md) | protected areas |
+| [Cnair](Cnair/README.md) | main roads (noise maps) | [Ms](Ms/README.md) | hospitals |
+| [Cnas](Cnas/README.md) | doctors, providers | [Onrc](Onrc/README.md) | trade register |
+| [Drpciv](Drpciv/README.md) | vehicles | [Parliament](Parliament/README.md) | deputies, senators |
+| [Edu](Edu/README.md) | schools, exams | [Seap](Seap/README.md) | procurement |
+| [Igsu](Igsu/README.md) | flood zones | [Situr](Situr/README.md) | tourism registers |
 
 Shared rules:
 

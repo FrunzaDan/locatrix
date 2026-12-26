@@ -36,8 +36,9 @@ Leftovers from the waves:
 - **Build/e2e (wave 22):** full desktop e2e 615 s vs the 480 s target; per-step reachability hashing of `Core/`
   (ADR-0071 option 3) if a `Core/` edit's full build is too long.
 - **Wave 21:** a sourced cause for turnout above 100 %; `ro-climate-uat` 2026 when complete.
+- **Prosumers:** ANRE blocks automated access (403); only if it opens its files or publishes them on data.gov.ro.
 - **Relations:** evidence ladder not on 3D.
-- **Vote choice and links (2026-12-21, ADR-0096):** local elections by party and the Senate; the 2021 illiteracy share once
+- **Vote choice and links (2026-12-21, ADR-0096, ADR-0131):** seats of Bucharest's General Council of 2024 if AEP publishes them; the 2021 illiteracy share once
   INS's table looks complete; education by municipality if INS publishes it for 2021. Not opened in a browser.
 - **Efficiency (2026-12-21, contract 5, ADR-0094):** a refresh of
   the sitting legislature only (an unfinished term asks for every page again); the rail timetable in the packed shape of
@@ -49,10 +50,8 @@ Leftovers from the waves:
   ranks (O3); TEMPO county sum checks scoped to indicators every county has (wave 18); the ODbL line in Analytics
   CSVs with OSM-derived values (O4).
 
-Next datasets (280 now → 305, [Research 16](../Research/16-next-sources.md); each group waits for the owner's go):
-1. **Politics (5):** local and county councils, Senate, associations, the mayor's party in the council.
-2. **Energy (8):** heating need, home heating, charging points; then plants, CO₂ sites, gas money, prosumers.
-3. **The rest (12 left of 13):** open licences first. Extensions of existing datasets: Research 16 §2.
+Next datasets (294 now, [Research 16](../Research/16-next-sources.md); economy, politics and energy are built; no limit on the number, owner 2026-12-26):
+1. **The rest (12 left of 13), on the owner's go:** open licences first. Extensions of existing datasets: Research 16 §2.
 
 Other candidates (each needs its licence checked by the agent):
 - **Data:** CORINE land cover shares (ADR-0069 proposed; EEA services answered 503, retry; CLMS login untried);

@@ -143,6 +143,19 @@ public class AepVoteChoiceTests
     }
 
     [Fact]
+    public void Reads_the_senates_rows_of_the_same_2012_file()
+    {
+        const string Text =
+            "numeCircumscriptie;numarSectie;Localitate;numeTipColegiu;TotalVoturiValabilExprimateLaNivelSectie;NumeCandidat;numeCompetitor;VoturiCandidat\r\n" +
+            "ALBA;1;MUNICIPIUL ALBA IULIA;CAMERA DEPUTATILOR;568;PLACEHOLDER A;UNIUNEA SOCIAL LIBERALĂ;357\r\n" +
+            "ALBA;1;MUNICIPIUL ALBA IULIA;SENAT;360;PLACEHOLDER C;UNIUNEA SOCIAL LIBERALĂ;360\r\n";
+
+        var (observations, _) = Build(Text, "senate", File("senate", "2012"), CountyFixtures.Context());
+
+        Assert.Equal(360, CountyFixtures.Value(observations, "usl_votes", "RO_1017", "2012"));
+    }
+
+    [Fact]
     public void Reads_the_coded_2019_candidates_through_the_legend()
     {
         // Real rows of "prezidentiale10112019/data/pv/csv/pv_RO_PRSD_FINAL.csv" (read 2026-12-21).
@@ -162,6 +175,7 @@ public class AepVoteChoiceTests
     [Theory]
     [InlineData("presidential", new[] { "r1_simion_share", "r1_dan_votes", "r2_dan_share", "r2_simion_share", "r1_other_share", "r1_valid_votes", "r2_valid_votes" })]
     [InlineData("parliamentary", new[] { "psd_share", "aur_share", "pnl_share", "usr_share", "udmr_share", "sos_share", "pot_share", "independents_share", "other_votes", "valid_votes" })]
+    [InlineData("senate", new[] { "psd_share", "usl_votes", "usr_plus_share", "drept_share", "independents_votes", "valid_votes" })]
     [InlineData("european", new[] { "psd_pnl_share", "udmr_share", "sos_share", "independents_votes", "valid_votes" })]
     public void Every_indicator_is_civic_without_direction_and_the_votes_are_parts_of_the_valid_votes(string type, string[] expected)
     {

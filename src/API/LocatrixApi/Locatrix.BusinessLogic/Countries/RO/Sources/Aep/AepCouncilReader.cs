@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Text;
 using Locatrix.Domain.Build;
@@ -19,16 +20,18 @@ public sealed record AepCouncilBallot(string County, string Siruta, string Uat, 
 /// Reads AEP's council files of 2012–2024 into <see cref="AepCouncilBallot"/>s, one method per layout. An independent's name
 /// is used only to tell two of them apart while reading; it never leaves this class. Every method is public for tests.
 /// </summary>
-public static class AepCouncilReader
+public static partial class AepCouncilReader
 {
     private const string IndependentKey = "CANDIDAT INDEPENDENT";
     private const string VotesSuffix = "-voturi";
 
     /// <summary>
-    /// The seats columns: the two steps of sharing out the seats ("faza"), the further seat of a national minority's
-    /// organisation ("g8"), and AEP's national count.
+    /// A competitor's column: its votes, or some of its seats. The seats are in several columns: the two steps of sharing
+    /// them out ("mandate-faza-1", "-2"), further seats ("mandate-g8", and "g9" in 2020), or one ("mandate", AEP's national
+    /// count); every one is added, so that a new step is not lost.
     /// </summary>
-    private static readonly string[] SeatSuffixes = ["-mandate-faza-1", "-mandate-faza-2", "-mandate-g8", "-mandate"];
+    [GeneratedRegex("-(?<votes>voturi)$|-mandate(-[a-z0-9-]+)?$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture)]
+    private static partial Regex CompetitorColumn();
 
     /// <summary>The parties of a file with a column per competitor, by <see cref="NameNormalizer.Key"/>; the independents' summed column left out.</summary>
     public static IReadOnlyDictionary<string, string> Parties(string[] header, IEnumerable<string>? more = null)
@@ -54,15 +57,15 @@ public static class AepCouncilReader
         for (var i = 0; i < table.Header.Length; i++)
         {
             var text = table.Header[i].Trim();
-            var suffix = SeatSuffixes.Prepend(VotesSuffix).FirstOrDefault(s => text.EndsWith(s, StringComparison.OrdinalIgnoreCase));
-            if (suffix is null)
+            if (CompetitorColumn().Match(text) is not { Success: true } column)
             {
                 continue;
             }
 
-            // A competitor's votes column, then its seats: a new votes column is a new competitor, whatever its name.
-            var name = text[..^suffix.Length];
-            if (suffix == VotesSuffix)
+            // A competitor's votes column, then its seats: a new votes column is a new competitor, whatever its name. In 2020
+            // the further seats ("g8", "g9") are at the end of the header, found by the name.
+            var name = text[..column.Index];
+            if (column.Groups["votes"].Success)
             {
                 lists.Add((name, parties.GetValueOrDefault(NameNormalizer.Key(name)), i, []));
             }
@@ -70,9 +73,13 @@ public static class AepCouncilReader
             {
                 lists[^1].Seats.Add(i);
             }
+            else if (lists.Count(l => l.Name == name) == 1)
+            {
+                lists.Single(l => l.Name == name).Seats.Add(i);
+            }
             else
             {
-                throw new InvalidDataException($"{label}: column {i + 1} has seats and does not follow its competitor's votes; the file's layout changed.");
+                throw new InvalidDataException($"{label}: column {i + 1} has seats and belongs to no single competitor; the file's layout changed.");
             }
         }
 
@@ -108,13 +115,14 @@ public static class AepCouncilReader
     /// <summary>
     /// The 2012 regional files, first round (TUR 1): TIPPV 2 = local council, 3 = county council. Local councils: the
     /// circumscription's total rows (SV 0) with the seats of the four steps (MAN_1–4). County councils: the stations' rows
-    /// (SV above 0), or the county's total rows with the seats when <paramref name="countySeats"/>.
+    /// (SV above 0), or the county's total rows with the seats when <paramref name="countySeats"/>. Independents can share a
+    /// code (CODU), so the place on the ballot paper (NPOZ) tells them apart.
     /// </summary>
     public static List<AepCouncilBallot> Regional2012(IEnumerable<string[]> rows, bool local, bool countySeats, string label)
     {
         using var table = new Table(rows, label);
         int tur = table.Column("TUR"), county = table.Column("DEN_JUD"), circ = table.Column("CIRC"), uat = table.Column("DEN_CIRC"), sv = table.Column("SV"),
-            ballot = table.Column("TIPPV"), valid = table.Column("TVVE"), code = table.Column("CODU"), votes = table.Column("VVE"), party = table.Column("DENP");
+            ballot = table.Column("TIPPV"), valid = table.Column("TVVE"), code = table.Column("CODU"), position = table.Column("NPOZ"), votes = table.Column("VVE"), party = table.Column("DENP");
         int[] seats = [table.Column("MAN_1"), table.Column("MAN_2"), table.Column("MAN_3"), table.Column("MAN_4")];
         var kind = local ? "2" : "3";
         var totals = local || countySeats;
@@ -135,7 +143,7 @@ public static class AepCouncilReader
             }
 
             var name = Cell(party);
-            report.Add(NameNormalizer.Key(name) == IndependentKey ? null : name, Cell(code), Number(Cell(votes), label), seats.Sum(s => Cell(s).Length > 0 ? Number(Cell(s), label) : 0));
+            report.Add(NameNormalizer.Key(name) == IndependentKey ? null : name, Cell(position), Number(Cell(votes), label), seats.Sum(s => Cell(s).Length > 0 ? Number(Cell(s), label) : 0));
         }
 
         return collected.Ballots();
@@ -145,12 +153,12 @@ public static class AepCouncilReader
     /// The 2016 reports ("exportpvpag2.csv"), a row per competitor: a local council's circumscription total ("Nivel" CE) or a
     /// county council's stations (SV). The seats come from <see cref="Seats2016"/>.
     /// </summary>
-    public static List<AepCouncilBallot> Reports2016(IEnumerable<string[]> rows, bool local, IReadOnlyDictionary<(string County, string Circ, string Code), double> seats, string label)
+    public static List<AepCouncilBallot> Reports2016(IEnumerable<string[]> rows, bool local, IReadOnlyDictionary<(string County, string Circ, string Position), double> seats, string label)
     {
         ArgumentNullException.ThrowIfNull(seats);
         using var table = new Table(rows, label);
         int level = table.Column("Nivel"), ballot = table.Column("Alegeri"), county = table.Column("NumeJudet"), circ = table.Column("NrCircumscriptie"), siruta = table.Column("Siruta"),
-            uat = table.Column("Localitate"), station = table.Column("NrSectie"), valid = table.Column("c"), code = table.Column("CodUnic"),
+            uat = table.Column("Localitate"), station = table.Column("NrSectie"), valid = table.Column("c"), position = table.Column("PozitieBuletin"),
             party = table.Column("Candidatura"), type = table.Column("TipCompetitor"), votes = table.Column("NrVoturiValabile");
         var collected = new Collected();
         foreach (var row in table.Rows())
@@ -163,8 +171,8 @@ public static class AepCouncilReader
 
             var report = collected.Of(Cell(county), local ? Cell(circ) : $"{Cell(circ)}/{Cell(station)}", Cell(siruta), Cell(uat));
             report.Valid = Number(Cell(valid), label);
-            report.Add(NameNormalizer.Key(Cell(type)) == IndependentKey ? null : Cell(party), Cell(code), Number(Cell(votes), label),
-                local ? seats.GetValueOrDefault((Cell(county), Cell(circ), Cell(code))) : 0);
+            report.Add(NameNormalizer.Key(Cell(type)) == IndependentKey ? null : Cell(party), Cell(position), Number(Cell(votes), label),
+                local ? seats.GetValueOrDefault((Cell(county), Cell(circ), Cell(position))) : 0);
         }
 
         return collected.Ballots();
@@ -172,10 +180,10 @@ public static class AepCouncilReader
 
     /// <summary>
     /// The council seats of AEP's 2016 list of mandates ("exportmandate.csv") by county, circumscription (blank for a county
-    /// council) and the competitor's code. The candidates' names in the file are not read.
+    /// council) and place on the ballot paper: AEP gives every independent the same code, 999. The candidates' names in the file are not read.
     /// </summary>
-    public static Dictionary<(string County, string Circ, string Code), double> Seats2016(IEnumerable<string[]> rows, bool local, string label) =>
-        SeatRows2016(rows, local, label).ToDictionary(r => (r.County, r.Circ, r.Code), r => r.Seats);
+    public static Dictionary<(string County, string Circ, string Position), double> Seats2016(IEnumerable<string[]> rows, bool local, string label) =>
+        SeatRows2016(rows, local, label).ToDictionary(r => (r.County, r.Circ, r.Position), r => r.Seats);
 
     /// <summary>The county councils' seats of the same list, a report per county.</summary>
     public static List<AepCouncilBallot> CountySeats2016(IEnumerable<string[]> rows, string label)
@@ -183,23 +191,23 @@ public static class AepCouncilReader
         var collected = new Collected();
         foreach (var row in SeatRows2016(rows, local: false, label))
         {
-            collected.Of(row.County, "", "", "").Add(row.Party, row.Code, 0, row.Seats);
+            collected.Of(row.County, "", "", "").Add(row.Party, row.Position, 0, row.Seats);
         }
 
         return collected.Ballots();
     }
 
-    private static IEnumerable<(string County, string Circ, string Code, string? Party, double Seats)> SeatRows2016(IEnumerable<string[]> rows, bool local, string label)
+    private static IEnumerable<(string County, string Circ, string Position, string? Party, double Seats)> SeatRows2016(IEnumerable<string[]> rows, bool local, string label)
     {
         using var table = new Table(rows, label);
-        int ballot = table.Column("Alegeri"), county = table.Column("NumeJudet"), circ = table.Column("NrCircumscriptie"), code = table.Column("CodUnic"),
+        int ballot = table.Column("Alegeri"), county = table.Column("NumeJudet"), circ = table.Column("NrCircumscriptie"), position = table.Column("PozitieBuletin"),
             type = table.Column("TipCompetitor"), competitor = table.Column("Competitor"), seats = table.Column("NumarMandate");
         foreach (var row in table.Rows())
         {
             string Cell(int i) => i < row.Length ? row[i].Trim() : "";
             if (Cell(ballot) == (local ? "CONSILIERI LOCALI" : "CONSILIERI JUDETENI"))
             {
-                yield return (Cell(county), Cell(circ), Cell(code), NameNormalizer.Key(Cell(type)) == IndependentKey ? null : Cell(competitor), Number(Cell(seats), label));
+                yield return (Cell(county), Cell(circ), Cell(position), NameNormalizer.Key(Cell(type)) == IndependentKey ? null : Cell(competitor), Number(Cell(seats), label));
             }
         }
     }
@@ -269,7 +277,7 @@ public static class AepCouncilReader
     private sealed class Collected
     {
         private readonly Dictionary<(string County, string Unit), Report> _reports = [];
-        private readonly Dictionary<(string County, string Code), int> _independents = [];
+        private readonly Dictionary<(string County, string Mark), int> _independents = [];
 
         public Report Of(string county, string unit, string siruta, string uat)
         {
@@ -296,13 +304,13 @@ public static class AepCouncilReader
 
             public List<AepCouncilList> Lists { get; } = [];
 
-            /// <summary>Adds a list; <paramref name="code"/> tells an independent from the county's others.</summary>
-            public void Add(string? party, string code, double votes, double seats)
+            /// <summary>Adds a list; <paramref name="mark"/> tells an independent from the county's others.</summary>
+            public void Add(string? party, string mark, double votes, double seats)
             {
                 var independent = 0;
-                if (party is null && !all._independents.TryGetValue((county, code), out independent))
+                if (party is null && !all._independents.TryGetValue((county, mark), out independent))
                 {
-                    all._independents[(county, code)] = independent = all._independents.Count + 1;
+                    all._independents[(county, mark)] = independent = all._independents.Count + 1;
                 }
 
                 Lists.Add(new AepCouncilList(party, independent, votes, seats));

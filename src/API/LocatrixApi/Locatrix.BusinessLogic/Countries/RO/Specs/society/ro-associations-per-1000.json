@@ -1,0 +1,120 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-associations-per-1000",
+  "title": {
+    "en": "Associations and foundations per 1,000 inhabitants (Ministry of Justice)",
+    "ro": "Asociații și fundații la 1.000 de locuitori (Ministerul Justiției)"
+  },
+  "description": {
+    "en": "Associations and foundations on the Ministry of Justice's national register per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Clar from the register and INS's population. On the register does not mean active.",
+    "ro": "Câte asociații și fundații din registrul național al Ministerului Justiției sunt la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din registru și din populația INS. Înregistrată nu înseamnă activă."
+  },
+  "category": "society",
+  "tags": [
+    "associations",
+    "foundations",
+    "NGO",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "With each register file and each population update",
+    "ro": "La fiecare fișier nou al registrului și la fiecare actualizare a populației"
+  },
+  "ratios": [
+    {
+      "id": "associations_per_1000",
+      "name": {
+        "en": "Associations on the register per 1,000 inhabitants",
+        "ro": "Asociații înregistrate la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Associations on the national register with their seat here, per 1,000 inhabitants by domicile. The seat is where an association is registered, not where it works: large cities also hold those active elsewhere. On the register does not mean active.",
+        "ro": "Câte asociații din registrul național au sediul aici, la 1.000 de locuitori după domiciliu. Sediul arată unde este înregistrată asociația, nu unde lucrează: în orașele mari sunt și sediile unora care lucrează în altă parte. Înregistrată nu înseamnă activă."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "associations ÷ population by domicile × 1,000",
+        "ro": "asociații ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-associations-uat",
+        "indicator": "associations"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The organisations on the register's date in a year are divided by the population by domicile on 1 January of that year.",
+        "ro": "Organizațiile de la data registrului dintr-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an."
+      }
+    },
+    {
+      "id": "foundations_per_1000",
+      "name": {
+        "en": "Foundations on the register per 1,000 inhabitants",
+        "ro": "Fundații înregistrate la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Foundations on the national register with their seat here, per 1,000 inhabitants by domicile. The seat is where a foundation is registered, not where it works. On the register does not mean active.",
+        "ro": "Câte fundații din registrul național au sediul aici, la 1.000 de locuitori după domiciliu. Sediul arată unde este înregistrată fundația, nu unde lucrează. Înregistrată nu înseamnă activă."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "foundations ÷ population by domicile × 1,000",
+        "ro": "fundații ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-associations-uat",
+        "indicator": "foundations"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The organisations on the register's date in a year are divided by the population by domicile on 1 January of that year.",
+        "ro": "Organizațiile de la data registrului dintr-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      },
+      {
+        "level": "lau",
+        "atLeast": 3000,
+        "indicators": [
+          "associations_per_1000"
+        ]
+      }
+    ]
+  }
+}

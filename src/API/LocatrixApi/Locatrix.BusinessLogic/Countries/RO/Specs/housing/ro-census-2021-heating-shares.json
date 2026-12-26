@@ -1,0 +1,297 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-census-2021-heating-shares",
+  "title": {
+    "en": "Census 2021: how homes are heated, shares per county",
+    "ro": "Recensământul 2021: cum sunt încălzite locuințele, ponderi pe județe"
+  },
+  "description": {
+    "en": "Of 100 homes on 1 December 2021, how many have district heating, their own boiler, a stove on wood or gas, electric heating or none, per county, development region and for the country. Computed by Clar from INS's census table 8.23. A home can have more than one kind.",
+    "ro": "Din 100 de locuințe la 1 decembrie 2021, câte au termoficare, centrală proprie, sobă cu lemne sau pe gaz, încălzire electrică ori niciuna, pe județe, regiuni de dezvoltare și pe țară. Calculat de Clar din tabelul 8.23 al recensământului INS. O locuință poate avea mai multe feluri de încălzire."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "heating",
+    "energy",
+    "census",
+    "county"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "ratios": [
+    {
+      "id": "heating_district_share",
+      "name": {
+        "en": "Share of homes with district heating",
+        "ro": "Ponderea locuințelor cu termoficare"
+      },
+      "description": {
+        "en": "Of every 100 homes, how many have district heating (census, 1 December 2021).",
+        "ro": "Din 100 de locuințe, câte au termoficare (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "homes with district heating ÷ all homes × 100",
+        "ro": "locuințele cu termoficare ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_district"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "heating_own_boiler_share",
+      "name": {
+        "en": "Share of homes with their own boiler",
+        "ro": "Ponderea locuințelor cu centrală termică proprie"
+      },
+      "description": {
+        "en": "Of every 100 homes, how many have their own boiler (census, 1 December 2021).",
+        "ro": "Din 100 de locuințe, câte au centrală termică proprie (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "homes with their own boiler ÷ all homes × 100",
+        "ro": "locuințele cu centrală termică proprie ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_own_boiler"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "heating_gas_boiler_share",
+      "name": {
+        "en": "Share of homes with their own boiler on mains gas",
+        "ro": "Ponderea locuințelor cu centrală proprie pe gaz din rețea"
+      },
+      "description": {
+        "en": "Of every 100 homes, how many have their own boiler on mains gas (census, 1 December 2021).",
+        "ro": "Din 100 de locuințe, câte au centrală proprie pe gaz din rețea (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "homes with their own boiler on mains gas ÷ all homes × 100",
+        "ro": "locuințele cu centrală proprie pe gaz din rețea ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_gas_boiler"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "heating_wood_boiler_share",
+      "name": {
+        "en": "Share of homes with their own boiler on wood",
+        "ro": "Ponderea locuințelor cu centrală proprie pe lemne"
+      },
+      "description": {
+        "en": "Of every 100 homes, how many have their own boiler on wood (census, 1 December 2021).",
+        "ro": "Din 100 de locuințe, câte au centrală proprie pe lemne (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "homes with their own boiler on wood ÷ all homes × 100",
+        "ro": "locuințele cu centrală proprie pe lemne ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_wood_boiler"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "heating_gas_stove_share",
+      "name": {
+        "en": "Share of homes with a stove on mains gas",
+        "ro": "Ponderea locuințelor cu sobă pe gaz din rețea"
+      },
+      "description": {
+        "en": "Of every 100 homes, how many have a stove on mains gas (census, 1 December 2021).",
+        "ro": "Din 100 de locuințe, câte au sobă pe gaz din rețea (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "homes with a stove on mains gas ÷ all homes × 100",
+        "ro": "locuințele cu sobă pe gaz din rețea ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_gas_stove"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "heating_wood_stove_share",
+      "name": {
+        "en": "Share of homes with a stove on wood",
+        "ro": "Ponderea locuințelor cu sobă cu lemne"
+      },
+      "description": {
+        "en": "Of every 100 homes, how many have a stove on wood (census, 1 December 2021).",
+        "ro": "Din 100 de locuințe, câte au sobă cu lemne (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "homes with a stove on wood ÷ all homes × 100",
+        "ro": "locuințele cu sobă cu lemne ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_wood_stove"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "heating_electric_share",
+      "name": {
+        "en": "Share of homes with electricity",
+        "ro": "Ponderea locuințelor cu energie electrică"
+      },
+      "description": {
+        "en": "Of every 100 homes, how many have electricity (census, 1 December 2021).",
+        "ro": "Din 100 de locuințe, câte au energie electrică (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "homes with electricity ÷ all homes × 100",
+        "ro": "locuințele cu energie electrică ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_electric"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "heating_none_share",
+      "name": {
+        "en": "Share of homes with no heating at all",
+        "ro": "Ponderea locuințelor fără nicio încălzire"
+      },
+      "description": {
+        "en": "Of every 100 homes, how many have no heating of any kind, empty and holiday homes included (census, 1 December 2021).",
+        "ro": "Din 100 de locuințe, câte nu au niciun fel de încălzire, inclusiv cele nelocuite sau de vacanță (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "homes with no heating at all ÷ all homes × 100",
+        "ro": "locuințele fără nicio încălzire ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_none"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-heating-county",
+        "indicator": "dwellings_heating_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      },
+      {
+        "level": "country",
+        "atLeast": 1
+      }
+    ],
+    "comments": [
+      "The kinds of heating are several answers per home (109 for 100 homes), so no sum is declared."
+    ]
+  }
+}

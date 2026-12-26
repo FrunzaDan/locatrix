@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anpm-ets-emissions",
+  "name": "Verified CO2 emissions of the sites in the EU emissions trading system (ANPM)",
+  "publisher": "Agenția Națională pentru Protecția Mediului (ANPM) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/emisii-verificate-ets-2007-2025",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANPM, verified emissions of the sites in the EU emissions trading system, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Package emisii-verificate-ets-2007-2025 on data.gov.ro, CKAN licence CC-BY-4.0, modified 2026-12-09 (read 2026-12-26). One sheet per year, each with its own total. Re-checked on every build. The package's name holds its last year: the next one is a new package."
+  ],
+  "logo": {
+    "from": "https://www.anpm.ro/"
+  }
+}

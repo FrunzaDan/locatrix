@@ -37,11 +37,14 @@ public sealed partial class TempoCountyBuilder
         var sums = new Dictionary<(string Category, string Place, int Year), (string Unit, decimal Sum)>();
         foreach (var row in rows)
         {
-            if (row.Length != 5 || !decimal.TryParse(row[4].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+            if (row.Length != 5 || !Numbers.TryParseFinite(row[4].Trim(), out var number))
             {
                 result.Add(row);
                 continue;
             }
+
+            // Added as decimals: twelve months of doubles leave a rounding trace.
+            var value = (decimal)number;
 
             var key = (row[0], row[1], TempoLocalityBuilder.ParseYear(row[2]));
             sums[key] = (row[3], sums.GetValueOrDefault(key).Sum + value);

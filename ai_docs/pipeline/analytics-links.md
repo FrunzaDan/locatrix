@@ -28,7 +28,7 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
   (`controls[].period` when not the level's own). The report counts the pairs' years apart.
 - Pair left out (first reason counted): same dataset, same category, same id, one family, forbidden (justice × civic
   or identity), shared ratio input (dividing by population or km² does not count).
-- Pack rules (RO): never tested `ro-turnout-*`, voters' age and sex at local elections and referendums, vote lines "other"
+- Pack rules (RO): never tested `ro-turnout-*`, voters' age and sex at local elections and referendums, the Senate's and councils' votes and the mayor's majority (ADR-0131), vote lines "other"
   and "independents"; census groups under 0.1 % (under 1 % against votes, `PartnersAtLeast`) and vote shares under 3 % of
   the national value; votes older than one year before their dataset's newest, each election in that window tested on its
   own (`LinkRecency.EveryPeriod`); periods over 10 years apart. Pairings (tested only with their partners):

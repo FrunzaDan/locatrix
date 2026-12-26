@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "ec-ets-registry",
+  "name": "EU emissions trading system: Union Registry, sites and their addresses (European Commission)",
+  "publisher": "European Commission, Directorate-General for Climate Action",
+  "url": "https://union-registry-data.ec.europa.eu/",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: European Commission, Union Registry, © European Union (CC BY 4.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "File operators_daily.csv.gz, listed by https://union-registry-data.ec.europa.eu/api/data-download (snapshot of 2026-12-23, read 2026-12-26). The file states no licence; the site links the Commission's legal notice (https://commission.europa.eu/legal-notice_en): content owned by the EU is under CC BY 4.0 unless otherwise indicated. Only the installation's number, town, postal code and registry are read, never the account holder's columns."
+  ],
+  "logo": {
+    "from": "https://commission.europa.eu/"
+  }
+}

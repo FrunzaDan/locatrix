@@ -1811,16 +1811,18 @@
       "id": "natural-gas",
       "name": { "en": "Natural gas", "ro": "Gaze naturale" },
       "description": {
-        "en": "How long the natural gas network is and how much gas is supplied.",
-        "ro": "Cât de lungă este rețeaua de gaze naturale și câte gaze se distribuie prin ea."
+        "en": "How long the natural gas network is, how much gas is supplied and how much money is set aside for new networks.",
+        "ro": "Cât de lungă este rețeaua de gaze naturale, câte gaze se distribuie prin ea și câți bani sunt alocați pentru rețele noi."
       },
       "lead": [
         { "dataset": "ro-natural-gas-per-capita", "indicator": "gas_network_km_per_1000" },
         { "dataset": "ro-natural-gas-per-capita", "indicator": "gas_supplied_household_m3_per_inhabitant" },
-        { "dataset": "ro-natural-gas-uat", "indicator": "gas_network_km" }
+        { "dataset": "ro-natural-gas-uat", "indicator": "gas_network_km" },
+        { "dataset": "ro-public-money-per-inhabitant", "indicator": "saligny_gas_per_inhabitant" }
       ],
       "indicators": [
-        { "dataset": "*", "indicator": "gas_*" }
+        { "dataset": "*", "indicator": "gas_*" },
+        { "dataset": "*", "indicator": "saligny_gas_*" }
       ]
     },
     {
@@ -2050,16 +2052,19 @@
       "id": "ev-charging",
       "name": { "en": "Charging stations for electric cars", "ro": "Stații de încărcare pentru mașini electrice" },
       "description": {
-        "en": "Places where electric cars can be charged, existing or paid for by the recovery plan.",
-        "ro": "Locurile unde se pot încărca mașinile electrice, existente sau finanțate prin PNRR."
+        "en": "Where electric cars can be charged, existing or paid for by the recovery plan, and how many cars share a public charging point.",
+        "ro": "Unde se pot încărca mașinile electrice, locuri existente sau finanțate prin PNRR, și câte mașini revin la un punct public de încărcare."
       },
       "lead": [
         { "dataset": "ro-osm-fuel-charging-per-10k", "indicator": "ev_charging_stations_per_10000" },
         { "dataset": "ro-public-money-per-inhabitant", "indicator": "pnrr_ev_stations_per_10k" },
-        { "dataset": "ro-osm-fuel-charging", "indicator": "ev_charging_stations" }
+        { "dataset": "ro-osm-fuel-charging", "indicator": "ev_charging_stations" },
+        { "dataset": "ro-ev-recharging-points-nuts3", "indicator": "charging_points_public" }
       ],
       "indicators": [
         { "dataset": "*", "indicator": "ev_charging_*" },
+        { "dataset": "ro-ev-recharging-points-nuts3", "indicator": "*" },
+        { "dataset": "*", "indicator": "electric_cars_per_charging_point" },
         { "dataset": "*", "indicator": "pnrr_ev_*" }
       ]
     },
@@ -2316,6 +2321,7 @@
       },
       "lead": [
         { "dataset": "ro-climate-uat", "indicator": "frost_days" },
+        { "dataset": "ro-heating-need-nuts3", "indicator": "heating_degree_days_observed" },
         { "dataset": "ro-roadapt-heating-degree-days", "indicator": "heating_degree_days_rcp45" }
       ],
       "indicators": [
@@ -2692,14 +2698,16 @@
       "id": "parliamentary-election-votes",
       "name": { "en": "Votes in parliamentary elections", "ro": "Voturi la alegerile parlamentare" },
       "description": {
-        "en": "How people voted in the elections for the Chamber of Deputies.",
-        "ro": "Cum au votat oamenii la alegerile pentru Camera Deputaților."
+        "en": "How people voted in the elections for the Chamber of Deputies and the Senate.",
+        "ro": "Cum au votat oamenii la alegerile pentru Camera Deputaților și Senat."
       },
       "lead": [
-        { "dataset": "ro-vote-parliamentary", "indicator": "valid_votes" }
+        { "dataset": "ro-vote-parliamentary", "indicator": "valid_votes" },
+        { "dataset": "ro-vote-senate", "indicator": "valid_votes" }
       ],
       "indicators": [
-        { "dataset": "ro-vote-parliamentary", "indicator": "*" }
+        { "dataset": "ro-vote-parliamentary", "indicator": "*" },
+        { "dataset": "ro-vote-senate", "indicator": "*" }
       ]
     },
     {
@@ -2732,15 +2740,110 @@
       ]
     },
     {
+      "id": "home-heating",
+      "name": { "en": "How homes are heated", "ro": "Cum sunt încălzite locuințele" },
+      "description": {
+        "en": "How many homes burn wood, have their own boiler, take heat from the town's network or have no heating.",
+        "ro": "Câte locuințe se încălzesc cu lemne, au centrală proprie, primesc căldură din rețeaua localității sau nu au încălzire."
+      },
+      "lead": [
+        { "dataset": "ro-census-2021-heating-shares", "indicator": "heating_wood_stove_share" },
+        { "dataset": "ro-census-2021-heating-shares", "indicator": "heating_own_boiler_share" },
+        { "dataset": "ro-census-2021-heating-shares", "indicator": "heating_district_share" }
+      ],
+      "indicators": [
+        { "dataset": "ro-census-2021-heating-shares", "indicator": "*" },
+        { "dataset": "ro-census-2021-heating-county", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "hot-days-and-cooling",
+      "name": { "en": "Need for cooling", "ro": "Nevoia de răcire" },
+      "description": {
+        "en": "How much cooling the hot days call for.",
+        "ro": "Câtă răcire este nevoie din cauza zilelor călduroase."
+      },
+      "lead": [
+        { "dataset": "ro-heating-need-nuts3", "indicator": "cooling_degree_days_observed" }
+      ]
+    },
+    {
+      "id": "power-plants",
+      "name": { "en": "Large power and heating plants", "ro": "Centrale electrice și termice mari" },
+      "description": {
+        "en": "How many large plants burn fuel, which fuel, and what they give off.",
+        "ro": "Câte centrale mari ard combustibil, ce combustibil și ce emit."
+      },
+      "lead": [
+        { "dataset": "ro-large-combustion-plants", "indicator": "combustion_units_running" },
+        { "dataset": "ro-large-combustion-plants", "indicator": "combustion_fuel" },
+        { "dataset": "ro-large-combustion-plants", "indicator": "combustion_so2" }
+      ],
+      "indicators": [
+        { "dataset": "ro-large-combustion-plants", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "industrial-co2",
+      "name": { "en": "CO2 from industry", "ro": "CO2 din industrie" },
+      "description": {
+        "en": "How much CO2 the power plants and large factories give off.",
+        "ro": "Cât CO2 emit centralele electrice și fabricile mari."
+      },
+      "lead": [
+        { "dataset": "ro-ets-emissions", "indicator": "co2_ets" },
+        { "dataset": "ro-ets-emissions-per-inhabitant", "indicator": "co2_ets_per_inhabitant" }
+      ],
+      "indicators": [
+        { "dataset": "ro-ets-emissions", "indicator": "*" },
+        { "dataset": "ro-ets-emissions-per-inhabitant", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "council-votes",
+      "name": { "en": "Local and county councils", "ro": "Consilii locale și județene" },
+      "description": {
+        "en": "How people voted for the local council and for the county council, and how many seats each party won.",
+        "ro": "Cum au votat oamenii pentru consiliul local și pentru consiliul județean și câte mandate a câștigat fiecare partid."
+      },
+      "lead": [
+        { "dataset": "ro-vote-local-council", "indicator": "largest_party" },
+        { "dataset": "ro-vote-local-council", "indicator": "seats" },
+        { "dataset": "ro-vote-county-council", "indicator": "first_party" }
+      ],
+      "indicators": [
+        { "dataset": "ro-vote-local-council", "indicator": "*" },
+        { "dataset": "ro-vote-county-council", "indicator": "*" }
+      ]
+    },
+    {
       "id": "mayors-party",
       "name": { "en": "Party of the mayor", "ro": "Partidul primarului" },
       "description": {
-        "en": "Which party the elected mayor is from, and whether it is the same as at the election before.",
-        "ro": "De la ce partid este primarul ales și dacă partidul este același ca la alegerile dinainte."
+        "en": "Which party the elected mayor is from, whether it also won the local council, and whether it is the same as at the election before.",
+        "ro": "De la ce partid este primarul ales, dacă partidul a câștigat și consiliul local și dacă este același ca la alegerile dinainte."
       },
       "lead": [
         { "dataset": "ro-mayor-party", "indicator": "mayor_party" },
+        { "dataset": "ro-mayor-council-majority", "indicator": "mayor_council_majority" },
+        { "dataset": "ro-mayor-council-majority", "indicator": "mayor_party_seats_percent" },
         { "dataset": "ro-mayor-continuity", "indicator": "mayor_continuity" }
+      ]
+    },
+    {
+      "id": "associations",
+      "name": { "en": "Associations and foundations", "ro": "Asociații și fundații" },
+      "description": {
+        "en": "How many associations and foundations are registered here. Many on the register are no longer active.",
+        "ro": "Câte asociații și fundații sunt înregistrate aici. Multe dintre cele din registru nu mai sunt active."
+      },
+      "lead": [
+        { "dataset": "ro-associations-per-1000", "indicator": "associations_per_1000" },
+        { "dataset": "ro-associations-uat", "indicator": "associations" }
+      ],
+      "indicators": [
+        { "dataset": "ro-associations-per-1000", "indicator": "*" },
+        { "dataset": "ro-associations-uat", "indicator": "*" }
       ]
     }
   ]

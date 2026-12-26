@@ -274,13 +274,17 @@ public static class AepCompetitors
         Prm,
     ];
 
+    /// <summary>The own lines of the county councils' ballots: USR alone stood in few counties and had 0.2 % there.</summary>
+    private static readonly IReadOnlyList<AepCompetitor> CountyCouncils = [.. Councils.Where(c => c.Slug != "usr")];
+
     /// <summary>The competitors of an election type ("presidential", "parliamentary", "senate", "european", or a council's).</summary>
     public static IReadOnlyList<AepCompetitor> Of(string type) => type switch
     {
         "presidential" => Presidential,
         "parliamentary" or "senate" => Parliamentary,
         "european" => European,
-        AepCouncilElections.Local or AepCouncilElections.County => Councils,
+        AepCouncilElections.Local => Councils,
+        AepCouncilElections.County => CountyCouncils,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No votes dataset for this election type."),
     };
 

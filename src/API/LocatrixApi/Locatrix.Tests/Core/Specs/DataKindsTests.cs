@@ -18,9 +18,9 @@ public class DataKindsTests
     private const string Climate = "Countries/RO/Specs/climate/ro-roadapt-temperature.json";
 
     [Fact]
-    public void The_committed_files_give_the_seven_census_tables_ten_budgets_and_six_parameters()
+    public void The_committed_files_give_the_eight_census_tables_ten_budgets_and_six_parameters()
     {
-        Assert.Equal(7, KindSpecs.CensusTables.Count);
+        Assert.Equal(8, KindSpecs.CensusTables.Count);
         Assert.Equal(3, KindSpecs.CensusIdentityTables.Count);
         Assert.Equal(10, KindSpecs.LocalBudgets.Count);
         Assert.Equal(6, KindSpecs.RoAdapt.Count);

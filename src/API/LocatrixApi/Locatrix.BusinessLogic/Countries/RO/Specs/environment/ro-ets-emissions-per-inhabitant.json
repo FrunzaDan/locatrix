@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-ets-emissions-per-inhabitant",
+  "title": {
+    "en": "CO2 from large industrial sites per inhabitant (EU emissions trading)",
+    "ro": "CO2 din marile unități industriale, pe locuitor (comerțul UE cu emisii)"
+  },
+  "description": {
+    "en": "Verified CO2 of the power plants, heating plants and factories in the EU emissions trading system, per inhabitant by domicile, for every municipality (UAT) with such a site, county and the country, from 2007. Computed by Clar from ANPM's emissions and INS's population.",
+    "ro": "Emisiile verificate de CO2 ale centralelor electrice și termice și ale fabricilor din sistemul UE de comercializare a emisiilor, pe locuitor după domiciliu, pentru fiecare localitate (UAT) cu o astfel de unitate, județ și pentru țară, din 2007. Calculat de Clar din emisiile publicate de ANPM și populația INS."
+  },
+  "category": "environment",
+  "tags": [
+    "CO2",
+    "emissions",
+    "industry",
+    "energy",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "co2_ets_per_inhabitant",
+      "name": {
+        "en": "CO2 from large industrial sites per inhabitant",
+        "ro": "CO2 din marile unități industriale, pe locuitor"
+      },
+      "description": {
+        "en": "Tonnes of CO2 in a year from the large industrial sites in the place, for each inhabitant. It says how much industry burns there for so many people, not how much CO2 a person there causes: electricity and cement are used elsewhere. Lower is better: EU law makes these emissions fall every year (Directive 2003/87/EC).",
+        "ro": "Câte tone de CO2 dau într-un an marile unități industriale din localitate, la un locuitor. Arată cât arde industria acolo la atâția oameni, nu cât CO2 produce un om de acolo: energia electrică și cimentul se folosesc în altă parte. Mai puțin este mai bine: legea UE cere ca aceste emisii să scadă în fiecare an (Directiva 2003/87/CE)."
+      },
+      "unit": {
+        "en": "t CO2 per inhabitant",
+        "ro": "t CO2 pe locuitor"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "CO2 of large industrial sites ÷ population by domicile",
+        "ro": "CO2 din marile unități industriale ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-ets-emissions",
+        "indicator": "co2_ets"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The emissions of a year are divided by the population by domicile on 1 January of that year (INS POP107D); it counts legal residents, including people living abroad.",
+        "ro": "Emisiile dintr-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D). Ea numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
+      },
+      "direction": "lower-is-better"
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      }
+    ],
+    "comments": [
+      "Lower is better, like the total: Directive 2003/87/EC cuts the cap every year. A high value marks a place with a power plant or a cement factory that serves the whole country; the description says so."
+    ]
+  }
+}

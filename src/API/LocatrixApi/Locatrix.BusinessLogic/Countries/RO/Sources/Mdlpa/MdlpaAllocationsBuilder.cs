@@ -185,13 +185,14 @@ public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder, IRomaniaSp
         var draft = new DatasetDraft(
             DatasetId,
             "Anghel Saligny programme: state budget allocated per municipality (MDLPA)",
-            "The state-budget sums allocated for 2022–2028 under the Anghel Saligny national investment programme (roads, water, sewerage, gas) to each municipality, town and commune, and to county councils, with the number of investment objectives, from MDLPA's full list on data.gov.ro. Allocations, not payments.",
+            "The state-budget sums allocated for 2022–2028 under the Anghel Saligny national investment programme (roads, bridges, water, sewerage) to each municipality, town and commune, and to county councils, with the number of investment objectives, from MDLPA's full list on data.gov.ro. Allocations, not payments.",
             Categories.PublicMoney, ["Anghel Saligny", "allocations", "public money", "MDLPA", "uat"],
             [source.Id], TemporalResolution.Snapshot, "When MDLPA publishes a new full list",
             Indicators.All, [list.Resource.Url], list.File.RetrievedAt, date,
             [
                 $"MDLPA's full list of objectives as uploaded on {date} (the period is that month); an allocation is the sum assigned for 2022–2028, not money paid, and not a measure of need or of wrongdoing.",
                 "Allocated over several years, not paid. Nominal lei. Values per inhabitant are in the app's \"per inhabitant\" view; they are large in small communes.",
+                "The list has no gas project: MDLPA publishes those apart, in dataset “Anghel Saligny programme: gas networks per municipality (MDLPA)”.",
                 "Objectives of associations of municipalities (ADI) and of partnerships are not one UAT's and are not assigned to any place; the update report lists each with its lei. Bucharest's sectors are added up into Bucharest.",
                 "MDLPA's lists name UATs, not SIRUTA codes: Clar matches each name inside its county sheet; names that match no UAT are not assigned to any place and listed in the update report with their lei.",
             ]);

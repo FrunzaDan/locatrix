@@ -47,10 +47,13 @@ public static class SourceRegistry
     public static SourceInfo AnpmAirQualityMeasurements => ById("anpm-air-quality-measurements");
     public static SourceInfo Apia => ById("apia");
     public static SourceInfo AfirProjects => ById("afir-pndr-projects");
+    public static SourceInfo AnpmCombustionPlants => ById("anpm-large-combustion-plants");
+    public static SourceInfo AnpmEtsEmissions => ById("anpm-ets-emissions");
     public static SourceInfo CdepDeputies => ById("cdep-deputies");
     public static SourceInfo CnasDoctors => ById("cnas-doctors");
     public static SourceInfo CnasProviders => ById("cnas-providers");
     public static SourceInfo DrpcivVehicles => ById("drpciv-vehicles");
+    public static SourceInfo EcEtsRegistry => ById("ec-ets-registry");
     public static SourceInfo EduTeachers => ById("edu-teachers");
     public static SourceInfo Eurostat => ById("eurostat");
     public static SourceInfo ExamResults => ById("edu-exam-results");
@@ -74,9 +77,11 @@ public static class SourceRegistry
     public static SourceInfo MipeProjects => ById("mipe-projects");
     public static SourceInfo MsHospitals => ById("ms-hospitals");
     public static SourceInfo MsHospitalsOgl => ById("ms-hospitals-ogl");
+    public static SourceInfo MjNgoRegister => ById("mj-ngo-register");
     public static SourceInfo NasaFirms => ById("nasa-firms");
     public static SourceInfo OpenStreetMap => ById("osm");
     public static SourceInfo PnrrChargers => ById("pnrr-ev-chargers");
+    public static SourceInfo SalignyGas => ById("mdlpa-saligny-gas");
     public static SourceInfo ProtectedAreas => ById("mmap-protected-areas");
     public static SourceInfo RailStationPositions => ById("gtfs-exporter-stations");
     public static SourceInfo RailTimetables => ById("infofer-timetables");

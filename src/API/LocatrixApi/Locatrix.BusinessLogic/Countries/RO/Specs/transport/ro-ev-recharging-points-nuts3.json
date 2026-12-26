@@ -1,0 +1,118 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-ev-recharging-points-nuts3",
+  "title": {
+    "en": "Public charging points for electric vehicles by county",
+    "ro": "Puncte publice de încărcare pentru vehicule electrice, pe județe"
+  },
+  "description": {
+    "en": "Public charging points for electric vehicles, open to all or with restricted access, by development region and county, from 2023 (Eurostat).",
+    "ro": "Punctele publice de încărcare pentru vehicule electrice, deschise tuturor sau cu acces restricționat, pe regiuni de dezvoltare și județe, din 2023 (Eurostat)."
+  },
+  "category": "transport",
+  "tags": [
+    "electric vehicles",
+    "charging",
+    "energy",
+    "nuts3"
+  ],
+  "eurostatCode": "road_if_rchtot",
+  "sinceYear": 2023,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "NR"
+  },
+  "indicatorDimension": "acs",
+  "indicators": [
+    {
+      "code": "PUB",
+      "id": "charging_points_public",
+      "name": {
+        "en": "Public charging points",
+        "ro": "Puncte publice de încărcare"
+      },
+      "description": {
+        "en": "Points where one electric vehicle at a time can charge, at a place the public can reach. A station can have several points.",
+        "ro": "Puncte la care se poate încărca un singur vehicul electric odată, în locuri unde are acces publicul. O stație poate avea mai multe puncte."
+      },
+      "unit": {
+        "en": "charging points",
+        "ro": "puncte de încărcare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "PUB_NRSTR",
+      "id": "charging_points_open_to_all",
+      "name": {
+        "en": "Charging points open to everyone",
+        "ro": "Puncte de încărcare deschise tuturor"
+      },
+      "description": {
+        "en": "Public charging points anyone can use at any time, without restrictions.",
+        "ro": "Puncte publice de încărcare pe care le poate folosi oricine, oricând, fără restricții."
+      },
+      "unit": {
+        "en": "charging points",
+        "ro": "puncte de încărcare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "PUB_RSTR",
+      "id": "charging_points_restricted",
+      "name": {
+        "en": "Charging points with restricted access",
+        "ro": "Puncte de încărcare cu acces restricționat"
+      },
+      "description": {
+        "en": "Public charging points with some restriction, such as those at a shop or a hotel, for its customers or during its opening hours.",
+        "ro": "Puncte publice de încărcare cu o restricție, de exemplu cele de la un magazin sau un hotel, pentru clienții lui ori în programul lui."
+      },
+      "unit": {
+        "en": "charging points",
+        "ro": "puncte de încărcare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Eurostat calls these statistics “under development”: definitions and coverage can still change.",
+      "ro": "Eurostat numește aceste statistici „în dezvoltare”: definițiile și acoperirea se mai pot schimba."
+    },
+    {
+      "en": "Points, not stations: OpenStreetMap's charging stations, in another dataset, are counted by place, so the two numbers differ.",
+      "ro": "Sunt puncte, nu stații: stațiile de încărcare din OpenStreetMap, din alt set de date, sunt numărate pe loc, așa că cele două numere diferă."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "comments": [
+      "Checked 2026-12-26 against Eurostat: 2025 Romania 7,294 (4,884 open to all, 2,410 restricted), Bucharest 1,053, Bihor 283."
+    ]
+  }
+}

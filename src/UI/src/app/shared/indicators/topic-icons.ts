@@ -130,6 +130,9 @@ const ONLY_IN: Readonly<Record<string, readonly string[]>> = {
   heat: ['infrastructure'],
   green: ['infrastructure', 'environment'],
   air: ['transport'],
+  // Electric heating is no car, a power plant's fuel no petrol pump.
+  electric: ['transport'],
+  fuel: ['transport'],
   // A stage of works on the maps; in an indicator also a kind of health care.
   rehabilitation: [],
   population: ['demographics', 'labour'],

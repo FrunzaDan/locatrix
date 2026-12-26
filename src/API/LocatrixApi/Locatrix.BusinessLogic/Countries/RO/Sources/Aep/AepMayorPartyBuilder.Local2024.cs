@@ -98,6 +98,41 @@ public sealed partial class AepMayorPartyBuilder
         Party2024(column, parties) ?? Independent;
 
     /// <summary>
+    /// The party of Bucharest's general mayor in 2024: the votes of each candidate's column added up over the stations of
+    /// the file, whose rows carry the sectors' SIRUTA codes; the winner is the candidate with the most. Public for tests.
+    /// </summary>
+    public static Dictionary<string, string> GeneralMayor2024(IReadOnlyList<string[]> rows, IReadOnlyList<string> parties, BuildContext context)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(context);
+        var header = rows[0];
+        var siruta = Array.FindIndex(header, h => NameNormalizer.Key(h) == "UAT SIRUTA");
+        var columns = Enumerable.Range(0, header.Length).Where(i => header[i].EndsWith("-voturi", StringComparison.Ordinal)).ToList();
+        if (siruta < 0 || columns.Count == 0)
+        {
+            throw new InvalidDataException("The 2024 general mayor file has no uat_siruta column or no votes column.");
+        }
+
+        var tally = new Dictionary<string, Dictionary<int, double>>(StringComparer.Ordinal);
+        foreach (var row in rows.Skip(1).Where(r => r.Length > siruta && r[siruta].Trim().Length > 0))
+        {
+            if (context.Geography.MunicipalityOf(row[siruta].Trim()) is not { } city)
+            {
+                context.Issues.Warning(IssueCodes.GeoUnmatched, $"2024: SIRUTA {row[siruta].Trim()} of the general-mayor ballot matches no UAT; its votes are left out.", "2024");
+                continue;
+            }
+
+            var votes = tally.TryGetValue(city.Id, out var existing) ? existing : tally[city.Id] = [];
+            foreach (var i in columns)
+            {
+                votes[i] = votes.GetValueOrDefault(i) + (i < row.Length && Numbers.TryParseFinite(row[i], out var v) ? v : 0);
+            }
+        }
+
+        return PickWinners(tally, i => PartyOrIndependent2024(header[i], parties), context, "2024");
+    }
+
+    /// <summary>
     /// The winning party per UAT of one 2024 county file (a row per UAT, final count): the candidate (column) with the most
     /// votes, then read as its party, so independents' columns are never added together. Public for tests.
     /// </summary>

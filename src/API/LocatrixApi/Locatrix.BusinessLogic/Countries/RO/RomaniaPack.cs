@@ -261,8 +261,9 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
 
     /// <summary>
     /// What Links found leaves out (ADR-0096, the owner's choices of 2026-12-21). Turnout is never tested, nor are the
-    /// voters' age and sex at local elections and referendums, for which no vote choice is published. The vote is tested
-    /// only against what the owner asked for: the voters' age and sex of the same election and round, the level of
+    /// voters' age and sex at local elections and referendums, nor the ballots that repeat a party's vote of the same year
+    /// (Senate, councils; ADR-0131). The vote is tested only against what the owner asked for: the voters' age and sex of the
+    /// same election and round, the level of
     /// education, income and jobs, and religion, ethnicity and mother tongue; and only the latest elections, each on its
     /// own (the annulled first round of 2024 beside 2025, so a candidate of both is tested on both results). "Other" and
     /// "independent" vote lines are remainders, not a choice. A census group needs 0.1 % of the residents (about 19,000
@@ -278,6 +279,11 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("ro-voters-age-sex-referendum", "*"),
             new("ro-vote-*", "*other_share"),
             new("ro-vote-*", "*independents_share"),
+            // The same voters and parties as the Chamber of Deputies and the European Parliament in 2024, on more ballots (ADR-0131).
+            new("ro-vote-senate", "*"),
+            new("ro-vote-local-council", "*"),
+            new("ro-vote-county-council", "*"),
+            new("ro-mayor-council-majority", "*"),
             // How far a place is from Bucharest: whatever differs between the regions goes with it, inside a county nothing does (ADR-0114).
             new("ro-rail-travel-time", "train_minutes_to_capital"),
         ],

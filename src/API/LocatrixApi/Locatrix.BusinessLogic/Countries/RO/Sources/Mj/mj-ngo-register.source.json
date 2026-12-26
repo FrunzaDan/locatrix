@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mj-ngo-register",
+  "name": "National register of associations and foundations (Ministry of Justice)",
+  "publisher": "Ministerul Justiției via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/registrul-national-ong-2026",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Ministry of Justice, National register of associations and foundations, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Package registrul-national-ong-2026 on data.gov.ro, CKAN licence CC-BY-4.0, last file of 2026-07-06 (read 2026-12-26). Re-checked on every build. The files also give each organisation's name, address and purpose: the name and address are never read, the purpose neither (it can tell a religion, an ethnicity or an opinion)."
+  ],
+  "logo": { "from": "https://www.just.ro/" }
+}

@@ -1,9 +1,10 @@
 # Research 16: next datasets, 268 → 304 (2026-12-26)
 
 Which official sources connect what the app already has? Six search agents, two independent checkers, then a second search for politics and energy.
-**Built on 2026-12-26: the eleven datasets marked *built* below, all of economy among them, and §3's warning on Vâlcea.** The rest is a plan. Every file named was opened on 2026-12-26 unless marked *unverified*. Owner's decisions of 2026-12-26:
+**Built on 2026-12-26: the datasets marked *built* below, all of economy, politics and energy that could be built among them, and §3's warning on Vâlcea.** The rest is a plan. Every file named was opened on 2026-12-26 unless marked *unverified*. Owner's decisions of 2026-12-26:
 
 - Order: **economy, politics, energy, then the rest**. Inside each group, openly licensed data first.
+- The number of datasets has no limit (it was 300-305).
 - Sources whose sites say "all rights reserved" may be used, with their terms recorded, after the open ones.
 
 A candidate qualified only if it links existing datasets: it groups places (bridge), fills a missing step (chain), turns a length or a count into
@@ -42,26 +43,33 @@ already open in the roadmap. `P` = `https://prezenta.roaep.ro/<election>/data/cs
 
 | Id | Source | Level, years | Licence | Links to | Limits and traps | Checked |
 |---|---|---|---|---|---|---|
-| `ro-vote-local-council` | 2024: `P` `pv_final_cnty_cl_<county>.csv` (`locale09062024v2`). 2020: [data.gov.ro](https://data.gov.ro/dataset/alegeri-pentru-autoritatile-administratiei-publice-locale-2020), station file 106 MB | 2024: all 3,186 codes (UATs + 6 sectors), votes **and seats**; 2020: votes | 2020 CC BY 4.0; 2024 none stated | mayor's party, turnout, local budgets | Seats = phase 1 + phase 2 columns; party columns differ per county; **independents' columns carry their names: sum them, never publish**. The 2020 UAT-level seats were not found (the open seats file is per county) | 2 |
-| `ro-vote-county-council` | 2024: `P` `pv_final_cnty_cj_<county>.csv` (Alba opened); 2020: the same station file (`Tip` = CJ) | per station → UAT | as above | votes for parliament, county council budgets | One row per station: add up as `AepTurnout.AddUp` does | 2 |
-| `ro-vote-senate` | 2024: `P` `pv_part_cntry_s.csv` (`parlamentare01122024`) | per station → UAT; header read | none stated | `ro-vote-parliamentary` (Chamber only) | 2012–2020 packages exist on data.gov.ro, Senate files *unverified* | 2 |
-| `ro-associations-uat` | Ministry of Justice, [data.gov.ro](https://data.gov.ro/dataset/registrul-national-ong-2026) | 3,070 UATs, July 2026 | CC BY 4.0 | turnout, firms per 1,000 | 90 % of rows match; misses gather (Vâlcea 50 %, Gorj 35 %): aliases first. Registered is not active. Never by purpose, ethnicity or religion | 1 |
-| `ro-mayor-council-majority` *C* | mayor's party × council seats | UAT, 2024 | as above | mayor continuity, budgets | Alliances: use `AepCompetitors`. Never laid over integrity data | – |
+| `ro-vote-local-council` *built* | 2024: `P` `pv_final_cnty_cl_<county>.csv` (`locale09062024v2`). 2020: [data.gov.ro](https://data.gov.ro/dataset/alegeri-pentru-autoritatile-administratiei-publice-locale-2020), station file 106 MB | 2024: all 3,186 codes (UATs + 6 sectors), votes **and seats**; 2020: votes | 2020 CC BY 4.0; 2024 none stated | mayor's party, turnout, local budgets | Seats = phase 1 + phase 2 columns; party columns differ per county; **independents' columns carry their names: sum them, never publish**. The 2020 UAT-level seats were not found (the open seats file is per county) | 2 |
+| `ro-vote-county-council` *built* | 2024: `P` `pv_final_cnty_cj_<county>.csv` (Alba opened); 2020: the same station file (`Tip` = CJ) | per station → UAT | as above | votes for parliament, county council budgets | One row per station: add up as `AepTurnout.AddUp` does | 2 |
+| `ro-vote-senate` *built* | 2024: `P` `pv_part_cntry_s.csv` (`parlamentare01122024`) | per station → UAT; header read | none stated | `ro-vote-parliamentary` (Chamber only) | 2012–2020 packages exist on data.gov.ro, Senate files *unverified* | 2 |
+| `ro-associations-uat` *built* | Ministry of Justice, [data.gov.ro](https://data.gov.ro/dataset/registrul-national-ong-2026) | 3,070 UATs, July 2026 | CC BY 4.0 | turnout, firms per 1,000 | 90 % of rows match; misses gather (Vâlcea 50 %, Gorj 35 %): aliases first. Registered is not active. Never by purpose, ethnicity or religion | 1 |
+| `ro-mayor-council-majority` *C* *built* | mayor's party × council seats | UAT, 2024 | as above | mayor continuity, budgets | Alliances: use `AepCompetitors`. Never laid over integrity data | – |
 
-Open files for the 2012 and 2016 councils exist (OGL-ROU-1.0; 2016 has `exportmandate.csv`): *not opened*.
+Found while building (ADR-0131): the councils of 2012 and 2016 have votes and seats in AEP's open packages, and the seats of 2020 per UAT are on
+`https://prezenta.roaep.ro/locale27092020/data/csv/sicpv/pv_final_cnty_cl_<county>.csv`, so all four elections are published. The Senate of 2012-2020 is in the
+Chamber's packages. The matching reached 96.4 % of the associations. Built beside them: `ro-associations-per-1000` (*C*), a companion the plan did not count.
 
 ### 1.3 Energy (8)
 
 | Id | Source | Level, years | Licence | Links to | Limits and traps | Checked |
 |---|---|---|---|---|---|---|
-| `ro-large-combustion-plants` | ANPM, data.gov.ro "Instalatii si emisii LCP_Directiva IED" [2025](https://data.gov.ro/dataset/bdf1ae43-3d53-4ab2-b4e1-bc2efeb8970a), [2024](https://data.gov.ro/dataset/169391fb-224a-4891-a231-e10540e700b1) | 85 plants (44 burned fuel in 2025): MWth, TJ by fuel, SO2, NOx, dust | CC BY 4.0 | heat distributed, air quality, GVA | Place only in the address text; several units per site; older years have other layouts (OGL-ROU-1.0) | 2 |
-| `ro-ets-emissions` | ANPM, [data.gov.ro](https://data.gov.ro/dataset/47b5239f-d888-4b6f-a369-5b469c04a212) | 131 sites in 2025, 2007–2025 | CC BY 4.0 | plants above, GVA, employees | **No place column.** Match by name to the [IED list](https://data.gov.ro/dataset/a2c377da-efee-4c45-8f21-912e38191a2f) (1,160 sites with locality and county). A loose test found 99 of 131 sites, 96 % of 2025 emissions; an upper bound, each match needs a look. If it fails: crops | 2 |
-| `ro-heating-need-nuts3` | Eurostat `nrg_chddr2_a` | 42, 1980–2025 (2015–2025 read) | Eurostat | gas and heat supplied, RO-ADAPT heating days | Heating and cooling degree days; another base than RO-ADAPT, do not join the series | 2 |
-| `ro-census-2021-heating-county` | [Census table 8.23](https://www.recensamantromania.ro/wp-content/uploads/2026/02/RPL2021_Tabel-8.23.xlsx) | 42, 2021 | INS | gas network, heat, air quality | Several answers allowed (sum 109 %): no pie. Empty dwellings included | 1 |
-| `ro-saligny-gas-allocations` | MDLPA, [data.gov.ro](https://data.gov.ro/dataset/pni-anghel-saligny-lista-obiectivelor-finantate-distributie-gaze-naturale) | 807 objectives, 42 counties; list of 2024 | CC BY 4.0 | `ro-natural-gas-uat` | Probably part of `ro-saligny-allocations`: never add. Objectives of associations fit no single UAT | 2 |
-| `ro-ev-recharging-points-nuts3` | Eurostat `road_if_rchtot` | 42, 2023–2025 | Eurostat | electric cars, PNRR chargers, OSM stations | Points, not stations; "under development" | 1 |
-| `ro-prosumers-county` | ANRE monthly PDFs, [index](https://anre.ro/consumatori/energie-electrica/cum-devin-prosumator/) | 42, June 2023–June 2026 | reserved | dwellings, income, electric cars | Layout changes; July 2024 is a scan, December 2024 is missing | 1 |
-| `ro-prosumers-per-1000-dwellings` *C* | prosumers ÷ dwelling stock | 42 | as above | – | Includes firms unless only persons are counted | – |
+| `ro-large-combustion-plants` *built* | ANPM, data.gov.ro "Instalatii si emisii LCP_Directiva IED" [2025](https://data.gov.ro/dataset/bdf1ae43-3d53-4ab2-b4e1-bc2efeb8970a), [2024](https://data.gov.ro/dataset/169391fb-224a-4891-a231-e10540e700b1) | 85 plants (44 burned fuel in 2025): MWth, TJ by fuel, SO2, NOx, dust | CC BY 4.0 | heat distributed, air quality, GVA | Place only in the address text; several units per site; older years have other layouts (OGL-ROU-1.0) | 2 |
+| `ro-ets-emissions` *built* | ANPM, [data.gov.ro](https://data.gov.ro/dataset/47b5239f-d888-4b6f-a369-5b469c04a212) | 131 sites in 2025, 2007–2025 | CC BY 4.0 | plants above, GVA, employees | **No place column.** Match by name to the [IED list](https://data.gov.ro/dataset/a2c377da-efee-4c45-8f21-912e38191a2f) (1,160 sites with locality and county). A loose test found 99 of 131 sites, 96 % of 2025 emissions; an upper bound, each match needs a look. If it fails: crops | 2 |
+| `ro-heating-need-nuts3` *built* | Eurostat `nrg_chddr2_a` | 42, 1980–2025 (2015–2025 read) | Eurostat | gas and heat supplied, RO-ADAPT heating days | Heating and cooling degree days; another base than RO-ADAPT, do not join the series | 2 |
+| `ro-census-2021-heating-county` *built* | [Census table 8.23](https://www.recensamantromania.ro/wp-content/uploads/2026/02/RPL2021_Tabel-8.23.xlsx) | 42, 2021 | INS | gas network, heat, air quality | Several answers allowed (sum 109 %): no pie. Empty dwellings included | 1 |
+| `ro-saligny-gas-allocations` *built* | MDLPA, [data.gov.ro](https://data.gov.ro/dataset/pni-anghel-saligny-lista-obiectivelor-finantate-distributie-gaze-naturale) | 807 objectives, 42 counties; list of 2024 | CC BY 4.0 | `ro-natural-gas-uat` | Probably part of `ro-saligny-allocations`: never add. Objectives of associations fit no single UAT | 2 |
+| `ro-ev-recharging-points-nuts3` *built* | Eurostat `road_if_rchtot` | 42, 2023–2025 | Eurostat | electric cars, PNRR chargers, OSM stations | Points, not stations; "under development" | 1 |
+| `ro-prosumers-county` *not possible* | ANRE monthly PDFs, [index](https://anre.ro/consumatori/energie-electrica/cum-devin-prosumator/) | 42, June 2023–June 2026 | reserved | dwellings, income, electric cars | Layout changes; July 2024 is a scan, December 2024 is missing | 1 |
+| `ro-prosumers-per-1000-dwellings` *C* *not possible* | prosumers ÷ dwelling stock | 42 | as above | – | Includes firms unless only persons are counted | – |
+
+Found while building (ADR-0132): ANRE answers 403 to every automated request, so the two prosumer datasets are not built and the block is not worked around. The CO2 sites
+are placed by the European Commission's Union Registry (all 295, by number), not by name. The gas projects are **not** part of `ro-saligny-allocations`. The plant files of 2014-2022
+repeat one year's values and are unusable. Built beside them: `ro-census-2021-heating-shares` and `ro-ets-emissions-per-inhabitant` (*C*), and two ratios in existing datasets
+(gas money per inhabitant, electric cars per charging point).
 
 ANRE's installed power per plant is only a Power BI view (https://anre.ro/puteri-instalate/): no file. The JRC open power plant database (CC BY 4.0) is
 of 2019: too old.

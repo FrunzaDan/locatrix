@@ -79,7 +79,7 @@ public static class AepCouncilElections
             new(new("", "2020", "2020-09-27", "county council elections of 27 September 2020", AepMayorPartyBuilder.Local2020Package, AepMayorPartyBuilder.Local2020File, None),
                 AepCouncilLayout.StationRows2020, ["pnl", "psd", "usr_plus", "pmp", "udmr", "pro_romania", "alde", "per", "aur", "prm"]) { SeatsFile = "pv_final_cntry_cj.csv" },
             new(new("", "2024", "2024-06-09", "county council elections of 9 June 2024", null, AepMayorPartyBuilder.Local2024Base + "pv_final_cnty_cj_", None),
-                AepCouncilLayout.CountyFiles, ["psd", "pnl", "aur", "dreapta_unita", "udmr", "psd_pnl", "sos", "pusl", "per", "prm", "pro_romania", "usr", "pmp"]) { SeatsFile = AepMayorPartyBuilder.Local2024Base + "pv_final_cntry_cj.csv" },
+                AepCouncilLayout.CountyFiles, ["psd", "pnl", "aur", "dreapta_unita", "udmr", "psd_pnl", "sos", "pusl", "per", "prm", "pro_romania", "pmp"]) { SeatsFile = AepMayorPartyBuilder.Local2024Base + "pv_final_cntry_cj.csv" },
         ],
     };
 }

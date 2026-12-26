@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anpm-large-combustion-plants",
+  "name": "Large combustion plants: fuel and emissions (ANPM)",
+  "publisher": "Agenția Națională pentru Protecția Mediului (ANPM) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/instalatii-si-emisii-lcp_directiva-ied_2025",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANPM, inventory of large combustion plants (Directive 2010/75/EU), via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Packages instalatii-si-emisii-lcp_directiva-ied_2024 and _2025 on data.gov.ro, CKAN licence CC-BY-4.0, modified 2026-12-14 (read 2026-12-26). Re-checked on every build.",
+    "The older packages (lista, lista-instalatiilor-lcp, lista-instalatiilor-lcp-emisii-totale-nox; 2014-2022, OGL-ROU-1.0) are not used: the files of different years hold the same values (Rovinari's ten SO2 values are the same in 2014, 2017, 2020, 2021 and 2022), many times over, and the lists of plants multiply their capacity (Alum Tulcea 1,308 MW in 2022, 327 MW in 2023)."
+  ],
+  "logo": {
+    "from": "https://www.anpm.ro/"
+  }
+}
