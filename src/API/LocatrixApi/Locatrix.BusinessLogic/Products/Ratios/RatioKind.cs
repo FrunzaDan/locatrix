@@ -40,6 +40,7 @@ public sealed class RatioKind : SpecKind<RatioSpecFile, RatioDatasetSpec>
             var denominator = Operand(check, r.Id, "denominator", r.Denominator);
             check.That(numerator.Terms.Concat(denominator.Terms).All(t => t.Sign > 0) || r.Formula.En.Contains('−', StringComparison.Ordinal),
                 $"ratio {r.Id}: the formula must show every term, with '−' for the subtracted ones.");
+            check.That(r.MaxValue is null || double.IsFinite(r.MaxValue.Value), $"ratio {r.Id}: 'maxValue' must be a number.");
             check.That(r.ExcludePlaces is null || (r.ExcludePlaces.Count > 0 && r.ExcludePlaces.All(p => !string.IsNullOrWhiteSpace(p))),
                 $"ratio {r.Id}: 'excludePlaces' needs geo ids.");
             check.That(r.CarriedFlags is null || (r.CarriedFlags.Count > 0 && r.CarriedFlags.All(f => !string.IsNullOrWhiteSpace(f))),
@@ -57,7 +58,8 @@ public sealed class RatioKind : SpecKind<RatioSpecFile, RatioDatasetSpec>
                 r.SnapshotDenominator,
                 r.AllowNegative,
                 r.DenominatorPlacesOnly,
-                SmallGroupOf(check, r)));
+                SmallGroupOf(check, r),
+                r.MaxValue));
         }
 
         check.That(file.Notes is null || file.Notes.Count > 0, "'notes' is empty.");
@@ -175,6 +177,7 @@ public sealed record RatioSpecFile(
 /// </param>
 /// <param name="ToYear">Numerator periods of later years get no value (reported once).</param>
 /// <param name="AllowNegative">A result below zero is published (a balance); otherwise it is reported and left out.</param>
+/// <param name="MaxValue">A result above it is reported and left out (a share above 100 %).</param>
 /// <param name="SmallGroup">The denominator counts people or firms: a value over few of them is flagged and not ranked (ADR-0103).</param>
 public sealed record RatioIndicatorSpecFile(
     string Id,
@@ -202,7 +205,8 @@ public sealed record RatioIndicatorSpecFile(
     bool DenominatorPlacesOnly = false,
     string? Concept = null,
     CitedReferenceSpecFile? Reference = null,
-    SmallGroupSpecFile? SmallGroup = null);
+    SmallGroupSpecFile? SmallGroup = null,
+    double? MaxValue = null);
 
 /// <summary>What a ratio over people or firms does with small groups (ADR-0103); an empty object: only the flag.</summary>
 /// <param name="Counts">The catalog names the two counts, so the web app writes "3 of 11".</param>

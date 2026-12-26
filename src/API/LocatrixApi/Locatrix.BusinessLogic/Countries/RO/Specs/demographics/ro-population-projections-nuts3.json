@@ -1,0 +1,231 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-population-projections-nuts3",
+  "title": {
+    "en": "Population projections by county, 2025 to 2100",
+    "ro": "Proiecții ale populației pe județe, 2025–2100"
+  },
+  "description": {
+    "en": "How many residents each county, development region and the country would have, every five years from 2025 to 2100, under Eurostat's EUROPOP2025 assumptions: the baseline (total, under 15, 65 or more) and five variants of the total. A projection, not a forecast.",
+    "ro": "Câți rezidenți ar avea fiecare județ, fiecare regiune de dezvoltare și țara, din cinci în cinci ani, din 2025 până în 2100, după ipotezele EUROPOP2025 ale Eurostat: scenariul de bază (total, sub 15 ani, 65 de ani și peste) și cinci variante ale totalului. Este o proiecție, nu o prognoză."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "projection",
+    "ageing",
+    "nuts3"
+  ],
+  "eurostatCode": "proj_25rp5",
+  "sinceYear": 2025,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "sumCounties": true,
+  "filters": {
+    "freq": "A",
+    "sex": "T",
+    "unit": "PER"
+  },
+  "indicatorDimension": "projection",
+  "indicators": [
+    {
+      "code": "BSL",
+      "filters": {
+        "age": "TOTAL"
+      },
+      "id": "projected_population",
+      "name": {
+        "en": "Projected population, baseline",
+        "ro": "Populația proiectată, scenariul de bază"
+      },
+      "description": {
+        "en": "How many residents there would be on 1 January of the year in Eurostat's baseline projection. A projection from stated assumptions, not a forecast.",
+        "ro": "Câți rezidenți ar fi la 1 ianuarie a anului în proiecția de bază a Eurostat. Este o proiecție pornind de la ipoteze declarate, nu o prognoză."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "kind": "modelled",
+      "scenario": "EUROPOP2025 BSL"
+    },
+    {
+      "code": "BSL",
+      "filters": {
+        "age": "Y_LT15"
+      },
+      "id": "projected_population_under_15",
+      "name": {
+        "en": "Projected population under 15, baseline",
+        "ro": "Populația proiectată sub 15 ani, scenariul de bază"
+      },
+      "description": {
+        "en": "Residents aged 0 to 14 on 1 January of the year in Eurostat's baseline projection.",
+        "ro": "Rezidenții de 0 până la 14 ani la 1 ianuarie a anului, în proiecția de bază a Eurostat."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "kind": "modelled",
+      "scenario": "EUROPOP2025 BSL"
+    },
+    {
+      "code": "BSL",
+      "filters": {
+        "age": "Y_GE65"
+      },
+      "id": "projected_population_65_plus",
+      "name": {
+        "en": "Projected population aged 65 or more, baseline",
+        "ro": "Populația proiectată de 65 de ani și peste, scenariul de bază"
+      },
+      "description": {
+        "en": "Residents aged 65 or more on 1 January of the year in Eurostat's baseline projection.",
+        "ro": "Rezidenții de 65 de ani și peste la 1 ianuarie a anului, în proiecția de bază a Eurostat."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "kind": "modelled",
+      "scenario": "EUROPOP2025 BSL"
+    },
+    {
+      "code": "LFRT",
+      "filters": {
+        "age": "TOTAL"
+      },
+      "id": "projected_population_lower_fertility",
+      "name": {
+        "en": "Projected population, lower fertility",
+        "ro": "Populația proiectată, fertilitate mai mică"
+      },
+      "description": {
+        "en": "Residents on 1 January of the year in Eurostat's sensitivity test with fewer births than in the baseline. It shows how much the result depends on that assumption.",
+        "ro": "Rezidenții la 1 ianuarie a anului în testul de sensibilitate al Eurostat cu mai puține nașteri decât în scenariul de bază. Arată cât de mult depinde rezultatul de această ipoteză."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "kind": "modelled",
+      "scenario": "EUROPOP2025 LFRT"
+    },
+    {
+      "code": "LMRT",
+      "filters": {
+        "age": "TOTAL"
+      },
+      "id": "projected_population_lower_mortality",
+      "name": {
+        "en": "Projected population, lower mortality",
+        "ro": "Populația proiectată, mortalitate mai mică"
+      },
+      "description": {
+        "en": "Residents on 1 January of the year in Eurostat's sensitivity test with fewer deaths than in the baseline. It shows how much the result depends on that assumption.",
+        "ro": "Rezidenții la 1 ianuarie a anului în testul de sensibilitate al Eurostat cu mai puține decese decât în scenariul de bază. Arată cât de mult depinde rezultatul de această ipoteză."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "kind": "modelled",
+      "scenario": "EUROPOP2025 LMRT"
+    },
+    {
+      "code": "HMIGR",
+      "filters": {
+        "age": "TOTAL"
+      },
+      "id": "projected_population_higher_migration",
+      "name": {
+        "en": "Projected population, higher migration",
+        "ro": "Populația proiectată, migrație mai mare"
+      },
+      "description": {
+        "en": "Residents on 1 January of the year in Eurostat's sensitivity test with more migration than in the baseline. It shows how much the result depends on that assumption.",
+        "ro": "Rezidenții la 1 ianuarie a anului în testul de sensibilitate al Eurostat cu mai multă migrație decât în scenariul de bază. Arată cât de mult depinde rezultatul de această ipoteză."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "kind": "modelled",
+      "scenario": "EUROPOP2025 HMIGR"
+    },
+    {
+      "code": "LMIGR",
+      "filters": {
+        "age": "TOTAL"
+      },
+      "id": "projected_population_lower_migration",
+      "name": {
+        "en": "Projected population, lower migration",
+        "ro": "Populația proiectată, migrație mai mică"
+      },
+      "description": {
+        "en": "Residents on 1 January of the year in Eurostat's sensitivity test with less migration than in the baseline. It shows how much the result depends on that assumption.",
+        "ro": "Rezidenții la 1 ianuarie a anului în testul de sensibilitate al Eurostat cu mai puțină migrație decât în scenariul de bază. Arată cât de mult depinde rezultatul de această ipoteză."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "kind": "modelled",
+      "scenario": "EUROPOP2025 LMIGR"
+    },
+    {
+      "code": "NMIGR",
+      "filters": {
+        "age": "TOTAL"
+      },
+      "id": "projected_population_no_migration",
+      "name": {
+        "en": "Projected population, no migration",
+        "ro": "Populația proiectată, fără migrație"
+      },
+      "description": {
+        "en": "Residents on 1 January of the year in Eurostat's sensitivity test with nobody moving in or out. It shows how much the result depends on that assumption.",
+        "ro": "Rezidenții la 1 ianuarie a anului în testul de sensibilitate al Eurostat în care nimeni nu vine și nu pleacă. Arată cât de mult depinde rezultatul de această ipoteză."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "kind": "modelled",
+      "scenario": "EUROPOP2025 NMIGR"
+    }
+  ],
+  "notes": [
+    {
+      "en": "A projection shows what follows from stated assumptions about births, deaths and migration; it is not a forecast of what will happen. The variants change one assumption at a time and are not more or less likely than the baseline.",
+      "ro": "O proiecție arată ce rezultă din anumite ipoteze despre nașteri, decese și migrație. Nu spune ce se va întâmpla. Variantele schimbă câte o ipoteză și nu sunt nici mai probabile, nici mai puțin probabile decât scenariul de bază."
+    },
+    {
+      "en": "Eurostat's Joint Research Centre made the regional figures and matched them to the national EUROPOP2025 results. They are published for every fifth year.",
+      "ro": "Cifrele pe regiuni și județe au fost făcute de Centrul Comun de Cercetare al UE și aliniate la rezultatele naționale EUROPOP2025. Sunt publicate din cinci în cinci ani."
+    },
+    {
+      "en": "The table gives counties only. The national value here is the sum of the counties and differs from Eurostat's national projection by a few people (13 in 2100 for the baseline).",
+      "ro": "Tabelul dă doar județele. Valoarea pentru țară este aici suma județelor și diferă de proiecția națională a Eurostat cu câțiva oameni (13 în 2100 în scenariul de bază)."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ]
+  }
+}

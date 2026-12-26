@@ -1,0 +1,169 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-water-sewer-people-share",
+  "title": {
+    "en": "Residents with public water and sewers per county",
+    "ro": "Rezidenți cu apă de la rețea și canalizare, pe județe"
+  },
+  "description": {
+    "en": "The share of residents served by public water supply and connected to sewers, with and without wastewater treatment, per county and for the country, from 2014. Computed by Clar from INS and Eurostat figures.",
+    "ro": "Câți rezidenți din 100 primesc apă din rețeaua publică și câți sunt racordați la canalizare, inclusiv cu epurare, pe județe și pe țară, din 2014. Calculat de Clar din cifre INS și Eurostat."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "water supply",
+    "sewerage",
+    "wastewater",
+    "share",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "public_water_share",
+      "name": {
+        "en": "Residents served by public water supply",
+        "ro": "Rezidenți care primesc apă din rețea"
+      },
+      "description": {
+        "en": "People served by public water supply as a share of the county's residents. More is better: clean water at home is a basic service.",
+        "ro": "Ce parte dintre rezidenți primesc apă din sistemul public. Mai mult este mai bine, pentru că apa potabilă acasă este un serviciu de bază."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "formula": {
+        "en": "people served by public water supply ÷ resident population × 100",
+        "ro": "persoane care primesc apă din rețea ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-water-sewer-people-county",
+        "indicator": "people_public_water"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100,
+      "maxValue": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The figure of year Y is divided by the resident population on 1 January of Y (Eurostat); years whose population is not published get no value.",
+        "ro": "Cifra din anul A se împarte la populația rezidentă de la 1 ianuarie a anului A (Eurostat). Anii fără populație publicată nu au valoare."
+      }
+    },
+    {
+      "id": "sewer_share",
+      "name": {
+        "en": "Residents connected to sewers",
+        "ro": "Rezidenți racordați la canalizare"
+      },
+      "description": {
+        "en": "People connected to a sewer system as a share of the county's residents. More is better: European law asks for sewers in towns and larger villages.",
+        "ro": "Ce parte dintre rezidenți sunt racordați la canalizare. Mai mult este mai bine, pentru că legea europeană cere canalizare în orașe și în satele mari."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "formula": {
+        "en": "people connected to sewers ÷ resident population × 100",
+        "ro": "persoane racordate la canalizare ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-water-sewer-people-county",
+        "indicator": "people_sewers"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100,
+      "maxValue": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The figure of year Y is divided by the resident population on 1 January of Y (Eurostat); years whose population is not published get no value.",
+        "ro": "Cifra din anul A se împarte la populația rezidentă de la 1 ianuarie a anului A (Eurostat). Anii fără populație publicată nu au valoare."
+      }
+    },
+    {
+      "id": "sewer_treatment_share",
+      "name": {
+        "en": "Residents connected to sewers with treatment",
+        "ro": "Rezidenți racordați la canalizare cu epurare"
+      },
+      "description": {
+        "en": "People connected to a sewer system that ends in a treatment plant, as a share of the county's residents. More is better: untreated wastewater pollutes rivers.",
+        "ro": "Ce parte dintre rezidenți sunt racordați la o canalizare care duce la o stație de epurare. Mai mult este mai bine, pentru că apa uzată neepurată poluează râurile."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "formula": {
+        "en": "people connected to sewers with treatment ÷ resident population × 100",
+        "ro": "persoane racordate la canalizare cu epurare ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-water-sewer-people-county",
+        "indicator": "people_sewers_treatment"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100,
+      "maxValue": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The figure of year Y is divided by the resident population on 1 January of Y (Eurostat); years whose population is not published get no value.",
+        "ro": "Cifra din anul A se împarte la populația rezidentă de la 1 ianuarie a anului A (Eurostat). Anii fără populație publicată nu au valoare."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Shares above 100 % are not shown: the operators and town halls count more people connected than the county has residents, so the figure cannot be right.",
+      "ro": "Valorile de peste 100 % nu sunt afișate: operatorii și primăriile numără mai mulți oameni racordați decât rezidenți are județul, deci cifra nu poate fi corectă."
+    },
+    {
+      "en": "A share close to 100 % may also be too high for the same reason. A missing value does not mean that nobody is connected.",
+      "ro": "Și o valoare apropiată de 100 % poate fi prea mare, din același motiv. Lipsa unei valori nu înseamnă că nimeni nu este racordat."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 37
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  }
+}

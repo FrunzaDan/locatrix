@@ -14,6 +14,9 @@ Every indicator names its matrix as `table` (ADR-0084) with the classic interfac
 
 ## Known source defects
 
+- A share (`aggregation` none) in `tempo-locality` is not compared with the county total and gets no 0 (SOM101F).
+- Crop areas (AGR108A) differ from INS's totals by 1-5 ha (sample surveys), so zeros are not written in those years.
+- TUR103D and TUR105E disagree for Grivița (SIRUTA 164133): more nights than bed-days, left out of the occupancy ratio.
 - The pivot omits zeros: 0 only for listed localities when the county total matches. A dimension without "Total" is
   summed only if named in `SumOver`. A comma in a label comes as a space (SAN102C). An indicator with no national
   value is reported (`source.no_values`).
@@ -58,9 +61,17 @@ Every indicator names its matrix as `table` (ADR-0084) with the classic interfac
   several units: each indicator names its own. TRN137A/TRN138A goods follow EU rules from 1998 (road), 2002 (air) and 2004
   (rail, sea, inland waterways): `eu_rules_applied`. Road tonnes fall 40 % in 2010, no reason given.
 
+- Minimum income (ASS118F, `ro-minimum-income-ins-county`): from 2024 the inclusion aid replaces the benefit (flagged
+  `benefit_changed`). Brăila 2025 looks swapped with the family benefit (ASS118D), by the average payment; it and the sums
+  made with it (RO22, RO) are left out (`withheld`). Caraș-Severin 2025 looks doubtful (families doubled, average halved) and
+  is kept with a note.
+- Water and sewer connections (PMI109A/B): more people than residents in some counties; the share
+  (`ro-water-sewer-people-share`) leaves out values above 100 % (`maxValue`).
+
 ## Adding to it
 
 A matrix: a `tempo-locality` or `tempo-county` spec, or `tempo-national` when it has no place dimension; no code. A county matrix with a second category (SCL109B) uses
 `fixed` in one file per dimension (`ro-graduates-county`, `ro-graduates-form-county`).
 The levels × forms cross (`ro-graduates-level-form-county`) names the level in `option` and the form in the indicator's own
 `fixed` (it replaces the file's `fixed` for that dimension); one query per matrix and set of fixed options.
+A value the source gets visibly wrong is left out with `withheld` (places, year, note); it is reported as `source.value_withheld`.

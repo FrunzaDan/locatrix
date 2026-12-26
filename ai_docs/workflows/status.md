@@ -1,7 +1,7 @@
 # Status and known issues
 
 Read when: you want the current state, or something looks broken and may be known.
-Last verified: 2026-12-26, 4f4495f5
+Last verified: 2026-12-26, 5e18a299 and the uncommitted work
 
 Current state only. Next work and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running. Test results of finished work are in git, not here.
 
@@ -10,18 +10,18 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
 - God's Eye shows one card at a time through `GodsEyeCards` (a new card registers there); a card follows a vehicle through
   `GodsEyeFollow.followFrom`, which gives the clock and the switch back.
 - Pipeline: .NET 10 modules ([modules](../pipeline/modules.md)), spec files ([spec-kinds](../pipeline/spec-kinds.md)), kept steps by
-  fingerprint (347 steps now). Last measured full build (every step, 2026-12-23): 315 steps, 0 failed, 427 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
+  fingerprint (370 steps now). Last measured full build (every step, 2026-12-26): 370 steps, 0 failed, about 660 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.5 GB in 11,291 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22; the local data is newer, see below): 294 datasets,
-  2,764 indicators, 30 overlays, 108 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
-  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 165 concepts, 1,859 relations, 5 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
+- Data (`src/UI/public/data`, 1.6 GB in 11,497 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-26): 317 datasets,
+  2,903 indicators, 30 overlays, 113 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 178 concepts, 1,889 relations, 5 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
   Compare places (up to three), Analytics (Over time, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
   Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
-- **Not released:** everything after the data release of 2026-12-22 (ADRs 0102-0132). A fresh clone gets the pinned bundle, so it lacks the newer data.
+- **Released without a browser run:** the data of 2026-12-26 (ADRs 0102-0133) passed the .NET and Angular unit tests only; no production build or browser test was run on it.
 
 ## Known issues
 
@@ -55,7 +55,10 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
   logo until www.anpm.ro resolves, AFIR none (its site answers 403).
 - City GTFS: 26 feeds "licence not stated"; several end 2026-12-30/31 and will be left out (`gtfs.expired`); Ploiești
   (calendar to 2080) averaged to 2027-06-18 (`gtfs.calendar-clipped`); Oradea has 14 stops in Hungary.
-- The place files take 1,083 MB, above the 1,024 MB the build warns at (`places.size`, ADR-0037); nothing is blocked. The four new vote datasets are 6 % of them.
+- The place files take 1,130 MB; the build warns at 1,536 MB (`places.size`, ADR-0133).
+- Withheld values (ADR-0133): life expectancy in Vâlcea 2011-2025; shares of people with water and sewers above 100 % in seven counties; minimum income 2025 in Brăila, its
+  region and the country (looks swapped with the family benefit); children in placement 2022 in 22 counties and the country.
+- Hârlău's wastewater investment (71.2 million EUR) looks high; published as Romania reported it.
 - Energy (ADR-0132): no NOx and dust of 2025 for Timișoara, Timiș and the country (two impossible values withheld); no prosumers (ANRE answers 403).
 - Councils (ADR-0131): no seats of Bucharest's General Council for 2024, so no national total; 3.6 % of the associations are on no UAT.
 - Deaths in Vâlcea 2011–2024 are flagged as too few in six datasets (ADR-0130). Sud-Vest Oltenia's totals and Eurostat's life expectancy of

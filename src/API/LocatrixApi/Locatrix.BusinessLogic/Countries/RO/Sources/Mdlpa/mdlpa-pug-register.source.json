@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mdlpa-pug-register",
+  "name": "Register of town and country plans (MDLPA, Date Locale)",
+  "publisher": "Ministerul Dezvoltării, Lucrărilor Publice și Administrației (MDLPA)",
+  "url": "https://datelocale.mdlpa.ro/ro/planning/registru-pug/",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: MDLPA, register of town and country plans, published on the Date Locale platform, https://datelocale.mdlpa.ro/ro/planning/registru-pug/ (CC BY 4.0), reduced by Clar to one status per place",
+  "checked": "2026-12-26",
+  "comments": [
+    "The platform's terms, on the register's own page (last updated 18 December 2026, read 2026-12-26), section 6a: the plans \"publicate în platforma Date Locale, sunt puse la dispoziția oricărei persoane, fără Cont și gratuit, pentru accesare, utilizare și reutilizare, inclusiv în scopuri comerciale, sub licența Creative Commons Atribuire 4.0 Internațional (CC BY 4.0)\"; \"Licența se aplică și metadatelor asociate\" (the register's rows). Section 6c asks for the source, the licence and a mention of changes. The builder stops when the page no longer names the licence.",
+    "Section 6j: bulk downloads and APIs are to come through portaldate.mdlpa.ro, and the platform may limit automatic access. Clar reads one page, the register's table, and none of the plans. The site has no robots.txt (404 on 2026-12-26). Only the SIRUTA code, the kind of plan and the status are read."
+  ],
+  "logo": {
+    "from": "https://www.mdlpa.ro/"
+  }
+}

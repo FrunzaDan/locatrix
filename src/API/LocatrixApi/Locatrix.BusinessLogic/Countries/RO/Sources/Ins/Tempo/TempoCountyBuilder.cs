@@ -20,6 +20,9 @@ public sealed record TempoPlaceLabel(string Label, string GeoId, string Note);
 /// <summary>A label of the place dimension that is no place (EXP101J's "Nespecificat"), and the note published saying so.</summary>
 public sealed record TempoUnplaced(string Label, string Note);
 
+/// <summary>Places and a year whose values the source gets visibly wrong (a county and the sums made with it).</summary>
+public sealed record TempoWithheld(IReadOnlyList<string> Places, int Year, string Note, int? ToYear = null);
+
 /// <param name="FirstYear">First year published; null = every year the matrix gives.</param>
 /// <param name="SeriesBreaks">As in <see cref="TempoLocalitySpec.SeriesBreaks"/>: every value of the year gets the flag.</param>
 /// <param name="Places">Labels that are no county name and the place each stands for (<see cref="TempoPlaceLabel"/>).</param>
@@ -42,7 +45,8 @@ public sealed record TempoCountySpec(
     IReadOnlyDictionary<string, string>? Fixed = null,
     IReadOnlyList<PlaceFlag>? PlaceFlags = null,
     bool SumMonths = false,
-    TempoUnplaced? Unplaced = null);
+    TempoUnplaced? Unplaced = null,
+    IReadOnlyList<TempoWithheld>? Withheld = null);
 
 /// <summary>
 /// A dataset from INS TEMPO matrices laid out "by [category,] county" per year, the place dimension holding the counties
@@ -159,6 +163,7 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 $"{indicator.Matrix}: INS gives no value for '{indicator.Option ?? indicator.Definition.Name}'{(spec.FirstYear is { } y ? $" from {y}" : "")}; the indicator has no values.");
         }
 
+        observations = Withhold(observations, spec.Withheld, context.Issues);
         (observations, var breakLabels) = TempoLocalityBuilder.FlagSeriesBreaks(observations, spec.SeriesBreaks, spec.Indicators, context.Issues);
         (observations, var labels, var breaks) = PlaceFlags.Apply(
             observations, spec.PlaceFlags, breakLabels, breakLabels.Keys, id => context.Geography.Matcher.ById(id)?.ParentId, context.Issues);
@@ -177,6 +182,7 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 .. spec.Notes,
                 .. (spec.Places ?? []).Select(p => p.Note),
                 .. spec.Unplaced is { } none ? [none.Note] : Array.Empty<string>(),
+                .. (spec.Withheld ?? []).Select(w => w.Note),
                 CountyNote,
                 .. regionSummed.Count > 0 ? [RegionSumNote] : Array.Empty<string>(),
                 .. countrySummed.Count > 0 ? [CountrySumNote] : Array.Empty<string>(),

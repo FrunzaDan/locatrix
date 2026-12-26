@@ -86,6 +86,31 @@ public sealed partial class TempoCountyBuilder
         return [.. earlier.Where(o => !Replaced(o))];
     }
 
+    /// <summary>The values without those the spec withholds; each one left out is named, and an entry that matches nothing is reported.</summary>
+    public static List<Observation> Withhold(IReadOnlyList<Observation> observations, IReadOnlyList<TempoWithheld>? withheld, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(observations);
+        ArgumentNullException.ThrowIfNull(issues);
+        var result = observations.ToList();
+        foreach (var w in withheld ?? [])
+        {
+            var period = w.ToYear is { } to ? string.Create(CultureInfo.InvariantCulture, $"{w.Year}–{to}") : w.Year.ToString(CultureInfo.InvariantCulture);
+            var periods = Enumerable.Range(w.Year, (w.ToYear ?? w.Year) - w.Year + 1).Select(y => y.ToString(CultureInfo.InvariantCulture)).ToHashSet(StringComparer.Ordinal);
+            var found = result.Where(o => periods.Contains(o.Period) && w.Places.Contains(o.GeoId, StringComparer.Ordinal)).ToList();
+            if (found.Count == 0)
+            {
+                issues.Warning("source.value_withheld", $"Nothing to withhold for {string.Join(", ", w.Places)} in {period}: check the spec against the source.", period);
+                continue;
+            }
+
+            result = [.. result.Except(found)];
+            issues.Warning("source.value_withheld",
+                $"{found.Count} values left out: {string.Join(", ", found.Select(o => $"{o.IndicatorId} {o.GeoId} {o.Period} {Format(o.Value)}"))}. {w.Note}", period);
+        }
+
+        return result;
+    }
+
     /// <summary>The unit option to read: the one the spec names, else the first.</summary>
     private static int UnitOf(string code, CountyLayout layout, string? option) =>
         option is null

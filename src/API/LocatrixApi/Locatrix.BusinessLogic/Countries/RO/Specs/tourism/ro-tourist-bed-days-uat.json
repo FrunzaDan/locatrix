@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-tourist-bed-days-uat",
+  "title": {
+    "en": "Tourist bed places open, in bed-days, per municipality (UAT)",
+    "ro": "Capacitatea de cazare în funcțiune, în locuri-zile, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Bed places that tourist accommodation actually offered to tourists, counted as bed places times the days open, from 2001, per municipality, with INS's county and national totals (INS).",
+    "ro": "Locurile de cazare pe care structurile turistice le-au pus efectiv la dispoziția turiștilor, numărate ca locuri înmulțite cu zilele în care au fost deschise, din 2001, pe localități, cu totalurile INS pe județe și pe țară (INS)."
+  },
+  "category": "tourism",
+  "tags": [
+    "tourism",
+    "accommodation",
+    "capacity",
+    "uat"
+  ],
+  "firstYear": 2001,
+  "seriesBreaks": [
+    {
+      "year": 2021,
+      "code": "rentals_included",
+      "label": {
+        "en": "break in series: from 2021 INS also counts flats and rooms for rent",
+        "ro": "metoda s-a schimbat: din 2021 INS numără și apartamentele și camerele de închiriat"
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "TUR103D",
+      "option": "Total",
+      "id": "bed_days_available",
+      "name": {
+        "en": "Bed places open (bed-days)",
+        "ro": "Locuri de cazare în funcțiune (locuri-zile)"
+      },
+      "description": {
+        "en": "One bed place open for one day is one bed-day. Places in rooms or units closed for lack of tourists, repairs or other reasons are left out (INS definition).",
+        "ro": "Un loc de cazare deschis o zi înseamnă un loc-zi. Nu sunt numărate locurile din camerele sau unitățile închise temporar din lipsă de turiști, pentru reparații sau din alte motive (definiția INS)."
+      },
+      "unit": {
+        "en": "bed-days",
+        "ro": "locuri-zile"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO matrix TUR103D. This is the capacity in use; existing bed places are in the accommodation dataset, and nights spent in the tourism dataset.",
+      "ro": "Sursa: tabelul INS TEMPO TUR103D. Este capacitatea în funcțiune. Locurile de cazare existente sunt în setul de date despre cazare, iar înnoptările în cel despre turism."
+    },
+    {
+      "en": "INS surveys accommodation with at least 5 bed places. Only municipalities that have had such accommodation are listed.",
+      "ro": "INS urmărește structurile de cazare cu cel puțin 5 locuri. În tabel apar doar localitățile care au avut astfel de structuri."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "lau",
+        "to": "nuts3"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  }
+}

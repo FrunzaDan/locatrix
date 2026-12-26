@@ -81,6 +81,8 @@ public sealed record RatioOperand(IReadOnlyList<RatioTerm> Terms)
 /// reported and left out. <paramref name="DenominatorPlacesOnly"/>: only places the denominator has in some period are
 /// divided (UATs over a county-only denominator are not computed nor reported). <paramref name="SmallGroup"/>: the
 /// denominator counts people or firms, so a value over few of them is flagged and not ranked (ADR-0103).
+/// <paramref name="MaxValue"/>: a result above it cannot be right (a share of residents above 100 %), so it is left out
+/// and reported, never capped.
 /// </summary>
 public sealed record RatioDefinition(
     IndicatorDefinition Indicator,
@@ -94,7 +96,8 @@ public sealed record RatioDefinition(
     bool SnapshotDenominator = false,
     bool AllowNegative = false,
     bool DenominatorPlacesOnly = false,
-    RatioSmallGroup? SmallGroup = null);
+    RatioSmallGroup? SmallGroup = null,
+    double? MaxValue = null);
 
 /// <summary>How a ratio over people or firms treats small groups (ADR-0103).</summary>
 /// <param name="UnrankedAt">Levels where no value is ranked, however large its group: rare events (deaths under 1 year).</param>
@@ -277,6 +280,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         var negative = new List<string>();
         var negativeKept = 0;
         var bothZero = 0;
+        var above = new List<string>();
 
         var denominatorPlaces = ratio.DenominatorPlacesOnly ? denominator.Select(o => o.GeoId).ToHashSet(StringComparer.Ordinal) : null;
         // Where a break of the denominator starts: the place's first period divided by it.
@@ -321,6 +325,12 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
                 negativeKept++;
             }
 
+            if (value > ratio.MaxValue)
+            {
+                above.Add($"{n.GeoId} ({n.Period}: {value.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
+                continue;
+            }
+
             var flag = FlagCodes.Join(breaks,
                 Passing(n.Flag, ratio.CarriedFlags, breaks),
                 denominatorBreaks.GetValueOrDefault((n.GeoId, n.Period)),
@@ -350,6 +360,13 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         {
             issues.Warning("derived.negative",
                 $"{name}: {negative.Count} values are below zero, which this ratio does not allow, so they are left out: {Sample(negative)}");
+        }
+
+        if (above.Count > 0)
+        {
+            // Every one is named: a withheld value can be read nowhere else.
+            issues.Warning("derived.above-maximum",
+                $"{name}: {above.Count} values are above {ratio.MaxValue?.ToString(System.Globalization.CultureInfo.InvariantCulture)}, which this ratio does not allow, so they are left out: {string.Join(", ", above)}");
         }
 
         if (negativeKept > 0)

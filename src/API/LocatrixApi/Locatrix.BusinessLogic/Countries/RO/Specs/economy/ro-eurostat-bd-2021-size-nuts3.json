@@ -1,0 +1,267 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "category": "economy",
+  "sinceYear": 2021,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "id": "ro-eurostat-bd-2021-size-nuts3",
+  "title": {
+    "en": "Active and new enterprises by size from 2021 (Eurostat)",
+    "ro": "Întreprinderi active și nou-înființate pe mărimi, din 2021 (Eurostat)"
+  },
+  "description": {
+    "en": "Active and newly born enterprises by number of employees, per county, region and for the country, from 2021 (Eurostat, from INS). A new series, not a continuation of the 2008-2020 one.",
+    "ro": "Întreprinderile active și cele nou-înființate după numărul de salariați, pe județe, regiuni și pe țară, din 2021 (Eurostat, de la INS). Este o serie nouă, nu continuarea celei din 2008–2020."
+  },
+  "tags": [
+    "enterprises",
+    "business demography",
+    "size class",
+    "county"
+  ],
+  "eurostatCode": "bd_size_r",
+  "filters": {
+    "freq": "A",
+    "nace_r2": "B-S_X_O_S94"
+  },
+  "indicatorDimension": "sizeclas",
+  "indicators": [
+    {
+      "code": "TOTAL",
+      "id": "active_total",
+      "name": {
+        "en": "Active enterprises: All size classes",
+        "ro": "Întreprinderi active: Toate clasele de mărime"
+      },
+      "description": {
+        "en": "Number of enterprises of all sizes active in the year (Eurostat bd_size_r).",
+        "ro": "Câte întreprinderi de toate mărimile au fost active în cursul anului (Eurostat bd_size_r)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "filters": {
+        "indic_sbs": "ENT_NR"
+      }
+    },
+    {
+      "code": "0",
+      "id": "active_zero",
+      "name": {
+        "en": "Active enterprises: No employees",
+        "ro": "Întreprinderi active: Fără salariați"
+      },
+      "description": {
+        "en": "Number of enterprises without employees active in the year (Eurostat bd_size_r).",
+        "ro": "Câte întreprinderi fără salariați au fost active în cursul anului (Eurostat bd_size_r)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "filters": {
+        "indic_sbs": "ENT_NR"
+      }
+    },
+    {
+      "code": "1-9",
+      "id": "active_1_9",
+      "name": {
+        "en": "Active enterprises: 1 to 9 employees",
+        "ro": "Întreprinderi active: 1–9 salariați"
+      },
+      "description": {
+        "en": "Number of enterprises with 1 to 9 employees active in the year (Eurostat bd_size_r).",
+        "ro": "Câte întreprinderi cu 1–9 salariați au fost active în cursul anului (Eurostat bd_size_r)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "filters": {
+        "indic_sbs": "ENT_NR"
+      }
+    },
+    {
+      "code": "GE10",
+      "id": "active_10_plus",
+      "name": {
+        "en": "Active enterprises: 10 or more employees",
+        "ro": "Întreprinderi active: 10 salariați sau mai mulți"
+      },
+      "description": {
+        "en": "Number of enterprises with 10 or more employees active in the year (Eurostat bd_size_r).",
+        "ro": "Câte întreprinderi cu 10 salariați sau mai mulți au fost active în cursul anului (Eurostat bd_size_r)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "filters": {
+        "indic_sbs": "ENT_NR"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "births_total",
+      "name": {
+        "en": "Enterprise births: All size classes",
+        "ro": "Întreprinderi nou-înființate: Toate clasele de mărime"
+      },
+      "description": {
+        "en": "Number of enterprises of all sizes started in the year (Eurostat bd_size_r).",
+        "ro": "Câte întreprinderi de toate mărimile au apărut în cursul anului (Eurostat bd_size_r)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "filters": {
+        "indic_sbs": "ENT_BRTH_NR"
+      }
+    },
+    {
+      "code": "0",
+      "id": "births_zero",
+      "name": {
+        "en": "Enterprise births: No employees",
+        "ro": "Întreprinderi nou-înființate: Fără salariați"
+      },
+      "description": {
+        "en": "Number of enterprises without employees started in the year (Eurostat bd_size_r).",
+        "ro": "Câte întreprinderi fără salariați au apărut în cursul anului (Eurostat bd_size_r)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "filters": {
+        "indic_sbs": "ENT_BRTH_NR"
+      }
+    },
+    {
+      "code": "1-9",
+      "id": "births_1_9",
+      "name": {
+        "en": "Enterprise births: 1 to 9 employees",
+        "ro": "Întreprinderi nou-înființate: 1–9 salariați"
+      },
+      "description": {
+        "en": "Number of enterprises with 1 to 9 employees started in the year (Eurostat bd_size_r).",
+        "ro": "Câte întreprinderi cu 1–9 salariați au apărut în cursul anului (Eurostat bd_size_r)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "filters": {
+        "indic_sbs": "ENT_BRTH_NR"
+      }
+    },
+    {
+      "code": "GE10",
+      "id": "births_10_plus",
+      "name": {
+        "en": "Enterprise births: 10 or more employees",
+        "ro": "Întreprinderi nou-înființate: 10 salariați sau mai mulți"
+      },
+      "description": {
+        "en": "Number of enterprises with 10 or more employees started in the year (Eurostat bd_size_r).",
+        "ro": "Câte întreprinderi cu 10 salariați sau mai mulți au apărut în cursul anului (Eurostat bd_size_r)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "filters": {
+        "indic_sbs": "ENT_BRTH_NR"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "From 2021 the data follow the EU's new law on business statistics (Regulation 2019/2152). They cover another set of activities than the 2008–2020 datasets here: industry, construction, trade and services, without public administration and membership organisations. The two are therefore shown apart: a difference between them can come from the activities counted, not only from the economy.",
+      "ro": "Din 2021 datele urmează noua lege a UE privind statisticile despre întreprinderi (Regulamentul 2019/2152). Ele cuprind alte activități decât seturile de date 2008–2020 de aici: industrie, construcții, comerț și servicii, fără administrația publică și organizațiile asociative. De aceea cele două sunt afișate separat: o diferență între ele poate veni din activitățile numărate, nu doar din economie."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2",
+        "indicators": [
+          "active_total",
+          "active_zero",
+          "active_1_9",
+          "active_10_plus",
+          "births_total",
+          "births_zero",
+          "births_1_9",
+          "births_10_plus"
+        ]
+      },
+      {
+        "from": "nuts3",
+        "to": "country",
+        "indicators": [
+          "active_total",
+          "active_zero",
+          "active_1_9",
+          "active_10_plus",
+          "births_total",
+          "births_zero",
+          "births_1_9",
+          "births_10_plus"
+        ]
+      }
+    ]
+  }
+}

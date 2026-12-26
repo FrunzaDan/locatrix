@@ -789,3 +789,31 @@ Checked 2026-12-26 for ADR-0132.
 
 - **Not usable:** ANPM's `lista`, `lista-instalatiilor-lcp`, `lista-instalatiilor-lcp-emisii-totale-nox` (2014-2022): the same values in every year.
 - **Not reachable:** anre.ro (403 for every path, 2026-12-26). **Not needed:** the Zenodo EUTL package (geocoded, some points tens of km off).
+
+### Y (the rest of Research 16)
+Checked 2026-12-26 for ADR-0133.
+
+| Data | File | Licence |
+|---|---|---|
+| People with water, sewers | TEMPO PMI109A, PMI109B | INS |
+| School dropout; life expectancy | TEMPO SCL113A; POP217A | INS |
+| People killed and injured on roads | TEMPO TRN105B | INS |
+| Minimum income 2011-2025; disability benefits | TEMPO ASS118F; ASS117B | INS |
+| Crops; livestock | TEMPO AGR108A, AGR109A, AGR110A; AGR201A | INS |
+| Tourist bed-days in use | TEMPO TUR103D | INS |
+| Registered unemployed as a share | TEMPO SOM101F (of the population by domicile aged 18-62; not an unemployment rate) | INS |
+| Villages by size | INS census table 1.22 | INS |
+| Population projections | Eurostat `proj_25rp5` | Eurostat |
+| Business demography from 2021 | Eurostat `bd_hgnace_r`, `bd_size_r` | Eurostat |
+| Functional urban areas | Eurostat LAU 2025 workbook | Eurostat |
+| Wastewater investment still needed | data.gov.ro, `raportare-directiva-91-271-ec`, Article 17 file (ANAR) | CC BY 4.0 |
+| Town plans in force | `https://datelocale.mdlpa.ro/ro/planning/registru-pug/` (MDLPA) | CC BY 4.0 |
+| State rental homes | data.gov.ro, `amplasamente-locuinte-tineret-receptionate-in-perioada-data` (ANL) | OGL-ROU-1.0 |
+| School classes 2015-2016 to 2025-2026 | data.gov.ro, `elevi-inmatriculati-2025` and one package per earlier year | CC BY 4.0 |
+| Licensed social services, January and December 2023 | data.gov.ro, `servicii-sociale-acreditate-in-baza-legii-nr-19-2012` (Ministry of Labour) | OGL-ROU-1.0 |
+| Social services per county; children in placement | data.gov.ro, `asistenta-si-incluziune-sociala` (statistical bulletin; about 40 more county tables) | OGL-ROU-1.0 |
+
+- **Not reachable:** the order on mountain areas: legislatie.just.ro refuses AI agents in `robots.txt`, azm.gov.ro and madr.ro answer 403 (2026-12-26). Not worked around.
+- **Not reachable (403):** afir.ro, rndr.ro (LEADER groups), copii.gov.ro (children in care, parents abroad), mmuncii.gov.ro (newer lists of social services).
+- **Held back, the owner decides:** CNAS's lists of places short of family doctors (Annex 11, 31.12.2025 and 30.06.2026). Terms (https://cnas.ro/conditii-utilizare): with the source named,
+  not commercial; use beyond personal needs asks for CNAS's agreement. `robots.txt` refuses named AI crawlers, ClaudeBot among them.

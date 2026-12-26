@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anl-young-renters",
+  "name": "Homes for young renters handed over since 2001 (ANL)",
+  "publisher": "Agenția Națională pentru Locuințe (ANL) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/amplasamente-locuinte-tineret-receptionate-in-perioada-data",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANL (Agenția Națională pentru Locuințe), homes for young renters handed over since 2001, via data.gov.ro (OGL-ROU-1.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Package amplasamente-locuinte-tineret-receptionate-in-perioada-data on data.gov.ro (\"Amplasamente locuinte tineret in regim de inchiriere receptionate\"), CKAN licence id uk-ogl (OGL-ROU-1.0), last list of 2026-12-02 (read 2026-12-26). Re-checked on every build.",
+    "The file also gives each building's address: the column (Amplasament) is never read. The list has no names of people."
+  ],
+  "logo": { "from": "https://www.anl.ro/" }
+}

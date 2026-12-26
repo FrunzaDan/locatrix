@@ -8,8 +8,8 @@ Open only the docs that match the task. A row with several docs: pick by name, n
 | Changing any code, data or text | [conventions](architecture/conventions.md) | 29 |
 | Naming people, colours, sources, sensitive figures | [owner-rules](decisions/owner-rules.md) | 37 |
 | How the pipeline runs, refreshes, caches | [pipeline](pipeline/pipeline.md) · [refresh](pipeline/pipeline-refresh.md) | 59 · 36 |
-| Finding a source's code or defects | [modules](pipeline/modules.md) | 49 |
-| Adding a dataset, ratio or overlay | [specs](pipeline/pipeline-specs.md) · [kinds](pipeline/spec-kinds.md) | 49 · 72 |
+| Finding a source's code or defects | [modules](pipeline/modules.md) | 50 |
+| Adding a dataset, ratio or overlay | [specs](pipeline/pipeline-specs.md) · [kinds](pipeline/spec-kinds.md) | 49 · 74 |
 | Place names, ids, boundaries | [geography](pipeline/geography.md) | 37 |
 | Published files, records, schemas | [files](pipeline/database.md) · [contract](pipeline/artifact-contract.md) · [places](pipeline/place-files.md) · [modelled](pipeline/indicator-kind.md) | 50 · 30 · 41 · 28 |
 | Computed products (build side) | [links](pipeline/analytics-links.md) · [relations](pipeline/relations.md) · [twins](pipeline/twins.md) · [clusters](pipeline/clusters.md) · [standouts](pipeline/standouts.md) · [knowledge](pipeline/knowledge.md) | 51 · 48 · 33 · 30 · 29 · 49 |
@@ -28,7 +28,7 @@ Open only the docs that match the task. A row with several docs: pick by name, n
 | God's Eye: trains and city transit | [stations](gods-eye/gods-eye-stations.md) · [trips](gods-eye/gods-eye-trips.md) · [city stops](gods-eye/gods-eye-city-stops.md) | 40 · 45 · 51 |
 | Browser tests | [running](testing/e2e-tests.md) · [what each covers](testing/e2e-specs.md) | 49 · 56 |
 | Scripts and options; several agents | [build](workflows/build-and-run.md) · [multi-agent](workflows/multi-agent.md) | 51 · 53 |
-| Known issues; continuing the last session | [status](workflows/status.md) · [handoff](workflows/handoff.md) | 77 · 41 |
+| Known issues; continuing the last session | [status](workflows/status.md) · [handoff](workflows/handoff.md) | 80 · 41 |
 
 ## Feature map
 

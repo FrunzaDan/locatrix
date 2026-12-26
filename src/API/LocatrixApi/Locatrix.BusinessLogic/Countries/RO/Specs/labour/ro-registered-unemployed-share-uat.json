@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-registered-unemployed-share-uat",
+  "title": {
+    "en": "Registered unemployed as a share of people aged 18-62, per municipality (UAT), December (not an unemployment rate)",
+    "ro": "Ponderea șomerilor înregistrați în populația de 18–62 de ani, pe localități (UAT), luna decembrie (nu este rata șomajului)"
+  },
+  "description": {
+    "en": "For every municipality, town and commune: how many people registered as unemployed there are per 100 people aged 18 to 62 living there by legal address, at the end of December, from 2010. INS publishes it because no true unemployment rate exists for small places; it is not an unemployment rate.",
+    "ro": "Pentru fiecare municipiu, oraș și comună: câți șomeri înregistrați sunt la 100 de persoane de 18–62 de ani cu domiciliul acolo, la sfârșitul lui decembrie, din 2010. INS îl publică pentru că nu există o rată reală a șomajului pentru localitățile mici; nu este o rată a șomajului."
+  },
+  "category": "labour",
+  "tags": [
+    "labour",
+    "unemployment",
+    "registered unemployed",
+    "uat"
+  ],
+  "firstYear": 2010,
+  "yearOption": "Anul",
+  "indicators": [
+    {
+      "matrix": "SOM101F",
+      "option": "Total",
+      "id": "unemployed_share_working_age",
+      "name": {
+        "en": "Registered unemployed as a share of people aged 18-62",
+        "ro": "Ponderea șomerilor înregistrați în populația de 18–62 de ani"
+      },
+      "description": {
+        "en": "People registered as unemployed at the end of December, per 100 people aged 18 to 62 with their legal address (domicile) there. Not an unemployment rate.",
+        "ro": "Câți șomeri înregistrați erau la sfârșitul lui decembrie la 100 de persoane de 18–62 de ani cu domiciliul acolo. Nu este o rată a șomajului."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    },
+    {
+      "matrix": "SOM101F",
+      "option": "Feminin",
+      "id": "unemployed_share_working_age_women",
+      "name": {
+        "en": "Registered unemployed women as a share of women aged 18-62",
+        "ro": "Ponderea femeilor șomere înregistrate în populația feminină de 18–62 de ani"
+      },
+      "description": {
+        "en": "Women registered as unemployed per 100 women aged 18 to 62 with their domicile there. Not an unemployment rate.",
+        "ro": "Câte femei înregistrate ca șomere erau la 100 de femei de 18–62 de ani cu domiciliul acolo. Nu este o rată a șomajului."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    },
+    {
+      "matrix": "SOM101F",
+      "option": "Masculin",
+      "id": "unemployed_share_working_age_men",
+      "name": {
+        "en": "Registered unemployed men as a share of men aged 18-62",
+        "ro": "Ponderea bărbaților șomeri înregistrați în populația masculină de 18–62 de ani"
+      },
+      "description": {
+        "en": "Men registered as unemployed per 100 men aged 18 to 62 with their domicile there. Not an unemployment rate.",
+        "ro": "Câți bărbați înregistrați ca șomeri erau la 100 de bărbați de 18–62 de ani cu domiciliul acolo. Nu este o rată a șomajului."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    }
+  ],
+  "notes": [
+    {
+      "en": "This is not an unemployment rate. INS divides the registered unemployed by the population aged 18 to 62 by legal address on 1 January and 1 July, which includes pupils, students, pensioners and people who work abroad but are still registered there. INS says a true rate can be computed for a locality only every 10 years, at the census.",
+      "ro": "Aceasta nu este rata șomajului. INS împarte șomerii înregistrați la populația de 18–62 de ani după domiciliu, la 1 ianuarie și la 1 iulie, care îi cuprinde și pe elevi, studenți, pensionari și pe cei care lucrează în străinătate, dar au domiciliul aici. Potrivit INS, o rată reală a șomajului se poate calcula pentru o localitate doar o dată la 10 ani, la recensământ."
+    },
+    {
+      "en": "SOM101F is monthly. Each year is INS's own yearly value, which is December's; the other months are not read.",
+      "ro": "Tabelul INS SOM101F este lunar. Pentru fiecare an este preluată valoarea anuală dată de INS, care este cea din luna decembrie; celelalte luni nu sunt preluate."
+    },
+    {
+      "en": "People out of work who are not registered with the employment agencies are not counted.",
+      "ro": "Cine nu are loc de muncă, dar nu s-a înregistrat la agențiile de ocupare, nu este numărat."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      },
+      {
+        "level": "lau",
+        "atLeast": 3000,
+        "indicators": [
+          "unemployed_share_working_age"
+        ]
+      }
+    ]
+  }
+}

@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Census;
 
 /// <summary>
-/// The 2021 census (INS): census tables (spec kind), and the age, dwellings and building age datasets; education also from the 2011 census.
+/// The 2021 census (INS): census tables (spec kind), and the age, dwellings, building age and villages datasets; education also from the 2011 census.
 /// </summary>
 public sealed class CensusModule : IPipelineModule
 {
@@ -25,5 +25,6 @@ public sealed class CensusModule : IPipelineModule
         services.AddSingleton<IDatasetBuilder, CensusDwellingsBuilder>();
         services.AddSingleton<IDatasetBuilder, CensusBuildingAgeBuilder>();
         services.AddSingleton<IDatasetBuilder, CensusEducationBuilder>();
+        services.AddSingleton<IDatasetBuilder, CensusVillagesBuilder>();
     }
 }

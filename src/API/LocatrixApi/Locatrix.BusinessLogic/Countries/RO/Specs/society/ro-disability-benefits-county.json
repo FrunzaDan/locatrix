@@ -1,0 +1,243 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-disability-benefits-county",
+  "title": {
+    "en": "Benefits for people with disabilities per county",
+    "ro": "Prestații pentru persoanele cu dizabilități, pe județe"
+  },
+  "description": {
+    "en": "People with disabilities (and the companions of some of them) who receive each of four cash benefits, and the money paid, per county, development region and for the country, from 2011 (INS).",
+    "ro": "Câte persoane cu dizabilități (și însoțitorii unora dintre ele) primesc fiecare dintre cele patru ajutoare în bani și câți bani s-au plătit, pe județe, pe regiuni de dezvoltare și pe țară, din 2011 (INS)."
+  },
+  "category": "society",
+  "tags": [
+    "social assistance",
+    "disability",
+    "county"
+  ],
+  "indicators": [
+    {
+      "matrix": "ASS117B",
+      "option": "Indemnizatia lunara pentru insotitorii persoanelor cu dizabilitate vizuala grava",
+      "id": "disability_companion_visual_beneficiaries",
+      "name": {
+        "en": "People receiving: monthly allowance for companions of adults with a severe visual disability",
+        "ro": "Persoane care primesc: indemnizația lunară pentru însoțitorii persoanelor cu dizabilitate vizuală gravă"
+      },
+      "description": {
+        "en": "Average number of people a month who received the monthly allowance for companions of adults with a severe visual disability (INS).",
+        "ro": "Numărul mediu lunar de persoane care au primit indemnizația lunară pentru însoțitorii persoanelor cu dizabilitate vizuală gravă (INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Numarul mediu lunar de beneficiari si sume platite": "Numarul mediu lunar de persoane beneficiare"
+      },
+      "unitOption": "Numar persoane"
+    },
+    {
+      "matrix": "ASS117B",
+      "option": "Indemnizatia lunara pentru adultii cu dizabilitate grava sau accentuata",
+      "id": "disability_adult_allowance_beneficiaries",
+      "name": {
+        "en": "People receiving: monthly allowance for adults with a severe or marked disability",
+        "ro": "Persoane care primesc: indemnizația lunară pentru adulții cu dizabilitate gravă sau accentuată"
+      },
+      "description": {
+        "en": "Average number of people a month who received the monthly allowance for adults with a severe or marked disability (INS).",
+        "ro": "Numărul mediu lunar de persoane care au primit indemnizația lunară pentru adulții cu dizabilitate gravă sau accentuată (INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Numarul mediu lunar de beneficiari si sume platite": "Numarul mediu lunar de persoane beneficiare"
+      },
+      "unitOption": "Numar persoane"
+    },
+    {
+      "matrix": "ASS117B",
+      "option": "Buget personal complementar lunar pentru persoanele cu dizabilitati grave, accentuate si mediu",
+      "id": "disability_complementary_budget_beneficiaries",
+      "name": {
+        "en": "People receiving: monthly complementary personal budget for people with a severe, marked or medium disability",
+        "ro": "Persoane care primesc: bugetul personal complementar lunar pentru persoanele cu dizabilități grave, accentuate și medii"
+      },
+      "description": {
+        "en": "Average number of people a month who received the monthly complementary personal budget for people with a severe, marked or medium disability (INS).",
+        "ro": "Numărul mediu lunar de persoane care au primit bugetul personal complementar lunar pentru persoanele cu dizabilități grave, accentuate și medii (INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Numarul mediu lunar de beneficiari si sume platite": "Numarul mediu lunar de persoane beneficiare"
+      },
+      "unitOption": "Numar persoane"
+    },
+    {
+      "matrix": "ASS117B",
+      "option": "Prestatii sociale pentru copii cu dizabilitati grave,accentuate si medii",
+      "id": "disability_children_benefits_beneficiaries",
+      "name": {
+        "en": "People receiving: social benefits for children with a severe, marked or medium disability",
+        "ro": "Persoane care primesc: prestațiile sociale pentru copiii cu dizabilități grave, accentuate și medii"
+      },
+      "description": {
+        "en": "Average number of people a month who received the social benefits for children with a severe, marked or medium disability (INS).",
+        "ro": "Numărul mediu lunar de persoane care au primit prestațiile sociale pentru copiii cu dizabilități grave, accentuate și medii (INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Numarul mediu lunar de beneficiari si sume platite": "Numarul mediu lunar de persoane beneficiare"
+      },
+      "unitOption": "Numar persoane"
+    },
+    {
+      "matrix": "ASS117B",
+      "option": "Indemnizatia lunara pentru insotitorii persoanelor cu dizabilitate vizuala grava",
+      "id": "disability_companion_visual_paid",
+      "name": {
+        "en": "Money paid: monthly allowance for companions of adults with a severe visual disability",
+        "ro": "Bani plătiți: indemnizația lunară pentru însoțitorii persoanelor cu dizabilitate vizuală gravă"
+      },
+      "description": {
+        "en": "Money paid in the year for the monthly allowance for companions of adults with a severe visual disability, in lei of that year (INS).",
+        "ro": "Banii plătiți în an pentru indemnizația lunară pentru însoțitorii persoanelor cu dizabilitate vizuală gravă, în lei ai anului respectiv (INS)."
+      },
+      "unit": {
+        "en": "lei",
+        "ro": "lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "moneyBasis": "paid",
+      "fixed": {
+        "Numarul mediu lunar de beneficiari si sume platite": "Sume platite"
+      },
+      "unitOption": "Lei"
+    },
+    {
+      "matrix": "ASS117B",
+      "option": "Indemnizatia lunara pentru adultii cu dizabilitate grava sau accentuata",
+      "id": "disability_adult_allowance_paid",
+      "name": {
+        "en": "Money paid: monthly allowance for adults with a severe or marked disability",
+        "ro": "Bani plătiți: indemnizația lunară pentru adulții cu dizabilitate gravă sau accentuată"
+      },
+      "description": {
+        "en": "Money paid in the year for the monthly allowance for adults with a severe or marked disability, in lei of that year (INS).",
+        "ro": "Banii plătiți în an pentru indemnizația lunară pentru adulții cu dizabilitate gravă sau accentuată, în lei ai anului respectiv (INS)."
+      },
+      "unit": {
+        "en": "lei",
+        "ro": "lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "moneyBasis": "paid",
+      "fixed": {
+        "Numarul mediu lunar de beneficiari si sume platite": "Sume platite"
+      },
+      "unitOption": "Lei"
+    },
+    {
+      "matrix": "ASS117B",
+      "option": "Buget personal complementar lunar pentru persoanele cu dizabilitati grave, accentuate si mediu",
+      "id": "disability_complementary_budget_paid",
+      "name": {
+        "en": "Money paid: monthly complementary personal budget for people with a severe, marked or medium disability",
+        "ro": "Bani plătiți: bugetul personal complementar lunar pentru persoanele cu dizabilități grave, accentuate și medii"
+      },
+      "description": {
+        "en": "Money paid in the year for the monthly complementary personal budget for people with a severe, marked or medium disability, in lei of that year (INS).",
+        "ro": "Banii plătiți în an pentru bugetul personal complementar lunar pentru persoanele cu dizabilități grave, accentuate și medii, în lei ai anului respectiv (INS)."
+      },
+      "unit": {
+        "en": "lei",
+        "ro": "lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "moneyBasis": "paid",
+      "fixed": {
+        "Numarul mediu lunar de beneficiari si sume platite": "Sume platite"
+      },
+      "unitOption": "Lei"
+    },
+    {
+      "matrix": "ASS117B",
+      "option": "Prestatii sociale pentru copii cu dizabilitati grave,accentuate si medii",
+      "id": "disability_children_benefits_paid",
+      "name": {
+        "en": "Money paid: social benefits for children with a severe, marked or medium disability",
+        "ro": "Bani plătiți: prestațiile sociale pentru copiii cu dizabilități grave, accentuate și medii"
+      },
+      "description": {
+        "en": "Money paid in the year for the social benefits for children with a severe, marked or medium disability, in lei of that year (INS).",
+        "ro": "Banii plătiți în an pentru prestațiile sociale pentru copiii cu dizabilități grave, accentuate și medii, în lei ai anului respectiv (INS)."
+      },
+      "unit": {
+        "en": "lei",
+        "ro": "lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "moneyBasis": "paid",
+      "fixed": {
+        "Numarul mediu lunar de beneficiari si sume platite": "Sume platite"
+      },
+      "unitOption": "Lei"
+    }
+  ],
+  "notes": [
+    {
+      "en": "The four benefits are separate and must not be added up: the same person can receive more than one of them.",
+      "ro": "Cele patru ajutoare sunt separate și nu se adună între ele: aceeași persoană poate primi mai multe."
+    },
+    {
+      "en": "A figure counts the people who receive a benefit, not all people with a disability. How many receive it depends on the rules and on who applies, so more or fewer is not better or worse.",
+      "ro": "O cifră arată câte persoane primesc un ajutor, nu câte persoane au o dizabilitate. Numărul depinde de reguli și de cine face cerere, deci mai mult sau mai puțin nu înseamnă mai bine sau mai rău."
+    },
+    {
+      "en": "The number is the monthly average over the year; the money is the total paid in the year, in current lei (inflation is not removed).",
+      "ro": "Numărul este media lunară din anul respectiv; banii sunt totalul plătit în an, în lei curenți (fără eliminarea inflației)."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  }
+}

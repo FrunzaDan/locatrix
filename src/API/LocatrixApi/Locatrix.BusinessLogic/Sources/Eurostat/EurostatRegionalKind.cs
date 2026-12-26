@@ -57,6 +57,7 @@ public sealed partial class EurostatRegionalKind : SpecKind<EurostatRegionalSpec
         }
 
         check.Unique(file.Indicators.Select(i => EurostatIndicator.KeyOf(i.Code, i.Filters)), "indicator code and filters");
+        check.That(!file.SumCounties || file.GeoLevels.Contains("nuts3"), "'sumCounties' needs 'nuts3' in 'geoLevels'.");
         var breakLabels = new Dictionary<string, LocalisedText>(StringComparer.Ordinal);
         foreach (var i in file.Indicators)
         {
@@ -84,7 +85,8 @@ public sealed partial class EurostatRegionalKind : SpecKind<EurostatRegionalSpec
             new Dictionary<string, string>(file.Filters, StringComparer.Ordinal), file.IndicatorDimension, indicators, file.SinceYear,
             file.GeoLevels,
             file.Notes?.Select((n, index) => check.Text(n, $"notes[{index}]")).ToList(),
-            PlaceFlags.Read(check, file.PlaceFlags, file.Indicators.SelectMany(i => i.SeriesBreaks ?? []).Select(b => b.Code), file.Indicators.Select(i => i.Id)));
+            PlaceFlags.Read(check, file.PlaceFlags, file.Indicators.SelectMany(i => i.SeriesBreaks ?? []).Select(b => b.Code), file.Indicators.Select(i => i.Id)),
+            file.SumCounties);
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
 
@@ -105,6 +107,10 @@ public sealed partial class EurostatRegionalKind : SpecKind<EurostatRegionalSpec
 /// <param name="GeoLevels">The geography levels whose codes are asked for (e.g. country, nuts3).</param>
 /// <param name="Notes">Published after the generated notes: caveats the table's metadata (ESMS) states.</param>
 /// <param name="PlaceFlags">What is known about the values of some places in some years only; see <see cref="PlaceFlag"/>.</param>
+/// <param name="SumCounties">
+/// For a table with county rows only: each region and the country get the sum of their counties for the indicators that add
+/// up, only when every county has a value.
+/// </param>
 public sealed record EurostatRegionalSpecFile(
     string Kind,
     string Id,
@@ -121,7 +127,8 @@ public sealed record EurostatRegionalSpecFile(
     IReadOnlyList<LocalisedText>? Notes = null,
     IReadOnlyList<PlaceFlagSpecFile>? PlaceFlags = null,
     SpecChecksFile? Checks = null,
-    [property: JsonPropertyName("$schema")] string? Schema = null);
+    [property: JsonPropertyName("$schema")] string? Schema = null,
+    bool SumCounties = false);
 
 /// <param name="Filters">
 /// The indicator's codes of further dimensions (dimension → code), for tables with more than one breakdown (sex, age,

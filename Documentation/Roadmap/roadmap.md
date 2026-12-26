@@ -50,8 +50,8 @@ Leftovers from the waves:
   ranks (O3); TEMPO county sum checks scoped to indicators every county has (wave 18); the ODbL line in Analytics
   CSVs with OSM-derived values (O4).
 
-Next datasets (294 now, [Research 16](../Research/16-next-sources.md); economy, politics and energy are built; no limit on the number, owner 2026-12-26):
-1. **The rest (12 left of 13), on the owner's go:** open licences first. Extensions of existing datasets: Research 16 §2.
+Next datasets ([Research 16](../Research/16-next-sources.md) is built except what its sources block; no limit on the number, owner 2026-12-26):
+1. Its reserve (§2), the labour bulletin's other county tables (heating aid, benefits; open licence) and EEA's deaths linked to PM2.5 per county (the site was down).
 
 Other candidates (each needs its licence checked by the agent):
 - **Data:** CORINE land cover shares (ADR-0069 proposed; EEA services answered 503, retry; CLMS login untried);
@@ -86,6 +86,8 @@ Other candidates (each needs its licence checked by the agent):
 | O4 | Basemap/OSM leftovers not chosen | Clip margin, stops as tiles, operator names: none for now |
 | O8 | Production host | Cloudflare Workers (owner's preference 2026-12-21; prepared and checked locally, `Documentation/Hosting.md`): the first preview deploy decides / Firebase (prepared) / own server |
 | Licence | NASA's licence page answers 403 to tools | The owner reads it in a browser |
+| Family doctors | CNAS's list of places short of family doctors: finished, held back (ADR-0133). `robots.txt` of cnas.ro refuses AI crawlers by name; its terms ask for agreement for non-personal use | Publish / ask CNAS / leave it out |
+| Mountain areas | The official order is not readable by the agent (ADR-0133); lists of land eligible for EU mountain payments exist | Owner supplies the order's file / use the EU list, named as such / leave it out |
 | ADRs | 0052 (webcams), 0053 (proxy as an M2 trigger), 0069 (CORINE) still proposed | Accept when built or when M2 comes |
 
 ## Owner decisions taken (2026-12-17)

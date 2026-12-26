@@ -1,7 +1,7 @@
 # Spec kinds and declared checks
 
 Read when: you write or change a `*.source.json` or spec file and need its kind's members or checks.
-Last verified: 2026-12-26, 4f4495f5
+Last verified: 2026-12-26, 5e18a299 and the uncommitted work
 
 ## What it is
 
@@ -28,7 +28,8 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   unit option is read, unless `indicators[].unitOption` names one.
 - More of `tempo-county` (ADR-0130): `sumMonths` (months to whole years; an unfinished year is left out,
   `source.partial_year`), `indicators[].continuedBy` (`matrix`, `fromYear`, `option`, `fixed`: later years from the matrix that
-  replaced this one; its `fixed` replaces the file's), `unplaced` (the row without a county: in the national total only).
+  replaced this one; its `fixed` replaces the file's), `unplaced` (the row without a county: in the national total only),
+  `withheld` (ADR-0133: `places`, `year`, optional `toYear`, note: a value known to be wrong is left out and reported).
 - `placeFlags` in `tempo-locality`, `tempo-county` and `eurostat-regional` (ADR-0129, ADR-0130, `Core/Specs/PlaceFlag.cs`): a
   remark on some places in some years stands on those values. Optional `indicators` and `placesWithin`. Beside another flag
   the codes join as `a+b` and the labels as "x, y"; the joined label needs its own row in `Core/Localisation/ro/`. A ratio
@@ -36,9 +37,10 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
 - `tempo-national`: TEMPO matrices without a place dimension (country only). Each indicator's `at` names one option per
   dimension, the unit too when there are several (an open one stops the step); `seriesBreaks` per indicator; no sums, no zeros.
 - `eurostat-regional`: `geoLevels`, per-indicator `filters` (same dimensions for all), `allowNegative`, `notes`,
-  `seriesBreaks`; an unfixed multi-code dimension stops the step.
+  `seriesBreaks`; an unfixed multi-code dimension stops the step. `sumCounties`: counts given by county only are added to regions and country.
 - `ratio`: period rules `same-year`, `next-year`, `previous-year`, `year-of-quarter`, `year-of-month`, `school-year-ending-in`,
   `school-year-population`, `ins-school-year-label`; `denominatorPlacesOnly`, `fromYear` (members: pipeline-specs).
+  `indicators[].maxValue` withholds a value above a possible maximum (`derived.above-maximum`, ADR-0133), never caps it.
   `smallGroup` (ADR-0103) where the denominator counts people or firms: `{}` flags values over fewer than 20; `counts` names
   both counts for "3 of 11" (plain inputs, `same-year`), `unit` what is counted, `unrankedAt` + `label` levels never ranked.
 - `osm-count` (ADR-0036): `match`/`except` tag conditions, `mergeNested`.

@@ -6,10 +6,10 @@ One folder per publisher, each a module with its `*.source.json` files (one per 
 |---|---|---|---|
 | [Aep](Aep/README.md) | elections, councils | [Infofer](Infofer/README.md) | rail timetables |
 | [Afir](Afir/README.md) | rural development projects | [Inp](Inp/README.md) | museums, worship, RAN |
-| [Anar](Anar/README.md) | rivers, dams, wastewater | [Ins](Ins/README.md) | statistics office |
+| [Anar](Anar/README.md) | rivers, dams, wastewater, investment needed | [Ins](Ins/README.md) | statistics office |
 | [Ancpi](Ancpi/README.md) | UAT polygons, cadastre | [Ins/Census](Ins/Census/README.md) | 2021 census |
 | [Anm](Anm/README.md) | weather, climate | [Ins/Tempo](Ins/Tempo/README.md) | TEMPO, population |
-| [Anmcs](Anmcs/README.md) | hospital accreditation | [Mdlpa](Mdlpa/README.md) | programmes, chargers, parks, gas projects |
+| [Anmcs](Anmcs/README.md) | hospital accreditation | [Mdlpa](Mdlpa/README.md) | programmes, chargers, parks, gas projects, town plans |
 | [Anofm](Anofm/README.md) | unemployment | [Mdlpa/LocalBudgets](Mdlpa/LocalBudgets/README.md) | local budgets |
 | [Anpis](Anpis/README.md) | minimum income | [Mf](Mf/README.md) | firms' statements, ANAF seats |
 | [Anpm](Anpm/README.md) | air quality, power plants, CO2 | [Mipe](Mipe/README.md) | EU projects |
@@ -18,8 +18,10 @@ One folder per publisher, each a module with its `*.source.json` files (one per 
 | [Cnair](Cnair/README.md) | main roads (noise maps) | [Ms](Ms/README.md) | hospitals |
 | [Cnas](Cnas/README.md) | doctors, providers | [Onrc](Onrc/README.md) | trade register |
 | [Drpciv](Drpciv/README.md) | vehicles | [Parliament](Parliament/README.md) | deputies, senators |
-| [Edu](Edu/README.md) | schools, exams | [Seap](Seap/README.md) | procurement |
+| [Edu](Edu/README.md) | schools, classes, exams | [Seap](Seap/README.md) | procurement |
 | [Igsu](Igsu/README.md) | flood zones | [Situr](Situr/README.md) | tourism registers |
+| [Anl](Anl/README.md) | state rental homes | [EurostatLau](EurostatLau/README.md) | urban areas of Eurostat |
+| [Mmuncii](Mmuncii/README.md) | social services, children in placement | | |
 
 Shared rules:
 

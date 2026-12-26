@@ -19,6 +19,22 @@ public class TempoLocalityTests
         TempoLocalityBuilder.ReadCounty(TempoTable.Parse(Header + body, 6).Rows, listed ?? Listed, Indicators, TestGeography.Create(), "LOC104B Alba");
 
     [Fact]
+    public void A_share_is_not_compared_with_the_county_total_and_gets_no_zero()
+    {
+        var rows = TempoTable.Parse(Header + """
+            Total, Alba, TOTAL, Anul 2024, Numar, 1.2
+            Total, Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2024, Numar, 0.6
+            """, 6).Rows;
+
+        var result = TempoLocalityBuilder.ReadCounty(rows, Listed, Indicators, TestGeography.Create(), "SOM101F Alba", shares: new HashSet<string> { "dwellings_completed" });
+
+        Assert.Empty(result.Problems);
+        Assert.Equal(0, result.ZerosWritten);
+        Assert.DoesNotContain(result.Observations, o => o.GeoId == "RO_1213");
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO121", Value: 1.2 });
+    }
+
+    [Fact]
     public void Writes_zero_for_a_listed_locality_without_a_row_when_the_county_total_matches()
     {
         var result = Read("""

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mmuncii-social-services",
+  "name": "Licensed social services (Ministry of Labour)",
+  "publisher": "Ministerul Muncii și Solidarității Sociale via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/servicii-sociale-acreditate-in-baza-legii-nr-19-2012",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Ministry of Labour and Social Solidarity, licensed social services, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Package servicii-sociale-acreditate-in-baza-legii-nr-19-2012 on data.gov.ro, CKAN licence id uk-ogl (OGL-ROU-1.0), read 2026-12-26 and re-checked on every build: two lists, of 11 January 2023 and 11 December 2023. A newer list is on mmuncii.gov.ro, which answers 403 to automated requests: not read, not worked around.",
+    "Read: the service's code, SIRUTA code, locality, county, capacity, public or private. The provider's name and fiscal code, the service's name and its address are read only to see that two lines are the same service, and are never published, logged or reported: a provider can be a person."
+  ],
+  "logo": { "from": "https://data.gov.ro/" }
+}

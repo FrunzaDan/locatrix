@@ -18,6 +18,7 @@ public partial class BadThingsAreNotGreenTests
         ["ro-census-2021-activity/inactive_population"] = "counts children, pupils and pensioners too",
         ["ro-local-budget-county-council-1999-2005/arrears_subsidies_1999"] = "money received to settle arrears",
         ["ro-local-budget-uat-1999-2005/arrears_subsidies_1999"] = "money received to settle arrears",
+        ["ro-population-projections-nuts3/projected_population_lower_mortality"] = "a projected population: lower mortality names the assumption",
     };
 
     [Fact]

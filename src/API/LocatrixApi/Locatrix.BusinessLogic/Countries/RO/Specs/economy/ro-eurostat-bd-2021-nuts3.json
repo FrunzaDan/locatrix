@@ -1,0 +1,273 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "category": "economy",
+  "sinceYear": 2021,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "id": "ro-eurostat-bd-2021-nuts3",
+  "title": {
+    "en": "Business demography by county from 2021 (Eurostat)",
+    "ro": "Demografia întreprinderilor pe județe, din 2021 (Eurostat)"
+  },
+  "description": {
+    "en": "How many enterprises are active, start up and close down, how many survive three years and how many grow fast, with the birth, death and survival rates, per county, region and for the country, from 2021 (Eurostat, from INS). A new series, not a continuation of the 2008-2020 one.",
+    "ro": "Câte întreprinderi sunt active, câte apar și câte dispar, câte rezistă trei ani și câte cresc rapid, cu ratele de natalitate, mortalitate și supraviețuire, pe județe, regiuni și pe țară, din 2021 (Eurostat, de la INS). Este o serie nouă, nu continuarea celei din 2008–2020."
+  },
+  "tags": [
+    "enterprises",
+    "business demography",
+    "births",
+    "deaths",
+    "county"
+  ],
+  "eurostatCode": "bd_hgnace_r",
+  "filters": {
+    "freq": "A",
+    "nace_r2": "B-S_X_O_S94"
+  },
+  "indicatorDimension": "indic_sbs",
+  "indicators": [
+    {
+      "code": "ENT_NR",
+      "id": "enterprises_active",
+      "name": {
+        "en": "Active enterprises",
+        "ro": "Întreprinderi active"
+      },
+      "description": {
+        "en": "Number of enterprises active in the year (Eurostat ENT_NR).",
+        "ro": "Câte întreprinderi au fost active în cursul anului (Eurostat ENT_NR)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {}
+    },
+    {
+      "code": "ENT_BRTH_NR",
+      "id": "enterprises_births",
+      "name": {
+        "en": "Enterprise births",
+        "ro": "Întreprinderi nou-înființate"
+      },
+      "description": {
+        "en": "Number of enterprises started in the year (Eurostat ENT_BRTH_NR).",
+        "ro": "Câte întreprinderi au apărut în cursul anului (Eurostat ENT_BRTH_NR)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {}
+    },
+    {
+      "code": "ENT_DTH_NR",
+      "id": "enterprises_deaths",
+      "name": {
+        "en": "Enterprise deaths",
+        "ro": "Întreprinderi desființate"
+      },
+      "description": {
+        "en": "Number of enterprises that closed down in the year (Eurostat ENT_DTH_NR).",
+        "ro": "Câte întreprinderi au dispărut în cursul anului (Eurostat ENT_DTH_NR)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {},
+      "direction": "lower-is-better"
+    },
+    {
+      "code": "ENT_SRVL_Y3_NR",
+      "id": "enterprises_survived_3y",
+      "name": {
+        "en": "Enterprises born three years earlier and still active",
+        "ro": "Întreprinderi înființate cu trei ani în urmă și încă active"
+      },
+      "description": {
+        "en": "Number of enterprises started three years earlier that have survived to the year (Eurostat ENT_SRVL_Y3_NR).",
+        "ro": "Câte dintre întreprinderile înființate cu trei ani în urmă erau încă active în anul respectiv (Eurostat ENT_SRVL_Y3_NR)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {}
+    },
+    {
+      "code": "ENT_HGRW_NR",
+      "id": "enterprises_high_growth",
+      "name": {
+        "en": "High-growth enterprises (employment)",
+        "ro": "Întreprinderi cu creștere rapidă (ocupare)"
+      },
+      "description": {
+        "en": "Enterprises whose employment grew quickly over three years, by Eurostat's definition (Eurostat ENT_HGRW_NR).",
+        "ro": "Câte întreprinderi au crescut rapid ca număr de persoane ocupate, în trei ani, după definiția Eurostat (ENT_HGRW_NR)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "listing": {}
+    },
+    {
+      "code": "SAL_NR",
+      "id": "enterprises_employees",
+      "name": {
+        "en": "Employees in active enterprises",
+        "ro": "Salariați în întreprinderile active"
+      },
+      "description": {
+        "en": "Employees of the enterprises active in the year (Eurostat SAL_NR).",
+        "ro": "Câți salariați au întreprinderile active în cursul anului (Eurostat SAL_NR)."
+      },
+      "unit": {
+        "en": "employees",
+        "ro": "salariați"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "ENT_BRTHR_PC",
+      "id": "enterprise_birth_rate",
+      "name": {
+        "en": "Enterprise birth rate",
+        "ro": "Rata natalității întreprinderilor"
+      },
+      "description": {
+        "en": "Births as a share of the enterprises active in the year (Eurostat ENT_BRTHR_PC).",
+        "ro": "Câte întreprinderi au apărut în cursul anului la fiecare 100 de întreprinderi active (Eurostat ENT_BRTHR_PC)."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1
+    },
+    {
+      "code": "ENT_DTHR_PC",
+      "id": "enterprise_death_rate",
+      "name": {
+        "en": "Enterprise death rate",
+        "ro": "Rata mortalității întreprinderilor"
+      },
+      "description": {
+        "en": "Deaths as a share of the enterprises active in the year (Eurostat ENT_DTHR_PC).",
+        "ro": "Câte întreprinderi au dispărut în cursul anului la fiecare 100 de întreprinderi active (Eurostat ENT_DTHR_PC)."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    },
+    {
+      "code": "ENT_SRVLR_BRTH_Y3_PC",
+      "id": "enterprise_survival_3y",
+      "name": {
+        "en": "Three-year survival rate of enterprises",
+        "ro": "Rata de supraviețuire la trei ani a întreprinderilor"
+      },
+      "description": {
+        "en": "Enterprises born three years earlier that survived to the year, as a share of those births (Eurostat ENT_SRVLR_BRTH_Y3_PC).",
+        "ro": "Cât la sută dintre întreprinderile înființate cu trei ani în urmă erau încă active în anul respectiv (Eurostat ENT_SRVLR_BRTH_Y3_PC)."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1
+    },
+    {
+      "code": "ENT_HGRWR_PC",
+      "id": "enterprise_high_growth_share",
+      "name": {
+        "en": "High-growth share of enterprises",
+        "ro": "Ponderea întreprinderilor cu creștere rapidă"
+      },
+      "description": {
+        "en": "Share of high-growth enterprises among those large enough to be counted, by Eurostat's definition (Eurostat ENT_HGRWR_PC).",
+        "ro": "Cât la sută dintre întreprinderile destul de mari ca să fie numărate au crescut rapid, după definiția Eurostat (ENT_HGRWR_PC)."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1
+    }
+  ],
+  "notes": [
+    {
+      "en": "From 2021 the data follow the EU's new law on business statistics (Regulation 2019/2152). They cover another set of activities than the 2008–2020 datasets here: industry, construction, trade and services, without public administration and membership organisations. The two are therefore shown apart: a difference between them can come from the activities counted, not only from the economy.",
+      "ro": "Din 2021 datele urmează noua lege a UE privind statisticile despre întreprinderi (Regulamentul 2019/2152). Ele cuprind alte activități decât seturile de date 2008–2020 de aici: industrie, construcții, comerț și servicii, fără administrația publică și organizațiile asociative. De aceea cele două sunt afișate separat: o diferență între ele poate veni din activitățile numărate, nu doar din economie."
+    },
+    {
+      "en": "Deaths of the last year are provisional: a closed enterprise is only confirmed after two years without activity.",
+      "ro": "Dispariția întreprinderilor din ultimul an este provizorie: o întreprindere închisă este confirmată abia după doi ani fără activitate."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2",
+        "indicators": [
+          "enterprises_active",
+          "enterprises_births",
+          "enterprises_deaths"
+        ]
+      },
+      {
+        "from": "nuts3",
+        "to": "country",
+        "indicators": [
+          "enterprises_active",
+          "enterprises_births",
+          "enterprises_deaths"
+        ]
+      }
+    ]
+  }
+}

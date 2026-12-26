@@ -3,28 +3,20 @@
   "kind": "tempo-county",
   "id": "ro-road-accidents-county",
   "title": {
-    "en": "Road accidents with injuries per county",
-    "ro": "Accidente rutiere cu victime, pe județe"
+    "en": "Road accidents and the people killed or injured, per county",
+    "ro": "Accidente rutiere, morți și răniți, pe județe"
   },
   "description": {
-    "en": "Road traffic accidents that killed or injured at least one person, as recorded by INS's statistical survey of road accidents (survey 4076, from police data), per county, development region and for the country, from 1999.",
-    "ro": "Câte accidente rutiere în care cel puțin o persoană a murit sau a fost rănită au avut loc, pe județe, pe regiuni de dezvoltare și pe țară, din 1999. Sunt înregistrate de cercetarea statistică a INS privind accidentele de circulație rutieră (cercetarea 4076, din datele poliției)."
+    "en": "Road traffic accidents in which at least one person was killed or injured, and the people killed and injured in them, as recorded by INS's statistical survey of road accidents (from police data), per county, development region and for the country, from 1999.",
+    "ro": "Câte accidente rutiere cu cel puțin un mort sau un rănit au avut loc și câți oameni au murit sau au fost răniți în ele, pe județe, pe regiuni de dezvoltare și pe țară, din 1999. Datele sunt din cercetarea statistică a INS privind accidentele de circulație, pe baza datelor poliției."
   },
   "category": "safety",
   "tags": [
     "road safety",
     "accidents",
+    "deaths",
+    "injuries",
     "county"
-  ],
-  "seriesBreaks": [
-    {
-      "year": 2005,
-      "code": "definition_changed",
-      "label": {
-        "en": "break in series: INS counts minor accidents from 2005 (only serious ones before)",
-        "ro": "metoda s-a schimbat: din 2005 INS numără și accidentele ușoare (înainte, doar pe cele grave)"
-      }
-    }
   ],
   "indicators": [
     {
@@ -44,30 +36,109 @@
       },
       "aggregation": "sum",
       "decimals": 0,
+      "direction": "lower-is-better",
+      "seriesBreaks": [
+        {
+          "year": 2005,
+          "code": "definition_changed",
+          "label": {
+            "en": "break in series: INS counts minor accidents from 2005 (only serious ones before)",
+            "ro": "metoda s-a schimbat: din 2005 INS numără și accidentele ușoare (înainte, doar pe cele grave)"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN105B",
+      "option": "Morti",
+      "id": "road_accident_deaths",
+      "name": {
+        "en": "People killed in road accidents",
+        "ro": "Persoane decedate în accidente rutiere"
+      },
+      "description": {
+        "en": "People who died within 30 days of a road accident, from their injuries in it; suicides are not included (INS definition).",
+        "ro": "Câți oameni au murit în cel mult 30 de zile de la un accident rutier, din cauza lui; sinuciderile nu sunt incluse (definiția INS)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
       "direction": "lower-is-better"
+    },
+    {
+      "matrix": "TRN105B",
+      "option": "Raniti",
+      "id": "road_accident_injured",
+      "name": {
+        "en": "People injured in road accidents",
+        "ro": "Persoane rănite în accidente rutiere"
+      },
+      "description": {
+        "en": "People hurt in a road accident who needed medical care or hospital and did not die within 30 days; attempted suicides are not included (INS definition). Up to 2004 only the seriously injured are counted.",
+        "ro": "Câți oameni răniți într-un accident rutier au avut nevoie de îngrijiri medicale sau de spital și nu au murit în 30 de zile; tentativele de sinucidere nu sunt incluse (definiția INS). Până în 2004 sunt numărați doar răniții grav."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "direction": "lower-is-better",
+      "seriesBreaks": [
+        {
+          "year": 2005,
+          "code": "definition_changed",
+          "label": {
+            "en": "break in series: INS counts minor accidents from 2005 (only serious ones before)",
+            "ro": "metoda s-a schimbat: din 2005 INS numără și accidentele ușoare (înainte, doar pe cele grave)"
+          }
+        }
+      ]
     }
   ],
   "notes": [
     {
-      "en": "Minor road accidents are recorded from 2005; the data for 1999–2004 were corrected by the Roads Directorate of the General Inspectorate of the Romanian Police (INS note). So the years from 2005 cannot be compared with the earlier ones.",
-      "ro": "Accidentele rutiere ușoare sunt înregistrate din 2005, deci anii de atunci încoace nu se pot compara cu cei anteriori. Datele pentru 1999–2004 au fost corectate de Direcția Rutieră a Inspectoratului General al Poliției Române (nota INS)."
+      "en": "Minor road accidents, and the people slightly injured, are recorded from 2005; the data for 1999–2004 were corrected by the Roads Directorate of the General Inspectorate of the Romanian Police (INS note). So the accidents and injured from 2005 cannot be compared with the earlier years. The deaths can.",
+      "ro": "Accidentele ușoare și răniții ușor sunt înregistrați din 2005, deci accidentele și răniții din anii de atunci încoace nu se pot compara cu cei anteriori. Morții se pot compara. Datele pentru 1999–2004 au fost corectate de Direcția Rutieră a Inspectoratului General al Poliției Române (nota INS)."
     }
   ],
   "checks": {
     "sumsTo": [
-      { "from": "nuts3", "to": "nuts2" },
-      { "from": "nuts3", "to": "country" }
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
     ],
     "range": [
-      { "min": 0 }
+      {
+        "min": 0
+      }
     ],
     "coverage": [
-      { "level": "country", "atLeast": 1 },
-      { "level": "nuts2", "atLeast": 8 },
-      { "level": "nuts3", "atLeast": 42 }
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
     ],
     "noRepeatedPeriod": [
-      { "level": "nuts3" }
+      {
+        "level": "nuts3"
+      }
     ]
   }
 }

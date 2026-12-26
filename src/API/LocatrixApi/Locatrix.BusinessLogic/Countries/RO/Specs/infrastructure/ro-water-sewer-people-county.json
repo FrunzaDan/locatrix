@@ -1,0 +1,120 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-water-sewer-people-county",
+  "title": {
+    "en": "People connected to public water and sewers per county",
+    "ro": "Persoane racordate la apă și canalizare, pe județe"
+  },
+  "description": {
+    "en": "How many people are served by public water supply and how many are connected to sewers, with and without wastewater treatment, per county, development region and for the country (INS). Sewers from 2006, public water from 2008.",
+    "ro": "Câți oameni beneficiază de apă de la rețeaua publică și câți sunt racordați la canalizare, inclusiv cu epurarea apelor uzate, pe județe, pe regiuni de dezvoltare și pe țară (INS). Canalizarea din 2006, apa din 2008."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "water supply",
+    "sewerage",
+    "wastewater",
+    "county"
+  ],
+  "indicators": [
+    {
+      "matrix": "PMI109B",
+      "id": "people_public_water",
+      "name": {
+        "en": "People served by public water supply",
+        "ro": "Persoane care primesc apă din rețeaua publică"
+      },
+      "description": {
+        "en": "People served by the public drinking water system, as reported by the operators (INS).",
+        "ro": "Câți oameni primesc apă din sistemul public de alimentare, după cifrele operatorilor (INS)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "PMI109A",
+      "option": "Sisteme de canalizare",
+      "id": "people_sewers",
+      "name": {
+        "en": "People connected to sewers",
+        "ro": "Persoane racordate la canalizare"
+      },
+      "description": {
+        "en": "People whose homes are connected to a sewer system, with or without treatment of the wastewater, as reported by town halls (INS).",
+        "ro": "Câți oameni sunt racordați la un sistem de canalizare, cu sau fără epurare, după cifrele primăriilor (INS)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "PMI109A",
+      "option": "Sisteme de canalizare cu epurare",
+      "id": "people_sewers_treatment",
+      "name": {
+        "en": "People connected to sewers with wastewater treatment",
+        "ro": "Persoane racordate la canalizare cu epurare"
+      },
+      "description": {
+        "en": "People whose homes are connected to a sewer system that takes the wastewater to a treatment plant, as reported by town halls (INS).",
+        "ro": "Câți oameni sunt racordați la o canalizare care duce apa uzată la o stație de epurare, după cifrele primăriilor (INS)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "The figures are those of the water operators and town halls, not a count of homes. They can be larger than the county's population as counted today.",
+      "ro": "Cifrele sunt cele ale operatorilor de apă și ale primăriilor, nu o numărătoare a locuințelor. Pot fi mai mari decât populația județului așa cum este numărată acum."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  }
+}

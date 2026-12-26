@@ -35,9 +35,11 @@ public static class SourceRegistry
     public static SourceInfo AepOgl => ById("aep-ogl");
     public static SourceInfo AepPrezenta => ById("aep-prezenta");
     public static SourceInfo AnarHydrography => ById("anar-hydrography");
+    public static SourceInfo AnarUwwtd => ById("anar-uwwtd");
     public static SourceInfo AncpiCadastre => ById("ancpi-cadastre");
     public static SourceInfo AncpiCadastreOgl => ById("ancpi-cadastre-ogl");
     public static SourceInfo AncpiUat => ById("ancpi-uat");
+    public static SourceInfo AnlYoungRenters => ById("anl-young-renters");
     public static SourceInfo AnmClimate => ById("anm-climate");
     public static SourceInfo AnmcsAccreditation => ById("anmcs-accreditation");
     public static SourceInfo AnmcsAccreditationOgl => ById("anmcs-accreditation-ogl");
@@ -54,6 +56,7 @@ public static class SourceRegistry
     public static SourceInfo CnasProviders => ById("cnas-providers");
     public static SourceInfo DrpcivVehicles => ById("drpciv-vehicles");
     public static SourceInfo EcEtsRegistry => ById("ec-ets-registry");
+    public static SourceInfo EduClasses => ById("edu-classes");
     public static SourceInfo EduTeachers => ById("edu-teachers");
     public static SourceInfo Eurostat => ById("eurostat");
     public static SourceInfo ExamResults => ById("edu-exam-results");
@@ -77,7 +80,10 @@ public static class SourceRegistry
     public static SourceInfo MipeProjects => ById("mipe-projects");
     public static SourceInfo MsHospitals => ById("ms-hospitals");
     public static SourceInfo MsHospitalsOgl => ById("ms-hospitals-ogl");
+    public static SourceInfo MdlpaPugRegister => ById("mdlpa-pug-register");
     public static SourceInfo MjNgoRegister => ById("mj-ngo-register");
+    public static SourceInfo MmunciiBulletin => ById("mmuncii-bulletin");
+    public static SourceInfo MmunciiSocialServices => ById("mmuncii-social-services");
     public static SourceInfo NasaFirms => ById("nasa-firms");
     public static SourceInfo OpenStreetMap => ById("osm");
     public static SourceInfo PnrrChargers => ById("pnrr-ev-chargers");

@@ -1,7 +1,7 @@
 # Research 16: next datasets, 268 → 304 (2026-12-26)
 
 Which official sources connect what the app already has? Six search agents, two independent checkers, then a second search for politics and energy.
-**Built on 2026-12-26: the datasets marked *built* below, all of economy, politics and energy that could be built among them, and §3's warning on Vâlcea.** The rest is a plan. Every file named was opened on 2026-12-26 unless marked *unverified*. Owner's decisions of 2026-12-26:
+**Built on 2026-12-26: the datasets marked *built* below, the extensions of §2, its next candidates except LEADER groups, and §3's warnings.** The reserve of §2 is a plan. Every file named was opened on 2026-12-26 unless marked *unverified*. Owner's decisions of 2026-12-26:
 
 - Order: **economy, politics, energy, then the rest**. Inside each group, openly licensed data first.
 - The number of datasets has no limit (it was 300-305).
@@ -79,31 +79,35 @@ of 2019: too old.
 | Id | Source | Level, years | Licence | Links to | Limits and traps | Checked |
 |---|---|---|---|---|---|---|
 | `ro-lau-degurba` *built* | [Eurostat LAU 2025](https://ec.europa.eu/eurostat/web/nuts/local-administrative-units) (XLSX, 19.9 MB) | 3,181 | Eurostat | every UAT dataset, as a group | 36 cities, 437 towns, 2,708 rural; not the legal rank (92 legal towns are "rural") | 1 |
-| `ro-functional-urban-areas` | same file, FUA and city columns | 1,400 in 32 areas | Eurostat | population, permits, migration, transit | Redrawn since 2021 (192 UATs then): no trend. 67 municipalities are in none: "no area", not "no data" | 1 |
-| `ro-census-2021-villages-uat` | [Census table 1.22](https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-1.22.xlsx) | 3,181, 2021 | INS | pipes, schools, doctors per inhabitant | "Villages with residents listed"; 59 UATs have hidden cells | 1 |
-| `ro-mountain-area` | [Order 97/1332/2019](https://legislatie.just.ro/Public/DetaliiDocumentAfis/211979) | 947 | none stated (official act) | farming, tourism, budgets | Two classes, never one flag: 658 EU, 290 national only | 1 |
-| `ro-water-sewer-people-county` | TEMPO PMI109A, PMI109B | 42; sewer 2006–, water 2008–, treatment 2011–2025 | INS | network km, water supplied, plants | Operators' figures | 1 |
-| `ro-water-sewer-people-share` *C* | the above ÷ residents | 42 | INS | – | Over 100 % in up to 5 counties (Bucharest, Tulcea, Brașov, Cluj…): withhold and report | – |
-| `ro-wastewater-investment-need` | ANAR, [data.gov.ro](https://data.gov.ro/dataset/raportare-directiva-91-271-ec), Article 17 file | 1,150 UATs, 2022 | CC BY 4.0 | sewer km, Saligny, EU projects | Million EUR; without treatment plants; leave out the 55 compliant ones (472 M); 281 dates are before 2025 | 1 |
-| `ro-pug-status` | [MDLPA register](https://datelocale.mdlpa.ro/ro/planning/registru-pug/) | 3,181, now | CC BY 4.0 | permits, new homes, flood zones | In force 586, needs update 1,416, unknown 1,177, annulled 2; unknown is grey, never "no plan"; leave out the 66 PUZ rows | 1 |
-| `ro-school-classes-uat` | Ministry of Education, [data.gov.ro](https://data.gov.ro/dataset/5c5a2c88-57fb-42c8-8d3a-a2d8666d6a55) + school network | 3,171, 2025–2026 (older years not opened) | CC BY 4.0 | exams, pupils, school buildings | A mixed class is a fraction: add fractions, never count rows; 213 duplicate rows | 1 |
-| `ro-school-dropout-county` | TEMPO SCL113A | 42, 2010–2024 | INS | exams, early leavers | Primary and lower secondary only; missing is not zero | 1 |
-| `ro-life-expectancy-county` | TEMPO POP217A | 42, 1990–2025 | INS | causes of death, doctors | §3 Vâlcea first; not comparable with Eurostat's regions | 1 |
-| `ro-population-projections-nuts3` | Eurostat `proj_25rp5` | 42, 2025–2100, 6 variants | Eurostat | ageing, pupils, climate projections | A projection, not a forecast: name the variant | 1 |
-| `ro-family-doctor-deficit-uat` | [CNAS list, 30.06.2026](https://cnas.ro/wp-content/uploads/2026/09/Anexa_11_Localitati_fara_medic_de_familie.pdf) (PDF) | 1,043 | none stated | family doctors, distance to care | About 80 entries are villages, not communes: no UAT flag there | 1 |
+| `ro-functional-urban-areas` *built* | same file, FUA and city columns | 1,400 in 32 areas | Eurostat | population, permits, migration, transit | Redrawn since 2021 (192 UATs then): no trend. 67 municipalities are in none: "no area", not "no data" | 1 |
+| `ro-census-2021-villages-uat` *built* | [Census table 1.22](https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-1.22.xlsx) | 3,181, 2021 | INS | pipes, schools, doctors per inhabitant | "Villages with residents listed"; 59 UATs have hidden cells | 1 |
+| `ro-mountain-area` *not possible* | [Order 97/1332/2019](https://legislatie.just.ro/Public/DetaliiDocumentAfis/211979) | 947 | none stated (official act) | farming, tourism, budgets | Two classes, never one flag: 658 EU, 290 national only | 1 |
+| `ro-water-sewer-people-county` *built* | TEMPO PMI109A, PMI109B | 42; sewer 2006–, water 2008–, treatment 2011–2025 | INS | network km, water supplied, plants | Operators' figures | 1 |
+| `ro-water-sewer-people-share` *C* *built* | the above ÷ residents | 42 | INS | – | Over 100 % in up to 5 counties (Bucharest, Tulcea, Brașov, Cluj…): withhold and report | – |
+| `ro-wastewater-investment-need` *built* | ANAR, [data.gov.ro](https://data.gov.ro/dataset/raportare-directiva-91-271-ec), Article 17 file | 1,150 UATs, 2022 | CC BY 4.0 | sewer km, Saligny, EU projects | Million EUR; without treatment plants; leave out the 55 compliant ones (472 M); 281 dates are before 2025 | 1 |
+| `ro-pug-status` *built* | [MDLPA register](https://datelocale.mdlpa.ro/ro/planning/registru-pug/) | 3,181, now | CC BY 4.0 | permits, new homes, flood zones | In force 586, needs update 1,416, unknown 1,177, annulled 2; unknown is grey, never "no plan"; leave out the 66 PUZ rows | 1 |
+| `ro-school-classes-uat` *built* | Ministry of Education, [data.gov.ro](https://data.gov.ro/dataset/5c5a2c88-57fb-42c8-8d3a-a2d8666d6a55) + school network | 3,171, 2025–2026 (older years not opened) | CC BY 4.0 | exams, pupils, school buildings | A mixed class is a fraction: add fractions, never count rows; 213 duplicate rows | 1 |
+| `ro-school-dropout-county` *built* | TEMPO SCL113A | 42, 2010–2024 | INS | exams, early leavers | Primary and lower secondary only; missing is not zero | 1 |
+| `ro-life-expectancy-county` *built* | TEMPO POP217A | 42, 1990–2025 | INS | causes of death, doctors | §3 Vâlcea first; not comparable with Eurostat's regions | 1 |
+| `ro-population-projections-nuts3` *built* | Eurostat `proj_25rp5` | 42, 2025–2100, 6 variants | Eurostat | ageing, pupils, climate projections | A projection, not a forecast: name the variant | 1 |
+| `ro-family-doctor-deficit-uat` *held back* | [CNAS list, 30.06.2026](https://cnas.ro/wp-content/uploads/2026/09/Anexa_11_Localitati_fara_medic_de_familie.pdf) (PDF) | 1,043 | none stated | family doctors, distance to care | About 80 entries are villages, not communes: no UAT flag there | 1 |
+
+Found while building (ADR-0133): the order on mountain areas is on a site that refuses AI agents, and both ministries answer 403. CNAS's terms are not "none stated": use with the source
+named, not commercial, and its `robots.txt` refuses named AI crawlers; the finished dataset waits for the owner's decision. Its list has 43 and 45 villages, not about 80. The class lists
+exist since 2015-2016, so eleven school years are published.
 
 ## 2. Next in line and extensions
 
-- **Next, in this order:** crops (TEMPO AGR108A/109A) and livestock (AGR201A), both from 2004; tourist bed-days in use (TUR103D, break 2021);
+- **Built, except LEADER groups (the sites answer 403) and children with parents abroad (no open source):** crops (TEMPO AGR108A/109A) and livestock (AGR201A), both from 2004; tourist bed-days in use (TUR103D, break 2021);
   disability benefits (ASS117B; never add the categories); state rental homes (ANL, OGL-ROU-1.0, about 330 UATs);
   [licensed social services](https://mmuncii.gov.ro/acreditare-furnizori-si-servicii-sociale/) (1,227 UATs; capacity only for residential types; reserved);
   LEADER groups (MADR PDF, 3,019 UATs in 246 groups; never read the contacts); children in care or with parents abroad (ANPDCA, reserved).
 - **Reserve:** household size (`cens_21hhcs_r3`), dwelling amenities (census 8.22), accounts of non-profit entities, work accidents (ACC102B),
   floods and landslides listed by Law 575/2001, driving time to a primary school (needs a Parquet reader; flag 114 UATs), public hospital finances
   2019–2023 (December files only: the "consolidated" 2023 file adds 12 cumulative months), listed monuments (PDFs per county).
-- **Extend, do not add:** killed and injured on roads (TRN105B; injured from 2005); minimum income 2011–2025 (ASS118F; another benefit from 2024);
-  business demography 2021–2024 (`bd_size_r` and its family, a separate series); registered unemployed as a share of residents aged 18–62 (SOM101F,
-  monthly per UAT; INS says it is **not** an unemployment rate).
+- **Extended (built):** killed and injured on roads (TRN105B; injured from 2005); minimum income 2011–2025 (ASS118F; another benefit from 2024);
+  business demography 2021–2024 (`bd_size_r` and its family, a separate series); registered unemployed as a share of the population aged 18–62 (SOM101F,
+  monthly per UAT; the population is by domicile; INS says it is **not** an unemployment rate).
 
 ## 3. Problems found in data already published or close to it
 

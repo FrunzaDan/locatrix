@@ -1,0 +1,122 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-school-dropout-county",
+  "title": {
+    "en": "School dropout rate per county",
+    "ro": "Rata abandonului școlar, pe județe"
+  },
+  "description": {
+    "en": "The share of pupils enrolled at the start of a school year who are no longer on the school's books at its end, in primary and lower secondary education (grades I to VIII), per county, development region and for the country, school years 2010–2011 to 2024–2025 (INS).",
+    "ro": "Câți elevi din 100 înscriși la începutul anului școlar nu mai sunt în evidența școlii la sfârșitul lui, în învățământul primar și gimnazial (clasele I–VIII), pe județe, regiuni de dezvoltare și pe țară, pentru anii școlari 2010–2011 până la 2024–2025 (INS)."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "school dropout",
+    "county"
+  ],
+  "indicators": [
+    {
+      "matrix": "SCL113A",
+      "option": "Invatamant primar si gimnazial",
+      "id": "dropout_rate_primary_lower_secondary",
+      "name": {
+        "en": "School dropout rate, primary and lower secondary",
+        "ro": "Rata abandonului școlar, primar și gimnazial"
+      },
+      "description": {
+        "en": "Pupils in grades I to VIII who were enrolled at the start of the school year and are no longer on the school's books at its end, as a share of those enrolled at the start. Special education is not counted. Fewer is better: school up to grade VIII is compulsory.",
+        "ro": "Câți elevi din clasele I–VIII, din 100 înscriși la începutul anului școlar, nu mai sunt în evidența școlii la sfârșitul lui. Învățământul special nu este inclus. Mai puțin este mai bine, pentru că școala până în clasa a VIII-a este obligatorie."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    },
+    {
+      "matrix": "SCL113A",
+      "option": "Invatamantul primar",
+      "id": "dropout_rate_primary",
+      "name": {
+        "en": "School dropout rate, primary",
+        "ro": "Rata abandonului școlar, învățământ primar"
+      },
+      "description": {
+        "en": "Pupils in primary school (grades I to IV, with the preparatory grade) who were enrolled at the start of the school year and are no longer on the school's books at its end, as a share of those enrolled at the start. Special education is not counted. Fewer is better: primary school is compulsory.",
+        "ro": "Câți elevi din învățământul primar (clasa pregătitoare și clasele I–IV), din 100 înscriși la începutul anului școlar, nu mai sunt în evidența școlii la sfârșitul lui. Învățământul special nu este inclus. Mai puțin este mai bine, pentru că școala primară este obligatorie."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    },
+    {
+      "matrix": "SCL113A",
+      "option": "Invatamant gimnazial",
+      "id": "dropout_rate_lower_secondary",
+      "name": {
+        "en": "School dropout rate, lower secondary",
+        "ro": "Rata abandonului școlar, învățământ gimnazial"
+      },
+      "description": {
+        "en": "Pupils in grades V to VIII who were enrolled at the start of the school year and are no longer on the school's books at its end, as a share of those enrolled at the start. Special education is not counted. Fewer is better: school up to grade VIII is compulsory.",
+        "ro": "Câți elevi din clasele V–VIII, din 100 înscriși la începutul anului școlar, nu mai sunt în evidența școlii la sfârșitul lui. Învățământul special nu este inclus. Mai puțin este mai bine, pentru că școala până în clasa a VIII-a este obligatorie."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    }
+  ],
+  "notes": [
+    {
+      "en": "Years are those INS writes: 2010 is the school year 2010–2011, and 2024 is 2024–2025.",
+      "ro": "Anii sunt cei notați de INS: 2010 înseamnă anul școlar 2010–2011, iar 2024 înseamnă 2024–2025."
+    },
+    {
+      "en": "No value does not mean that nobody dropped out. INS gives no rate where a county had more pupils at the end of the school year than at its start.",
+      "ro": "Lipsa unei valori nu înseamnă că nimeni nu a abandonat școala. INS nu dă o rată acolo unde județul avea la sfârșitul anului școlar mai mulți elevi decât la început."
+    },
+    {
+      "en": "The rate compares two counts, at the start and at the end of the year, so pupils who move to a school in another county during the year also change it.",
+      "ro": "Rata compară două numărători, de la începutul și de la sfârșitul anului, așa că și elevii care se mută în timpul anului la o școală din alt județ o schimbă."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 7
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 36
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  }
+}

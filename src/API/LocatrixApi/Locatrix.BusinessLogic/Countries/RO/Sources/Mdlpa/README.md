@@ -1,4 +1,4 @@
-# Mdlpa: development ministry programmes and PNRR chargers
+# Mdlpa: development ministry programmes, PNRR chargers and town plans
 
 ## What it is
 
@@ -9,12 +9,13 @@ The development ministry's money programmes and EV-charger list. Each money indi
 
 - `mdlpa-programmes` - MDLPA via data.gov.ro (organisation `mdrap`) - CC-BY-4.0; `mdlpa-programmes-ogl` - MDRAP -
   OGL-ROU-1.0; `pnrr-ev-chargers`, `mdlpa-industrial-parks`, `mdlpa-saligny-gas` - MDLPA via data.gov.ro - CC-BY-4.0.
+- `mdlpa-pug-register` - MDLPA's Date Locale platform, the register's page - CC-BY-4.0.
 
 ## Builds
 
 Allocated: `ro-saligny-allocations` (list 2022-11), `ro-pndl-allocations` (PNDL I/II at 01.10.2018). Paid, annual by
 payment date: `ro-saligny-payments`, `ro-pndl-payments`, `ro-pnrr-mdlpa-payments`. `ro-pnrr-ev-chargers`. `ro-industrial-parks` (list of October 2024). `ro-saligny-gas-allocations`
-(`SalignyGasBuilder`, list of May 2024; ratio `saligny_gas_per_inhabitant` in `ro-public-money-per-inhabitant`). Allocations
+(`SalignyGasBuilder`, list of May 2024; ratio `saligny_gas_per_inhabitant` in `ro-public-money-per-inhabitant`). `ro-pug-status` (`PugStatusBuilder`): the status of each UAT's general town plan. Allocations
 and payments are never added; county councils are a county indicator.
 
 Records behind the values (ADR-0083, `items.json`): allocations, one per objective on a UAT; chargers, one per beneficiary row
@@ -40,6 +41,7 @@ with stations. County councils' indicators get none; objectives and beneficiarie
 
 - Gas projects: none of the 807 numbers is in the programme's full list, which has no gas project. 127 are of associations (4.4 of 12.9 billion lei): county and
   country only.
+- Town plans: the page has one PUG per UAT (3,181) and 66 PUZ rows, which are left out. "Necunoscut" (1,177) is a value with a coverage-gap flag: grey, never "no plan".
 - Industrial parks: the place is only in the park's name, in words; `IndustrialParksBuilder.Places` holds the eight names
   that do not say it readably, each with its reason. One park lies in two UATs (Salcea and Dumbrăveni) and counts in the
   first. The administrator, contact and telephone columns are never read. 76 of 117 parks work.

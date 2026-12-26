@@ -57,6 +57,14 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
         }
 
         check.That(file.Unplaced is null || !string.IsNullOrWhiteSpace(file.Unplaced.Label), "'unplaced' has no 'label'.");
+        check.That(file.Withheld is null || file.Withheld.Count > 0, "'withheld' is empty.");
+        foreach (var w in file.Withheld ?? [])
+        {
+            check.That(w.Places is { Count: > 0 } && w.Places.All(p => PlaceIdRegex().IsMatch(p)), "a 'withheld' entry needs place ids.");
+            check.That(w.Year is >= 1900 and <= 2100, $"'withheld' year {w.Year} is not a plausible year.");
+            check.That(w.ToYear is null || (w.ToYear > w.Year && w.ToYear <= 2100), $"'withheld' toYear {w.ToYear} is not after {w.Year}.");
+        }
+
         check.That(file.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {file.FirstYear} is not a plausible year.");
         TempoLocalityKind.CheckBreaks(check, file.SeriesBreaks, file.Indicators, file.FirstYear ?? 1900);
 
@@ -90,7 +98,8 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             file.Fixed,
             PlaceFlags.Read(check, file.PlaceFlags, TempoLocalityKind.BreakCodes(file.SeriesBreaks, file.Indicators), file.Indicators.Select(i => i.Id)),
             file.SumMonths,
-            file.Unplaced is { } unplaced ? new TempoUnplaced(unplaced.Label.Trim(), check.Text(unplaced.Note, "unplaced note")) : null);
+            file.Unplaced is { } unplaced ? new TempoUnplaced(unplaced.Label.Trim(), check.Text(unplaced.Note, "unplaced note")) : null,
+            file.Withheld?.Select(w => new TempoWithheld(w.Places, w.Year, check.Text(w.Note, "withheld note"), w.ToYear)).ToList());
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
 
@@ -123,6 +132,7 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
 /// </param>
 /// <param name="PlaceFlags">As for <see cref="TempoLocalitySpecFile"/>: see <see cref="PlaceFlag"/>.</param>
 /// <param name="SumMonths">The matrix gives months ("Luna ianuarie 2011", EXP101J): a year is the sum of its twelve, and an unfinished year is left out.</param>
+/// <param name="Withheld">Values of the source that are visibly wrong: left out, reported and explained in a note.</param>
 /// <param name="Unplaced">The label of values INS gives for no county (EXP101J's "Nespecificat"): in the national total only.</param>
 public sealed record TempoCountySpecFile(
     string Kind,
@@ -141,7 +151,12 @@ public sealed record TempoCountySpecFile(
     bool SumMonths = false,
     TempoUnplacedSpecFile? Unplaced = null,
     SpecChecksFile? Checks = null,
-    [property: JsonPropertyName("$schema")] string? Schema = null);
+    [property: JsonPropertyName("$schema")] string? Schema = null,
+    IReadOnlyList<TempoWithheldSpecFile>? Withheld = null);
+
+/// <param name="Places">Places whose values are left out: the wrong one and the sums INS made with it.</param>
+/// <param name="Note">Published in the dataset's notes: what was wrong and how it shows.</param>
+public sealed record TempoWithheldSpecFile(IReadOnlyList<string> Places, int Year, LocalisedText Note, int? ToYear = null);
 
 /// <param name="Label">The label as the matrix writes it.</param>
 /// <param name="Note">Published in the dataset's notes.</param>

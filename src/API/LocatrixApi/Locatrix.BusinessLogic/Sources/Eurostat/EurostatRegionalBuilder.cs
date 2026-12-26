@@ -1,4 +1,5 @@
 using System.Text;
+using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Specs;
@@ -24,7 +25,8 @@ public sealed record EurostatDatasetSpec(
     int SinceYear,
     IReadOnlyList<string> GeoLevels,
     IReadOnlyList<string>? Notes = null,
-    IReadOnlyList<PlaceFlag>? PlaceFlags = null);
+    IReadOnlyList<PlaceFlag>? PlaceFlags = null,
+    bool SumCounties = false);
 
 /// <summary>
 /// One published indicator of a Eurostat table: a code of the spec's indicator dimension and, for tables with more than
@@ -137,6 +139,13 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
         }
 
         observations = FlagSeriesBreaks(observations, spec.Indicators, context.Issues, spec.EurostatCode);
+        var summed = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        if (spec.SumCounties)
+        {
+            var additive = spec.Indicators.Where(i => i.Definition.Aggregation == Aggregation.Sum).Select(i => i.Definition.Id).ToHashSet(StringComparer.Ordinal);
+            observations.AddRange(SumCounties(observations, additive, geography, summed));
+        }
+
         var breaks = spec.Indicators.SelectMany(i => i.SeriesBreaks ?? []).DistinctBy(b => b.Code, StringComparer.Ordinal).ToList();
         var flagLabels = new Dictionary<string, string>(data.StatusLabels, StringComparer.Ordinal);
         foreach (var b in breaks)
@@ -162,17 +171,64 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
         var draft = new DatasetDraft(
             spec.DatasetId, spec.Title, spec.Description, spec.Category, spec.Tags,
             [SourceRegistry.Eurostat.Id], TemporalResolution.Annual, "Annual (Eurostat regional statistics)",
-            [.. spec.Indicators.Select(i => i.Definition)], [url.ToString()], file.RetrievedAt, data.Updated,
+            [.. spec.Indicators.Select(i => summed.TryGetValue(i.Definition.Id, out var levels) ? i.Definition with { DerivedLevels = [.. levels] } : i.Definition)], [url.ToString()], file.RetrievedAt, data.Updated,
             [
                 $"Eurostat dataset {spec.EurostatCode}: {data.Label.Trim()}", // demo_r_gind3's label ends in a space
                 "Values keep Eurostat's status flags (such as provisional or estimated), shown in Eurostat's own words; " +
                 "flag codes: https://ec.europa.eu/eurostat/web/main/data/database",
+                .. summed.Count > 0 ? [CountySumNote] : Array.Empty<string>(),
                 .. spec.Notes ?? [],
             ],
             labels,
             SeriesBreakFlags: breakCodes);
 
         return new DatasetBuildOutput(draft, observations);
+    }
+
+    public const string CountySumNote =
+        "The table has county rows only: a development region's value and the national one are the sum of the counties, published only when every county has a value.";
+
+    /// <summary>
+    /// Region and country values for a table that gives counties only (NUTS codes nest): the sum of the counties below, per
+    /// indicator and period, when every county has a value and the table gave no row of its own. A sum that took a flagged
+    /// value carries that flag. <paramref name="levels"/> receives the levels summed per indicator. Public for tests.
+    /// </summary>
+    public static List<Observation> SumCounties(
+        IReadOnlyList<Observation> observations, IReadOnlySet<string> additive, GeographyReference geography, Dictionary<string, SortedSet<string>> levels)
+    {
+        ArgumentNullException.ThrowIfNull(observations);
+        ArgumentNullException.ThrowIfNull(additive);
+        ArgumentNullException.ThrowIfNull(geography);
+        ArgumentNullException.ThrowIfNull(levels);
+        static string NutsOf(GeoEntity e) => e.Codes.Code(GeoCodeSchemes.Nuts) ?? e.Id;
+        var counties = geography.AtLevel(Domain.Geography.GeoLevels.Nuts3).ToList();
+        var parents = geography.AtLevel(Domain.Geography.GeoLevels.Nuts2).Concat(geography.AtLevel(Domain.Geography.GeoLevels.Country))
+            .Select(p => (Place: p, Members: counties.Where(c => NutsOf(c).StartsWith(NutsOf(p), StringComparison.Ordinal)).Select(c => c.Id).ToList()))
+            .Where(p => p.Members.Count > 0)
+            .ToList();
+        var result = new List<Observation>();
+        foreach (var group in observations.Where(o => additive.Contains(o.IndicatorId)).GroupBy(o => (o.IndicatorId, o.Period)))
+        {
+            var byPlace = group.ToDictionary(o => o.GeoId, StringComparer.Ordinal);
+            foreach (var (place, members) in parents)
+            {
+                if (byPlace.ContainsKey(place.Id) || !members.All(byPlace.ContainsKey))
+                {
+                    continue;
+                }
+
+                var flag = members.Select(m => byPlace[m].Flag).Where(f => f is not null).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).FirstOrDefault();
+                result.Add(new Observation(group.Key.IndicatorId, place.Id, group.Key.Period, members.Sum(m => byPlace[m].Value), flag));
+                if (!levels.TryGetValue(group.Key.IndicatorId, out var set))
+                {
+                    levels[group.Key.IndicatorId] = set = new SortedSet<string>(StringComparer.Ordinal);
+                }
+
+                set.Add(place.Level);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>

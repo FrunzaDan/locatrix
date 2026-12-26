@@ -3,6 +3,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Afir;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anar;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ancpi;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Anl;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anm;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anmcs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anofm;
@@ -14,6 +15,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Cnair;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Drpciv;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Edu;
+using Locatrix.BusinessLogic.Countries.RO.Sources.EurostatLau;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Igsu;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Infofer;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Inp;
@@ -25,6 +27,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Mf;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mj;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mmap;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Mmuncii;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ms;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Onrc;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Parliament;
@@ -71,6 +74,7 @@ public static class PipelineModules
         new AfirModule(),
         new AnarModule(),
         new AncpiModule(),
+        new AnlModule(),
         new AnmModule(),
         new AnmcsModule(),
         new AnofmModule(),
@@ -88,6 +92,7 @@ public static class PipelineModules
         new DrpcivModule(),
         new EduModule(),
         new EurostatModule(),
+        new EurostatLauModule(),
         new GapsSeriesModule(),
         new GiscoModule(),
         new GtfsModule(),
@@ -103,6 +108,7 @@ public static class PipelineModules
         new MipeModule(),
         new MjModule(),
         new MmapModule(),
+        new MmunciiModule(),
         new MsModule(),
         new NasaFirmsModule(),
         new OnrcModule(),

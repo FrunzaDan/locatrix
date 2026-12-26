@@ -1,0 +1,12 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Clar's Romanian for the generated texts of the 2026-12 series datasets: population projections, crops, livestock, tourism, disability benefits, business demography 2021-2024 and registered unemployed shares.",
+  "texts": {
+    "Eurostat dataset proj_25rp5: Population on 1st January by age group, sex, type of projection and NUTS 3 region": "Setul de date Eurostat proj_25rp5: „Population on 1st January by age group, sex, type of projection and NUTS 3 region” (populația la 1 ianuarie pe grupe de vârstă, sexe, tip de proiecție și județe)",
+    "The table has county rows only: a development region's value and the national one are the sum of the counties, published only when every county has a value.": "Tabelul dă doar județele: valoarea unei regiuni de dezvoltare și cea a țării sunt suma județelor și apar numai când fiecare județ are o valoare.",
+    "Eurostat dataset bd_hgnace_r: Business demography and high growth enterprises by NACE Rev. 2 activity and NUTS 3 region": "Setul de date Eurostat bd_hgnace_r: „Business demography and high growth enterprises by NACE Rev. 2 activity and NUTS 3 region” (demografia întreprinderilor și întreprinderi cu creștere rapidă pe activități și județe)",
+    "Eurostat dataset bd_size_r: Business demography by size class and NUTS 3 region": "Setul de date Eurostat bd_size_r: „Business demography by size class and NUTS 3 region” (demografia întreprinderilor pe clase de mărime și județe)",
+    "TEMPO leaves zero values out of its tables. A share cannot be checked against a total, so a municipality INS lists but gives no value for has no value here: it is not shown as 0.": "TEMPO nu trece în tabele valorile zero. O pondere nu se poate verifica cu un total, așa că o localitate din listele INS fără valoare rămâne fără valoare aici; nu apare cu 0."
+  }
+}

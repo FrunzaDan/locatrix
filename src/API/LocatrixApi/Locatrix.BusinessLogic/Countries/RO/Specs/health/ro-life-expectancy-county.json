@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-life-expectancy-county",
+  "title": {
+    "en": "Life expectancy at birth per county",
+    "ro": "Speranța de viață la naștere, pe județe"
+  },
+  "description": {
+    "en": "How many years a newborn could expect to live if death rates stayed as they were at the time, for all people, men and women, per county, development region and for the country, 1990 to 2025 (INS).",
+    "ro": "Câți ani ar putea trăi, în medie, un copil născut atunci, dacă mortalitatea ar rămâne ca în acea perioadă: în total, la bărbați și la femei, pe județe, pe regiuni de dezvoltare și pe țară, din 1990 până în 2025 (INS)."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "life expectancy",
+    "county"
+  ],
+  "fixed": {
+    "Medii de rezidenta": "Total"
+  },
+  "indicators": [
+    {
+      "matrix": "POP217A",
+      "option": "Total",
+      "id": "life_expectancy_birth",
+      "name": {
+        "en": "Life expectancy at birth (county figures)",
+        "ro": "Speranța de viață la naștere (cifre pe județe)"
+      },
+      "description": {
+        "en": "The average number of years a newborn would live if death rates at each age stayed as they were at the time (INS). Higher is better.",
+        "ro": "Câți ani ar trăi, în medie, un nou-născut dacă mortalitatea la fiecare vârstă ar rămâne ca în acea perioadă (INS). Mai mult este mai bine."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "direction": "higher-is-better"
+    },
+    {
+      "matrix": "POP217A",
+      "option": "Masculin",
+      "id": "life_expectancy_birth_men",
+      "name": {
+        "en": "Life expectancy at birth, men",
+        "ro": "Speranța de viață la naștere, bărbați"
+      },
+      "description": {
+        "en": "The average number of years a newborn boy would live if death rates at each age stayed as they were at the time (INS). Higher is better.",
+        "ro": "Câți ani ar trăi, în medie, un băiat nou-născut dacă mortalitatea la fiecare vârstă ar rămâne ca în acea perioadă (INS). Mai mult este mai bine."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "direction": "higher-is-better"
+    },
+    {
+      "matrix": "POP217A",
+      "option": "Feminin",
+      "id": "life_expectancy_birth_women",
+      "name": {
+        "en": "Life expectancy at birth, women",
+        "ro": "Speranța de viață la naștere, femei"
+      },
+      "description": {
+        "en": "The average number of years a newborn girl would live if death rates at each age stayed as they were at the time (INS). Higher is better.",
+        "ro": "Câți ani ar trăi, în medie, o fată nou-născută dacă mortalitatea la fiecare vârstă ar rămâne ca în acea perioadă (INS). Mai mult este mai bine."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "direction": "higher-is-better"
+    }
+  ],
+  "notes": [
+    {
+      "en": "Do not compare these figures with Eurostat's life expectancy for development regions, published separately here: INS computes it with the people registered by their domicile, including those who live elsewhere, and Eurostat counts the people who usually live in the region.",
+      "ro": "Nu comparați aceste cifre cu speranța de viață Eurostat pe regiuni de dezvoltare, publicată separat aici: INS o calculează cu persoanele care au domiciliul acolo, inclusiv cele care locuiesc în altă parte, iar Eurostat numără persoanele care locuiesc de obicei în regiune."
+    },
+    {
+      "en": "From 2012 the deaths of people whose usual residence, not only domicile, was in Romania are counted too (INS note).",
+      "ro": "Din 2012 sunt numărate și decesele persoanelor care aveau în România reședința obișnuită, nu doar domiciliul (nota INS)."
+    },
+    {
+      "en": "INS revised the figures of 2023 and does not revise earlier years again (INS note).",
+      "ro": "INS a revizuit cifrele din 2023 și nu mai revizuiește anii anteriori (nota INS)."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 50,
+        "max": 95
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  },
+  "withheld": [
+    {
+      "places": [
+        "RO415"
+      ],
+      "year": 2011,
+      "toYear": 2025,
+      "note": {
+        "en": "Vâlcea has no value from 2011 on. Too few deaths seem to be recorded there in 2011–2024, for a reason that is not known, so INS's figure climbs to 83 years in 2024, four to seven years more than in the counties around it. The figure for 2025 still carries those years. The values of the region and the country include Vâlcea.",
+        "ro": "Vâlcea nu are valoare din 2011. Aici par să fie înregistrate prea puține decese în 2011–2024, dintr-un motiv necunoscut, așa că cifra INS urcă la 83 de ani în 2024, cu patru până la șapte ani peste județele vecine. Cifra din 2025 încă poartă anii aceia. Valorile regiunii și ale țării includ Vâlcea."
+      }
+    }
+  ]
+}

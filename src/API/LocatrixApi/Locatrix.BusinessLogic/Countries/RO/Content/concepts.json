@@ -20,6 +20,20 @@
       ]
     },
     {
+      "id": "population-projection",
+      "name": { "en": "Population in the future", "ro": "Populația în viitor" },
+      "description": {
+        "en": "How many people a county would have in coming years under stated assumptions. A projection, not a forecast.",
+        "ro": "Câți oameni ar avea un județ în anii următori, după anumite ipoteze. Este o proiecție, nu o prognoză."
+      },
+      "lead": [
+        { "dataset": "ro-population-projections-nuts3", "indicator": "projected_population" }
+      ],
+      "indicators": [
+        { "dataset": "ro-population-projections-nuts3", "indicator": "*" }
+      ]
+    },
+    {
       "id": "population-change",
       "name": { "en": "Population growth and decline", "ro": "Creșterea și scăderea populației" },
       "description": {
@@ -182,6 +196,37 @@
       ],
       "indicators": [
         { "dataset": "*", "indicator": "degree_of_urbanisation" }
+      ]
+    },
+    {
+      "id": "villages",
+      "name": { "en": "Villages and town localities", "ro": "Sate și localități" },
+      "description": {
+        "en": "How many villages and town localities have residents, how big they are and how many people live in the small ones.",
+        "ro": "Câte sate și localități au locuitori, cât de mari sunt și câți oameni locuiesc în cele mici."
+      },
+      "lead": [
+        { "dataset": "ro-census-2021-villages-uat", "indicator": "localities" },
+        { "dataset": "ro-census-2021-villages-uat", "indicator": "residents_in_localities_under_500_share" }
+      ],
+      "indicators": [
+        { "dataset": "ro-census-2021-villages-uat", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "urban-areas",
+      "name": { "en": "Urban areas and commuting zones", "ro": "Zone urbane și zone de navetă" },
+      "description": {
+        "en": "Which city people from a place commute to: whether it is the city, its commuting zone or neither.",
+        "ro": "Spre ce oraș fac naveta oamenii dintr-o localitate: dacă este orașul, zona lui de navetă sau niciuna."
+      },
+      "lead": [
+        { "dataset": "ro-functional-urban-areas", "indicator": "urban_area_role" },
+        { "dataset": "ro-functional-urban-areas", "indicator": "urban_area" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "urban_area" },
+        { "dataset": "*", "indicator": "urban_area_role" }
       ]
     },
     {
@@ -389,7 +434,29 @@
       ],
       "indicators": [
         { "dataset": "ro-school-population", "indicator": "*" },
+        { "dataset": "ro-school-classes-uat", "indicator": "kindergarten_children" },
         { "dataset": "*", "indicator": "pupils*" }
+      ]
+    },
+    {
+      "id": "school-classes",
+      "name": { "en": "Classes and their size", "ro": "Clasele și mărimea lor" },
+      "description": {
+        "en": "How many classes and kindergarten groups there are, how many children are in one, and where several grades learn together.",
+        "ro": "Câte clase și grupe de grădiniță sunt, câți copii are una și unde învață împreună mai mulți ani de studiu."
+      },
+      "lead": [
+        { "dataset": "ro-school-classes-uat", "indicator": "pupils_per_class_primary" },
+        { "dataset": "ro-school-classes-uat", "indicator": "pupils_per_class_lower_secondary" },
+        { "dataset": "ro-school-classes-uat", "indicator": "classes_grades_together_share" },
+        { "dataset": "ro-school-classes-uat", "indicator": "classes" }
+      ],
+      "indicators": [
+        { "dataset": "ro-school-classes-uat", "indicator": "classes*" },
+        { "dataset": "ro-school-classes-uat", "indicator": "pupils_per_class*" },
+        { "dataset": "ro-school-classes-uat", "indicator": "pupils_grades_together" },
+        { "dataset": "ro-school-classes-uat", "indicator": "children_per_kindergarten_group" },
+        { "dataset": "ro-school-classes-uat", "indicator": "kindergarten_groups" }
       ]
     },
     {
@@ -506,6 +573,20 @@
       ],
       "indicators": [
         { "dataset": "*", "indicator": "early_leavers*" }
+      ]
+    },
+    {
+      "id": "school-dropout",
+      "name": { "en": "School dropout", "ro": "Abandon școlar" },
+      "description": {
+        "en": "How many pupils leave school during a school year, out of every 100 who started it.",
+        "ro": "Câți elevi din 100 nu mai ajung la sfârșitul anului școlar pe care l-au început."
+      },
+      "lead": [
+        { "dataset": "ro-school-dropout-county", "indicator": "dropout_rate_primary_lower_secondary" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "dropout_*" }
       ]
     },
     {
@@ -736,7 +817,8 @@
       },
       "lead": [
         { "dataset": "ro-life-expectancy-nuts2", "indicator": "life_expectancy_birth" },
-        { "dataset": "ro-life-expectancy-nuts2", "indicator": "life_expectancy_65" }
+        { "dataset": "ro-life-expectancy-nuts2", "indicator": "life_expectancy_65" },
+        { "dataset": "ro-life-expectancy-county", "indicator": "life_expectancy_birth" }
       ],
       "indicators": [
         { "dataset": "*", "indicator": "life_expectancy*" }
@@ -830,6 +912,7 @@
         { "dataset": "ro-registered-unemployment", "indicator": "unemployment_rate" },
         { "dataset": "ro-unemployment-lfs-nuts2", "indicator": "unemployment_rate_y15_74" },
         { "dataset": "ro-registered-unemployed-per-1000", "indicator": "unemployed_registered_per_1000" },
+        { "dataset": "ro-registered-unemployed-share-uat", "indicator": "unemployed_share_working_age" },
         { "dataset": "ro-registered-unemployed-uat", "indicator": "unemployed_registered" }
       ],
       "indicators": [
@@ -1021,6 +1104,7 @@
         { "dataset": "*", "indicator": "local_units_*" },
         { "dataset": "*", "indicator": "enterprise_high_growth*" },
         { "dataset": "ro-eurostat-bd-size-active-nuts3", "indicator": "*" },
+        { "dataset": "ro-eurostat-bd-2021-size-nuts3", "indicator": "active_*" },
         { "dataset": "ro-mf-statements", "indicator": "mf_filers" },
         { "dataset": "ro-mf-statements-caen", "indicator": "*_filers" }
       ]
@@ -1040,9 +1124,11 @@
       "indicators": [
         { "dataset": "ro-onrc-registrations*", "indicator": "*" },
         { "dataset": "*", "indicator": "enterprises_births" },
+        { "dataset": "ro-eurostat-bd-2021-nuts3", "indicator": "enterprise_birth_rate" },
         { "dataset": "*", "indicator": "enterprises_survived_*" },
         { "dataset": "*", "indicator": "enterprise_survival_*" },
-        { "dataset": "ro-eurostat-bd-size-births-nuts3", "indicator": "*" }
+        { "dataset": "ro-eurostat-bd-size-births-nuts3", "indicator": "*" },
+        { "dataset": "ro-eurostat-bd-2021-size-nuts3", "indicator": "births_*" }
       ]
     },
     {
@@ -1061,6 +1147,7 @@
       "indicators": [
         { "dataset": "ro-onrc-closures*", "indicator": "*" },
         { "dataset": "*", "indicator": "enterprises_deaths" },
+        { "dataset": "ro-eurostat-bd-2021-nuts3", "indicator": "enterprise_death_rate" },
         { "dataset": "*", "indicator": "onrc_firms_removed" },
         { "dataset": "*", "indicator": "onrc_firms_insolvency" },
         { "dataset": "*", "indicator": "onrc_firms_dissolution" }
@@ -1287,10 +1374,26 @@
       "lead": [
         { "dataset": "ro-minimum-income-per-1000", "indicator": "vmg_beneficiaries_per_1000" },
         { "dataset": "ro-minimum-income-monthly", "indicator": "vmg_average_amount" },
-        { "dataset": "ro-minimum-income-county", "indicator": "vmg_beneficiaries_paid_mean" }
+        { "dataset": "ro-minimum-income-county", "indicator": "vmg_beneficiaries_paid_mean" },
+        { "dataset": "ro-minimum-income-ins-county", "indicator": "vmg_families_ins_monthly_mean" }
       ],
       "indicators": [
         { "dataset": "*", "indicator": "vmg_*" }
+      ]
+    },
+    {
+      "id": "disability-benefits",
+      "name": { "en": "Benefits for people with disabilities", "ro": "Ajutoare pentru persoanele cu dizabilități" },
+      "description": {
+        "en": "How many people receive a cash benefit because of a disability, and how much money is paid.",
+        "ro": "Câte persoane primesc un ajutor în bani din cauza unei dizabilități și câți bani se plătesc."
+      },
+      "lead": [
+        { "dataset": "ro-disability-benefits-county", "indicator": "disability_adult_allowance_beneficiaries" },
+        { "dataset": "ro-disability-benefits-county", "indicator": "disability_complementary_budget_beneficiaries" }
+      ],
+      "indicators": [
+        { "dataset": "ro-disability-benefits-county", "indicator": "*" }
       ]
     },
     {
@@ -1523,6 +1626,37 @@
       ]
     },
     {
+      "id": "social-services",
+      "name": { "en": "Social services", "ro": "Servicii sociale" },
+      "description": {
+        "en": "Which licensed services help older people, people with disabilities, children and families, and how many places their homes have.",
+        "ro": "Ce servicii cu licență îi ajută pe vârstnici, pe oamenii cu dizabilități, pe copii și familii și câte locuri au căminele."
+      },
+      "lead": [
+        { "dataset": "ro-social-services-uat", "indicator": "social_services" },
+        { "dataset": "ro-social-services-uat", "indicator": "older_home_places" },
+        { "dataset": "ro-social-services-county", "indicator": "licensed_social_services" }
+      ],
+      "indicators": [
+        { "dataset": "ro-social-services-uat", "indicator": "*" },
+        { "dataset": "ro-social-services-county", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "children-in-placement",
+      "name": { "en": "Children in placement", "ro": "Copii în plasament" },
+      "description": {
+        "en": "Children who cannot stay with their parents and grow up in placement, as the authorities record them.",
+        "ro": "Copii care nu pot sta cu părinții lor și cresc în plasament, după evidența autorităților."
+      },
+      "lead": [
+        { "dataset": "ro-children-in-placement-county", "indicator": "children_placement_allowance" }
+      ],
+      "indicators": [
+        { "dataset": "ro-children-in-placement-county", "indicator": "*" }
+      ]
+    },
+    {
       "id": "culture-spending",
       "name": { "en": "Spending on culture, sport and religion", "ro": "Cheltuieli pentru cultură, sport și culte" },
       "description": {
@@ -1715,8 +1849,8 @@
       "id": "public-housing",
       "name": { "en": "Public housing", "ro": "Locuințe în proprietate publică" },
       "description": {
-        "en": "Homes that belong to the state or the town hall.",
-        "ro": "Locuințele care aparțin statului sau primăriei."
+        "en": "Homes that belong to the state or the town hall, and homes the state built for young renters.",
+        "ro": "Locuințele care aparțin statului sau primăriei și locuințele construite de stat pentru tinerii chiriași."
       },
       "lead": [
         { "dataset": "ro-housing-space-ratios", "indicator": "public_dwellings_share" },
@@ -1724,7 +1858,8 @@
       ],
       "indicators": [
         { "dataset": "*", "indicator": "public_dwellings*" },
-        { "dataset": "*", "indicator": "living_floor_area_public" }
+        { "dataset": "*", "indicator": "living_floor_area_public" },
+        { "dataset": "*", "indicator": "young_renters_homes_*" }
       ]
     },
     {
@@ -1740,6 +1875,20 @@
       ],
       "indicators": [
         { "dataset": "*", "indicator": "permits_*" }
+      ]
+    },
+    {
+      "id": "town-plans",
+      "name": { "en": "Town plans", "ro": "Planuri urbanistice" },
+      "description": {
+        "en": "Whether a place's general town plan (PUG), which says where and how building is allowed, is in force.",
+        "ro": "Dacă planul urbanistic general (PUG) al unei localități, care spune unde și cum se poate construi, este în vigoare."
+      },
+      "lead": [
+        { "dataset": "ro-pug-status", "indicator": "town_plan_status" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "town_plan_status" }
       ]
     },
     {
@@ -1795,8 +1944,8 @@
       "id": "sewer-network",
       "name": { "en": "Sewer network", "ro": "Rețeaua de canalizare" },
       "description": {
-        "en": "How long the public sewers are, in all and compared with the water network.",
-        "ro": "Cât de lungă este rețeaua publică de canalizare, în total și față de rețeaua de apă."
+        "en": "How long the public sewers are, in all and compared with the water network, and how much money the missing ones need.",
+        "ro": "Cât de lungă este rețeaua publică de canalizare, în total și față de rețeaua de apă, și câți bani mai trebuie pentru ce lipsește."
       },
       "lead": [
         { "dataset": "ro-water-sewer-network-ratios", "indicator": "sewer_network_km_per_1000" },
@@ -1804,7 +1953,25 @@
         { "dataset": "ro-sewer-network-uat", "indicator": "sewer_network_km" }
       ],
       "indicators": [
-        { "dataset": "*", "indicator": "sewer_*" }
+        { "dataset": "*", "indicator": "sewer_*" },
+        { "dataset": "ro-wastewater-investment-need", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "water-sewer-connections",
+      "name": { "en": "People with water and sewers", "ro": "Oameni cu apă și canalizare" },
+      "description": {
+        "en": "How many people get water from the public network and are connected to sewers.",
+        "ro": "Câți oameni au apă de la rețeaua publică și sunt racordați la canalizare."
+      },
+      "lead": [
+        { "dataset": "ro-water-sewer-people-share", "indicator": "sewer_share" },
+        { "dataset": "ro-water-sewer-people-share", "indicator": "public_water_share" },
+        { "dataset": "ro-water-sewer-people-county", "indicator": "people_sewers" }
+      ],
+      "indicators": [
+        { "dataset": "ro-water-sewer-people-county", "indicator": "*" },
+        { "dataset": "ro-water-sewer-people-share", "indicator": "*" }
       ]
     },
     {
@@ -2213,6 +2380,21 @@
       ]
     },
     {
+      "id": "road-victims",
+      "name": { "en": "People killed or injured on roads", "ro": "Morți și răniți pe șosele" },
+      "description": {
+        "en": "How many people were killed or injured in road accidents.",
+        "ro": "Câți oameni au murit sau au fost răniți în accidente rutiere."
+      },
+      "lead": [
+        { "dataset": "ro-road-accidents-county", "indicator": "road_accident_deaths" },
+        { "dataset": "ro-road-accidents-county", "indicator": "road_accident_injured" }
+      ],
+      "indicators": [
+        { "dataset": "*", "indicator": "road_accident_*" }
+      ]
+    },
+    {
       "id": "emergency-interventions",
       "name": { "en": "Emergency interventions", "ro": "Intervenții de urgență" },
       "description": {
@@ -2442,6 +2624,38 @@
       ]
     },
     {
+      "id": "crops",
+      "name": { "en": "Crops and harvests", "ro": "Culturi și recolte" },
+      "description": {
+        "en": "What is grown: the area under the main crops, the quantity harvested and the harvest per hectare.",
+        "ro": "Ce se cultivă: suprafața principalelor culturi, cantitatea recoltată și producția la hectar."
+      },
+      "lead": [
+        { "dataset": "ro-crops-county", "indicator": "cultivated_area" },
+        { "dataset": "ro-crops-county", "indicator": "crop_production_wheat" },
+        { "dataset": "ro-crops-county", "indicator": "crop_production_maize" }
+      ],
+      "indicators": [
+        { "dataset": "ro-crops-county", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "livestock",
+      "name": { "en": "Farm animals", "ro": "Animale de fermă" },
+      "description": {
+        "en": "How many cattle, pigs, sheep, goats and poultry are kept.",
+        "ro": "Câte bovine, porci, oi, capre și păsări sunt crescute."
+      },
+      "lead": [
+        { "dataset": "ro-livestock-county", "indicator": "livestock_cattle" },
+        { "dataset": "ro-livestock-county", "indicator": "livestock_pigs" },
+        { "dataset": "ro-livestock-county", "indicator": "livestock_sheep" }
+      ],
+      "indicators": [
+        { "dataset": "ro-livestock-county", "indicator": "*" }
+      ]
+    },
+    {
       "id": "built-up-and-other-land",
       "name": { "en": "Built-up and other non-farm land", "ro": "Terenuri construite și alte terenuri neagricole" },
       "description": {
@@ -2490,7 +2704,8 @@
       ],
       "indicators": [
         { "dataset": "*", "indicator": "tourist_nights*" },
-        { "dataset": "*", "indicator": "tourist_arrivals*" }
+        { "dataset": "*", "indicator": "tourist_arrivals*" },
+        { "dataset": "ro-tourist-bed-occupancy-uat", "indicator": "bed_occupancy_rate" }
       ]
     },
     {
@@ -2506,6 +2721,7 @@
         { "dataset": "ro-accommodation-uat", "indicator": "accommodation_units_total" }
       ],
       "indicators": [
+        { "dataset": "ro-tourist-bed-days-uat", "indicator": "bed_days_available" },
         { "dataset": "*", "indicator": "accommodation_*" },
         { "dataset": "ro-situr-accommodation", "indicator": "*" }
       ]

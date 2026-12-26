@@ -91,6 +91,8 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
         var listed = new HashSet<string>(StringComparer.Ordinal);
         var firstYear = spec.FirstYear ?? FromYear;
         var published = new HashSet<string>(StringComparer.Ordinal);
+        // Shares and rates: INS's totals are no sum of the localities, so nothing is compared and no 0 is written.
+        var shares = spec.Indicators.Where(i => i.Definition.Aggregation != Aggregation.Sum).Select(i => i.Definition.Id).ToHashSet(StringComparer.Ordinal);
 
         foreach (var group in spec.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
         {
@@ -127,7 +129,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
                     rows.AddRange(table.Rows);
                 }
 
-                var result = ReadCounty(Canonical(rows, prefix.Count, layout.Category is not null), localities.Select(l => l.Label).ToList(), options, context.Geography, $"{code} {county.Label.Trim()}", firstYear, layout.TownsOnly);
+                var result = ReadCounty(Canonical(rows, prefix.Count, layout.Category is not null), localities.Select(l => l.Label).ToList(), options, context.Geography, $"{code} {county.Label.Trim()}", firstYear, layout.TownsOnly, shares);
                 foreach (var problem in result.Problems)
                 {
                     if (problem.Warning)
@@ -173,7 +175,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
                     var period = Periods.Annual(year);
                     observations.Add(new Observation(indicator, context.Geography.CountryCode, period, value));
                     var sum = countyTotals.GetValueOrDefault((indicator, period));
-                    if (Math.Abs(sum - value) > 0.5)
+                    if (!shares.Contains(indicator) && Math.Abs(sum - value) > 0.5)
                     {
                         context.Issues.Warning(IssueCodes.ValueInvalid,
                             $"{code} {period}: the national total ({value.ToString(CultureInfo.InvariantCulture)}) differs from the sum of the county totals ({sum.ToString(CultureInfo.InvariantCulture)}).", code);
@@ -207,8 +209,8 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
                 .. notes,
                 .. spec.Notes,
                 "UATs are joined by the SIRUTA code in TEMPO's locality labels. County and national values are INS's own totals.",
-                "TEMPO leaves zero values out of its tables. A municipality INS lists but gives no value for is shown as 0 when its county's total equals the sum of the values given (checked for every county and year).",
-                .. firstYear < FromYear
+                shares.Count == spec.Indicators.Count ? NoShareRowNote : ZeroNote,
+                .. firstYear < FromYear && shares.Count < spec.Indicators.Count
                     ? [$"Before {FromYear} such a 0 is shown only from the first year INS gives the municipality a value in this matrix, because municipalities created later have no rows for the years before they existed."]
                     : Array.Empty<string>(),
             ],
@@ -217,6 +219,12 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
 
         return new DatasetBuildOutput(draft, observations);
     }
+
+    public const string ZeroNote =
+        "TEMPO leaves zero values out of its tables. A municipality INS lists but gives no value for is shown as 0 when its county's total equals the sum of the values given (checked for every county and year).";
+
+    public const string NoShareRowNote =
+        "TEMPO leaves zero values out of its tables. A share cannot be checked against a total, so a municipality INS lists but gives no value for has no value here: it is not shown as 0.";
 
     /// <param name="Warning">False for facts worth recording that do not affect any published value.</param>
     public sealed record Problem(string Code, string Message, bool Warning = true);
@@ -229,11 +237,13 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
     /// localities. <paramref name="listedLocalities"/> are the locality labels the matrix lists for the county;
     /// <paramref name="indicatorByOption"/> maps the category label to the indicator id. In a <paramref name="townsOnly"/>
     /// matrix a missing row of a UAT that is not urban in the geography means it was no town that year (Băneasa, Constanța: rows
-    /// in GOS104A until 2018, a commune in SIRUTA), so it gets no 0 and is reported.
+    /// in GOS104A until 2018, a commune in SIRUTA), so it gets no 0 and is reported. The indicators in
+    /// <paramref name="shares"/> do not add up: no comparison with the county total, no 0.
     /// </summary>
     public static CountyResult ReadCounty(
         IReadOnlyList<string[]> rows, IReadOnlyList<string> listedLocalities, IReadOnlyDictionary<string, string> indicatorByOption,
-        GeographyReference geography, string context, int fromYear = FromYear, bool townsOnly = false)
+        GeographyReference geography, string context, int fromYear = FromYear, bool townsOnly = false,
+        IReadOnlySet<string>? shares = null)
     {
         var problems = new List<Problem>();
         var indicatorByKey = ByKey(indicatorByOption);
@@ -319,7 +329,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
             : [];
         var zeros = 0;
         var notTownGaps = 0;
-        foreach (var ((indicator, year), total) in totals)
+        foreach (var ((indicator, year), total) in totals.Where(t => shares?.Contains(t.Key.Item1) != true))
         {
             var (sum, seen) = given.TryGetValue((indicator, year), out var g) ? g : (0, new HashSet<string>(StringComparer.Ordinal));
             if (Math.Abs(sum - total) > 0.5)

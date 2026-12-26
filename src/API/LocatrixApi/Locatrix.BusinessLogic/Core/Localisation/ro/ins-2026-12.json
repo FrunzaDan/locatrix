@@ -1,0 +1,33 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Census 2021 table 1.22, villages by size (CensusVillagesBuilder).",
+  "texts": {
+    "Villages and town localities with residents (census 2021)": "Sate și localități componente cu locuitori (recensământul 2021)",
+    "Villages of communes and localities of towns and municipalities where at least one resident was counted on 1 December 2021.": "Satele comunelor și localitățile orașelor și municipiilor unde la 1 decembrie 2021 a fost numărat cel puțin un rezident.",
+    "Localities with fewer than 100 residents (census 2021)": "Sate și localități cu mai puțin de 100 de rezidenți (recensământul 2021)",
+    "Villages and town localities with fewer than 100 residents. Localities whose number of residents INS hides are not in this count.": "Satele și localitățile cu mai puțin de 100 de rezidenți. Cele al căror număr de rezidenți este ascuns de INS nu sunt numărate aici.",
+    "Localities with 100 to 499 residents (census 2021)": "Sate și localități cu 100 până la 499 de rezidenți (recensământul 2021)",
+    "Villages and town localities with 100 to 499 residents.": "Satele și localitățile cu 100 până la 499 de rezidenți.",
+    "Localities with 500 to 999 residents (census 2021)": "Sate și localități cu 500 până la 999 de rezidenți (recensământul 2021)",
+    "Villages and town localities with 500 to 999 residents.": "Satele și localitățile cu 500 până la 999 de rezidenți.",
+    "Localities with 1,000 residents or more (census 2021)": "Sate și localități cu 1.000 de rezidenți sau mai mulți (recensământul 2021)",
+    "Villages and town localities with 1,000 residents or more. A town or city itself is one of them.": "Satele și localitățile cu cel puțin 1.000 de rezidenți. Orașul însuși se numără printre ele.",
+    "Localities whose number of residents is hidden (census 2021)": "Sate și localități cu număr de rezidenți ascuns (recensământul 2021)",
+    "Villages and town localities whose residents INS does not give (confidential), so their size is not known.": "Satele și localitățile pentru care INS nu dă numărul de rezidenți (date confidențiale), deci mărimea lor nu este cunoscută.",
+    "Residents in localities under 100 (census 2021)": "Rezidenți din sate sub 100 de locuitori (recensământul 2021)",
+    "The share of a place's residents who live in a village or town locality with fewer than 100 residents.": "Cât la sută dintre rezidenți locuiesc într-un sat sau o localitate cu mai puțin de 100 de rezidenți.",
+    "residents of localities with fewer than 100 residents ÷ all residents × 100": "rezidenții satelor cu mai puțin de 100 de rezidenți ÷ toți rezidenții × 100",
+    "Residents in localities under 500 (census 2021)": "Rezidenți din sate sub 500 de locuitori (recensământul 2021)",
+    "The share of a place's residents who live in a village or town locality with fewer than 500 residents.": "Cât la sută dintre rezidenți locuiesc într-un sat sau o localitate cu mai puțin de 500 de rezidenți.",
+    "residents of localities with fewer than 500 residents ÷ all residents × 100": "rezidenții satelor cu mai puțin de 500 de rezidenți ÷ toți rezidenții × 100",
+    "Census 2021: villages and town localities by number of residents": "Recensământul 2021: sate și localități după numărul de rezidenți",
+    "How many villages and town localities of each municipality, town and commune (UAT) have residents, how big they are, and what share of the people live in the small ones, from the 2021 census (INS).": "Câte sate și localități componente ale fiecărui municipiu, oraș și comună (UAT) au locuitori, cât de mari sunt și cât la sută dintre oameni locuiesc în cele mici, după recensământul din 2021 (INS).",
+    "Source: INS, table 1.22 of the 2021 census, residents by county, municipality, town, commune and village, on 1 December 2021.": "Sursa: INS, tabelul 1.22 al recensământului din 2021, rezidenții pe județe, municipii, orașe, comune și sate, la 1 decembrie 2021.",
+    "The table lists the villages of communes and the localities of towns and municipalities that have residents. A village with nobody living in it is not listed.": "Tabelul cuprinde satele comunelor și localitățile orașelor și municipiilor care au rezidenți. Un sat în care nu locuiește nimeni nu apare.",
+    "A town or city is itself one locality, beside the villages that belong to it. Bucharest counts as one locality: the table lists only its sectors under it.": "Orașul este el însuși o localitate, alături de satele care țin de el. Bucureștiul se numără ca o singură localitate: tabelul dă sub el doar sectoarele.",
+    "INS hides some very small numbers of residents (\"*\"). Such a locality is counted as hidden and is in no size group, and its number is never worked out. Where a place has one, its number of localities under 100 and its shares may be slightly higher.": "INS ascunde unele numere foarte mici de rezidenți („*”). Un astfel de sat este numărat separat, nu intră în nicio grupă de mărime, iar numărul lui nu este calculat niciodată. Acolo unde există, numărul satelor sub 100 și procentele pot fi puțin mai mari.",
+    "Clar adds up municipalities to counties, regions and the country, and checks that the residents add up to INS's county and national numbers.": "Clar adună localitățile pe județe, regiuni și țară și verifică dacă rezidenții dau exact cifrele INS pe județe și pe țară.",
+    "localities": "localități"
+  }
+}

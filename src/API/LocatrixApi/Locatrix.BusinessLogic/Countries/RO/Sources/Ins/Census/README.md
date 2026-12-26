@@ -9,7 +9,7 @@ checked). Sources: `ins-census-2021`, `ins-census-2011` (see [Ins](../README.md)
 ## Builds
 
 `ro-census-2021-uat` (age), `ro-census-2021-dwellings`, `ro-census-2021-building-age` (county only),
-`ro-census-education` (`CensusEducationTables` reads, `CensusEducationBuilder` works out the levels); `census-table`
+`ro-census-2021-villages-uat` (table 1.22, `CensusVillagesBuilder`: localities by size, matched by SIRUTA code), `ro-census-education` (`CensusEducationTables` reads, `CensusEducationBuilder` works out the levels); `census-table`
 specs `ro-census-2021-{activity,birthplace,commuting-county,employment-by-activity,ethnicity,mother-tongue,religion}`; shares of 5.16 in
 `ro-census-2021-commuting-shares` (by county only, so that a town's page shows its county's).
 
@@ -33,6 +33,9 @@ specs `ro-census-2021-{activity,birthplace,commuting-county,employment-by-activi
 - 2021 illiterates are not published (`census.illiteracy_2021`, warning, so the dataset is "partial"): 6 of INS's 59,763
   illiterate women have a known mother tongue (47,386 of 75,110 men). 2011 is published.
 - Table 16 names: 16 that SIRUTA does not have are in `Names2011` with the reason (reported), one a date ("41509" = 23 August).
+
+- 1.22 hides the residents of 68 localities in 59 municipalities: counted as `localities_hidden`, never put in a size
+  group or worked out. Bucharest's rows are sectors, so it counts as one locality.
 
 ## Adding to it
 

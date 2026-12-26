@@ -1,0 +1,169 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-livestock-county",
+  "title": {
+    "en": "Livestock per county",
+    "ro": "Efectivele de animale, pe județe"
+  },
+  "description": {
+    "en": "Cattle, pigs, sheep, goats and poultry at the end of each year, per county, development region and for the country, from 2004 (INS).",
+    "ro": "Câte bovine, porci, oi, capre și păsări erau la sfârșitul fiecărui an, pe județe, pe regiuni de dezvoltare și pe țară, din 2004 (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "agriculture",
+    "livestock",
+    "county"
+  ],
+  "firstYear": 2004,
+  "indicators": [
+    {
+      "matrix": "AGR201A",
+      "option": "Bovine",
+      "id": "livestock_cattle",
+      "name": {
+        "en": "Cattle",
+        "ro": "Bovine"
+      },
+      "description": {
+        "en": "Number of cattle (cows, bulls, calves and buffaloes) kept on farms and households at the end of the year, counted on 1 December (INS).",
+        "ro": "Numărul de bovine (vaci, tauri, viței și bivoli) din exploatații și gospodării la sfârșitul anului, numărate la 1 decembrie (INS)."
+      },
+      "unit": {
+        "en": "animals",
+        "ro": "animale"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR201A",
+      "option": "Porcine",
+      "id": "livestock_pigs",
+      "name": {
+        "en": "Pigs",
+        "ro": "Porcine"
+      },
+      "description": {
+        "en": "Number of pigs kept on farms and households at the end of the year, counted on 1 December (INS).",
+        "ro": "Numărul de porci din exploatații și gospodării la sfârșitul anului, numărate la 1 decembrie (INS)."
+      },
+      "unit": {
+        "en": "animals",
+        "ro": "animale"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR201A",
+      "option": "Ovine",
+      "id": "livestock_sheep",
+      "name": {
+        "en": "Sheep",
+        "ro": "Ovine"
+      },
+      "description": {
+        "en": "Number of sheep kept on farms and households at the end of the year, counted on 1 December (INS).",
+        "ro": "Numărul de oi din exploatații și gospodării la sfârșitul anului, numărate la 1 decembrie (INS)."
+      },
+      "unit": {
+        "en": "animals",
+        "ro": "animale"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR201A",
+      "option": "Caprine",
+      "id": "livestock_goats",
+      "name": {
+        "en": "Goats",
+        "ro": "Caprine"
+      },
+      "description": {
+        "en": "Number of goats kept on farms and households at the end of the year, counted on 1 December (INS).",
+        "ro": "Numărul de capre din exploatații și gospodării la sfârșitul anului, numărate la 1 decembrie (INS)."
+      },
+      "unit": {
+        "en": "animals",
+        "ro": "animale"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR201A",
+      "option": "Pasari",
+      "id": "livestock_poultry",
+      "name": {
+        "en": "Poultry",
+        "ro": "Păsări"
+      },
+      "description": {
+        "en": "Number of poultry birds kept on farms and households at the end of the year, counted on 1 December (INS).",
+        "ro": "Numărul de păsări de curte din exploatații și gospodării la sfârșitul anului, numărate la 1 decembrie (INS)."
+      },
+      "unit": {
+        "en": "birds",
+        "ro": "păsări"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical surveys of livestock. From 2004 they follow the EU's sampling surveys and count the animals on 1 December; earlier years, from other sources, are not read.",
+      "ro": "Sursa: cercetările statistice INS privind efectivele de animale. Din 2004 urmează cercetările selective aliniate la cele ale UE și numără animalele la 1 decembrie; anii dinainte, din alte surse, nu sunt preluați."
+    },
+    {
+      "en": "Figures from sample surveys may differ slightly from their totals because of rounding. Each kind of animal is a separate figure: they are not added up.",
+      "ro": "La datele din cercetările prin sondaj, sumele pot diferi puțin de totaluri din cauza rotunjirilor. Fiecare fel de animal este o cifră separată: nu se adună între ele."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 40
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ]
+  }
+}

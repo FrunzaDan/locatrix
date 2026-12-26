@@ -15,6 +15,11 @@ too (ADR-0106; `RatioFlags`). No spec names it.
 - `derived.break-without-value` (warning): the ratio has no value in the year of a break, so nothing says it is there.
 - One code with two meanings among the inputs stops the dataset: rename one in its spec.
 
+## Impossible values
+
+A ratio with `maxValue` (a share of residents: 100) leaves out every result above it and names each one
+(`derived.above-maximum`); nothing is capped.
+
 ## Known source defects
 
 - Any other numerator flag (OSM `unmapped`, `p`) is carried only if the spec's `carriedFlags` names it (others are

@@ -70,6 +70,27 @@ public sealed class EurostatRegionalTests : IDisposable
     }
 
     [Fact]
+    public void County_only_tables_are_summed_where_every_county_has_a_value()
+    {
+        var levels = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        Observation[] counties =
+        [
+            new("people", "RO121", "2030", 10, "e"), new("people", "RO422", "2030", 20), new("people", "RO321", "2030", 30),
+            new("people", "RO121", "2035", 11), new("share", "RO321", "2030", 5),
+        ];
+
+        var sums = EurostatRegionalBuilder.SumCounties(counties, new HashSet<string> { "people" }, RegionGeography(), levels);
+
+        // 2030: each region has its one test county, the country all three; 2035 has one county only, so no country value.
+        Assert.Contains(new Observation("people", "RO", "2030", 60, "e"), sums);
+        Assert.Contains(new Observation("people", "RO12", "2030", 10, "e"), sums);
+        Assert.Contains(new Observation("people", "RO12", "2035", 11), sums);
+        Assert.DoesNotContain(sums, o => o.GeoId == "RO" && o.Period == "2035");
+        Assert.DoesNotContain(sums, o => o.IndicatorId == "share");
+        Assert.Equal([GeoLevels.Country, GeoLevels.Nuts2], levels["people"]);
+    }
+
+    [Fact]
     public async Task An_indicators_own_filters_pick_its_cells_at_the_regions()
     {
         var (output, issues, url) = await Build("ro-life-expectancy-nuts2", LifeExpectancySample, RegionGeography());

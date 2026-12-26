@@ -1,0 +1,681 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-crops-county",
+  "title": {
+    "en": "Main crops per county: area, production and yield",
+    "ro": "Principalele culturi pe județe: suprafață, producție și producție la hectar"
+  },
+  "description": {
+    "en": "Area cultivated, quantity harvested and average yield of the main crops (cereals, wheat, barley, maize, sunflower, rapeseed, soybeans, potatoes, vegetables), per county, development region and for the country, from 2004 (INS).",
+    "ro": "Suprafața cultivată, cantitatea recoltată și producția medie la hectar pentru principalele culturi (cereale, grâu, orz, porumb, floarea-soarelui, rapiță, soia, cartofi, legume), pe județe, pe regiuni de dezvoltare și pe țară, din 2004 (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "agriculture",
+    "crops",
+    "county"
+  ],
+  "firstYear": 2004,
+  "indicators": [
+    {
+      "matrix": "AGR108A",
+      "option": "Total",
+      "id": "cultivated_area",
+      "name": {
+        "en": "Cultivated area",
+        "ro": "Suprafața cultivată"
+      },
+      "description": {
+        "en": "All land sown or planted with a main crop in the farming year, every crop together (INS).",
+        "ro": "Toate terenurile semănate sau plantate cu o cultură principală în anul agricol, toate culturile la un loc (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Cereale pentru boabe",
+      "id": "crop_area_cereals",
+      "name": {
+        "en": "Area under cereals for grain",
+        "ro": "Suprafața cultivată: cereale pentru boabe"
+      },
+      "description": {
+        "en": "Land sown or planted with cereals for grain as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu cereale pentru boabe drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Grau - total",
+      "id": "crop_area_wheat",
+      "name": {
+        "en": "Area under wheat",
+        "ro": "Suprafața cultivată: grâu"
+      },
+      "description": {
+        "en": "Land sown or planted with wheat as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu grâu drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Orz si orzoaica",
+      "id": "crop_area_barley",
+      "name": {
+        "en": "Area under barley and two-row barley",
+        "ro": "Suprafața cultivată: orz și orzoaică"
+      },
+      "description": {
+        "en": "Land sown or planted with barley and two-row barley as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu orz și orzoaică drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Porumb boabe",
+      "id": "crop_area_maize",
+      "name": {
+        "en": "Area under grain maize",
+        "ro": "Suprafața cultivată: porumb boabe"
+      },
+      "description": {
+        "en": "Land sown or planted with grain maize as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu porumb boabe drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Floarea soarelui",
+      "id": "crop_area_sunflower",
+      "name": {
+        "en": "Area under sunflower",
+        "ro": "Suprafața cultivată: floarea-soarelui"
+      },
+      "description": {
+        "en": "Land sown or planted with sunflower as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu floarea-soarelui drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Rapita",
+      "id": "crop_area_rapeseed",
+      "name": {
+        "en": "Area under rapeseed",
+        "ro": "Suprafața cultivată: rapiță"
+      },
+      "description": {
+        "en": "Land sown or planted with rapeseed as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu rapiță drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Soia boabe",
+      "id": "crop_area_soybeans",
+      "name": {
+        "en": "Area under soybeans",
+        "ro": "Suprafața cultivată: soia boabe"
+      },
+      "description": {
+        "en": "Land sown or planted with soybeans as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu soia boabe drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Cartofi - total",
+      "id": "crop_area_potatoes",
+      "name": {
+        "en": "Area under potatoes",
+        "ro": "Suprafața cultivată: cartofi"
+      },
+      "description": {
+        "en": "Land sown or planted with potatoes as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu cartofi drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR108A",
+      "option": "Legume - total",
+      "id": "crop_area_vegetables",
+      "name": {
+        "en": "Area under vegetables",
+        "ro": "Suprafața cultivată: legume"
+      },
+      "description": {
+        "en": "Land sown or planted with vegetables as the main crop in the farming year (INS).",
+        "ro": "Terenul semănat sau plantat cu legume drept cultură principală în anul agricol (INS)."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Cereale boabe",
+      "id": "crop_production_cereals",
+      "name": {
+        "en": "Production of cereals for grain",
+        "ro": "Producția: cereale pentru boabe"
+      },
+      "description": {
+        "en": "Total quantity of cereals for grain harvested in the year (INS).",
+        "ro": "Cantitatea totală de cereale pentru boabe recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Grau - total",
+      "id": "crop_production_wheat",
+      "name": {
+        "en": "Production of wheat",
+        "ro": "Producția: grâu"
+      },
+      "description": {
+        "en": "Total quantity of wheat harvested in the year (INS).",
+        "ro": "Cantitatea totală de grâu recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Orz si orzoaica",
+      "id": "crop_production_barley",
+      "name": {
+        "en": "Production of barley and two-row barley",
+        "ro": "Producția: orz și orzoaică"
+      },
+      "description": {
+        "en": "Total quantity of barley and two-row barley harvested in the year (INS).",
+        "ro": "Cantitatea totală de orz și orzoaică recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Porumb boabe",
+      "id": "crop_production_maize",
+      "name": {
+        "en": "Production of grain maize",
+        "ro": "Producția: porumb boabe"
+      },
+      "description": {
+        "en": "Total quantity of grain maize harvested in the year (INS).",
+        "ro": "Cantitatea totală de porumb boabe recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Floarea soarelui",
+      "id": "crop_production_sunflower",
+      "name": {
+        "en": "Production of sunflower",
+        "ro": "Producția: floarea-soarelui"
+      },
+      "description": {
+        "en": "Total quantity of sunflower harvested in the year (INS).",
+        "ro": "Cantitatea totală de floarea-soarelui recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Rapita",
+      "id": "crop_production_rapeseed",
+      "name": {
+        "en": "Production of rapeseed",
+        "ro": "Producția: rapiță"
+      },
+      "description": {
+        "en": "Total quantity of rapeseed harvested in the year (INS).",
+        "ro": "Cantitatea totală de rapiță recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Soia boabe",
+      "id": "crop_production_soybeans",
+      "name": {
+        "en": "Production of soybeans",
+        "ro": "Producția: soia boabe"
+      },
+      "description": {
+        "en": "Total quantity of soybeans harvested in the year (INS).",
+        "ro": "Cantitatea totală de soia boabe recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Cartofi - total",
+      "id": "crop_production_potatoes",
+      "name": {
+        "en": "Production of potatoes",
+        "ro": "Producția: cartofi"
+      },
+      "description": {
+        "en": "Total quantity of potatoes harvested in the year (INS).",
+        "ro": "Cantitatea totală de cartofi recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR109A",
+      "option": "Legume - total",
+      "id": "crop_production_vegetables",
+      "name": {
+        "en": "Production of vegetables",
+        "ro": "Producția: legume"
+      },
+      "description": {
+        "en": "Total quantity of vegetables harvested in the year (INS).",
+        "ro": "Cantitatea totală de legume recoltată în an (INS)."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR110A",
+      "option": "Cereale pentru boabe",
+      "id": "crop_yield_cereals",
+      "name": {
+        "en": "Average yield of cereals for grain",
+        "ro": "Producția medie la hectar: cereale pentru boabe"
+      },
+      "description": {
+        "en": "Kilograms of cereals for grain harvested per hectare cultivated, as INS gives it.",
+        "ro": "Kilograme de cereale pentru boabe obținute la un hectar cultivat, cum le dă INS."
+      },
+      "unit": {
+        "en": "kg/ha",
+        "ro": "kg/ha"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR110A",
+      "option": "Grau - total",
+      "id": "crop_yield_wheat",
+      "name": {
+        "en": "Average yield of wheat",
+        "ro": "Producția medie la hectar: grâu"
+      },
+      "description": {
+        "en": "Kilograms of wheat harvested per hectare cultivated, as INS gives it.",
+        "ro": "Kilograme de grâu obținute la un hectar cultivat, cum le dă INS."
+      },
+      "unit": {
+        "en": "kg/ha",
+        "ro": "kg/ha"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR110A",
+      "option": "Orz si orzoaica",
+      "id": "crop_yield_barley",
+      "name": {
+        "en": "Average yield of barley and two-row barley",
+        "ro": "Producția medie la hectar: orz și orzoaică"
+      },
+      "description": {
+        "en": "Kilograms of barley and two-row barley harvested per hectare cultivated, as INS gives it.",
+        "ro": "Kilograme de orz și orzoaică obținute la un hectar cultivat, cum le dă INS."
+      },
+      "unit": {
+        "en": "kg/ha",
+        "ro": "kg/ha"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR110A",
+      "option": "Porumb boabe",
+      "id": "crop_yield_maize",
+      "name": {
+        "en": "Average yield of grain maize",
+        "ro": "Producția medie la hectar: porumb boabe"
+      },
+      "description": {
+        "en": "Kilograms of grain maize harvested per hectare cultivated, as INS gives it.",
+        "ro": "Kilograme de porumb boabe obținute la un hectar cultivat, cum le dă INS."
+      },
+      "unit": {
+        "en": "kg/ha",
+        "ro": "kg/ha"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR110A",
+      "option": "Floarea soarelui",
+      "id": "crop_yield_sunflower",
+      "name": {
+        "en": "Average yield of sunflower",
+        "ro": "Producția medie la hectar: floarea-soarelui"
+      },
+      "description": {
+        "en": "Kilograms of sunflower harvested per hectare cultivated, as INS gives it.",
+        "ro": "Kilograme de floarea-soarelui obținute la un hectar cultivat, cum le dă INS."
+      },
+      "unit": {
+        "en": "kg/ha",
+        "ro": "kg/ha"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR110A",
+      "option": "Rapita",
+      "id": "crop_yield_rapeseed",
+      "name": {
+        "en": "Average yield of rapeseed",
+        "ro": "Producția medie la hectar: rapiță"
+      },
+      "description": {
+        "en": "Kilograms of rapeseed harvested per hectare cultivated, as INS gives it.",
+        "ro": "Kilograme de rapiță obținute la un hectar cultivat, cum le dă INS."
+      },
+      "unit": {
+        "en": "kg/ha",
+        "ro": "kg/ha"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR110A",
+      "option": "Soia boabe",
+      "id": "crop_yield_soybeans",
+      "name": {
+        "en": "Average yield of soybeans",
+        "ro": "Producția medie la hectar: soia boabe"
+      },
+      "description": {
+        "en": "Kilograms of soybeans harvested per hectare cultivated, as INS gives it.",
+        "ro": "Kilograme de soia boabe obținute la un hectar cultivat, cum le dă INS."
+      },
+      "unit": {
+        "en": "kg/ha",
+        "ro": "kg/ha"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    },
+    {
+      "matrix": "AGR110A",
+      "option": "Cartofi - total",
+      "id": "crop_yield_potatoes",
+      "name": {
+        "en": "Average yield of potatoes",
+        "ro": "Producția medie la hectar: cartofi"
+      },
+      "description": {
+        "en": "Kilograms of potatoes harvested per hectare cultivated, as INS gives it.",
+        "ro": "Kilograme de cartofi obținute la un hectar cultivat, cum le dă INS."
+      },
+      "unit": {
+        "en": "kg/ha",
+        "ro": "kg/ha"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "fixed": {
+        "Forme de proprietate": "Total"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical surveys of crop areas and crop production. From 2004 they follow the EU's sampling surveys; earlier years, from other sources, are not read.",
+      "ro": "Sursa: cercetările statistice INS privind suprafețele cultivate și producția vegetală. Din 2004 urmează cercetările selective aliniate la cele ale UE; anii dinainte, din alte surse, nu sunt preluați."
+    },
+    {
+      "en": "INS does not list a county whose area of a crop is below 0.5 hectares. Areas and quantities from sample surveys may differ slightly from their totals because of rounding.",
+      "ro": "INS nu trece în tabel un județ care are sub 0,5 hectare dintr-o cultură. La datele din cercetările prin sondaj, sumele pot diferi puțin de totaluri din cauza rotunjirilor."
+    },
+    {
+      "en": "Yields depend strongly on the weather of the year: compare several years, not one.",
+      "ro": "Producția la hectar depinde mult de vremea din an: comparați mai mulți ani, nu unul singur."
+    },
+    {
+      "en": "The yield is the one INS publishes. In a few counties and years, mostly for potatoes, it is not exactly the production divided by the area of the same tables; the values are shown as INS gives them.",
+      "ro": "Producția la hectar este cea publicată de INS. În câteva județe și în unii ani, mai ales la cartofi, ea nu este exact producția împărțită la suprafața din aceleași tabele. Valorile sunt afișate așa cum le dă INS."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 40,
+        "indicators": [
+          "cultivated_area",
+          "crop_area_wheat",
+          "crop_area_maize",
+          "crop_production_wheat",
+          "crop_production_maize"
+        ]
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2",
+        "indicators": [
+          "crop_production_wheat",
+          "crop_production_maize",
+          "crop_production_sunflower"
+        ]
+      },
+      {
+        "from": "nuts3",
+        "to": "country",
+        "indicators": [
+          "crop_production_wheat",
+          "crop_production_maize",
+          "crop_production_sunflower"
+        ]
+      }
+    ],
+    "comments": [
+      "Areas are not compared: INS's sample-survey areas differ from the sum of their counties by 1 to 5 ha in many years (INS says rounding of the raising factors causes it), checked 2026-12-26."
+    ]
+  }
+}

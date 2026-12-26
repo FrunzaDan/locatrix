@@ -1,0 +1,137 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-minimum-income-ins-county",
+  "title": {
+    "en": "Minimum income support per county, 2011–2025",
+    "ro": "Venitul minim pe județe, 2011–2025"
+  },
+  "description": {
+    "en": "Families and single persons who received the minimum guaranteed income (from 2024 the inclusion aid), as a monthly average, and the money paid in the year, per county, development region and for the country, 2011 to 2025 (INS).",
+    "ro": "Câte familii și persoane singure au primit, în medie pe lună, venitul minim garantat (din 2024, ajutorul de incluziune) și câți bani s-au plătit în an, pe județe, pe regiuni de dezvoltare și pe țară, din 2011 până în 2025 (INS)."
+  },
+  "category": "society",
+  "tags": [
+    "social assistance",
+    "minimum income",
+    "inclusion aid",
+    "county"
+  ],
+  "seriesBreaks": [
+    {
+      "year": 2024,
+      "code": "benefit_changed",
+      "label": {
+        "en": "break in series: from 2024 the inclusion aid replaced the minimum guaranteed income",
+        "ro": "metoda s-a schimbat: din 2024 ajutorul de incluziune a înlocuit venitul minim garantat"
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "ASS118F",
+      "option": "Numar mediu de ajutoare sociale platite (familii)",
+      "id": "vmg_families_ins_monthly_mean",
+      "name": {
+        "en": "Minimum income families, monthly average (INS)",
+        "ro": "Familii cu venit minim, media lunară (INS)"
+      },
+      "description": {
+        "en": "Families and single persons paid the minimum guaranteed income, or from 2024 the inclusion aid, on average each month of the year (INS). A family is counted once, however many people it has. Fewer is coloured as better, but it need not mean less need.",
+        "ro": "Câte familii și persoane singure au primit, în medie pe lună, venitul minim garantat sau, din 2024, ajutorul de incluziune (INS). O familie este numărată o singură dată, oricâte persoane are. Valorile mai mici sunt colorate ca mai bune, dar nu înseamnă neapărat mai puțină nevoie."
+      },
+      "unit": {
+        "en": "families and single persons",
+        "ro": "familii și persoane singure"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "direction": "lower-is-better"
+    },
+    {
+      "matrix": "ASS118F",
+      "option": "Sume platite",
+      "unitOption": "Lei",
+      "id": "vmg_amount_ins_year",
+      "name": {
+        "en": "Minimum income money paid in the year (INS)",
+        "ro": "Bani plătiți ca venit minim în an (INS)"
+      },
+      "description": {
+        "en": "Money paid in the year as minimum guaranteed income, or from 2024 as inclusion aid, in the prices of each year (INS).",
+        "ro": "Câți bani s-au plătit în an ca venit minim garantat sau, din 2024, ca ajutor de incluziune, în prețurile fiecărui an (INS)."
+      },
+      "unit": {
+        "en": "lei",
+        "ro": "lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "moneyBasis": "paid"
+    }
+  ],
+  "withheld": [
+    {
+      "places": [
+        "RO221",
+        "RO22",
+        "RO"
+      ],
+      "year": 2025,
+      "note": {
+        "en": "2025 is not shown for Brăila county, the South-East region and the country: INS's Brăila figures look swapped with those of the family benefit. A payment was 268 lei a month here, against about 570 in the country, and the family benefit paid 586 lei, twice the usual amount. The region and the country include Brăila's figure.",
+        "ro": "Anul 2025 nu este afișat pentru județul Brăila, regiunea Sud-Est și țară: cifrele INS pentru Brăila par inversate cu cele ale alocației pentru familie. Aici s-au plătit 268 de lei pe lună pentru un ajutor, față de aproximativ 570 în țară, iar alocația pentru familie a fost de 586 de lei, dublu față de cât e de obicei. Regiunea și țara includ cifra din Brăila."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "From 2024 the inclusion aid replaced the minimum guaranteed income (Law 196/2016): more families receive it and it pays more, so the years from 2024 cannot be compared with the earlier ones.",
+      "ro": "Din 2024 ajutorul de incluziune a înlocuit venitul minim garantat (Legea 196/2016): îl primesc mai multe familii și este mai mare, deci anii de atunci încoace nu se pot compara cu cei anteriori."
+    },
+    {
+      "en": "Caraș-Severin county in 2025 is shown as INS gives it, but it looks doubtful: the number of families more than doubled and the average payment halved.",
+      "ro": "Județul Caraș-Severin în 2025 apare cum îl dă INS, dar cifra pare îndoielnică: numărul familiilor s-a mai mult decât dublat, iar suma medie s-a înjumătățit."
+    },
+    {
+      "en": "These are INS's yearly figures. The same subject from ANPIS's monthly reports, for 2020–2023, is in \"Minimum guaranteed income by county\", and the two differ slightly.",
+      "ro": "Acestea sunt cifrele anuale ale INS. Aceleași date din rapoartele lunare ANPIS, pentru 2020–2023, sunt în „Venitul minim garantat pe județe”, iar cele două diferă puțin."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 7
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  }
+}

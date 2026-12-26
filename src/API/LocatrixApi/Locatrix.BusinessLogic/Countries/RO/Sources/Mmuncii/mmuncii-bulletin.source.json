@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mmuncii-bulletin",
+  "name": "Statistical bulletin on social assistance (Ministry of Labour)",
+  "publisher": "Ministerul Muncii și Solidarității Sociale via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/asistenta-si-incluziune-sociala",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Ministry of Labour, statistical bulletin on social assistance, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Package asistenta-si-incluziune-sociala on data.gov.ro, CKAN licence id uk-ogl (OGL-ROU-1.0), read 2026-12-26 and re-checked on every build: yearly and quarterly workbooks, totals per county, no person. Only the yearly ones are read. The one of 2013 is linked to www.mmuncii.ro, which answers 403 to automated requests: not read.",
+    "Used instead of the figures of ANPDCA (copii.gov.ro), which answers 403 to automated requests: not worked around. The bulletin counts another thing (children for whom the placement allowance is paid), and the dataset says so."
+  ],
+  "logo": { "from": "https://data.gov.ro/" }
+}

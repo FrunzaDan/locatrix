@@ -16,6 +16,7 @@
         { "concept": "kindergartens-and-schools", "ask": { "en": "How many kindergartens and schools are there?", "ro": "Câte grădinițe și școli sunt?" } },
         { "concept": "teachers", "ask": { "en": "How many teachers do the schools have?", "ro": "Câți profesori au școlile?" } },
         { "concept": "exam-results", "ask": { "en": "How do pupils do at exams?", "ro": "Ce rezultate au elevii la examene?" } },
+        { "concept": "school-dropout", "ask": { "en": "How many pupils leave school early?", "ro": "Câți elevi abandonează școala?" } },
         { "concept": "education-spending", "ask": { "en": "How much does the local budget spend on education?", "ro": "Câți bani din bugetul local merg la educație?" } }
       ]
     },
@@ -74,6 +75,7 @@
       },
       "steps": [
         { "concept": "population", "ask": { "en": "How many people does this place have?", "ro": "Câți locuitori sunt aici?" } },
+        { "concept": "villages", "ask": { "en": "How many villages and localities have residents?", "ro": "Câte sate și localități au locuitori?" } },
         { "concept": "migration", "ask": { "en": "Do people move here or leave?", "ro": "Se mută oameni aici sau pleacă?" } },
         { "concept": "absent-population", "ask": { "en": "How many people registered here live elsewhere?", "ro": "Câți oameni cu domiciliul aici locuiesc în altă parte?" } },
         { "concept": "dwellings", "ask": { "en": "How many homes are there?", "ro": "Câte locuințe sunt?" } },

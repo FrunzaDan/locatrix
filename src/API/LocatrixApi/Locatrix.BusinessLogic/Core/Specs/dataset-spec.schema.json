@@ -448,6 +448,22 @@
           "additionalProperties": { "type": "string", "minLength": 1 }
         },
         "sumMonths": { "type": "boolean", "description": "The matrix gives months (EXP101J): a year is the sum of its twelve; an unfinished year is left out and reported." },
+        "withheld": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Values the source gets visibly wrong, left out and reported: the places (the wrong one and the sums made with it), the year (or years) and the note published.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["places", "year", "note"],
+            "properties": {
+              "places": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+              "year": { "$ref": "#/$defs/year" },
+              "toYear": { "$ref": "#/$defs/year", "description": "The last year, when every year from 'year' on is withheld." },
+              "note": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
         "unplaced": {
           "type": "object",
           "additionalProperties": false,
@@ -490,6 +506,7 @@
         "tags": { "$ref": "#/$defs/tags" },
         "eurostatCode": { "type": "string", "pattern": "^[a-z0-9_]+$" },
         "placeFlags": { "$ref": "#/$defs/tempoLocality/properties/placeFlags" },
+        "sumCounties": { "type": "boolean", "description": "County rows only: add up region and country values from complete counties." },
         "sinceYear": { "$ref": "#/$defs/year" },
         "geoLevels": {
           "type": "array",
@@ -640,6 +657,10 @@
                 "description": "A result below zero is published (a balance such as natural change or net migration); otherwise it is reported and left out."
               },
               "periodRule": { "$ref": "#/$defs/text", "description": "The period rule in words, published in the notes." },
+              "maxValue": {
+                "type": "number",
+                "description": "A result above it cannot be right (a share of residents above 100): it is reported and left out, never capped."
+              },
               "excludePlaces": {
                 "type": "array",
                 "minItems": 1,

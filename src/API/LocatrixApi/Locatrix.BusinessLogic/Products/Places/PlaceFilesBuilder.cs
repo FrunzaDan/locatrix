@@ -40,10 +40,10 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
     public static string PathOf(string countryCode, string level, string id) => $"{FolderOf(countryCode)}/{level}/{id}.json";
 
     /// <summary>
-    /// Above this, the step warns. The owner accepted the measured 449 MB in git (2026-12-04; ADR-0037), so this only
-    /// guards against runaway growth.
+    /// Above this, the step warns. It only guards against runaway growth (ADR-0037): the owner accepted the measured 449 MB
+    /// on 2026-12-04 and raised the level from 1,024 to 1,536 MB on 2026-12-26, with 294 datasets at 1,083 MB.
     /// </summary>
-    public const long WarnBytes = 1024L * 1024 * 1024;
+    public const long WarnBytes = 1536L * 1024 * 1024;
 
     long IPlaceFilesWriter.WarnBytes => WarnBytes;
 

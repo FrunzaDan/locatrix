@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-tourist-bed-occupancy-uat",
+  "title": {
+    "en": "Use of tourist bed places (occupancy), per municipality (UAT)",
+    "ro": "Gradul de ocupare a locurilor de cazare turistică, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Nights spent by tourists as a share of the bed places open (bed-days), for every municipality with tourist accommodation, every county and the country, from 2015. Computed by Clar from two published INS datasets.",
+    "ro": "Ce parte din locurile de cazare în funcțiune (locuri-zile) a fost ocupată de turiști, pentru fiecare localitate cu cazare turistică, fiecare județ și pentru țară, din 2015. Calculat de Clar din două seturi de date publicate de INS."
+  },
+  "category": "tourism",
+  "tags": [
+    "tourism",
+    "occupancy",
+    "accommodation",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "notes": [
+    {
+      "en": "A share of 30% means that of every 10 bed-days offered, about 3 were slept in. A place open only in summer is compared with its open days, not the whole year.",
+      "ro": "Un grad de 30 % înseamnă că din 10 locuri-zile oferite au fost ocupate cam 3. O structură deschisă doar vara este comparată cu zilele în care a fost deschisă, nu cu tot anul."
+    },
+    {
+      "en": "Grivița (SIRUTA 164133) is left out: INS counts there several times more nights than bed-days in 2018, 2019 and 2021, which cannot both be right. A few other values just over 100% are kept as INS gives them.",
+      "ro": "Grivița (cod SIRUTA 164133) lipsește: în 2018, 2019 și 2021 INS numără acolo de câteva ori mai multe înnoptări decât locuri-zile, ceea ce nu poate fi corect în ambele tabele. Alte câteva valori puțin peste 100 % sunt păstrate cum le dă INS."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "bed_occupancy_rate",
+      "name": {
+        "en": "Occupancy of tourist bed places",
+        "ro": "Gradul de ocupare a locurilor de cazare"
+      },
+      "description": {
+        "en": "Nights spent divided by bed-days open, as a percentage.",
+        "ro": "Numărul de înnoptări împărțit la locurile-zile în funcțiune, în procente."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "overnight stays ÷ bed-days open × 100",
+        "ro": "înnoptări ÷ locuri-zile în funcțiune × 100"
+      },
+      "numerator": {
+        "dataset": "ro-tourism-uat",
+        "indicator": "tourist_nights"
+      },
+      "denominator": {
+        "dataset": "ro-tourist-bed-days-uat",
+        "indicator": "bed_days_available"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Nights of a year are divided by the bed-days of the same year.",
+        "ro": "Înnoptările unui an sunt împărțite la locurile-zile din același an."
+      },
+      "excludePlaces": [
+        "RO_164133"
+      ],
+      "maxValue": 100
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ]
+  }
+}

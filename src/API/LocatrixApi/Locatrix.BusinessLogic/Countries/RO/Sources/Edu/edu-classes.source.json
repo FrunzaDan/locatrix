@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "edu-classes",
+  "name": "Enrolled pupils and classes per school (elevi înmatriculați)",
+  "publisher": "Ministerul Educației via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/elevi-inmatriculati-2025",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Ministry of Education, Enrolled pupils per school year, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-26",
+  "comments": [
+    "Eleven packages on data.gov.ro, one per school year 2015-2016 to 2025-2026, every one with the CKAN licence CC-BY-4.0 (read 2026-12-26). Re-checked on every build. Package names carry wrong years (elevi-inmatriculati-24 is 2022-2023); the titles are right. The files hold no person. Columns about disability, mother tongue and penitentiary schools are not read into anything published."
+  ],
+  "logo": { "from": "https://www.edu.ro/" }
+}
