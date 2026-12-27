@@ -56,6 +56,7 @@ import { PlaceHereComponent } from './here/place-here.component';
 import { PlaceKnownForComponent } from './known-for/known-for.component';
 import { PlaceInShortComponent } from '../sheet/place-in-short.component';
 import { PlaceViewLinksComponent } from '../views/place-view-links.component';
+import { PlaceYearsComponent } from '../views/years/place-years.component';
 import { PopulationWhoComponent } from './population-who.component';
 import { PlaceStatStripComponent } from './stat-strip/place-stat-strip.component';
 import { PlaceTrendTilesComponent } from './trend-tiles/place-trend-tiles.component';
@@ -101,6 +102,7 @@ const STAND_OUTS_SHOWN = 4;
     PlaceInShortComponent,
     PlaceKnownForComponent,
     PlaceViewLinksComponent,
+    PlaceYearsComponent,
     PlaceTrendTilesComponent,
     PopulationWhoComponent,
     RankPlotComponent,

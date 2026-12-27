@@ -21,6 +21,9 @@ function periods(level: string): string[] {
   return manifest.coverage[INDICATOR][level];
 }
 
+/** Explore's player, over its map. */
+const playerOf = (page: Page) => page.locator('.map-card lx-period-player');
+
 /**
  * Steps three periods forward; after each, the period select, the legend and the URL follow. `player` holds the period
  * player when it is not beside the select (God's Eye's timeline bar, wave B).
@@ -55,11 +58,11 @@ test('steps through three periods on Explore, then plays two on one colour scale
   await stepThree(page, page.locator('body'), from);
 
   // Play from the one before the latest: both years load, then one scale holds over them.
-  await filters.getByRole('button', { name: 'Previous period' }).click();
-  await filters.getByRole('button', { name: 'Play through the periods' }).click();
+  await playerOf(page).getByRole('button', { name: 'Previous period' }).click();
+  await playerOf(page).getByRole('button', { name: 'Play through the periods' }).click();
   const fixed = `colours fixed over ${from[2]}–${from[3]}`;
   await expect(legend).toContainText(fixed);
-  await expect(filters.locator('lx-period-player .status')).toContainText(`Played to ${from[3]}.`);
+  await expect(playerOf(page).locator('.status')).toContainText(`Played to ${from[3]}.`);
   await expect.poll(() => param(page, 'period')).toBe(from[3]);
   // No autoplay in the link: it keeps the period shown only.
   expect(new URL(page.url()).searchParams.has('play')).toBe(false);
@@ -168,10 +171,10 @@ test('plays ten years by municipality, loading each yearly file once (bytes repo
   await expect.poll(() => years.size).toBe(1);
   const opened = [...years.values()].reduce((a, b) => a + b, 0);
 
-  await filters.getByRole('combobox', { name: 'Speed' }).click();
+  await playerOf(page).getByRole('combobox', { name: 'Speed' }).click();
   await page.getByRole('option', { name: 'Fast' }).click();
-  await filters.getByRole('button', { name: 'Play through the periods' }).click();
-  await expect(filters.locator('lx-period-player .status')).toContainText(`Played to ${ten[9]}.`, {
+  await playerOf(page).getByRole('button', { name: 'Play through the periods' }).click();
+  await expect(playerOf(page).locator('.status')).toContainText(`Played to ${ten[9]}.`, {
     timeout: 90_000,
   });
   await expect(page.locator('.map-card lx-map-legend')).toContainText(
@@ -197,10 +200,10 @@ test('plays ten years by municipality, loading each yearly file once (bytes repo
 test('the player fits the page at 320 px, its controls wrapped', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(`explore?dataset=${DATASET}&indicator=${INDICATOR}`);
-  const filters = page.locator('section.filters');
-  const speed = filters.locator('lx-period-player .speed');
+  const bar = page.locator('.map-card .map-bar');
+  const speed = bar.locator('lx-period-player .speed');
   await speed.waitFor();
-  const card = (await filters.boundingBox())!;
+  const card = (await bar.boundingBox())!;
   const box = (await speed.boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
 });

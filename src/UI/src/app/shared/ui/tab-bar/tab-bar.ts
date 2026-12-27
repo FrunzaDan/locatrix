@@ -10,6 +10,46 @@ export interface TabBarTab {
   readonly id: string;
   readonly label: string;
   readonly icon?: IconName;
+  /** The theme it stands under on a wide window, with the tabs beside it that have the same one; none: on its own. */
+  readonly theme?: TabTheme;
+}
+
+/** Tabs that belong together, under one name. */
+export interface TabTheme {
+  readonly id: string;
+  readonly label: string;
+  readonly icon?: IconName;
+}
+
+/** What the bar lists: a theme's name before its first tab, and the tabs. */
+export type TabBarItem =
+  | { readonly kind: 'tab'; readonly tab: TabBarTab; readonly shown: boolean }
+  | {
+      readonly kind: 'theme';
+      readonly theme: TabTheme;
+      readonly open: boolean;
+      readonly to: string;
+    };
+
+/**
+ * The bar's items: each theme's name stands before its tabs and leads to the first of them (to the current one while the
+ * theme is open). `shown`: a tab of its own, or one of the open theme; a wide window hides the others.
+ */
+export function tabBarItems(tabs: readonly TabBarTab[], active: string): TabBarItem[] {
+  const current = tabs.find((t) => t.id === active);
+  return tabs.flatMap((tab, i): TabBarItem[] => {
+    const { theme } = tab;
+    const item: TabBarItem = {
+      kind: 'tab',
+      tab,
+      shown: !theme || theme.id === current?.theme?.id,
+    };
+    if (!theme || tabs[i - 1]?.theme?.id === theme.id) {
+      return [item];
+    }
+    const open = current?.theme?.id === theme.id;
+    return [{ kind: 'theme', theme, open, to: open ? active : tab.id }, item];
+  });
 }
 
 /**

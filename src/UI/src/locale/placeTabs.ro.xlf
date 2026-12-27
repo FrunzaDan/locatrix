@@ -149,5 +149,41 @@
         <target>Date și surse</target>
       </segment>
     </unit>
+    <unit id="placeTabs.theme.people">
+      <notes>
+        <note category="description">Theme over tabs of a place&apos;s page (demographics, education, health, society)</note>
+      </notes>
+      <segment>
+        <source>People</source>
+        <target>Oameni</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.theme.money">
+      <notes>
+        <note category="description">Theme over tabs of a place&apos;s page (economy, labour, public money, tourism)</note>
+      </notes>
+      <segment>
+        <source>Economy and money</source>
+        <target>Economie și bani</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.theme.living">
+      <notes>
+        <note category="description">Theme over tabs of a place&apos;s page (housing, infrastructure, transport)</note>
+      </notes>
+      <segment>
+        <source>Living here</source>
+        <target>Viața aici</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.theme.land">
+      <notes>
+        <note category="description">Theme over tabs of a place&apos;s page (environment, land and buildings, heritage)</note>
+      </notes>
+      <segment>
+        <source>Land and environment</source>
+        <target>Teren și mediu</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

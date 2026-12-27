@@ -96,6 +96,17 @@ describe('OnThisPageComponent', () => {
     expect(list()!.querySelectorAll('li.nested')).toHaveLength(1);
   });
 
+  it('is its icon alone once the page is scrolled, its name kept', async () => {
+    const { toggle, stable } = await render();
+    expect(toggle()!.classList).not.toContain('small');
+    Object.defineProperty(window, 'scrollY', { value: 300, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await stable();
+    expect(toggle()!.classList).toContain('small');
+    expect(toggle()!.textContent).toContain('On this page');
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+  });
+
   it('is there only for a page with enough sections, and follows what loads or is hidden later', async () => {
     expect(MIN_SECTIONS).toBe(3);
     const { page, toggle } = await render(false);

@@ -141,3 +141,5 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0134](0134-places-as-circles-sized-by-people.md) | Explore can draw places as circles whose area is their people, in the same colours; areas stay the default | Accepted |
 | [0136](0136-a-scene-opens-where-its-highest-values-are.md) | A God's Eye scene that names no area opens on the county with the most of its highest values, and says so | Accepted |
 | [0137](0137-a-day-of-trains.md) | "Play the whole day" of scheduled trains: on request only, about a minute and a half, by the hour under reduced motion, everything put back at the end | Accepted |
+| [0138](0138-your-years-in-a-place.md) | A reader's year of birth on a place's Overview gives a few facts in the words and by the rules of the existing views; the year stays in the address | Proposed (assumed) |
+| [0139](0139-place-tabs-by-theme.md) | On a wide window a place's category tabs stand under four themes; addresses unchanged, a narrow window keeps one row | Proposed (assumed) |

@@ -15,6 +15,9 @@ const BEFORE_BREAK = 'before-break';
 /** Without a birth year in the address: someone who turns this age in the data's last year. */
 const DEFAULT_AGE = 40;
 
+/** The address's name for the birth year picked; it is stored nowhere else. */
+export const CHILDHOOD_PARAM = 'childhood';
+
 export interface YearValue {
   readonly year: number;
   readonly value: number;

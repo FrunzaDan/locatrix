@@ -3,16 +3,18 @@
     #button
     type="button"
     class="toggle"
+    [class.small]="scrolled() && !open()"
     data-testid="on-this-page"
     aria-controls="lx-on-this-page"
     [attr.aria-expanded]="open()"
     (click)="toggle()"
   >
     <lx-icon name="toc" [size]="20" />
-    <ng-container
+    <span
+      class="label"
       i18n="
         Floating button on a long page that opens the list of its sections@@nav.onThisPage.label"
-      >On this page</ng-container
+      >On this page</span
     >
   </button>
   <!-- Its own download, asked for when the reader reaches for the button: the message after a copy brings the dialogs' code. -->

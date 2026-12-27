@@ -19,7 +19,7 @@ Open only the docs that match the task. A row with several docs: pick by name, n
 | Colour, flags, accessibility | [colour](web/web-colour-a11y.md) | 61 |
 | Any text; translations | [language](web/language.md) · [i18n](web/i18n.md) | 101 · 59 |
 | Map, overlays, computed values | [map](web/web-map.md) · [value views](web/web-value-views.md) | 65 · 33 |
-| Player, print, embeds, Find, dashboard; events on charts | [views](web/web-views.md) · [events](web/key-events.md) | 61 · 46 |
+| Player, print, embeds, Find, dashboard; events on charts | [views](web/web-views.md) · [events](web/key-events.md) | 63 · 46 |
 | Place page, search; Compare | [place page](web/place-page-search.md) · [compare](web/web-compare.md) | 51 · 52 |
 | Details beside a value; "which ones?" | [details](web/value-details.md) · [items](web/items.md) | 44 · 61 |
 | Explore and Analytics URLs, tabs, downloads | [analytics](web/web-analytics.md) | 51 |

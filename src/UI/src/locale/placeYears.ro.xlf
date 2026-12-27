@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeYears" area (ADR-0026, ai_docs/web/i18n.md): ids start with "placeYears.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeYears.card.below">
+      <notes>
+        <note category="description">Read out by a screen reader when the facts for a year of birth are shown</note>
+      </notes>
+      <segment>
+        <source>The figures for the birth year <ph id="0" equiv="born"/> are below.</source>
+        <target>Cifrele pentru anul nașterii <ph id="0" equiv="born"/> sunt mai jos.</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.card.counts">
+      <notes>
+        <note category="description">Opens the notes on whom and what the figures of the card count</note>
+      </notes>
+      <segment>
+        <source> What these figures count </source>
+        <target> Ce numără aceste cifre </target>
+      </segment>
+    </unit>
+    <unit id="placeYears.card.heading">
+      <notes>
+        <note category="description">Heading of the card that tells what the figures of a place say about the years since the reader was born</note>
+      </notes>
+      <segment>
+        <source> Your years here </source>
+        <target> Acest loc de când v-ați născut </target>
+      </segment>
+    </unit>
+    <unit id="placeYears.card.intro">
+      <notes>
+        <note category="description">Under the heading of the card about the reader's years, what it answers</note>
+      </notes>
+      <segment>
+        <source> What the published figures say about this place since you were born. </source>
+        <target> Ce spun cifrele publicate despre anii pe care i-ați trăit. </target>
+      </segment>
+    </unit>
+    <unit id="placeYears.card.little">
+      <notes>
+        <note category="description">When fewer than two facts can be said for a year of birth</note>
+      </notes>
+      <segment>
+        <source>For the birth year <ph id="0" equiv="born"/>, the published figures say little about this place.</source>
+        <target>Pentru anul nașterii <ph id="0" equiv="born"/>, cifrele publicate spun puține despre acest loc.</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.event.heading">
+      <notes>
+        <note category="description">Over a short list of the country's key events, each with the age the reader reached that year</note>
+      </notes>
+      <segment>
+        <source> Key events and your age </source>
+        <target> Evenimente-cheie și vârsta dumneavoastră </target>
+      </segment>
+    </unit>
+    <unit id="placeYears.event.turned">
+      <notes>
+        <note category="description">After a key event of the country, the age the reader reached that year; plural form "other" (Romanian 20+, with "de")</note>
+      </notes>
+      <segment>
+        <source>the year you turned <ph id="0" equiv="age"/></source>
+        <target>anul în care ați împlinit <ph id="0" equiv="age"/> de ani</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.event.turnedFew">
+      <notes>
+        <note category="description">After a key event of the country, the age the reader reached that year; plural form "few" (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source>the year you turned <ph id="0" equiv="age"/></source>
+        <target>anul în care ați împlinit <ph id="0" equiv="age"/> ani</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.event.turnedOne">
+      <notes>
+        <note category="description">After a key event of the country, the age the reader reached that year; one year</note>
+      </notes>
+      <segment>
+        <source>the year you turned <ph id="0" equiv="age"/></source>
+        <target>anul în care ați împlinit <ph id="0" equiv="age"/> an</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.fact.generation">
+      <notes>
+        <note category="description">Over a sentence about the people born in the same five years; BORN e.g. 1986–1990</note>
+      </notes>
+      <segment>
+        <source>Born in <ph id="0" equiv="born"/></source>
+        <target>Născuți în <ph id="0" equiv="born"/></target>
+      </segment>
+    </unit>
+    <unit id="placeYears.fact.people">
+      <notes>
+        <note category="description">Over a sentence about the number of people registered in a place, then and now</note>
+      </notes>
+      <segment>
+        <source>People registered here</source>
+        <target>Persoane cu domiciliul aici</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.fact.tooFew">
+      <notes>
+        <note category="description">In place of a comparison of a generation's two counts; FEW e.g. 20</note>
+      </notes>
+      <segment>
+        <source>Fewer than <ph id="0" equiv="few"/> were registered here in <ph id="1" equiv="from"/> or in <ph id="2" equiv="to"/>, too few to compare.</source>
+        <target>În <ph id="1" equiv="from"/> sau în <ph id="2" equiv="to"/> aveau domiciliul aici mai puțin de <ph id="0" equiv="few"/> de persoane, prea puține pentru o comparație.</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.field.label">
+      <notes>
+        <note category="description">Label of the field for a year</note>
+      </notes>
+      <segment>
+        <source>Year of birth</source>
+        <target>Anul nașterii</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.field.range">
+      <notes>
+        <note category="description">Under the field for the reader's year of birth</note>
+      </notes>
+      <segment>
+        <source>From <ph id="0" equiv="from"/> to <ph id="1" equiv="to"/>. The year stays only in the address of this page.</source>
+        <target>De la <ph id="0" equiv="from"/> la <ph id="1" equiv="to"/>. Anul rămâne doar în adresa acestei pagini.</target>
+      </segment>
+    </unit>
+    <unit id="placeYears.field.wrong">
+      <notes>
+        <note category="description">Under the field for the year of birth when it holds something else</note>
+      </notes>
+      <segment>
+        <source>Write a year from <ph id="0" equiv="from"/> to <ph id="1" equiv="to"/>.</source>
+        <target>Scrieți un an de la <ph id="0" equiv="from"/> la <ph id="1" equiv="to"/>.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

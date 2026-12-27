@@ -78,16 +78,6 @@
       }
     </mat-select>
   </mat-form-field>
-  <lx-period-player
-    class="player"
-    [periods]="periods()"
-    [period]="selectedPeriod()"
-    [prepare]="playPrepare()"
-    [busy]="playBusy()"
-    (periodChange)="selectedPeriod.set($event)"
-    (scaleChange)="scaleRange.set($event)"
-    (playingChange)="playing.set($event)"
-  />
   <lx-value-view-control
     class="values"
     [options]="viewOptions()"
@@ -143,7 +133,20 @@
           Error when the dataset's values failed to load@@places.explore.observationsFailed"
       />
     } @else {
-      <lx-explore-draw-bar />
+      <div class="map-bar">
+        <lx-explore-draw-bar />
+        <lx-period-player
+          class="player"
+          [compact]="true"
+          [periods]="periods()"
+          [period]="selectedPeriod()"
+          [prepare]="playPrepare()"
+          [busy]="playBusy()"
+          (periodChange)="selectedPeriod.set($event)"
+          (scaleChange)="scaleRange.set($event)"
+          (playingChange)="playing.set($event)"
+        />
+      </div>
       <div class="map-stack">
         <lx-choropleth-map
           class="map"

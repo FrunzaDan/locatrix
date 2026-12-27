@@ -61,10 +61,13 @@ let nextId = 0;
   imports: [MatIconButton, MatFormFieldModule, MatSelectModule, IconComponent],
   templateUrl: './period-player.component.html',
   styleUrl: './period-player.component.scss',
+  host: { '[class.compact]': 'compact()' },
 })
 export class PeriodPlayerComponent {
   /** The periods to play, as the period select lists them (latest first). */
   readonly periods = input.required<readonly string[]>();
+  /** One line high, for a bar over a map: what the player says stands beside the buttons, and takes no room when silent. */
+  readonly compact = input(false);
   /** The period shown. */
   readonly period = input<string | undefined>(undefined);
   /** Loads a range before it plays (`periodPlay()`); null: nothing to play (no indicator). */

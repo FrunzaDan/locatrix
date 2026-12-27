@@ -1,0 +1,126 @@
+@if (offered(); as o) {
+  <section
+    class="lx-card"
+    [class.no-print]="born() === null"
+    aria-labelledby="place-years"
+    data-testid="place-years"
+  >
+    <h2 id="place-years">
+      <lx-icon class="lx-head-icon" name="calendar_month" /><ng-container
+        i18n="
+          Heading of the card that tells what the figures of a place say about the years since the
+          reader was born@@placeYears.card.heading"
+      >
+        Your years here
+      </ng-container>
+    </h2>
+    <p
+      class="lx-card-subtitle"
+      i18n="
+        Under the heading of the card about the reader's years, what it
+        answers@@placeYears.card.intro"
+    >
+      What the published figures say about this place since you were born.
+    </p>
+
+    <div class="picker">
+      <label for="place-years-born" i18n="Label of the field for a year@@placeYears.field.label"
+        >Year of birth</label
+      >
+      <input
+        id="place-years-born"
+        type="number"
+        inputmode="numeric"
+        step="1"
+        autocomplete="off"
+        [min]="o.from"
+        [max]="o.to"
+        [value]="shown()"
+        [attr.aria-invalid]="mistaken() ? true : null"
+        aria-describedby="place-years-hint"
+        data-testid="place-years-born"
+        (input)="typed($event)"
+        (change)="left($event)"
+      />
+      <span id="place-years-hint" class="hint" [class.wrong]="mistaken()" aria-live="polite">{{
+        hint()
+      }}</span>
+    </div>
+    <p class="lx-visually-hidden" role="status">{{ status() }}</p>
+
+    @if (born() !== null) {
+      <div data-testid="place-years-facts">
+        @if (little()) {
+          <p class="little">{{ little() }}</p>
+        }
+        <ul class="facts">
+          @for (f of facts(); track f.id) {
+            <li [attr.data-fact]="f.id">
+              <p class="label">{{ f.label }}</p>
+              @for (line of f.lines; track $index) {
+                <p [class.lx-muted]="!f.said">{{ line }}</p>
+              }
+              @if (f.note) {
+                <p class="note">{{ f.note }}</p>
+              }
+              @if (f.lead || f.sources.length > 0) {
+                <div class="foot">
+                  @if (f.lead; as l) {
+                    <a
+                      class="lead no-print"
+                      [routerLink]="[]"
+                      [queryParams]="l.query"
+                      queryParamsHandling="merge"
+                      [fragment]="l.fragment"
+                      data-testid="place-years-lead"
+                      >{{ l.text }}<lx-icon class="lx-nudge" name="arrow_forward" [size]="16"
+                    /></a>
+                  }
+                  @if (f.sources.length > 0) {
+                    <lx-source-chip [sources]="f.sources" />
+                  }
+                </div>
+              }
+            </li>
+          }
+          @if (events().length > 0) {
+            <li data-fact="events">
+              <p
+                class="label"
+                i18n="
+                  Over a short list of the country's key events, each with the age the reader
+                  reached that year@@placeYears.event.heading"
+              >
+                Key events and your age
+              </p>
+              <ul class="events">
+                @for (e of events(); track e.id) {
+                  <li>
+                    {{ e.text }}: {{ e.turned }}.
+                    <a [href]="e.sourceUrl" target="_blank" rel="noopener noreferrer">{{
+                      e.sourceName
+                    }}</a>
+                  </li>
+                }
+              </ul>
+            </li>
+          }
+        </ul>
+        @if (counts().length > 0) {
+          <details>
+            <summary
+              i18n="
+                Opens the notes on whom and what the figures of the card
+                count@@placeYears.card.counts"
+            >
+              What these figures count
+            </summary>
+            @for (text of counts(); track text) {
+              <p class="note">{{ text }}</p>
+            }
+          </details>
+        }
+      </div>
+    }
+  </section>
+}

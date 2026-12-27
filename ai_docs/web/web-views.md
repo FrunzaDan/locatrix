@@ -10,7 +10,7 @@ dataset page. Computed values: [web-value-views](web-value-views.md).
 
 ## How it works
 
-- Period player (`shared/ui/period-player`): step, play, loop, speed; reduced motion: steps only. `periodPlay()`
+- Period player (`shared/ui/period-player`; Explore: over the map, `compact`): step, play, loop, speed; reduced motion: steps only. `periodPlay()`
   loads years one by one, capped by `PLAY_CAP`; colours fixed over the range played. The URL keeps only `period`.
 - Images (`lx-image-export`): map canvas read in a `render` event, charts, or a card element; footer with credits
   (`shared/export/image-credits.ts`) and, on God's Eye, each layer's marks (`gods-eye-image-legend.ts`); ≤ 4,096 px high. Place page print: the Overview
@@ -27,6 +27,8 @@ dataset page. Computed values: [web-value-views](web-value-views.md).
   `budget` (three years added up, everything else = total − parts shown; the comparison loads one year on request), `generations`
   (`born=1996-2000`; five-year groups; years before a commune was split are left out), `childhood` (`childhood=<year>`; frost days only to
   2022), `air` (localities only; the nearest measuring station per pollutant, ADR-0108), `train-to-work` (localities only, `FINEST_LEVEL_VIEWS`; reads the timetable on screen only).
+- Your years here (ADR-0138, `features/place/views/years/README.md`): `years=<birth year>` on the Overview; facts by the rules and in the words of
+  `generations`, `childhood` and `one-page`, each linked to its view with the year set.
 - Explore swipe (ADR-0080, `features/explore/swipe/`): a second map clipped at a divider, cameras linked; two periods
   on one scale or two indicators (never an `isForbiddenPair`); `swipe=`, `split`. A play holds the left period and the
   colours still; the one legend of two periods counts and draws each side (`sides`). Both maps' hover cards open in

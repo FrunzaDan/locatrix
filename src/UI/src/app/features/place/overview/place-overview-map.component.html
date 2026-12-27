@@ -62,6 +62,7 @@
     </div>
     @if (timePeriods().length > 1) {
       <lx-period-player
+        [compact]="true"
         class="time"
         [periods]="timePeriods()"
         [period]="period()"

@@ -13,7 +13,7 @@ old place ids and position words. Pipeline side: [place-files](../pipeline/place
 - Place files (`PlaceStore.place()`, ADR-0037): read by the place page, the God's Eye dossier
   (`shared/analytics/place-file-profile.ts`), Compare and Explore's trend; a dataset loads only where the file can't say.
   Downloads → JSON reads the datasets' credits entries when pressed and saves the whole place.
-- Place page (`features/place`): tabs in `?tab=` (ADR-0078: Overview, Stands out, each category, Around, Data and
+- Place page (`features/place`): tabs in `?tab=`, on a wide window by theme (`place-tabs.ts` `THEMES`; a category no theme names stands alone; ADR-0139) (ADR-0078: Overview, Stands out, each category, Around, Data and
   sources), shared `lx-tab-bar`; a panel is built on first open and
   waits for the catalog and content (`loading`). "What is here" comes before the map if the page opens at 600 px or less. Breadcrumbs from `GeographyStore` parents.
 - What stands out here (`overview/known-for/`): up to three facts open the Overview, picked from the stand-outs: recent rates on the high side,

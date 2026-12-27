@@ -1,5 +1,6 @@
 import { IconName } from '../../core/config/icons.constants';
 import { categoryIcon } from '../../shared/indicators/data-icons';
+import { TabBarTab, TabTheme } from '../../shared/ui/tab-bar/tab-bar';
 
 /**
  * The place page's tabs (2026-12-09, owner): the page is split into tabs named in the address (`?tab=economy`), the
@@ -8,10 +9,56 @@ import { categoryIcon } from '../../shared/indicators/data-icons';
  */
 
 /** One tab: its id (in the address), its words and its picture. */
-export interface PlaceTab {
-  readonly id: string;
-  readonly label: string;
+export interface PlaceTab extends TabBarTab {
   readonly icon: IconName;
+}
+
+/** The themes the category tabs stand under on a wide window, each with its categories in the order of the tabs. */
+const THEMES: readonly (TabTheme & { readonly categories: readonly string[] })[] = [
+  {
+    id: 'people',
+    icon: 'groups',
+    label: $localize`:Theme over tabs of a place's page (demographics, education, health, society)@@placeTabs.theme.people:People`,
+    categories: ['demographics', 'education', 'health', 'society'],
+  },
+  {
+    id: 'money',
+    icon: 'trending_up',
+    label: $localize`:Theme over tabs of a place's page (economy, labour, public money, tourism)@@placeTabs.theme.money:Economy and money`,
+    categories: ['economy', 'labour', 'public-money', 'tourism'],
+  },
+  {
+    id: 'living',
+    icon: 'home',
+    label: $localize`:Theme over tabs of a place's page (housing, infrastructure, transport)@@placeTabs.theme.living:Living here`,
+    categories: ['housing', 'infrastructure', 'transport'],
+  },
+  {
+    id: 'land',
+    icon: 'landscape',
+    label: $localize`:Theme over tabs of a place's page (environment, land and buildings, heritage)@@placeTabs.theme.land:Land and environment`,
+    categories: ['environment', 'land', 'heritage'],
+  },
+];
+
+/**
+ * The category tabs by theme, themes in the order above. A theme with one tab on this page is that tab alone, and a category
+ * no theme names stands on its own after them, so a new category is never lost.
+ */
+function categoryTabs(
+  sections: readonly { readonly id: string; readonly name: string }[],
+): PlaceTab[] {
+  const tabOf = (s: { readonly id: string; readonly name: string }): PlaceTab => ({
+    id: s.id,
+    icon: categoryIcon(s.id),
+    label: s.name,
+  });
+  const themed = THEMES.flatMap(({ categories, ...theme }) => {
+    const own = categories.flatMap((id) => sections.find((s) => s.id === id) ?? []);
+    return own.map((s) => (own.length > 1 ? { ...tabOf(s), theme } : tabOf(s)));
+  });
+  const named = new Set(THEMES.flatMap((t) => t.categories));
+  return [...themed, ...sections.filter((s) => !named.has(s.id)).map(tabOf)];
 }
 
 export const OVERVIEW_TAB = 'overview';
@@ -26,7 +73,7 @@ export const VERSUS_TAB = 'versus';
 
 /**
  * The page's tabs, in order: Overview, the side-by-side tab while `versus` is given, Stands out (not on the country's
- * page), each category, Around, Data. `versus` names the other place ("vs Cluj"); its name is null when the address
+ * page), each category by theme, Around, Data. `versus` names the other place ("vs Cluj"); its name is null when the address
  * names no place that can be compared (the tab then says why and offers a picker).
  */
 export function placeTabs(page: {
@@ -59,9 +106,7 @@ export function placeTabs(page: {
       label: $localize`:Tab of a place's page, the values where it stands out among places of its level@@placeTabs.tab.standOut:Stands out`,
     });
   }
-  for (const s of page.sections) {
-    tabs.push({ id: s.id, icon: categoryIcon(s.id), label: s.name });
-  }
+  tabs.push(...categoryTabs(page.sections));
   tabs.push({
     id: AROUND_TAB,
     icon: 'my_location',

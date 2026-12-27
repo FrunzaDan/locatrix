@@ -24,6 +24,22 @@
     color: var(--lx-accent);
   }
 }
+.label {
+  max-width: 200px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width var(--lx-motion-medium) var(--lx-ease-out),
+    opacity var(--lx-motion-fast) var(--lx-ease-out);
+}
+.toggle.small:not(:hover, :focus-visible) {
+  gap: 0;
+  padding: 0 12px;
+  .label {
+    max-width: 0;
+    opacity: 0;
+  }
+}
 /* Under the phone's open menu the page takes no input (the shell makes it inert): nothing floats over it. */
 :host-context([inert]) {
   visibility: hidden;

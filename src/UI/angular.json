@@ -102,6 +102,7 @@
               "src/locale/placeGenerations.ro.xlf",
               "src/locale/peopleBars.ro.xlf",
               "src/locale/placeChildhood.ro.xlf",
+              "src/locale/placeYears.ro.xlf",
               "src/locale/findNear.ro.xlf",
               "src/locale/placeTrain.ro.xlf",
               "src/locale/placeAir.ro.xlf",

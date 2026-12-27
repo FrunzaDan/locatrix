@@ -271,6 +271,17 @@ export function placeTab(page: Page, id: string): { link: Locator; panel: Locato
   };
 }
 
+/** On a wide window a category's tab stands under its theme: opens the theme when the tab is not in sight. */
+export async function showPlaceTab(page: Page, id: string): Promise<void> {
+  const { link } = placeTab(page, id);
+  await expect(link).toBeAttached();
+  if (!(await link.isVisible())) {
+    // The theme's name is the nearest one before its tabs.
+    await link.locator('xpath=../preceding-sibling::li[contains(@class, "theme")][1]/a').click();
+    await expect(link).toBeVisible();
+  }
+}
+
 /**
  * Opens a tab of the place page with its link and waits until it is the current one: the link marked
  * `aria-current="page"`, its panel shown and the address naming it (`?tab=<id>`; the Overview has none). Returns the
@@ -278,6 +289,7 @@ export function placeTab(page: Page, id: string): { link: Locator; panel: Locato
  */
 export async function openPlaceTab(page: Page, id: string): Promise<Locator> {
   const { link, panel } = placeTab(page, id);
+  await showPlaceTab(page, id);
   await link.click();
   await expect(link).toHaveAttribute('aria-current', 'page');
   await expect(panel).toBeVisible();

@@ -19,12 +19,29 @@ describe('place tabs', () => {
     expect(tabs.map((t) => t.id)).toEqual([
       'overview',
       'stand-out',
-      'economy',
       'health',
+      'economy',
       'around',
       'data',
     ]);
     expect(tabs.every((t) => !!t.icon && !!t.label)).toBe(true);
+    // One tab of a theme needs no theme over it.
+    expect(tabs.some((t) => t.theme)).toBe(false);
+  });
+
+  it('puts the categories under their themes, and one no theme names after them', () => {
+    const named = ['economy', 'new-one', 'health', 'demographics', 'labour'].map((id) => ({
+      id,
+      name: id,
+    }));
+    const tabs = placeTabs({ hasPlace: true, isCountry: false, sections: named });
+    expect(tabs.map((t) => [t.id, t.theme?.id ?? null]).slice(2, -2)).toEqual([
+      ['demographics', 'people'],
+      ['health', 'people'],
+      ['economy', 'money'],
+      ['labour', 'money'],
+      ['new-one', null],
+    ]);
   });
 
   it('has no Stands out tab on the country’s page, and only Overview and Around without a file', () => {

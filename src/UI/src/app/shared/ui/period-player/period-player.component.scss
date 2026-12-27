@@ -96,3 +96,31 @@ $status-line: 24px;
   padding-top: 8px;
   box-sizing: border-box;
 }
+
+/* One line: the timeline closer over the buttons, the status beside them. */
+:host(.compact) {
+  .player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 12px;
+  }
+  .controls {
+    margin-top: 12px;
+  }
+  .progress,
+  .timeline {
+    top: 4px;
+    // Over the buttons only: the speed's label stands where the line would end.
+    right: 136px;
+  }
+  .status {
+    order: -1;
+    min-height: 0;
+    padding: 12px 0 0;
+    &:empty {
+      display: none;
+    }
+  }
+}

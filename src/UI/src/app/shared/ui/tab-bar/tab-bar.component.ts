@@ -15,14 +15,15 @@ import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon/icon.component';
 import { reducedMotion } from '../motion';
 import { publishScrollTop } from './tab-start';
-import { keyTarget, stepTab, TabBarTab, tabParams } from './tab-bar';
+import { keyTarget, stepTab, tabBarItems, TabBarTab, tabParams } from './tab-bar';
 
 /**
  * A page's tab bar (UX wave 4, `phone`; was the place page's and a copy on the dataset page): a sticky row of links,
  * one per tab, each naming its tab in the address (`?tab=economy`), so a tab can be bookmarked, shared, opened in a new
  * tab and reached with Back. The current one is marked `aria-current="page"` and a marker slides under it; the row
- * takes a second line on a wide screen when it is too long, and below 900 px scrolls sideways, the current tab in the
- * middle; ← → Home End move between the links. On a phone
+ * takes a second line on a wide screen when it is too long, and up to 960 px scrolls sideways, the current tab in the
+ * middle. Tabs with a `theme` stand under it on a wide screen: a line of themes and single tabs, and the open theme's
+ * tabs on the line below; a narrow one has every tab in its row, without the themes; ← → Home End move between the links. On a phone
  * (≤ 600 px) the row is a compact strip with links to the previous and next tab at its ends. README here.
  */
 @Component({
@@ -49,6 +50,7 @@ export class TabBarComponent {
   private readonly links = viewChild<ElementRef<HTMLElement>>('links');
   /** Where the sliding marker under the current link sits (px in the links' box); null until measured. */
   protected readonly marker = signal<{ left: number; top: number; width: number } | null>(null);
+  protected readonly items = computed(() => tabBarItems(this.tabs(), this.active()));
   protected readonly previous = computed(() => stepTab(this.tabs(), this.active(), -1));
   protected readonly next = computed(() => stepTab(this.tabs(), this.active(), 1));
 
@@ -97,7 +99,10 @@ export class TabBarComponent {
 
   /** ← and → move the focus to the previous or next tab link (Home and End to the first and last). */
   protected onKey(event: KeyboardEvent): void {
-    const all = [...(this.links()?.nativeElement.querySelectorAll<HTMLElement>('a') ?? [])];
+    // Only the links in sight: a wide window hides the tabs of the themes that are not open, a narrow one the themes.
+    const all = [...(this.links()?.nativeElement.querySelectorAll<HTMLElement>('a') ?? [])].filter(
+      (a) => a === event.target || getComputedStyle(a.parentElement!).display !== 'none',
+    );
     const at = all.indexOf(event.target as HTMLElement);
     const to = at < 0 ? null : keyTarget(event.key, at, all.length);
     if (to === null) {

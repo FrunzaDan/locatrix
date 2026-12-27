@@ -20,23 +20,18 @@
   padding: 16px;
 
   .category {
-    flex: 1 1 160px;
+    flex: 1 1 130px;
     max-width: 220px;
   }
   .indicator {
-    flex: 2 1 300px;
+    flex: 3 1 240px;
   }
   .period {
-    flex: 1 1 140px;
+    flex: 1 1 110px;
     max-width: 180px;
   }
-  // At its own width, or the card's when that is less (320 px): its controls then wrap.
-  .player {
-    flex: 0 1 auto;
-    max-width: 100%;
-  }
   .values {
-    flex: 1 1 200px;
+    flex: 1 1 170px;
     max-width: 380px;
   }
   // Never wider than the card: at 390 px the three level names would poke out of it, so the names wrap instead.
@@ -81,6 +76,22 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+
+  // How the places are drawn and the play through time, in one line where there is room.
+  .map-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 16px;
+    padding: 4px 16px 8px;
+    border-bottom: 1px solid var(--lx-border);
+  }
+  // At its own width, or the card's when that is less (320 px): its controls then wrap.
+  .player {
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin-left: auto;
+  }
 
   .map-stack {
     position: relative;

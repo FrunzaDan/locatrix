@@ -22,15 +22,13 @@ import {
 } from './generation-texts';
 import {
   ageFigures,
+  BORN_PARAM,
   childrenComing,
   comparison,
   defaultGeneration,
   generations,
   largestRise,
 } from './generations';
-
-/** The address's name for the generation picked: a five-year group ("1996-2000"), never one birth year. */
-const BORN_PARAM = 'born';
 
 /**
  * "Your generation here" (view `generations`, ADR-0104): how many people born in the same five years are registered in the

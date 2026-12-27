@@ -14,6 +14,7 @@ import { PLACE_VIEW_ICONS, placeViewTitle } from '../place-views';
 import {
   averageOf,
   birthYears,
+  CHILDHOOD_PARAM,
   childhoodOf,
   childhoodYears,
   ClimateFigure,
@@ -25,9 +26,6 @@ import {
   YearSpan,
 } from './childhood';
 import { missingText, offeredText, recentText, spanText, thenText } from './childhood-texts';
-
-/** The address's name for the birth year picked; it is stored nowhere else. */
-const BORN_PARAM = 'childhood';
 
 /**
  * "The climate of your childhood" (view `childhood`, ADR-0104): the average yearly number of hot days (frost days where
@@ -68,7 +66,7 @@ export class PlaceChildhoodComponent {
     if (!offered) {
       return null;
     }
-    const born = pickedBirthYear(this.query()?.get(BORN_PARAM), offered, data.years.to);
+    const born = pickedBirthYear(this.query()?.get(CHILDHOOD_PARAM), offered, data.years.to);
     const childhood = childhoodYears(born, data.ages);
     const then = averageOf(lead.values, childhood);
     const before = lead.stopsAtBreak ? lead.breakYear : null;
@@ -173,7 +171,7 @@ export class PlaceChildhoodComponent {
 
   protected pick(event: Event): void {
     void this.router.navigate([], {
-      queryParams: { [BORN_PARAM]: (event.target as HTMLSelectElement).value },
+      queryParams: { [CHILDHOOD_PARAM]: (event.target as HTMLSelectElement).value },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

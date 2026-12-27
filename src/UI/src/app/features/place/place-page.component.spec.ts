@@ -211,14 +211,17 @@ describe('PlacePageComponent', () => {
     expect(tabs.map(text)).toEqual([
       'Overview',
       'Stands out',
-      'Economy',
+      // The theme before its tabs; economy is the only tab of its own.
+      'People',
       'Demographics',
       'Health',
+      'Economy',
       'Around',
       'Data and sources',
     ]);
     expect(tabs[0].getAttribute('aria-current')).toBe('page');
-    expect(tabs[2].getAttribute('href')).toBe('/?tab=economy');
+    expect(tabs[2].getAttribute('href')).toBe('/?tab=demographics');
+    expect(tabs[5].getAttribute('href')).toBe('/?tab=economy');
     expect(el.querySelector('[data-tab-panel="overview"]')?.hasAttribute('hidden')).toBe(false);
     expect(el.querySelector('[data-tab-panel="economy"]')?.hasAttribute('hidden')).toBe(true);
     expect(el.querySelector('lx-copy-link')).not.toBeNull();
@@ -319,7 +322,7 @@ describe('PlacePageComponent', () => {
     await fixture.whenStable();
     expect(shown()).toEqual(['economy']);
     const panels = el.querySelector<HTMLElement>('.tab-panels')!;
-    expect(panels.style.getPropertyValue('--lx-tab-dir')).toBe('-1');
+    expect(panels.style.getPropertyValue('--lx-tab-dir')).toBe('1');
     fixture.componentRef.setInput('tab', 'nope');
     await fixture.whenStable();
     expect(shown()).toEqual(['overview']);

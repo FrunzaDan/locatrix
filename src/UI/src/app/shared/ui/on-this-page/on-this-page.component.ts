@@ -15,6 +15,9 @@ import { PageSection, pageSections, sameSections } from './page-sections';
 /** A page with fewer sections than this needs no list of them. */
 export const MIN_SECTIONS = 3;
 
+/** Scrolled less than this the page is at its top. */
+const TOP_PX = 40;
+
 /** How long the page may keep changing before its sections are read again. */
 export const READ_AGAIN_MS = 200;
 
@@ -33,6 +36,7 @@ export const READ_AGAIN_MS = 200;
     class: 'no-print',
     '(document:pointerdown)': 'closeOutside($event)',
     '(document:keydown.escape)': 'escape($event)',
+    '(window:scroll)': 'onScroll()',
   },
 })
 export class OnThisPageComponent {
@@ -44,6 +48,8 @@ export class OnThisPageComponent {
   protected readonly minSections = MIN_SECTIONS;
   protected readonly sections = signal<readonly PageSection[]>([], { equal: sameSections });
   protected readonly open = signal(false);
+  /** Past the top of the page the button is its icon alone, so it covers less; its words come back when it is reached for. */
+  protected readonly scrolled = signal(false);
   private readonly button = viewChild<ElementRef<HTMLButtonElement>>('button');
 
   constructor() {
@@ -71,6 +77,10 @@ export class OnThisPageComponent {
         clearTimeout(timer);
       });
     });
+  }
+
+  protected onScroll(): void {
+    this.scrolled.set(window.scrollY > TOP_PX);
   }
 
   protected root(): HTMLElement | null {

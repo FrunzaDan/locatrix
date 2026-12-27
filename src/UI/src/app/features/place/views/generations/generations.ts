@@ -29,6 +29,9 @@ const OLDER_FROM = 65;
 /** How many years back the second comparison of the age chart goes. */
 const NEARER_YEARS = 15;
 
+/** The address's name for the generation picked: a five-year group ("1996-2000"), never one birth year. */
+export const BORN_PARAM = 'born';
+
 type PlaceData = Pick<PlaceArtifact, 'datasets'>;
 type Datasets = readonly Pick<DatasetInfo, 'id' | 'flags'>[];
 
