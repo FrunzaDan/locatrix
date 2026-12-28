@@ -250,7 +250,8 @@ export { expect };
 
 /** Waits until the map has started (canvas present, no "map unavailable" notice). */
 export async function mapReady(page: Page): Promise<void> {
-  await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
+  // The first of them: a split map or Compare draws several.
+  await expect(page.locator('canvas.maplibregl-canvas').first()).toBeVisible();
   await expect(page.locator('.unavailable')).toHaveCount(0);
 }
 

@@ -6,7 +6,7 @@ import { formatPeriod } from '../../core/i18n/format';
 import { LiveFeedAdapter } from '../../shared/live/live-feed-adapter';
 import { liveFeedAdapter } from '../../shared/live/live-feed-adapters';
 import { ageOpacity, liveWindow, windowMillis } from '../../shared/live/live-feed';
-import { clockText, LIVE_SUMMARY_KEY, stateText } from '../../shared/live/live-summary';
+import { LIVE_SUMMARY_KEY, stateText, whenText } from '../../shared/live/live-summary';
 import { pulseDiameter } from '../../shared/map/map-motion';
 import { PANEL_KEY } from '../../shared/map/map-keys';
 import { MAP_INK } from '../../core/theme/palette';
@@ -165,7 +165,8 @@ export class GodsEyeLiveLayers {
           const time = typeof p['time'] === 'number' ? p['time'] : null;
           return [
             adapter.what(p),
-            ...(time === null ? [] : [clockText(time)]),
+            // With its age: in a window of a week the time of day alone reads as today's.
+            ...(time === null ? [] : [whenText(time, Date.now())]),
             String(p['layer'] ?? ''),
           ];
         },

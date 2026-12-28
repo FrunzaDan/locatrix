@@ -1,4 +1,5 @@
 import {
+  decimalsOf,
   FindCondition,
   FindParseContext,
   MAX_CONDITIONS,
@@ -95,6 +96,10 @@ describe('find-query', () => {
     const parsed = parseFindQuery('lau', parts.join(','), context());
     expect(parsed.conditions).toHaveLength(MAX_CONDITIONS);
     expect(parsed.problems).toEqual([{ kind: 'too-many', count: 2 }]);
+  });
+
+  it('counts the decimals a number is written with', () => {
+    expect([4, 0.75, -3.5, 1e-7, 1.5e-7, 1e21].map(decimalsOf)).toEqual([0, 2, 1, 7, 8, 0]);
   });
 
   it('reads only plain finite numbers', () => {

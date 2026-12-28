@@ -1,7 +1,7 @@
 # Evidence ladder: how sure is a pattern? (ADR-0091)
 
 Read when: you change how sure a pattern is said to be.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -24,6 +24,8 @@ says what the pattern means about people or what causes it.
   register (places with domicile ÷ census ≥ 1.5, 17 of 3,181 municipalities; shift ≥ 0.1 warns), earlier period
   (flipped fails, |ρ| moved ≥ 0.3 warns), coverage (< 50 % of the level, or the missing places half as big, warns),
   zeros (one value on > 50 % warns).
+- A computed axis passes its indicators (`madeOf`): against one of them it is true by definition; divided by a population it takes the
+  shared-population check.
 - Grade, first rule that applies: too few (< 10 places or no variation) → definition (by definition, or inside the
   shared-population null) → same dataset → fragile (interval includes 0, chance) → explained (a control flips or vanishes it) →
   fragile (one place, flips within most parents, other sign earlier) → partly (a control weakens it, some parents,

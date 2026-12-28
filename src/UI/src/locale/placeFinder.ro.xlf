@@ -110,6 +110,15 @@
         <target>Valoarea pentru <ph id="0" equiv="country"/> nu este publicată pentru <ph id="1" equiv="period"/>, așa că această condiție nu poate fi îndeplinită.</target>
       </segment>
     </unit>
+    <unit id="placeFinder.condition.noParent">
+      <notes>
+        <note category="description">Under a condition comparing each place with the place it lies in when the source publishes no value at that level; level e.g. county, period the period</note>
+      </notes>
+      <segment>
+        <source>No value by <ph id="0" equiv="level" disp="level"/> is published for <ph id="1" equiv="period" disp="period"/>; no place can meet this condition.</source>
+        <target>Pentru <ph id="1" equiv="period" disp="period"/> nu este publicată nicio valoare la nivel de <ph id="0" equiv="level" disp="level"/>, așa că această condiție nu poate fi îndeplinită.</target>
+      </segment>
+    </unit>
     <unit id="placeFinder.condition.countryValue">
       <notes>
         <note category="description">Under a condition, the country&apos;s published value it compares with; country is its name</note>

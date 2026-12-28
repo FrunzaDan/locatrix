@@ -72,7 +72,7 @@ async function trend(source: LocatrixDataSource) {
     harness.detectChanges();
   }
   const page = harness.routeDebugElement!.componentInstance as ExploreComponent;
-  return page['selectedDetail']()?.series.map((s) => ({
+  return page['panel']().detail?.series.map((s) => ({
     id: s.id,
     points: s.points.map((p) => [p.period, p.value]),
   }));

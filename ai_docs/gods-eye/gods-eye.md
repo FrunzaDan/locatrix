@@ -1,7 +1,7 @@
 # God's Eye
 
 Read when: you start on God's Eye: its services, cards and dossier.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -59,3 +59,7 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](../web/web-map.m
   10 min or `saveData`; `live=`, `lwin=`. Feed adapters by `feed` kind (`usgs-geojson`, `emsc-fdsn-geojson`; never
   merged; `shared/live/README.md`); an unknown kind is said, never drawn. Each
   adapter names its events' `icon` (map rings, panel, events feed, summary). No key in the browser.
+- EMSC answers 204 when it has no earthquake: a feed with no events, not a failure.
+- The level filled is one the indicator has values at (`layerGeoLevels`), not only its dataset. A level without the year asked for shows another;
+  the year comes back with a level that has it (`period-choice.ts`).
+- A feature selected from the search, a pin or a link switches its layer to the feature's year.

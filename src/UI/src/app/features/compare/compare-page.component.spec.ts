@@ -1,12 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { map, Observable } from 'rxjs';
+import { Catalog } from '../../interfaces/catalog';
 import { MY_PLACES_STORAGE, MyPlacesService } from '../../core/stores/my-places.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { FakeDataSource, provideFakeData } from '../../testing/fake-data-source';
+import { TwoLevelDataSource } from '../../testing/gods-eye-page';
 import { withSameNames } from '../../testing/same-names';
 import { placeCatalog } from '../../testing/place-fixture';
 import { ComparePageComponent } from './compare-page.component';
+
+/** Testland's regions and municipalities, both with place files, so both can be compared. */
+class ComparableLevels extends TwoLevelDataSource {
+  override catalog(): Observable<Catalog> {
+    return super.catalog().pipe(
+      map((c) => ({
+        ...c,
+        countries: c.countries.map((country) => ({
+          ...country,
+          places: { path: 'places/XX', levels: ['country', 'nuts3', 'lau'] as const },
+        })),
+      })),
+    );
+  }
+}
 
 async function render(
   places: string,
@@ -84,6 +102,23 @@ describe('ComparePageComponent', () => {
     TestBed.resetTestingModule();
     const one = await render('XX1');
     expect(one.el.querySelector('#compare-maps-title')).toBeNull();
+  });
+
+  it('drops the maps’ level and period from the address when places of another level are chosen', async () => {
+    const { el, navigate, fixture } = await render('XX1', new ComparableLevels());
+    const page = fixture.componentInstance as unknown as { add: (id: string) => void };
+    const query = () => navigate.mock.lastCall?.[1]?.queryParams;
+    fixture.componentRef.setInput('map', 'xx-population/population');
+    fixture.componentRef.setInput('mlevel', 'nuts3');
+    fixture.componentRef.setInput('mperiod', '2024');
+    el.querySelector<HTMLButtonElement>('.place .remove')!.click();
+    expect(query()).toEqual({ places: null });
+    fixture.componentRef.setInput('places', undefined);
+    await fixture.whenStable();
+    page.add('XX2');
+    expect(query()).toEqual({ places: 'XX2' });
+    page.add('XX_11');
+    expect(query()).toMatchObject({ places: 'XX_11', mlevel: null, mperiod: null });
   });
 
   it('asks for places when none is chosen', async () => {

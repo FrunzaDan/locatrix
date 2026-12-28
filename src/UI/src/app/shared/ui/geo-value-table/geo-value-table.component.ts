@@ -187,6 +187,9 @@ export class GeoValueTableComponent {
    */
   readonly details = input<GeoValueDetails | null>(null);
 
+  /** The page loads other rows: those shown so far stay, dimmed; without any, the table says it waits, not "no values". */
+  readonly loading = input(false);
+
   readonly rowSelected = output<string>();
 
   /** Whether the rows are ranked at all (ADR-0048). */

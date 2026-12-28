@@ -23,6 +23,9 @@
   <kbd class="esc" aria-hidden="true">Esc</kbd>
 </div>
 
+@if (view().length > 0 && placesNote(); as note) {
+  <p class="empty">{{ note }}</p>
+}
 <div class="body" [class.wide]="wide()">
   @if (view().length > 0) {
     <div id="lx-palette-list" class="list" role="listbox" [attr.aria-label]="resultsLabel">
@@ -78,9 +81,13 @@
   @if (status() && view().length === 0) {
     <p class="empty">
       <lx-icon class="option-icon" name="search_off" [size]="18" />
-      <span i18n="Shown in the search when nothing matches the text typed@@commandPalette.empty"
-        >Nothing found. Try a place, an indicator, a dataset or a page.</span
-      >
+      @if (placesNote(); as note) {
+        <span>{{ note }}</span>
+      } @else {
+        <span i18n="Shown in the search when nothing matches the text typed@@commandPalette.empty"
+          >Nothing found. Try a place, an indicator, a dataset or a page.</span
+        >
+      }
     </p>
   }
   @if (active(); as hit) {
@@ -91,6 +98,7 @@
         [population]="placeFact()"
         [concept]="activeConcept()"
         [compact]="!wide()"
+        (click)="onPreviewClick($event)"
       />
     }
   }

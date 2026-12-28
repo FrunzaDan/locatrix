@@ -113,7 +113,7 @@ export class RelationsExplainComponent {
   protected readonly yGroups = computed(() => this.groups());
 
   /** What the X picker at `index` offers (−1: the "add" picker): not Y, not another X, no forbidden pair. */
-  protected xGroups(index: number) {
+  private groupsWithout(index: number) {
     const set = this.set();
     const others = [this.y(), ...this.xs().filter((_, i) => i !== index)].filter(
       (k): k is string => !!k,
@@ -127,7 +127,9 @@ export class RelationsExplainComponent {
       );
     });
   }
-  protected readonly addGroups = computed(() => this.xGroups(-1));
+  protected readonly addGroups = computed(() => this.groupsWithout(-1));
+  /** Each X's choices, kept between renders: a new list would start its picker again from the first rows. */
+  protected readonly xGroups = computed(() => this.xs().map((_, i) => this.groupsWithout(i)));
 
   /** The controls held: those that do not concern Y or an X (a side is the control, of its dataset or family). */
   protected readonly heldControls = computed<readonly PreparedControl[]>(() => {
@@ -207,6 +209,10 @@ export class RelationsExplainComponent {
       case 'too-few':
         return $localize`:Notice of Explain…, too few places have every value@@relations.explain.tooFew:Only ${n}:n: places have every value; a model needs at least 30.`;
       case 'constant': {
+        if (result.constantY) {
+          const name = this.yName();
+          return $localize`:Notice of Explain…, the main indicator does not vary over the places used@@relations.explain.constantY:The main indicator has the same value at every place: ${name}:name:. Choose another to continue.`;
+        }
         const names = result.constant.map((i) => this.nameOf(this.xs()[i])).join(', ');
         return $localize`:Notice of Explain…, an indicator does not vary over the places used@@relations.explain.constant:Same value at every place: ${names}:names:. Remove to continue.`;
       }
@@ -370,7 +376,7 @@ export class RelationsExplainComponent {
     const levelName = lowerFirst(this.levelName());
     const notes = [
       ...this.notes,
-      $localize`:CSV note of Explain…, what the table holds@@relations.explain.csv.what:Main indicator ${name}:indicator: (${ySide.datasetId}:dataset:/${ySide.indicatorId}:id:, ${ySide.period}:period:) per ${levelName}:level:: least squares of its percentile rank on the ranks of the indicators listed, over the places with every value; rho_alone is each one's ρ with the main indicator; partial_rho holds all the others; verdict keeps (at least 0.1), turns (at least 0.1, the other sign than alone) or loses (under 0.1); r2_after_adding in the order listed; r2_drop_when_removed is how much R² falls without it.`,
+      $localize`:CSV note of Explain…, what the table holds@@relations.explain.csv.what:Main indicator ${name}:indicator: (${ySide.datasetId}:dataset:/${ySide.indicatorId}:id:, ${ySide.period}:period:) per ${levelName}:level:: least squares of its percentile rank on the ranks of the indicators listed, over the places with every value; rho_alone is each one's ρ with the main indicator; partial_rho holds all the others; verdict keeps (at least 0.1), turns (at least 0.1, the other sign than alone), loses (under 0.1) or none (under 0.1, alone too); r2_after_adding in the order listed; r2_drop_when_removed is how much R² falls without it.`,
       this.summary(),
       ...(this.baseLine() ? [this.baseLine()] : []),
       ...(this.within() && this.hasParents()

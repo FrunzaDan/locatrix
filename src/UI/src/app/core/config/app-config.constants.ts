@@ -12,6 +12,11 @@ export interface AppConfig {
    * Each lists its sources in order of preference (ADR-0019).
    */
   readonly basemaps: readonly BasemapOption[];
+  /**
+   * Other names readers search a place by, by place id: its name in another language ("Bucharest"). Only the searches
+   * read them; a place is always shown by its published name.
+   */
+  readonly placeAliases?: Readonly<Record<string, readonly string[]>>;
   // The country's own content (dashboard, level words, examples) is published data (`content/<CC>.json`, ADR-0063),
   // read by `ContentStore`: nothing here names a dataset, an indicator or a level.
 }

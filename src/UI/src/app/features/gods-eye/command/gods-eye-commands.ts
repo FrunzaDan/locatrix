@@ -101,7 +101,7 @@ export class GodsEyeCommands {
         .filter((l) => !!liveFeedAdapter(l.feed))
         .map((l) => ({ id: l.id, title: l.title, on: liveOn.includes(l.id) })),
       trainsOn: this.clock.available() ? this.clock.enabled() : null,
-      panelOpen: this.panels.panelOpen(),
+      panelOpen: this.panels.panelOpen() && !this.panels.tableOpen(),
       tableOpen: this.panels.tableOpen(),
       // Wave C (ADR-0075): the levels a ranking may name, and the watch list.
       levels: this.levels.boundaryLevels().map((id) => ({
@@ -162,6 +162,10 @@ export class GodsEyeCommands {
         break;
       case 'panel':
         this.panels.setPanelOpen(action.open);
+        if (action.open && this.panels.tableOpen()) {
+          // The table has the panel's place.
+          closeTable();
+        }
         break;
       case 'table':
         if (action.open) {

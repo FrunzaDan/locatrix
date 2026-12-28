@@ -211,6 +211,10 @@ describe("God's Eye live layers (ADR-0050)", () => {
         .featureLayers()
         .find((l) => l.id === 'live:quakes')!;
     const first = drawn();
+    // The tooltip says how old an event is, as the time of day alone reads as today's.
+    expect(first.describe({ magnitude: 3.2, time: Date.now() - 5 * 86_400_000 })[1]).toMatch(
+      /^\d\d:\d\d.* \(5 d ago\)$/,
+    );
     // One window choice, in the timeline bar; the panel has none.
     expect(liveSection(el).querySelector('.windows')).toBeNull();
     const week = [...liveTime(el).querySelectorAll('.windows button')].find(

@@ -81,4 +81,38 @@ describe('TabBarComponent', () => {
     expect(press(links[0], 'Enter')).toBe(false);
     expect(document.activeElement).toBe(links[0]);
   });
+
+  it('moves the marker and brings the current tab back into view when the row gets another width', async () => {
+    const observed = new Map<Element, () => void>();
+    class Observer {
+      constructor(private readonly callback: () => void) {}
+      observe(el: Element): void {
+        observed.set(el, this.callback);
+      }
+      disconnect(): void {
+        observed.clear();
+      }
+    }
+    vi.stubGlobal('ResizeObserver', Observer);
+    try {
+      const { fixture, el, links } = await render('data');
+      const row = el.querySelector<HTMLElement>('.links')!;
+      const scrollTo = vi.fn();
+      row.scrollTo = scrollTo;
+      vi.spyOn(links[2], 'offsetLeft', 'get').mockReturnValue(1378);
+      vi.spyOn(links[2], 'offsetWidth', 'get').mockReturnValue(100);
+      const width = vi.spyOn(row, 'clientWidth', 'get');
+      // Only its height changed (a theme opened): nothing moves.
+      observed.get(row)!();
+      expect(scrollTo).not.toHaveBeenCalled();
+      width.mockReturnValue(800);
+      observed.get(row)!();
+      await fixture.whenStable();
+      expect(scrollTo).toHaveBeenCalledWith({ left: 1028, behavior: 'auto' });
+      expect(el.querySelector<HTMLElement>('.marker')?.style.transform).toContain('1378px');
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
 });

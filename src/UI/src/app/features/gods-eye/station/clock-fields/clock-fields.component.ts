@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { formatClockTime, parseClockDate, parseClockTime } from '../../timetable/timetable-clock';
+import { formatClockTime, parseClockTime } from '../../timetable/timetable-clock';
 import { TimetableClock } from '../../timetable/timetable-clock.service';
 
 /** The date and time of the page's one clock as two fields, for a card that lists trains (its timetable is loaded). */
@@ -21,7 +21,7 @@ import { TimetableClock } from '../../timetable/timetable-clock.service';
           [min]="t.validFrom"
           [max]="t.validTo"
           [value]="clock.date()"
-          (change)="onDate(date.value)"
+          (change)="clock.chooseDate(date.value)"
           (blur)="date.value = clock.date() ?? ''"
         />
       </label>
@@ -50,15 +50,6 @@ export class ClockFieldsComponent {
     const text = formatClockTime(this.clock.seconds());
     return `${text.slice(0, 2)}:${text.slice(2)}`;
   });
-
-  /** A half-typed date or one outside the timetable is not taken. */
-  protected onDate(value: string): void {
-    const t = this.clock.timetable();
-    const date = parseClockDate(value);
-    if (t && date && t.validFrom <= date && date <= t.validTo) {
-      this.clock.chosenDate.set(date);
-    }
-  }
 
   protected onTime(value: string): void {
     const seconds = parseClockTime(value.replace(':', ''));

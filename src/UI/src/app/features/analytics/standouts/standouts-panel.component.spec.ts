@@ -24,12 +24,13 @@ interface Internals {
 async function open(
   inputs: Record<string, string>,
   links: LinksArtifact | null = TEST_STANDOUT_LINKS,
+  catalog = standoutsCatalog(),
 ) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: APP_CONFIG, useValue: TEST_CONFIG },
-      { provide: LocatrixDataSource, useValue: new StandoutsData(standoutsCatalog(), links) },
+      { provide: LocatrixDataSource, useValue: new StandoutsData(catalog, links) },
     ],
   });
   const fixture = TestBed.createComponent(StandoutsPanelComponent);
@@ -108,6 +109,25 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
     expect(element.querySelector('[data-testid="standouts-chips"]')).toBeNull();
     expect(element.querySelector('[data-testid="standouts-no-fit"]')?.textContent).toContain(
       'most places share one value',
+    );
+  });
+
+  it('says so when an indicator has no value at a level its dataset is published at', async () => {
+    const catalog = standoutsCatalog();
+    const datasets = catalog.datasets.map((d) =>
+      d.id === 'xx-schools'
+        ? {
+            ...d,
+            indicators: [...d.indicators, { ...d.indicators[0], id: 'absent', name: 'Absent' }],
+          }
+        : d,
+    );
+    const { element } = await open({ soind: 'xx-schools/absent' }, TEST_STANDOUT_LINKS, {
+      ...catalog,
+      datasets,
+    });
+    expect(element.querySelector('lx-view-state')?.textContent).toContain(
+      'No place has a value of this indicator at this level',
     );
   });
 

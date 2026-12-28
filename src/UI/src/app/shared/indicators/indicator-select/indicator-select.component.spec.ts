@@ -54,13 +54,15 @@ const GROUPS: SelectGroup[] = [
     [groups]="groups()"
     [value]="value()"
     [noneLabel]="noneLabel()"
-    (valueChange)="chosen.push($event); value.set($event)"
+    (valueChange)="chosen.push($event); adds() || value.set($event)"
   />`,
 })
 class HostComponent {
   readonly groups = signal<readonly SelectGroup[]>(GROUPS);
   readonly value = signal<string | null>('xx-population/population');
   readonly noneLabel = signal<string | null>(null);
+  /** A picker that adds what is chosen to a list: it keeps no value itself. */
+  readonly adds = signal(false);
   readonly chosen: string[] = [];
 }
 
@@ -211,6 +213,18 @@ describe('IndicatorSelectComponent', () => {
       'xx-jobs/count',
     ]);
     expect(localStorage.getItem(RECENT_INDICATORS_KEY)).not.toContain('jobless people');
+  });
+
+  it('is empty again after a choice when the page keeps no value (a picker that adds)', async () => {
+    await render((host) => {
+      host.adds.set(true);
+      host.value.set(null);
+    });
+    // Chosen from the open list, nothing typed.
+    await open();
+    await choose('Jobless rate');
+    expect(fixture.componentInstance.chosen).toEqual(['xx-jobs/rate']);
+    expect(input().value).toBe('');
   });
 
   it('offers the recent indicators first when nothing is typed, only those still offered', async () => {

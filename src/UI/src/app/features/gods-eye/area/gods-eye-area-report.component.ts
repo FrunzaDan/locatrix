@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   linkedSignal,
+  output,
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { formatNumber } from '../../../core/i18n/format';
@@ -76,6 +77,9 @@ export class GodsEyeAreaReportComponent {
   private readonly panels = inject(GodsEyePanels);
   private readonly selection = inject(GodsEyeSelection);
   protected readonly credits = inject(GodsEyeCredits);
+
+  /** The report was closed by one of its buttons, which goes with it: focus needs another place. */
+  readonly closed = output<void>();
 
   // ── The area ──
   /** "Circle, radius 12.4 km" or "Polygon, 5 corners". */
@@ -246,6 +250,16 @@ export class GodsEyeAreaReportComponent {
         this.boundaries.fineBoundsWanted.set(true);
       }
     });
+  }
+
+  protected close(): void {
+    this.area.closeReport();
+    this.closed.emit();
+  }
+
+  protected clear(): void {
+    this.area.clear();
+    this.closed.emit();
   }
 
   protected placeName(id: string): string {

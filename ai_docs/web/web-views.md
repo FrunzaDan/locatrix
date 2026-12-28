@@ -1,7 +1,7 @@
 # Web: time, take-away, Explore extras, dashboard, dataset page
 
 Read when: you change the player, image download, print, embeds, Find, the dashboard or a dataset page.
-Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -33,6 +33,8 @@ dataset page. Computed values: [web-value-views](web-value-views.md).
   on one scale or two indicators (never an `isForbiddenPair`); `swipe=`, `split`. A play holds the left period and the
   colours still; the one legend of two periods counts and draws each side (`sides`). Both maps' hover cards open in
   the page's map, above the divider (`mapPopup`, `--lx-map-card-layer`), so neither side cuts them.
+- While the next period loads, Explore's panel, bars and tables keep the last one with its own year (`explore-shown.service.ts`). While two
+  periods share a scale, the table and panel compare with that scale's reference.
 - Explore top and bottom (`features/explore/top-bottom/`): 5 highest and lowest ranked places as grey bars; the
   player slides them.
 - Across a series break (`explore-breaks.ts` `breaksWithin`, ADR-0106) top and bottom shows no moves and the swipe bar says the two

@@ -7,9 +7,8 @@ import {
   matchRank,
   overlayWords,
   ranked,
-  wordList,
-  WordList,
 } from './command-match';
+import { ANALYST_WORDS, AnalystWords } from './analyst-words';
 
 /**
  * Analyst questions of the command box (wave C, ADR-0075): what a question typed after its first word asks, by a fixed
@@ -24,62 +23,8 @@ import {
  *   compare <place> and <place> by <indicator> [<year>]
  */
 
-/** The words between the parts of a question (lower case, folded; a word may be two, "the view"). */
-export interface AnalystWords {
-  /** Before a place or the view a layer is counted in ("in"). */
-  readonly in: WordList;
-  /** Between an indicator and its place ("of", "in"). */
-  readonly of: WordList;
-  /** Before the indicator places are ranked or compared by ("by"). */
-  readonly by: WordList;
-  /** Before the place the nearest feature is measured from ("to", "from"). */
-  readonly to: WordList;
-  /** Between the two places compared ("and"). */
-  readonly and: WordList;
-  /** The view shown, as a place ("view", "here"). */
-  readonly view: WordList;
-  /** After "draw": the two shapes. */
-  readonly circle: WordList;
-  readonly polygon: WordList;
-  /** After "pins": empty the list. */
-  readonly clear: WordList;
-  /** Left out before a name ("the population"). */
-  readonly article: WordList;
-}
-
-/** The words of the build's language (the Romanian ones are in `analyst.ro.xlf`). */
-export const ANALYST_WORDS: AnalystWords = {
-  in: wordList(
-    $localize`:Words in a question of the command box before the place or the view a layer is counted in (count stations in Cluj), comma-separated@@analyst.words.in:in, inside, within`,
-  ),
-  of: wordList(
-    $localize`:Words in a question of the command box between an indicator and its place (population of Cluj), comma-separated@@analyst.words.of:of, in, for, at`,
-  ),
-  by: wordList(
-    $localize`:Words in a question of the command box before the indicator places are ranked or compared by (top 5 counties by population), comma-separated@@analyst.words.by:by`,
-  ),
-  to: wordList(
-    $localize`:Words in a question of the command box before the place the nearest feature is measured from (nearest hospital to Cluj), comma-separated@@analyst.words.to:to, from, near`,
-  ),
-  and: wordList(
-    $localize`:Words in a question of the command box between the two places compared (compare Cluj and Iași), comma-separated@@analyst.words.and:and, with, vs, &`,
-  ),
-  view: wordList(
-    $localize`:Words in a question of the command box naming the part of the map shown on screen (count stations in view, nearest station to here), comma-separated@@analyst.words.view:view, the view, here, this view`,
-  ),
-  circle: wordList(
-    $localize`:Words after the command box's draw command for a circle, comma-separated, the first one shown in the help@@analyst.words.circle:circle, radius`,
-  ),
-  polygon: wordList(
-    $localize`:Words after the command box's draw command for a polygon, comma-separated, the first one shown in the help@@analyst.words.polygon:polygon, shape, area`,
-  ),
-  clear: wordList(
-    $localize`:Words after the command box's pins command that empty the watch list, comma-separated, the first one shown in the help@@analyst.words.clear:clear, empty, remove all`,
-  ),
-  article: wordList(
-    $localize`:Words left out before a layer's or an indicator's name in a question of the command box (what is the population of Cluj), comma-separated@@analyst.words.article:the`,
-  ),
-};
+export { ANALYST_WORDS } from './analyst-words';
+export type { AnalystWords } from './analyst-words';
 
 export interface AnalystIndicator {
   readonly key: string;
@@ -238,9 +183,9 @@ function where(t: Tokens, context: AnalystContext, words: AnalystWords): Analyst
 const none = (problem: QuestionProblem): QuestionResult => ({ questions: [], problem });
 const expecting = (verb: QuestionVerb) => none({ kind: 'expecting', verb });
 
-/** The words without a leading article ("the population" → "population"). */
-function withoutArticle(t: Tokens, words: AnalystWords): Tokens {
-  const length = connectorAt(t, 0, words.article);
+/** The words without a leading article ("the population" → "population"), or another word that may come first. */
+function withoutArticle(t: Tokens, words: AnalystWords, leading = words.article): Tokens {
+  const length = connectorAt(t, 0, leading);
   return length < t.raw.length ? slice(t, length) : t;
 }
 
@@ -444,7 +389,7 @@ function parseRank(
     level =
       ranked(
         context.levels,
-        folded(levelText),
+        folded(withoutArticle(levelText, words, words.afterNumber)),
         (l) => l.plural,
         (l) => l.name,
         1,

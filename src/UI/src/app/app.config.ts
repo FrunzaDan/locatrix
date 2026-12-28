@@ -9,6 +9,7 @@ import {
 import {
   provideRouter,
   TitleStrategy,
+  UrlSerializer,
   withComponentInputBinding,
   withInMemoryScrolling,
   withViewTransitions,
@@ -16,6 +17,7 @@ import {
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { APP_CONFIG } from './core/config/app-config.constants';
+import { SingleValueUrlSerializer } from './core/config/single-value-url-serializer';
 import { LocatrixDataSource } from './core/data/data-source.service';
 import { StaticDataSource } from './core/data/static-data-source.service';
 import { ContentStore } from './core/stores/content-store.service';
@@ -54,6 +56,8 @@ export const appConfig: ApplicationConfig = {
     ),
     // A page that named itself in the tab (a place, a dataset) keeps the name when only its query changes.
     { provide: TitleStrategy, useExisting: PageTitleStrategy },
+    // A repeated query parameter is read as its first value: every page expects a text.
+    { provide: UrlSerializer, useClass: SingleValueUrlSerializer },
     provideHttpClient(withFetch()),
     { provide: APP_CONFIG, useValue: environment },
     // Milestone 1 reads static artifacts; swap for an API-backed implementation in Milestone 2.

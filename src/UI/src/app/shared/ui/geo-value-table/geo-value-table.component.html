@@ -19,7 +19,12 @@
     <lx-icon name="download" matButtonIcon /> CSV
   </button>
 </div>
-<div class="table-scroll" lxScrollHint>
+<div
+  class="table-scroll"
+  [class.waiting]="loading()"
+  [attr.aria-busy]="loading() || null"
+  lxScrollHint
+>
   <table
     mat-table
     [dataSource]="dataSource"
@@ -260,10 +265,17 @@
     ></tr>
     <tr class="mat-mdc-row" *matNoDataRow>
       <td class="mat-mdc-cell lx-muted" [attr.colspan]="columns().length">
-        <lx-icon name="grid_off" [size]="18" class="empty-icon" />
-        <ng-container i18n="Shown in a table without rows@@places.geoValueTable.noValues"
-          >No values for this selection. Choose another period or level.</ng-container
-        >
+        @if (loading()) {
+          <ng-container
+            i18n="Over the map while the values load@@places.explore.loadingObservations"
+            >Loading the values…</ng-container
+          >
+        } @else {
+          <lx-icon name="grid_off" [size]="18" class="empty-icon" />
+          <ng-container i18n="Shown in a table without rows@@places.geoValueTable.noValues"
+            >No values for this selection. Choose another period or level.</ng-container
+          >
+        }
       </td>
     </tr>
   </table>

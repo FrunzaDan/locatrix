@@ -1,4 +1,4 @@
-import { Signal, signal, WritableSignal } from '@angular/core';
+import { Signal, signal, untracked, WritableSignal } from '@angular/core';
 import { Map as MapLibreMap, Popup } from 'maplibre-gl';
 import { MapKeyBinding, mapKeyAction } from '../map-keys';
 import { placeSummary, stepPlace } from '../map-places';
@@ -60,7 +60,7 @@ export class MapKeyboard {
     this.spokenSelection = id;
     this.host.announcement.set(
       id
-        ? $localize`:Said by a screen reader when a place is selected; the place is its name, value and rank@@maps.choroplethMap.selected:Selected ${this.host.text.summary(id)}:place:`
+        ? $localize`:Said by a screen reader when a place is selected; the place is its name, value and rank@@maps.choroplethMap.selected:Selected ${untracked(() => this.host.text.summary(id))}:place:`
         : $localize`:Said by a screen reader when the map's selection is cleared@@maps.choroplethMap.selectionCleared:Selection cleared.`,
     );
   }

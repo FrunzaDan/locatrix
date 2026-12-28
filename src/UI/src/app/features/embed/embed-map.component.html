@@ -25,6 +25,7 @@
         [legendPlaces]="legendPlaces()"
         [attribution]="attribution()"
         [ariaLabel]="mapLabel()"
+        [hasTable]="false"
         (entitySelected)="select($event)"
         (placeRequested)="goTo($event)"
         (boundaryTilesFailed)="onBoundaryTilesFailed($event)"

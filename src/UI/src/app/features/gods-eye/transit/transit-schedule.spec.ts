@@ -2,6 +2,7 @@ import type { TransitFeed } from '../../../interfaces/transit';
 import { TEST_TRANSIT_FEED } from '../../../testing/test-transit';
 import {
   prepareFeed,
+  runningTrip,
   runningTrips,
   serviceRuns,
   SLOT_SECONDS,
@@ -115,6 +116,20 @@ describe('transit schedule', () => {
     expect(slot(29700)).toEqual([0, 1]); // 08:15–08:30
     expect(slot(30600)).toEqual([]);
     expect(runningTrips(prepared, '2026-12-14', 29000).map((r) => r.trip)).toEqual([0]);
+  });
+
+  it('has nothing under way outside the validity, though calendars go on for decades', () => {
+    const prepared = prepareFeed({
+      ...TEST_TRANSIT_FEED,
+      services: TEST_TRANSIT_FEED.services.map((s) => ({
+        ...s,
+        calendars: s.calendars.map((c) => ({ ...c, from: '2020-01-01', to: '2080-12-31' })),
+      })),
+    });
+    expect(runningTrips(prepared, '2027-06-30', 29100).length).toBe(2);
+    expect(runningTrips(prepared, '2027-07-01', 29100)).toEqual([]);
+    expect(runningTrips(prepared, '2026-11-30', 29100)).toEqual([]);
+    expect(runningTrip(prepared, 0, '2027-07-01', '2027-07-01', 29100)).toBeNull();
   });
 
   it('tells whether a date is within a feed’s validity', () => {

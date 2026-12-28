@@ -29,6 +29,8 @@ export type IndicatorLoad =
       readonly flag: (placeId: string) => ValueFlag | null;
       /** How many places' values are coverage gaps (left out of the test, ADR-0027). */
       readonly gaps: number;
+      /** Whether any of the places' parents has a value of the period (a test against the parent needs one). */
+      readonly parents: boolean;
     };
 
 /**
@@ -170,7 +172,9 @@ export class FindCatalog {
    */
   load(option: IndicatorOption, level: GeoLevel): Observable<IndicatorLoad> {
     const { dataset, indicator } = option;
-    const placeIds = new Set(this.places(level).map((p) => p.id));
+    const places = this.places(level);
+    const placeIds = new Set(places.map((p) => p.id));
+    const parentIds = new Set(places.flatMap((p) => p.parentId ?? []));
     const countryCode = this.geography.countryCode;
     return this.observations.outline(dataset.id).pipe(
       switchMap((outline) => {
@@ -196,6 +200,9 @@ export class FindCatalog {
               },
               flag: (id) => valueFlag(dataset, index.flag(indicator.id, id, period)),
               gaps: split.gaps.size,
+              parents: [...parentIds].some(
+                (id) => index.value(indicator.id, id, period) !== undefined,
+              ),
             };
           }),
         );

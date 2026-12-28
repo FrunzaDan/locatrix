@@ -28,6 +28,7 @@ import { indicatorIcon, topicIcon } from '../../../shared/indicators/topic-icons
 import { populationsAt } from '../../../shared/indicators/indicator-concepts';
 import { markMatches, queryWords } from '../../../shared/indicators/indicator-search';
 import { searchEntry, SearchEntry } from '../../../shared/indicators/search';
+import { PLACES_FAILED, PLACES_LOADING, PlaceSearch } from '../../../shared/geography/place-search';
 import { ConceptSummary, conceptSummaries } from '../../../shared/knowledge/concepts';
 import { KnowledgeService } from '../../../shared/knowledge/knowledge.service';
 import { conceptCounts, CONCEPTS_LABEL } from '../../../shared/ui/connected-data/connected-texts';
@@ -49,7 +50,8 @@ import {
   recentOf,
   tabHit,
 } from './palette-hits';
-import { OPENS_PAGE } from '../../page-scroll.service';
+import { followsLink } from '../../followed-link';
+import { OPENS_PAGE, pathOf } from '../../page-scroll.service';
 import { PalettePreviewComponent } from './palette-preview.component';
 import {
   flatten,
@@ -100,6 +102,7 @@ export class CommandPaletteComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly places = inject(PlaceStore);
+  private readonly placeSearch = inject(PlaceSearch);
   private readonly knowledge = inject(KnowledgeService);
   private readonly pageTabs = inject(PageTabsService);
   private readonly router = inject(Router);
@@ -116,21 +119,16 @@ export class CommandPaletteComponent {
   protected readonly label = SEARCH_LABEL;
   protected readonly resultsLabel = RESULTS_LABEL;
 
-  private readonly placeEntries = computed(() => {
-    const levels = this.catalog.country()?.levels.map((l) => l.id) ?? [];
-    return this.geography.entities().map((e) => {
-      const level = this.catalog.levelName(e.level);
-      const parent = this.shownParent(e);
-      const index = levels.indexOf(e.level);
-      return searchEntry(
-        placeHit(e, level, parent),
-        e.name,
-        [],
-        parent ? [parent, level] : [level],
-        index < 0 ? levels.length : index,
-      );
-    });
-  });
+  private readonly placeEntries = computed(() =>
+    this.geography
+      .entities()
+      .map((e) =>
+        this.placeSearch.entry(
+          e,
+          placeHit(e, this.catalog.levelName(e.level), this.shownParent(e)),
+        ),
+      ),
+  );
 
   private readonly datasetEntries = computed(() =>
     this.catalog.datasets().map((d) => {
@@ -251,13 +249,23 @@ export class CommandPaletteComponent {
     this.active() ? optionId(Math.min(this.activeIndex(), this.options().length - 1)) : null,
   );
 
+  /** Why no place is among the results: the list of places is on its way, or could not be read; '' once it is here. */
+  protected readonly placesNote = computed(() =>
+    !this.query().trim() || this.geography.ready()
+      ? ''
+      : this.geography.failed()
+        ? PLACES_FAILED
+        : PLACES_LOADING,
+  );
+
   /** Said by the polite live region while there is a query: how many results are listed. */
   protected readonly status = computed(() => {
     if (!this.query().trim()) {
       return '';
     }
     const count = this.options().length;
-    return count === 0 ? NO_RESULTS : resultCount(count);
+    const note = this.placesNote();
+    return count === 0 ? note || NO_RESULTS : [resultCount(count), note].filter(Boolean).join('. ');
   });
 
   /** The active place's population, loaded from its file once the reader rests on it (wide screens only). */
@@ -308,10 +316,12 @@ export class CommandPaletteComponent {
         { injector: this.injector },
       );
     });
-    // A link inside the palette (the preview's) navigates: the palette closes.
+    // Another page opens under the palette (Back, a key): it closes. Not when the page shown writes its own query (a
+    // play, the first values that arrive), nor for the site's first page; a link of the preview closes it by itself.
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationStart),
+        filter((e) => this.router.navigated && pathOf(e.url) !== pathOf(this.router.url)),
         takeUntilDestroyed(),
       )
       .subscribe(() => this.close());
@@ -379,6 +389,13 @@ export class CommandPaletteComponent {
   protected hover(index: number): void {
     if (index !== this.activeIndex()) {
       this.activeIndex.set(index);
+    }
+  }
+
+  /** A link of the preview was followed: the palette closes, also when it leads to the page shown. */
+  protected onPreviewClick(event: MouseEvent): void {
+    if (followsLink(event)) {
+      this.close();
     }
   }
 

@@ -38,7 +38,14 @@ import { MapHelp } from './map-help';
 import { MapKeyboard } from './map-keyboard';
 import { PARENT_NAME } from '../../hover-card/parent-name';
 import { MapHoverLink, reportPointer } from './map-hover';
-import { drawingMode, MapSelection, mapPopup, registerPointer, unlessDrawing } from './map-pointer';
+import {
+  drawingMode,
+  MapSelection,
+  mapPopup,
+  refreshTooltip,
+  registerPointer,
+  unlessDrawing,
+} from './map-pointer';
 import {
   addControls,
   applyFallbackTheme,
@@ -65,20 +72,7 @@ import { PlaceLayers } from './place-layers';
 import { PlaceText } from './place-text';
 
 // The map's public types live beside it (map-types.ts); pages import them from here.
-export type {
-  FitPadding,
-  MapBand,
-  MapBoundaries,
-  MapBounds,
-  MapFeatureLayer,
-  MapFeaturePick,
-  MapFeatureRef,
-  MapOverlay,
-  MapPosition,
-  MapTileBoundaries,
-  MapTileSource,
-  MapView,
-} from './map-types';
+export type * from './map-types';
 import { PointedPlace } from '../../pointed-place/pointed-place.service';
 export { isTiled } from '../geometry';
 
@@ -147,6 +141,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly controlsPosition = input<'top-right' | 'bottom-right' | 'none'>('top-right');
   /** Set false when the page shows the legend elsewhere. */
   readonly showLegend = input(true);
+  /** Whether the page lists the same values in a table: what a map that cannot start points to. */
+  readonly hasTable = input(true);
   /** Over the map instead of beside it: only for a map that fills the page, with room around the country. */
   readonly floatingLegend = input(false);
   protected readonly legendShown = computed(
@@ -282,13 +278,15 @@ export class ChoroplethMapComponent implements ImageTarget {
     pointedFeature: this.pointedFeature,
     theme: this.theme,
   });
+  /** What a place's card is made of: the card shown is made anew when one changes. */
+  private readonly cardInputs = computed(() => [this.values(), this.scale(), this.circles()]);
+  private refreshCard = (): void => undefined;
   private readonly spots = new MapSpots(
     this.places,
     this.features,
     this.text,
     this.hoverTrend,
-    // What a card is made of: a card kept while the pointer stays is made anew when one changes.
-    computed(() => [this.values(), this.circles()]),
+    () => this.cardInputs(),
   );
   /** The place the page points at (ADR-0123): told from here, outlined here when another view points at it. */
   private readonly pointed = inject(PointedPlace, { optional: true });
@@ -392,12 +390,10 @@ export class ChoroplethMapComponent implements ImageTarget {
       const popup = mapPopup(() =>
         this.cameraLink() === 'same' ? this.cameraPartner()?.created() : null,
       );
-      registerPointer(map, popup, this.spots, this.places, this.selected, {
-        drawing: {
-          active: () => this.drawing(),
-          clicked: (position) => this.mapClicked.emit(position),
-        },
+      this.refreshCard = registerPointer(map, popup, this.spots, this.places, this.selected, {
+        drawing: { active: this.drawing, clicked: (at) => this.mapClicked.emit(at) },
         covered: () => this.groups.isOpen(),
+        keyboard: this.keyboardActive,
         pointed: (feature) => this.featurePointed.emit(feature),
       });
       this.keyboard.register(map, popup);
@@ -434,6 +430,8 @@ export class ChoroplethMapComponent implements ImageTarget {
       this.sync();
     });
 
+    // After the sync above, so the circles and areas asked are the new ones.
+    refreshTooltip(this.cardInputs, () => this.refreshCard());
     effect(() => this.groups.follow(this.featureLayers()));
     ringSelection({
       map: this.created,
@@ -451,10 +449,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     effect(() => this.created()?.getCanvas().setAttribute('aria-label', this.ariaLabel()));
 
     // Say which place was selected (from the map, the keyboard, a table or the search), with its value and rank.
-    effect(() => {
-      const id = this.selectedId();
-      untracked(() => this.keyboard.saySelection(id));
-    });
+    effect(() => this.keyboard.saySelection(this.selectedId()));
 
     // Basemap switch: a full style reload; 'style.load' then re-adds the data layers.
     effect(() => {

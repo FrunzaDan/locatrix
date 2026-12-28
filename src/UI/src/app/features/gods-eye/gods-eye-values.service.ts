@@ -40,7 +40,10 @@ import { GodsEyeBoundaries } from './gods-eye-boundaries.service';
 import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
 import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyeLink } from './gods-eye-link.service';
-import { LinkValues } from './map-url-state';
+import { LinkSource, LinkValues } from './map-url-state';
+import { choosePeriod, LayerPeriods, PeriodChoice } from './period-choice';
+
+type PeriodSource = LinkSource<{ readonly period: string | undefined }, LayerPeriods>;
 
 const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
@@ -59,11 +62,8 @@ export class GodsEyeValues {
   private readonly choice = inject(GodsEyeLayerChoice);
   private readonly boundaries = inject(GodsEyeBoundaries);
 
-  /** Which periods the layer has per level; for a dataset published per year, without loading its rows. */
-  readonly outline = rxResource({
-    params: () => this.choice.option()?.dataset.id,
-    stream: ({ params }) => this.observations.outline(params),
-  });
+  /** Which periods the layer has per level (`GodsEyeLayerChoice`). */
+  readonly outline = this.choice.outline;
 
   /** The layer's observations: only the shown year of a dataset published per year (ADR-0009 amendment). */
   readonly indexRequest = computed(
@@ -94,29 +94,29 @@ export class GodsEyeValues {
     this.periods().map((p) => ({ label: formatPeriod(p), value: p })),
   );
 
+  /** What was asked for beside what is shown: a level without that period gives another one (`choosePeriod`). */
+  private periodChoice: PeriodChoice | null = null;
   /**
    * The URL's period if the layer has it, else the previous choice if still valid, else the latest. The echo of the
-   * page's own write keeps the period chosen since (the player's next frame), if the layer still has it.
+   * page's own write, another layer and another level keep the period chosen since, if the layer has it there.
    */
-  readonly selectedPeriod = linkedSignal({
-    source: () => ({ link: { period: this.link.query.period() }, deps: this.periods() }),
-    computation: this.link.writes.follow<
-      { period: string | undefined },
-      string[],
-      string | undefined
-    >(
-      ({ period: requested }, periods, previous) => {
-        if (requested && periods.includes(requested)) {
-          return requested;
-        }
-        if (previous && periods.includes(previous)) {
-          return previous;
-        }
-        return this.firstPeriod(periods);
-      },
-      (previous, periods) =>
-        previous && periods.includes(previous) ? previous : this.firstPeriod(periods),
-    ),
+  readonly selectedPeriod = linkedSignal<PeriodSource, string | undefined>({
+    source: () => ({
+      link: { period: this.link.query.period() },
+      deps: { layer: this.choice.layerKey(), periods: this.periods() },
+    }),
+    computation: ({ link, deps }, previous) => {
+      const before = previous?.source.link;
+      const fromOutside =
+        !before || (before.period !== link.period && !this.link.writes.isEcho(before, link));
+      this.periodChoice = choosePeriod(
+        deps,
+        { period: link.period, fromOutside },
+        { choice: this.periodChoice, shown: previous?.value },
+        this.firstPeriod(deps.periods),
+      );
+      return this.periodChoice.shown;
+    },
   });
 
   /** The latest period, or a modelled indicator's default period: the one containing this year (ADR-0041). */

@@ -110,6 +110,15 @@
         <target> Mediile și diferențele sunt în <ph id="0" equiv="INTERPOLATION" disp="{{ unitText() }}"/>; coeficientul Gini, coeficientul de variație și raportul nu au unitate. </target>
       </segment>
     </unit>
+    <unit id="gaps.panel.unitLinePoints">
+      <notes>
+        <note category="description">Above the table of the Gaps tab for an indicator in percent; the unit of the means and percentage points</note>
+      </notes>
+      <segment>
+        <source> Means are in <ph id="0" equiv="INTERPOLATION" disp="{{ unitText() }}"/>, differences in <ph id="1" equiv="INTERPOLATION_1" disp="{{ points }}"/>; Gini, the coefficient of variation and the ratio have no unit. </source>
+        <target> Mediile sunt în <ph id="0" equiv="INTERPOLATION" disp="{{ unitText() }}"/>, iar diferențele în <ph id="1" equiv="INTERPOLATION_1" disp="{{ points }}"/>; coeficientul Gini, coeficientul de variație și raportul nu au unitate. </target>
+      </segment>
+    </unit>
     <unit id="gaps.panel.caption">
       <notes>
         <note category="description">Caption of the table of measures per period</note>
@@ -376,8 +385,8 @@
         <note category="description">Hint under the measure switch of the Gaps tab</note>
       </notes>
       <segment>
-        <source>How much larger the highest values are than the lowest, in the indicator&apos;s unit: the mean of the fifth of places with the highest values minus the mean of the fifth with the lowest.</source>
-        <target>Cu cât sunt mai mari valorile de la vârf decât cele mai mici, în unitatea indicatorului: media celor mai mari 20 % dintre valori, minus media celor mai mici 20 %.</target>
+        <source>How much larger the highest values are than the lowest, in the indicator&apos;s unit (percentage points for a percentage): the mean of the fifth of places with the highest values minus the mean of the fifth with the lowest.</source>
+        <target>Cu cât sunt mai mari valorile de la vârf decât cele mai mici, în unitatea indicatorului (în puncte procentuale, dacă indicatorul este în procente): media celor mai mari 20 % dintre valori, minus media celor mai mici 20 %.</target>
       </segment>
     </unit>
     <unit id="gaps.panel.hintSd">

@@ -204,10 +204,12 @@ export class ComparePanelComponent {
     selection: () => this.selection(),
     observations: this.observations,
     placeFile: (id) => this.placeFile(id),
-    seriesCount: () => this.series().length,
+    series: () => this.series(),
+    name: (id) => this.entityName(id),
   });
   protected readonly loadError = this.data.loadError;
   protected readonly loading = this.data.loading;
+  protected readonly withoutValues = this.data.withoutValues;
 
   private placeFile(id: string): Observable<PlaceArtifact | null> {
     const entity = this.geography.entity(id);
@@ -486,9 +488,6 @@ export class ComparePanelComponent {
       : '–';
   }
 
-  protected moverName(id: string): string {
-    return this.entityName(id);
-  }
   protected readonly moverText = moverText;
   protected moverInk(word: Parameters<typeof moverColor>[0]): string {
     return moverColor(word, this.theme(), comparisonSense(this.option()?.indicator ?? {}));

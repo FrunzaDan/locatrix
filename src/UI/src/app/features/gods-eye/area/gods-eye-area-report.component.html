@@ -15,7 +15,7 @@
       aria-label="Close the report (the area stays on the map)"
       i18n-aria-label="
         Close button of God's Eye's area report; the area stays drawn@@area.report.close"
-      (click)="area.closeReport()"
+      (click)="close()"
     >
       <lx-icon name="close" />
     </button>
@@ -40,7 +40,7 @@
         >Zoom to area</ng-container
       >
     </button>
-    <button matButton type="button" (click)="area.clear()">
+    <button matButton type="button" (click)="clear()">
       <lx-icon name="delete" [size]="18" matButtonIcon />
       <ng-container
         i18n="Area report of God's Eye, removes the area and closes the report@@area.report.clear"

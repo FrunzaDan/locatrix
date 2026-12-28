@@ -16,6 +16,7 @@ import { GodsEyeCards } from '../../gods-eye-cards.service';
 import { GodsEyeOverlays } from '../../gods-eye-overlays.service';
 import { GodsEyePanels } from '../../gods-eye-panels.service';
 import { GodsEyePlace } from '../../gods-eye-place.service';
+import { CLOCK_SPEEDS } from '../../timeline/timeline';
 import { DAY_END, TimetableClock } from '../timetable-clock.service';
 
 /** Schedule seconds per real second: 24 hours in a little over a minute and a half. */
@@ -60,6 +61,12 @@ export class GodsEyeTrainDay {
   readonly byHour = computed(() => this.active() && this.clock.stepped());
   /** The speed it plays at, also while paused. */
   readonly speed = signal(DAY_SPEED);
+  /** The speed the clock starts at when no day is on: the one picked last. */
+  readonly clockSpeed = signal(CLOCK_SPEEDS[0]);
+  /** The clock's speed while it plays, else the one it would start at. */
+  readonly speedShown = computed(() =>
+    this.clock.playing() ? this.clock.speed() : this.active() ? this.speed() : this.clockSpeed(),
+  );
   /** It starts once the timetable is there. */
   private readonly starting = signal(false);
 
@@ -113,6 +120,19 @@ export class GodsEyeTrainDay {
     this.starting.set(false);
     this.loan.giveBack('day');
     this.focusIfLost(DAY_START, MAP);
+  }
+
+  /** The scheduled clock's play button (on the timeline, on a followed vehicle's card), a day on or not. */
+  playPause(): void {
+    if (this.byHour()) {
+      this.stepHour(true);
+    } else if (this.active()) {
+      this.togglePlay();
+    } else if (this.clock.playing()) {
+      this.clock.pause();
+    } else {
+      this.clock.play(this.clockSpeed());
+    }
   }
 
   /** Pauses, goes on, or at the end of the day plays it again. */

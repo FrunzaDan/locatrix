@@ -20,6 +20,16 @@ export interface EvidenceSide {
   readonly period?: string;
   /** The side is computed (a % change, a lag): it no longer divides by the population and has no earlier period. */
   readonly computed?: boolean;
+  /** The two published indicators of a side computed from them (ADR-0092); absent for a side that shows one. */
+  readonly madeOf?: MadeOf;
+}
+
+/** The published indicators A and B a side is computed from. */
+export interface MadeOf {
+  readonly a: { readonly datasetId: string; readonly indicatorId: string };
+  readonly b: { readonly datasetId: string; readonly indicatorId: string };
+  /** The side is A divided by a population (B): two such sides are the shared-population check's, not one definition. */
+  readonly perInhabitant: boolean;
 }
 
 /** The files holding a pair's values at the earlier periods. */
@@ -60,29 +70,71 @@ function shares<T>(
   return !!a && !!b && a.some((v) => b.includes(v));
 }
 
-/** Why a pair is true by definition (family, shared input, same dataset); null: it is not; undefined: not known. */
+/** What a side is made of: its published indicators, their datasets and inputs, and whether the file knows them all. */
+interface Origin {
+  /** The keys of the published indicators in it. */
+  readonly keys: readonly string[];
+  /** The keys another side made of the same ones would share by definition. */
+  readonly inputs: readonly string[];
+  readonly datasetIds: readonly string[];
+  readonly known: boolean;
+}
+
+function originOf(
+  side: EvidenceSide,
+  entry: RelationsContextIndicator | undefined,
+  entryOf: (key: string) => RelationsContextIndicator | undefined,
+): Origin {
+  if (!side.madeOf) {
+    return {
+      keys: [keyOf(side)],
+      inputs: entry?.inputs ?? [],
+      datasetIds: [side.datasetId],
+      known: !!entry,
+    };
+  }
+  const { a, b, perInhabitant } = side.madeOf;
+  const own = perInhabitant ? [a] : [a, b];
+  return {
+    keys: [keyOf(a), keyOf(b)],
+    inputs: own.flatMap((i) => [keyOf(i), ...(entryOf(keyOf(i))?.inputs ?? [])]),
+    datasetIds: own.map((i) => i.datasetId),
+    known: !!entryOf(keyOf(a)) && !!entryOf(keyOf(b)),
+  };
+}
+
+/**
+ * Why a pair is true by definition (family, shared input, same dataset); null: it is not; undefined: not known.
+ * `entryOf` finds the file's entry of a published indicator a computed side is made of (`madeOf`).
+ */
 export function definitionOf(
   x: EvidenceSide,
   y: EvidenceSide,
   xe: RelationsContextIndicator | undefined,
   ye: RelationsContextIndicator | undefined,
+  entryOf: (key: string) => RelationsContextIndicator | undefined = () => undefined,
 ): EvidenceInput['definition'] {
+  const xo = originOf(x, xe, entryOf);
+  const yo = originOf(y, ye, entryOf);
   if (xe && ye && shares(xe.families, ye.families)) {
     return 'same-family';
   }
+  // Two published sides are judged only when the file has both; a computed one says itself what it is made of.
+  const oneComputed = !x.madeOf !== !y.madeOf;
   if (
-    xe &&
-    ye &&
-    (shares(xe.inputs, ye.inputs) ||
-      (xe.inputs ?? []).includes(keyOf(y)) ||
-      (ye.inputs ?? []).includes(keyOf(x)))
+    (x.madeOf || y.madeOf || (xe && ye)) &&
+    (shares(xo.inputs, yo.inputs) ||
+      shares(xo.inputs, yo.keys) ||
+      shares(yo.inputs, xo.keys) ||
+      // Voters ÷ population against the population itself.
+      (oneComputed && shares(xo.keys, yo.keys)))
   ) {
     return 'shared-input';
   }
-  if (x.datasetId === y.datasetId) {
+  if (shares(xo.datasetIds, yo.datasetIds)) {
     return 'same-dataset';
   }
-  return xe && ye ? null : undefined;
+  return xo.known && yo.known ? null : undefined;
 }
 
 /**
@@ -184,10 +236,12 @@ export function evidenceContext(
       { side: x, entry: xe },
       { side: y, entry: ye },
     ]),
-    definition: definitionOf(x, y, xe, ye),
+    definition: definitionOf(x, y, xe, ye, (key) =>
+      context.indicators.find((i) => keyOf(i) === key),
+    ),
     perInhabitant: {
-      x: !x.computed && !!xe?.perInhabitant,
-      y: !y.computed && !!ye?.perInhabitant,
+      x: !x.computed && (x.madeOf?.perInhabitant ?? !!xe?.perInhabitant),
+      y: !y.computed && (y.madeOf?.perInhabitant ?? !!ye?.perInhabitant),
     },
     ...(files && values ? { earlier: earlierOf(files, values) } : {}),
     ...(files && !values ? { earlierNotLoaded: true } : {}),

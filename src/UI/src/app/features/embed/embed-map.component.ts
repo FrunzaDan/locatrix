@@ -21,7 +21,11 @@ import { GeographyStore } from '../../core/stores/geography-store.service';
 import { ObservationStore } from '../../shared/analytics/observation-store.service';
 import { mapAttribution } from '../../shared/map/attribution';
 import { indicatorScale } from '../../shared/colour/color-scale';
-import { splitCoverageGaps, withCoverageGaps } from '../../shared/analytics/coverage-gaps';
+import {
+  splitCoverageGaps,
+  withCoverageGaps,
+  withViewedSmallGroups,
+} from '../../shared/analytics/coverage-gaps';
 import { yearsRequest } from '../../shared/analytics/dataset-outline';
 import { embedQueryString, pageUrl } from '../../shared/url/embed';
 import { pickPeriod } from '../../shared/url/explore-url-state';
@@ -287,12 +291,15 @@ export class EmbedMapComponent {
     () => this.viewed()?.values() ?? new Map(),
   );
   private readonly measured = computed(() =>
-    splitCoverageGaps(
-      this.shownValues(),
-      valueOf(this.index),
-      this.option()?.dataset,
-      this.option()?.indicator.id,
-      this.selectedPeriod(),
+    withViewedSmallGroups(
+      splitCoverageGaps(
+        this.shownValues(),
+        valueOf(this.index),
+        this.option()?.dataset,
+        this.option()?.indicator.id,
+        this.selectedPeriod(),
+      ),
+      this.viewed(),
     ),
   );
   /** What the map's ranks follow: none for a total (ADR-0097). */

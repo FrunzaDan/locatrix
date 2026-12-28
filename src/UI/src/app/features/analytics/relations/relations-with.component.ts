@@ -57,6 +57,7 @@ import { RelationsSort } from '../relations-url-state';
 import {
   FILTER_GRADES,
   GRADE_ORDER,
+  isConstant,
   PreparedRelations,
   RelationRow,
   rowEvidenceInput,
@@ -65,6 +66,7 @@ import {
   WithScan,
 } from './relations-data';
 import {
+  constantCount,
   controlName,
   definitionLabel,
   nearCopiesLabel,
@@ -185,10 +187,23 @@ export class RelationsWithComponent {
     return scan ? (this.picked()?.indicator.name ?? scan.picked.key) : '';
   });
 
-  /** The grade of each row, filled in slices; the full ladder (with the shuffles) of the rows opened. */
+  /** Whether the picked indicator has one value at every place, so nothing can be compared with it. */
+  protected readonly pickedConstant = computed(() => {
+    const picked = this.scan()?.picked;
+    return !!picked && isConstant(picked);
+  });
+
+  /**
+   * The grade of each row, filled in slices; the full ladder (with the shuffles) of the rows opened, which replaces the
+   * grade the row shows. The filter and the sort keep the first grade, so opening a row never moves or hides it.
+   */
   private readonly evidence = signal<ReadonlyMap<string, Evidence>>(new Map());
   private readonly full = signal<ReadonlyMap<string, Evidence>>(new Map());
   protected readonly weighed = computed(() => this.evidence().size);
+  /** No row can have the grades chosen yet, but some are not weighed. */
+  protected readonly weighing = computed(
+    () => !!this.grades() && this.weighed() < (this.scan()?.rows.length ?? 0),
+  );
   private run = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -303,7 +318,8 @@ export class RelationsWithComponent {
     const few = formatNumber(scan.tooFew);
     const shown = formatNumber(this.headCount());
     const weighed = formatNumber(this.weighed());
-    return $localize`:Counts line of What goes with…; numbers computed in the browser@@relations.with.counts:${pairs}:pairs: pairs computed · ${forbidden}:forbidden: never compared · ${few}:few: with too few places · ${shown}:shown: shown · evidence weighed for ${weighed}:weighed:`;
+    const line = $localize`:Counts line of What goes with…; numbers computed in the browser@@relations.with.counts:${pairs}:pairs: pairs computed · ${forbidden}:forbidden: never compared · ${few}:few: with too few places · ${shown}:shown: shown · evidence weighed for ${weighed}:weighed:`;
+    return scan.constant > 0 ? `${line} · ${constantCount(scan.constant)}` : line;
   });
 
   protected readonly imageFooter = computed<ImageFooter | null>(() => {
@@ -437,10 +453,6 @@ export class RelationsWithComponent {
     }
   }
 
-  protected fullEvidence(row: RowView): Evidence | null {
-    return this.full().get(row.key) ?? row.evidence;
-  }
-
   private view(r: RelationRow, copies: readonly RelationRow[]): RowView {
     const scan = this.scan()!;
     const set = this.set();
@@ -471,7 +483,7 @@ export class RelationsWithComponent {
       rho: formatNumber(r.stats.rho, 2),
       r: formatNumber(r.stats.r, 2),
       controls,
-      evidence: this.evidence().get(r.key) ?? null,
+      evidence: this.full().get(r.key) ?? this.evidence().get(r.key) ?? null,
       to2d: pairLink(level, x, y),
       to3d: zControl
         ? {

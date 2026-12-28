@@ -98,6 +98,7 @@ import { GodsEyeAreaStepsComponent } from './area/gods-eye-area-steps.component'
 import { GodsEyeAreaToolsComponent } from './area/gods-eye-area-tools.component';
 import { MapPointing } from '../../shared/map/map-pointing';
 import { overlayIcon } from '../../shared/indicators/thing-icons';
+import { loadingOverlay, overlayNotLoaded } from './overlay-entry';
 import { partialFileNote } from './overlays/overlay-file';
 import { SHEET } from './panel-room';
 import { GodsEyePinButtonComponent } from './pins/gods-eye-pin-button.component';
@@ -244,6 +245,8 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
 })
 export class GodsEyeComponent {
   protected readonly partialFileNote = partialFileNote;
+  protected readonly loadingOverlay = loadingOverlay;
+  protected readonly overlayNotLoaded = overlayNotLoaded;
   protected readonly overlayIcon = overlayIcon;
   protected readonly sheet = SHEET;
   /** Query params (router input binding), see map-url-state.ts. */
@@ -400,6 +403,8 @@ export class GodsEyeComponent {
     effect(() => this.liveState.pulseNewEvents());
     // Another year of an overlay by year, chosen or played: one ring around each of its features.
     effect(() => this.overlayPulse.pulseYears());
+    // A feature selected from the search, a pin or a link: its layer shows the year it is of.
+    effect(() => this.overlayState.showSelectedYear());
     // Fetch each overlay file the first time it is switched on; a failure is shown in the panel.
     effect(() => this.overlayState.fetchActiveFiles());
     // Fetch the fine boundaries once they are drawn or a place at that level is selected (latched).
@@ -573,6 +578,19 @@ export class GodsEyeComponent {
   protected focusMap(): void {
     const map = this.mapElement()?.nativeElement as HTMLElement | undefined;
     map?.querySelector<HTMLElement>('canvas')?.focus({ preventScroll: true });
+  }
+
+  /** A vehicle's card closed: the list it was followed from takes the focus itself; without one the map has it. */
+  protected focusMapIfLost(): void {
+    afterNextRender(
+      () => {
+        const active = document.activeElement;
+        if (!active || active === document.body || active.closest('lx-gods-eye-vehicle-card')) {
+          this.focusMap();
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Focuses an element once the page has drawn it. */

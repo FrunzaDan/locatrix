@@ -29,6 +29,9 @@ h3 {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 8px 32px;
 }
+.list {
+  container-type: inline-size;
+}
 ol {
   list-style: none;
   margin: 0;
@@ -95,4 +98,26 @@ li {
   color: var(--lx-text-secondary);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+// A phone: the bar on a row of its own under the name, and a long value wraps before it squeezes the name.
+@container (max-width: 440px) {
+  li {
+    grid-template-columns: 2.5em minmax(min(9ch, 50%), 1fr) auto auto;
+    gap: 2px 8px;
+  }
+  .rank,
+  .name,
+  .value,
+  .move {
+    grid-row: 1;
+  }
+  .track {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    height: 6px;
+  }
+  .value {
+    text-align: right;
+    white-space: normal;
+  }
 }

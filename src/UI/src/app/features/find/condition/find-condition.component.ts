@@ -124,6 +124,12 @@ export class FindConditionComponent {
       );
     } else if (usesParent(op)) {
       const level = this.parentLevel();
+      if (!load.parents) {
+        return {
+          kind: 'error' as const,
+          text: $localize`:Under a condition comparing each place with the place it lies in when the source publishes no value at that level; level e.g. county, period the period@@placeFinder.condition.noParent:No value by ${level}:level: is published for ${period}:period:; no place can meet this condition.`,
+        };
+      }
       parts.push(
         $localize`:Under a condition, how each place is compared with the place it lies in; level e.g. county@@placeFinder.condition.parentValue:each place against its ${level}:level:’s published value`,
       );

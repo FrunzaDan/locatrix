@@ -193,7 +193,7 @@ h2 {
 // The trend and the full bars side by side on a wide screen.
 .duo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 16px;
 }
 .trend h2 a {

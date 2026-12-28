@@ -190,4 +190,27 @@ describe("God's Eye area tools and report", () => {
     expect(el.textContent).toContain('“c:1,2” is not an area');
     expect(router.url).not.toContain('area=');
   });
+
+  it('gives the focus to the map when the report is closed or the area cleared', async () => {
+    const { el, stable } = await openGodsEye(
+      `/gods-eye?area=${encodeURIComponent(AREA)}`,
+      new SquaresDataSource(),
+    );
+    document.body.append(el);
+    const canvas = document.createElement('canvas');
+    canvas.tabIndex = 0;
+    el.querySelector('lx-choropleth-map')!.append(canvas);
+    const press = async (b: HTMLElement) => {
+      b.focus();
+      b.click();
+      await stable();
+    };
+    await press(report(el)!.querySelector<HTMLElement>('header button')!);
+    expect(document.activeElement).toBe(canvas);
+    button(panel(el), 'Report').click();
+    await stable();
+    await press(button(report(el)!, 'Clear'));
+    expect(document.activeElement).toBe(canvas);
+    el.remove();
+  });
 });

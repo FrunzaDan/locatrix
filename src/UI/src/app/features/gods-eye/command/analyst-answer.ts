@@ -510,6 +510,24 @@ export function noPeriod(
       );
 }
 
+/** Why a layer cannot be counted in the year asked: not one of its years, or not of the one date it holds. */
+export function layerYearProblem(
+  layer: Pick<OverlayInfo, 'title' | 'period'>,
+  year: string | null,
+  years: readonly string[],
+  sources: readonly SourceInfo[],
+): AnalystAnswer | null {
+  if (!year || years.includes(year) || (years.length === 0 && layer.period.includes(year))) {
+    return null;
+  }
+  return years.length > 0
+    ? noPeriod(layer.title, year, years, sources)
+    : unanswered(
+        $localize`:Answer of the command box when a map layer without years is asked about a year; layer is its title, year the year asked, date the date or period of its data@@analyst.answer.layerNoYears:${layer.title}:layer: cannot be counted in ${year}:year:. Its only data: ${layer.period}:date:.`,
+        sources,
+      );
+}
+
 /** An indicator not published at the place's or the asked level. */
 export function notAtLevel(
   indicator: string,

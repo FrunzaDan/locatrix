@@ -148,6 +148,7 @@ describe('transit map', () => {
       mode: 'bus',
       destination: 'Park',
       position: [0.2, 0.5],
+      time: 29100,
       stops: [
         { name: 'Market', position: [0.1, 0.5], time: 28800 },
         { name: 'Station', position: [0.3, 0.5], time: 29400 },

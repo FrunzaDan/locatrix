@@ -37,7 +37,7 @@
             type="button"
             class="chip"
             [attr.aria-pressed]="level() === l"
-            (click)="level.set(l)"
+            (click)="setLevel(l)"
           >
             {{ levelName(l) }}
           </button>
@@ -161,7 +161,7 @@
           Periods
         </dt>
         <dd>
-          {{ periodWords(d.periods[0]) }} – {{ periodWords(d.periods.at(-1)) }}
+          {{ periodSpan(d.periods) }}
           <span class="lx-muted"
             ><ng-container
               i18n="How many periods a dataset has@@datasetOverview.glance.periodCount"

@@ -25,25 +25,35 @@ export interface SearchEntry<T> {
   readonly name: string;
   /** Folded name first, then the folded other texts matched against the whole query (tags, category). */
   readonly keys: readonly string[];
+  /** Folded other names, as good as the name itself: a town's without its kind ("roman" of "Municipiul Roman"). */
+  readonly names: readonly string[];
+  /** Folded words for what kind of thing it is ("judet", "county"), used as `context`, in inflected forms too. */
+  readonly kinds: readonly string[];
   /** Folded texts only used when the query has several words (a place's parent and level word). */
   readonly context: readonly string[];
   /** Tie-break before the name: lower first (a place's level index, coarse first). */
   readonly order: number;
 }
 
-/** Builds an entry: `name` is matched first, `others` after it, `context` only for queries of several words. */
+/**
+ * Builds an entry: `name` and its other `names` are matched first, `others` after them, `context` and `kinds` only for
+ * queries of several words.
+ */
 export function searchEntry<T>(
   item: T,
   name: string,
   others: readonly string[] = [],
   context: readonly string[] = [],
   order = 0,
+  { names = [], kinds = [] }: { names?: readonly string[]; kinds?: readonly string[] } = {},
 ): SearchEntry<T> {
   return {
     item,
     name,
     keys: [fold(name), ...others.map(fold)],
+    names: names.map(fold),
     context: context.map(fold),
+    kinds: kinds.map(fold),
     order,
   };
 }
@@ -82,23 +92,41 @@ function startsWord(text: string, word: string): boolean {
   return rank !== null && rank !== MatchRank.Contains;
 }
 
+/** A shorter kind word ("uat") is only matched from its start: too many words begin with it. */
+const INFLECTED_FROM = 4;
+/** The most letters an ending adds to a kind word ("judet" → "judetului"). */
+const LONGEST_ENDING = 4;
+
+/** True when `word` is the start of a kind word, or the kind word with an ending ("judetul" for "judet"). */
+function saysKind(kind: string, word: string): boolean {
+  return (
+    kind.startsWith(word) ||
+    (kind.length >= INFLECTED_FROM &&
+      word.startsWith(kind) &&
+      word.length - kind.length <= LONGEST_ENDING)
+  );
+}
+
 /** An entry's rank for a normalised query, or null when it does not match. */
 export function entryRank<T>(entry: SearchEntry<T>, query: string): number | null {
   let best: number | null = null;
-  entry.keys.forEach((key, i) => {
-    const rank = matchRank(key, query);
+  const consider = (text: string, offset: number) => {
+    const rank = matchRank(text, query);
     if (rank !== null) {
-      const score = rank + (i === 0 ? 0 : OTHER_TEXT_OFFSET);
-      best = best === null ? score : Math.min(best, score);
+      best = best === null ? rank + offset : Math.min(best, rank + offset);
     }
-  });
+  };
+  entry.keys.forEach((key, i) => consider(key, i === 0 ? 0 : OTHER_TEXT_OFFSET));
+  entry.names.forEach((name) => consider(name, 0));
   if (best !== null) {
     return best;
   }
   const words = query.split(' ');
   if (words.length > 1) {
-    const texts = [...entry.keys, ...entry.context];
-    if (words.every((w) => texts.some((t) => startsWord(t, w)))) {
+    const texts = [...entry.keys, ...entry.names, ...entry.context];
+    const found = (w: string) =>
+      texts.some((t) => startsWord(t, w)) || entry.kinds.some((k) => saysKind(k, w));
+    if (words.every(found)) {
       return ALL_WORDS_RANK;
     }
   }

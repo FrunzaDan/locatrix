@@ -46,7 +46,11 @@ describe('EMSC earthquakes adapter', () => {
     })!;
     expect([feed.events.length, feed.skipped]).toEqual([1, 5]);
     expect(parseEmscFeed({ type: 'Feature' })).toBeNull();
-    expect(parseEmscFeed(null)).toBeNull();
+    expect(parseEmscFeed('')).toBeNull();
+  });
+
+  it('takes an answer without a body (204: no earthquake in the window) for a feed with no events', () => {
+    expect(parseEmscFeed(null)).toEqual({ events: [], generated: null, skipped: 0 });
   });
 
   it('links no event page for an odd event id', () => {

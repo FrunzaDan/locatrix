@@ -50,7 +50,7 @@ import { GapsCatchUp } from './gaps-catch-up.service';
 import { GapsGalleryComponent } from './gaps-gallery.component';
 import { cardTheme } from './gaps-templates';
 import { gapsLinkNotices } from './gaps-link-notices';
-import { inUnit, measureDecimals, measureValue } from './gaps-measures';
+import { gapUnitText, measureDecimals, measureUnit, measureValue } from './gaps-measures';
 import { gapsNotes, spreadCsv } from './gaps-report';
 import { sinceMethodText } from '../../../shared/analytics/series-breaks';
 import { GapsSelection } from './gaps-selection.service';
@@ -249,10 +249,10 @@ export class GapsPanelComponent {
     });
     return points.length > 0 ? [{ id: m, name: this.label(m), color: CATEGORICAL[0], points }] : [];
   });
-  protected readonly lineUnit = computed(() => {
-    const m = this.measure();
-    return m && inUnit(m) ? (this.option()?.indicator.unit ?? '') : '';
-  });
+  protected readonly lineUnit = computed(() => this.unitOf(this.measure()));
+  private unitOf(m: GapMeasure | null): string {
+    return measureUnit(m, this.option()?.indicator.unit ?? '');
+  }
   protected readonly lineDecimals = computed(() =>
     measureDecimals(this.measure(), this.option()?.indicator),
   );
@@ -269,7 +269,7 @@ export class GapsPanelComponent {
       if (!first || !last) {
         return [];
       }
-      const unit = inUnit(m) ? (this.option()?.indicator.unit ?? '') : '';
+      const unit = this.unitOf(m);
       const decimals = measureDecimals(m, this.option()?.indicator);
       const text = (v: number | null) => formatValue(v, unit, decimals);
       return [
@@ -305,6 +305,7 @@ export class GapsPanelComponent {
   protected readonly lorenzNoPopulation = computed(() =>
     this.weighting.noPopulation(this.period()),
   );
+  protected readonly lorenzLoading = this.weighting.lorenzLoading;
   protected readonly lorenzGini = computed(
     () => this.spreads().find((s) => s.period === this.period())?.gini ?? null,
   );
@@ -334,6 +335,7 @@ export class GapsPanelComponent {
   protected readonly scatter = this.catchUp.scatter;
   protected readonly catchChips = this.catchUp.chips;
   protected readonly catchBroken = this.catchUp.broken;
+  protected readonly catchLoading = this.catchUp.loading;
   protected readonly catchNotesList = this.catchUp.notes;
 
   // ---- Sources and credits ----
@@ -477,6 +479,8 @@ export class GapsPanelComponent {
   }
 
   protected readonly unitText = computed(() => unitLabel(this.option()?.indicator.unit ?? ''));
+  protected readonly gapUnitText = computed(() => gapUnitText(this.option()?.indicator.unit ?? ''));
+  protected readonly gapDecimals = computed(() => measureDecimals('gap', this.option()?.indicator));
 
   protected levelName(level: GeoLevel | null): string {
     return this.catalog.levelName(level);

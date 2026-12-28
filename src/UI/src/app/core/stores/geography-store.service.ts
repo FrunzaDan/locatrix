@@ -24,6 +24,10 @@ export class GeographyStore {
   readonly resource = rxResource({ stream: () => this.dataSource.geography(this.countryCode) });
 
   readonly entities = computed<readonly GeoEntity[]>(() => valueOf(this.resource)?.entities ?? []);
+  /** The list of places has arrived: before that no place is known, which says nothing about whether it exists. */
+  readonly ready = computed(() => this.entities().length > 0);
+  /** The list of places could not be read. */
+  readonly failed = computed(() => !!this.resource.error());
   readonly edition = computed(() => valueOf(this.resource)?.edition ?? '');
 
   private readonly byId = computed(() => new Map(this.entities().map((e) => [e.id, e] as const)));

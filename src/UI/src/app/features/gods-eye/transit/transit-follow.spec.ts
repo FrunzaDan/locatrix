@@ -9,6 +9,8 @@ import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
 import { GodsEyeVehicleCardComponent } from '../follow/gods-eye-vehicle-card.component';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeLevels } from '../gods-eye-levels.service';
+import { GodsEyePanels } from '../gods-eye-panels.service';
+import { GodsEyeTrainDay } from '../timetable/train-day/gods-eye-train-day.service';
 import { TimetableClock } from '../timetable/timetable-clock.service';
 import { GodsEyeTransit } from './gods-eye-transit.service';
 import { TRANSIT_VEHICLES_LAYER, transitVehicle, vehicleId } from './transit-map';
@@ -39,6 +41,8 @@ describe('a city vehicle followed on its route', () => {
         { provide: GodsEyeTransit, useValue: transit },
         { provide: GodsEyeCamera, useValue: { map: () => map } },
         { provide: GodsEyeLevels, useValue: { currentView: signal(null) } },
+        { provide: GodsEyePanels, useValue: { narrow: () => false } },
+        { provide: GodsEyeTrainDay, useValue: { byHour: () => false, speedShown: () => 60 } },
       ],
     });
     const clock = TestBed.inject(TimetableClock);

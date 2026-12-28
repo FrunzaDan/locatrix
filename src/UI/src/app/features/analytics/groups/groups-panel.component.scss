@@ -57,6 +57,14 @@
   margin: 0;
   padding: 4px 12px 12px;
 }
+// A long question wraps on a phone: the button grows with its text.
+.example {
+  height: auto;
+  min-height: var(--mat-button-outlined-container-height, 36px);
+  padding-block: 6px;
+  border-radius: var(--lx-radius);
+  text-align: start;
+}
 .example[aria-pressed='true'] {
   border-color: var(--lx-accent);
   background: var(--lx-bg);

@@ -12,6 +12,7 @@ import {
   isTiled,
   MapTileBoundaries,
 } from '../../shared/map/choropleth-map/choropleth-map.component';
+import { SmallGroupAtStart } from '../../testing/small-group-data';
 import { TiledMunicipalities } from '../../testing/tiled-municipalities';
 import { EmbedMapComponent } from './embed-map.component';
 
@@ -88,6 +89,21 @@ describe('EmbedMapComponent', () => {
     expect(el.querySelector<HTMLAnchorElement>('a.view-link')!.href).toContain(
       'dataset=xx-population',
     );
+  });
+
+  it('points to no table when the map cannot start: the frame has none', async () => {
+    const { el } = await open(`/embed/map?${QUERY}`); // no WebGL2 here
+    expect(el.querySelector('.unavailable')?.textContent).toContain('cannot be displayed');
+    expect(el.querySelector('.unavailable')?.textContent).not.toContain('The table below');
+  });
+
+  it('ranks no change that starts at a small group, as Explore', async () => {
+    const { map } = await open(
+      `/embed/map?${QUERY}&level=nuts3&period=2024&values=change&from=2022`,
+      new SmallGroupAtStart(),
+    );
+    expect(map().values().size).toBe(2);
+    expect([...(map().scale().smallGroups ?? [])]).toEqual(['XX1']);
   });
 
   it('says a values setting that is not offered', async () => {

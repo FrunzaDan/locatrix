@@ -42,6 +42,20 @@ describe('vehicle progress', () => {
     expect(vehicleTime([], 1)).toBeNull();
   });
 
+  it('takes the time the run is at when a day fits into it, not the time of day', () => {
+    const day = 86_400;
+    const long = [
+      { name: 'A', position: null, time: 23_100 },
+      { name: 'B', position: null, time: 60_000 },
+      { name: 'C', position: null, time: 110_600 },
+      { name: 'D', position: null, time: 147_000 },
+    ];
+    // 06:40, on the run that started the day before.
+    const yesterday = { ...vehicle(null), stops: long, time: 24_000 + day };
+    expect(vehicleProgress(yesterday, 24_000)?.next?.name).toBe('C');
+    expect(vehicleProgress({ ...yesterday, time: 24_000 }, 24_000)?.next?.name).toBe('B');
+  });
+
   it('puts a vehicle between two stops with its next stop', () => {
     const p = vehicleProgress(vehicle([0.4, 0.4]), 5400)!;
     expect(p.passed.map((s) => s.name)).toEqual(['Alpha']);

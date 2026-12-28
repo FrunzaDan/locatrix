@@ -563,6 +563,7 @@ export class PlacePageComponent {
         void this.router.navigate(['/places', current], {
           replaceUrl: true,
           queryParamsHandling: 'preserve',
+          preserveFragment: true,
         });
       }
     });

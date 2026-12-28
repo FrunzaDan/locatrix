@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { CatalogStore, IndicatorOption } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
-import { mapLevels } from '../../../shared/map/map-levels';
+import { idsByLevel, levelsWithValues, mapLevels } from '../../../shared/map/map-levels';
 import { IndicatorDefinition, parseIndicatorKey } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
 import { lowerFirst } from '../../../core/i18n/text';
@@ -349,14 +349,34 @@ export class CorrelationSelection {
       (l) => x.includes(l) && y.includes(l) && (!z || z.includes(l)),
     );
   });
-  /** Those levels where every second indicator of a computed axis (ADR-0092) is published too. */
-  private readonly sharedLevels = computed(() => {
-    const withs = (['x', 'y', 'z'] as const).flatMap((k) => {
-      const b = this.axisCombine(k).withOption();
-      return b ? [b.dataset.geoLevels] : [];
-    });
-    return this.baseSharedLevels().filter((l) => withs.every((levels) => levels.includes(l)));
-  });
+  private readonly idsByLevel = computed(() => idsByLevel(this.geography.entities()));
+  /**
+   * Those levels where every second indicator of a computed axis (ADR-0092) is published too, and where each indicator
+   * itself has values: its dataset may have more levels. An indicator whose periods are not read yet, or could not be,
+   * counts at every level of its dataset.
+   */
+  private readonly sharedLevels = computed<readonly GeoLevel[]>(
+    () => {
+      const withs = (['x', 'y', 'z'] as const).map((k) => this.axisCombine(k));
+      const shown: readonly (readonly [IndicatorOption | undefined, DatasetOutline | undefined])[] =
+        [
+          [this.xBase(), valueOf(this.xOutline)],
+          [this.yBase(), valueOf(this.yOutline)],
+          [this.zBase(), valueOf(this.zOutline)],
+          ...withs.map((c) => [c.withOption(), valueOf(c.outline)] as const),
+        ];
+      return shown.reduce<readonly GeoLevel[]>((levels, [option, outline]) => {
+        const published = option
+          ? levels.filter((l) => option.dataset.geoLevels.includes(l))
+          : levels;
+        return option && outline?.datasetId === option.dataset.id
+          ? levelsWithValues(outline, option.indicator.id, published, this.idsByLevel())
+          : published;
+      }, this.baseSharedLevels());
+    },
+    // The same levels are the same choice: a level just picked is not put back when another outline arrives.
+    { equal: (a, b) => a.join() === b.join() },
+  );
   /**
    * The requested level if both indicators have it, else the maps' coarse level (counties) if they share it, else the
    * coarsest they share: development regions only for indicators published there and not by county (ADR-0035).

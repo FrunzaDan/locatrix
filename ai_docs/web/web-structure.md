@@ -1,7 +1,7 @@
 # Web structure (Angular)
 
 Read when: you add or move a component, store or page, or use the UI kit.
-Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -33,6 +33,7 @@ folders (ADR-0062). It reads only the published artifacts.
 
 - State: signals + `rxResource`/`linkedSignal` (ADR-0008); query params bind to inputs. **Read resources with
   `valueOf(resource)`**: `resource.value()` throws in the error state.
+- A repeated query parameter is read as its first value (`core/config/single-value-url-serializer.ts`), so every query input is a text.
 - Catalog (ADR-0044): `catalog()` = core + `catalog-texts/<lang>.json`; `catalogDetails()` and per-dataset
   descriptions load on first need. A file of another build is refetched once with `?reload=`, then refused.
 - Observations per year (ADR-0009): `years()`/`request()` load only the years shown; `forPlace()` the dossier's;

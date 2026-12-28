@@ -11,6 +11,7 @@
     [id]="fieldId"
     [value]="query()"
     (input)="onInput($event)"
+    (keydown.enter)="onEnter($event)"
     placeholder="Type a name…"
     i18n-placeholder="
       Placeholder of the field that finds a place to add to the
@@ -35,7 +36,9 @@
         </li>
       }
     </ul>
-  } @else if (query().trim()) {
-    <p class="lx-muted small"><lx-icon name="search_off" [size]="16" /> {{ status() }}</p>
+  } @else if (status()) {
+    <p class="lx-muted small">
+      <lx-icon [name]="failed() ? 'warning' : 'search_off'" [size]="16" /> {{ status() }}
+    </p>
   }
 </div>

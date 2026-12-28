@@ -21,10 +21,10 @@ import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.
 import { StatusTagComponent } from '../../../shared/ui/status-tag/status-tag.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { DataDisclaimerComponent } from '../../../shared/ui/data-disclaimer/data-disclaimer.component';
-import { formatDate, formatNumber, formatPeriod, formatUtcDate } from '../../../core/i18n/format';
+import { formatDate, formatNumber, formatUtcDate } from '../../../core/i18n/format';
 import { versionDate } from '../../../core/stores/whats-new';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
-import { levelSegments } from '../dataset-strips';
+import { levelSegments, periodSpan } from '../dataset-strips';
 import { navIcon } from '../../../core/config/nav-items.constants';
 import { isRecentVersion } from '../dataset-freshness';
 import { highlightSegments, HighlightSegment } from '../highlight';
@@ -280,11 +280,7 @@ export class DatasetListComponent {
     return [...new Set(this.catalog.sources(ids).map((s) => s.publisher))].join(', ');
   }
 
-  protected periodRange(periods: readonly string[]): string {
-    return periods.length === 0
-      ? '–'
-      : `${formatPeriod(periods[0])} – ${formatPeriod(periods.at(-1))}`;
-  }
+  protected readonly periodSpan = periodSpan;
 
   protected readonly categoryIcon = categoryIcon;
   protected readonly headerIcon = navIcon('/datasets');

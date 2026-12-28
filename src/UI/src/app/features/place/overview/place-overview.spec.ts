@@ -3,6 +3,7 @@ import { RowView } from '../place-dataset.component';
 import { SectionView } from '../place-page.views';
 import {
   categoryHighlights,
+  coverageOf,
   featuredTrend,
   fingerprint,
   glanceRows,
@@ -164,6 +165,25 @@ describe('the Overview’s choices', () => {
     expect(glance.area?.row.indicator.id).toBe('area');
     expect(featuredTrend(highlights)?.row.indicator.id).toBe('people');
     expect(featuredTrend(categoryHighlights([section('h', [unranked])], 2026))).toBeNull();
+  });
+
+  it('counts only what the place has itself, never the values of the county on its tabs', () => {
+    const economy = section('economy', [row('own', { id: 'a' }), row('own2', { id: 'b' })]);
+    const county = section('health', [row('lent', { id: 'c' }, { from: true })]);
+    const from = { id: 'P', name: 'Parent', level: 'nuts3' as const };
+    const lent = county.datasets.map((d) => ({ ...d, from }));
+    const sections = [
+      { ...economy, datasets: [...economy.datasets, ...lent] },
+      { ...county, datasets: lent },
+    ];
+    expect(coverageOf(sections, 2)).toEqual({
+      values: 2,
+      categories: 1,
+      datasets: 2,
+      published: 4,
+      share: 0.5,
+    });
+    expect(coverageOf([], 0).share).toBe(0);
   });
 
   it('draws every ranked value of a category on its fingerprint and counts the top and bottom 10 %, shared values left out', () => {

@@ -152,7 +152,7 @@ export class MatrixPanelComponent {
     this.model.cells().some((row) => row.some((c) => c.kind === 'forbidden')),
   );
   protected readonly notes = computed(() => {
-    const own = matrixNotes(this.hasForbidden());
+    const own = matrixNotes(this.hasForbidden(), this.model.gapLabels());
     const traits = [...new Set(this.indicators().flatMap((i) => traitNotes(i.option.indicator)))];
     return [...own, ...traits];
   });
@@ -219,6 +219,11 @@ export class MatrixPanelComponent {
 
   protected periodText(period: string | undefined): string {
     return period ? formatPeriod(period) : '–';
+  }
+
+  /** A bound of |ρ| in the colour key: "0.2" (ro: "0,2"). */
+  protected bound(value: number): string {
+    return formatNumber(value, 1);
   }
 
   protected whole(value: number): string {

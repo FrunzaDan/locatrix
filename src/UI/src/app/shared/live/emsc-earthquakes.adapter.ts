@@ -26,9 +26,13 @@ function isoTime(value: unknown): number | null {
 
 /**
  * Reads an EMSC FDSN GeoJSON answer. A feature without an id, a point position or a time is skipped (counted in
- * `skipped`); null when the answer is not a feature collection. EMSC gives no generation time.
+ * `skipped`); null when the answer is not a feature collection. EMSC gives no generation time. When no earthquake is in
+ * the window its service answers 204, without a body: a feed with no events, not a failure.
  */
 export function parseEmscFeed(json: unknown): LiveFeedRead | null {
+  if (json === null) {
+    return { events: [], generated: null, skipped: 0 };
+  }
   if (!isRecord(json) || json['type'] !== 'FeatureCollection' || !Array.isArray(json['features'])) {
     return null;
   }

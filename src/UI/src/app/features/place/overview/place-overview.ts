@@ -29,7 +29,7 @@ export interface CategoryHighlight {
   readonly name: string;
   readonly icon: IconName;
   readonly metrics: readonly RowView[];
-  /** Every value of the place in the category (its own and its sub-categories'). */
+  /** Every value on the category's tab, an ancestor's included. */
   readonly valueCount: number;
   readonly datasetCount: number;
 }
@@ -164,6 +164,36 @@ export function categoryHighlights(
       datasetCount: datasets.length,
     };
   });
+}
+
+/** What the page holds of the place itself: an ancestor's values stand on the tabs too, and are not counted here. */
+export function coverageOf(
+  sections: readonly SectionView[],
+  missing: number,
+): {
+  readonly values: number;
+  readonly categories: number;
+  readonly datasets: number;
+  /** The datasets published for the level: those with a value here and the `missing` ones. */
+  readonly published: number;
+  readonly share: number;
+} {
+  const own = sections
+    .map((s) => ({
+      values: sectionRows(s).length,
+      datasets: [...s.datasets, ...s.children.flatMap((c) => c.datasets)].filter((d) => !d.from)
+        .length,
+    }))
+    .filter((s) => s.datasets > 0);
+  const datasets = own.reduce((n, s) => n + s.datasets, 0);
+  const published = datasets + missing;
+  return {
+    values: own.reduce((n, s) => n + s.values, 0),
+    categories: own.length,
+    datasets,
+    published,
+    share: published > 0 ? datasets / published : 0,
+  };
 }
 
 /** One row of the "where it ranks" chart: a category's first ranked key value. */

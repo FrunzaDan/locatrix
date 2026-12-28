@@ -1,7 +1,7 @@
 # Web: place page, search, position words
 
 Read when: you change the place page, the search palette or category pages.
-Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -39,11 +39,16 @@ old place ids and position words. Pipeline side: [place-files](../pipeline/place
   place's file with no request; another tab prints itself, with its sources (`printedSources`) and a `.print-only` colophon. Everything about a place is in its downloads.
 - Search palette (ADR-0079, `shell/global-search/README.md`): `/`, Ctrl+K / ⌘K; groups On this page, places,
   indicators, datasets, categories, pages, Recent; ranking `shared/indicators/search.ts` (`fold()`).
+- Places in the palette, `lx-place-picker` and "Side by side" are matched by `PlaceSearch` (`shared/geography/place-search.ts`): the name, the name
+  without its kind, `APP_CONFIG.placeAliases`, kind or parent words beside it. The palette closes when the path changes or its own link is
+  followed, never when a page rewrites its query (play, first load).
 - Place link previews (`shared/place-preview/`, `[lxPlacePreview]`): hover/focus card after 350 ms; pointer only.
 - Category pages `/categories/<id>` (`features/category/README.md`).
 - Old ids from a link go through `GeographyStore.currentId()` (`formerIds`, ADR-0023): the URL is rewritten.
 - Position words (`shared/analytics/distribution.ts`: `positionOf`, `percentileWords`, `bandRankWords`) rank like the
   place files; `lx-distribution-strip` ends the map legend and Explore's entity panel.
+- The Overview's top/bottom 10 % tiles count what the Stands out lists hold and are left out where fewer than 20 places are ranked; the
+  datasets tile counts the place's own, not its county's.
 - In short (`sheet/place-in-short.component`): the printed summary's sentences on the Overview under What is here, with notes, sources and
   links to the figure's row or the written view each sums up;
   both read `sheet/place-words.ts`.

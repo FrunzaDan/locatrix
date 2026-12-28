@@ -1,7 +1,7 @@
 # Web: the Analytics "Gaps" tab
 
 Read when: you change the Gaps tab.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -30,6 +30,7 @@ caught up. Ask and point (ADR-0048 amendment): numbers and chips only, never a v
   Golden vectors shared by C# and TS: `Locatrix.Tests/Fixtures/analytics/gaps-fixture.json`.
 - Per period: n, mean, SD, CV, Gini, bottom and top fifth, top ÷ bottom, top − bottom. Gini/CV/ratio need a ratio
   basis (`total` or `rate`); otherwise SD and the gap, with the reason said; not where a value is negative.
+- Top − bottom of a percentage is in percentage points.
 - Weight by population (`gapw=1`, rates only, ADR-0070): the catalog's population `concept` of the same year;
   weighted Gini, CV, mean, Lorenz; fifths still count places. No population → disabled with a reason.
 - Catching up: x = start value, y = change to the latest period (as value views offer it); chips Spearman ρ, n,

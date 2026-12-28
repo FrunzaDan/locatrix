@@ -21,12 +21,16 @@
         >
       </button>
     </p>
+  } @else if (failed()) {
+    <lx-view-state kind="error" [reloadHint]="false" [message]="failedText" />
+  } @else if (!ready()) {
+    <lx-view-state kind="loading" [message]="loadingText" />
   } @else {
     <ul class="cards lx-stagger">
       @for (c of cards(); track c.id; let i = $index) {
         <li class="lx-card card" [style.--lx-i]="i" [attr.data-my-place]="c.id">
           <h3>
-            <a [routerLink]="placeLink(c.id).commands" [lxPlacePreview]="c.id" lxMorph>{{
+            <a [routerLink]="placeLink(c.placeId).commands" [lxPlacePreview]="c.placeId" lxMorph>{{
               c.name
             }}</a>
           </h3>

@@ -260,6 +260,18 @@ describe('FindPageComponent', () => {
     expect(text()).toContain('Region: 4.0 %');
   });
 
+  it('writes the number typed as typed, not rounded to the indicator’s decimals', async () => {
+    const { text } = await render({ level: 'lau', c: 'xx-jobs.rate:gt:4.25' });
+    expect(text()).toContain('Jobless rate above 4.25 %');
+  });
+
+  it('says so when no larger place has a value to compare with', async () => {
+    const { el } = await render({ level: 'lau', c: 'xx-income.income:gt-parent' });
+    expect(el.querySelector('lx-find-condition .problem')?.textContent).toContain(
+      'No value by region is published for 2024; no place can meet this condition.',
+    );
+  });
+
   it('says the worst tenth only where a direction is cited', async () => {
     // Lower is better (cited): the highest tenth is the worst; ⌈4/10⌉ = 1 place, Cedar (9).
     const { el, text } = await render({ level: 'lau', c: 'xx-jobs.rate:top-tenth' });

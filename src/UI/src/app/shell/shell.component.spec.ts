@@ -15,7 +15,10 @@ describe('ShellComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
-        provideRouter([{ path: 'datasets', component: StubPageComponent }]),
+        provideRouter([
+          { path: 'datasets', component: StubPageComponent },
+          { path: 'other', component: StubPageComponent },
+        ]),
         ...provideFakeData(),
       ],
     }).compileComponents();
@@ -218,6 +221,19 @@ describe('ShellComponent', () => {
       expect(el.querySelector('.main')!.hasAttribute('inert')).toBe(false);
       expect(document.documentElement.style.overflow).toBe('');
       expect(localStorage.getItem('lx-nav')).toBeNull();
+      el.remove();
+    });
+
+    it('keeps it open while the page shown writes its own query, and closes it when another page opens', async () => {
+      const { el, isOpen } = await openMenu();
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/datasets?q=gdp', { replaceUrl: true });
+      await router.navigateByUrl('/datasets?q=gdp&level=nuts3', { replaceUrl: true });
+      TestBed.tick();
+      expect(isOpen()).toBe(true);
+      await router.navigateByUrl('/other');
+      TestBed.tick();
+      expect(isOpen()).toBe(false);
       el.remove();
     });
 

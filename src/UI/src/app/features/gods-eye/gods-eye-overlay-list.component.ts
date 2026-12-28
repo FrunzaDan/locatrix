@@ -33,7 +33,7 @@ import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GodsEyeViewport } from './gods-eye-viewport.service';
 import { groupOverlays } from './overlay-groups';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
-import { OverlayEntry } from './overlay-entry';
+import { loadingOverlay, OverlayEntry } from './overlay-entry';
 
 /**
  * The overlay switches of God's Eye's layer panel (ADR-0013): each overlay with its description, and while it is on
@@ -83,6 +83,7 @@ export class GodsEyeOverlayListComponent {
   protected readonly geometryIcon = geometryIcon;
   protected readonly otherColor = OTHER_COLOR;
   protected readonly partialFileNote = partialFileNote;
+  protected readonly loadingOverlay = loadingOverlay;
   protected readonly classRangeText = classRangeText;
   /** What a status other than "published" means, next to the overlay's status tag. */
   protected readonly staleText = $localize`:Overlay status explained, the latest build of the layer failed@@godsEye.overlay.stale:The latest update failed; the previous version is shown.`;
@@ -198,10 +199,6 @@ export class GodsEyeOverlayListComponent {
   /** Accessible name of an overlay's legend (by its measure or its title). */
   protected legendLabel(name: string | undefined): string {
     return $localize`:Accessible name of an overlay's legend list@@godsEye.overlay.legend:${name}:name: legend`;
-  }
-
-  protected loadingOverlay(title: string): string {
-    return $localize`:Shown while an overlay's file loads@@godsEye.overlay.loading:Loading ${title}:overlay:…`;
   }
 
   /** The note under a quantile legend, in the plural form of the language for its count of values. */

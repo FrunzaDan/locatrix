@@ -1,7 +1,7 @@
 # Web: Compare page
 
 Read when: you change `/compare`.
-Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -38,6 +38,7 @@ read from the place files ([place-files](../pipeline/place-files.md)). Not Analy
   from every place of the level drawn, as in Explore. Shown from two places on, when their level has boundaries.
 - Address: `map` (indicator key), `mlevel`, `mperiod`; what cannot be shown gets a link notice. Default level: the one just below the
   places, else their own, else the first with values (`compareMapLevel`).
+- Choosing places of another level clears `mlevel` and `mperiod`, and `map` when its dataset has no values there.
 - "Move together" (on by default, not in the address): every map is linked to the first with `cameraPartner` and
   `cameraLink="relative"`: the same shift and zoom, each around its own place. "Reset view" unlinks them, flies each home, links again.
 - Under the legend, `lx-open-in` opens the figure on Explore (its level and period) and on God's Eye.

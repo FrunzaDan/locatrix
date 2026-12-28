@@ -190,6 +190,15 @@
         <target>Aceeași valoare peste tot: <ph id="0" equiv="names" disp="names"/>. Eliminați din listă pentru a continua.</target>
       </segment>
     </unit>
+    <unit id="relations.explain.constantY">
+      <notes>
+        <note category="description">Notice of Explain…, the main indicator does not vary over the places used</note>
+      </notes>
+      <segment>
+        <source>The main indicator has the same value at every place: <ph id="0" equiv="name" disp="name"/>. Choose another to continue.</source>
+        <target>Indicatorul principal are aceeași valoare peste tot: <ph id="0" equiv="name" disp="name"/>. Alegeți altul pentru a continua.</target>
+      </segment>
+    </unit>
     <unit id="relations.explain.collinear">
       <notes>
         <note category="description">Notice of Explain…, an indicator repeats the ones before it (collinear)</note>
@@ -231,8 +240,8 @@
         <note category="description">CSV note of Explain…, what the table holds</note>
       </notes>
       <segment>
-        <source>Main indicator <ph id="0" equiv="indicator" disp="name"/> (<ph id="1" equiv="dataset" disp="ySide.datasetId"/>/<ph id="2" equiv="id" disp="ySide.indicatorId"/>, <ph id="3" equiv="period" disp="ySide.period"/>) per <ph id="4" equiv="level" disp="levelName"/>: least squares of its percentile rank on the ranks of the indicators listed, over the places with every value; rho_alone is each one&apos;s ρ with the main indicator; partial_rho holds all the others; verdict keeps (at least 0.1), turns (at least 0.1, the other sign than alone) or loses (under 0.1); r2_after_adding in the order listed; r2_drop_when_removed is how much R² falls without it.</source>
-        <target>Indicatorul principal <ph id="0" equiv="indicator" disp="name"/> (<ph id="1" equiv="dataset" disp="ySide.datasetId"/>/<ph id="2" equiv="id" disp="ySide.indicatorId"/>, <ph id="3" equiv="period" disp="ySide.period"/>) pe <ph id="4" equiv="level" disp="levelName"/>: metoda celor mai mici pătrate, aplicată rangului său percentil față de rangurile indicatorilor listați, acolo unde există toate valorile; rho_alone este ρ al fiecăruia cu indicatorul principal; partial_rho îi ține egali pe toți ceilalți; verdict este keeps (cel puțin 0,1), turns (cel puțin 0,1, cu alt semn decât rho_alone) sau loses (sub 0,1); r2_after_adding urmează ordinea din listă; r2_drop_when_removed arată cât scade R² fără el.</target>
+        <source>Main indicator <ph id="0" equiv="indicator" disp="name"/> (<ph id="1" equiv="dataset" disp="ySide.datasetId"/>/<ph id="2" equiv="id" disp="ySide.indicatorId"/>, <ph id="3" equiv="period" disp="ySide.period"/>) per <ph id="4" equiv="level" disp="levelName"/>: least squares of its percentile rank on the ranks of the indicators listed, over the places with every value; rho_alone is each one&apos;s ρ with the main indicator; partial_rho holds all the others; verdict keeps (at least 0.1), turns (at least 0.1, the other sign than alone), loses (under 0.1) or none (under 0.1, alone too); r2_after_adding in the order listed; r2_drop_when_removed is how much R² falls without it.</source>
+        <target>Indicatorul principal <ph id="0" equiv="indicator" disp="name"/> (<ph id="1" equiv="dataset" disp="ySide.datasetId"/>/<ph id="2" equiv="id" disp="ySide.indicatorId"/>, <ph id="3" equiv="period" disp="ySide.period"/>) pe <ph id="4" equiv="level" disp="levelName"/>: metoda celor mai mici pătrate, aplicată rangului său percentil față de rangurile indicatorilor listați, acolo unde există toate valorile; rho_alone este ρ al fiecăruia cu indicatorul principal; partial_rho îi ține egali pe toți ceilalți; verdict este keeps (cel puțin 0,1), turns (cel puțin 0,1, cu alt semn decât rho_alone), loses (sub 0,1) sau none (sub 0,1, la fel și rho_alone); r2_after_adding urmează ordinea din listă; r2_drop_when_removed arată cât scade R² fără el.</target>
       </segment>
     </unit>
     <unit id="relations.explain.csv.within">
@@ -516,6 +525,15 @@
         <target>își pierde legătura cu Y când ceilalți sunt ținuți egali</target>
       </segment>
     </unit>
+    <unit id="relations.explain.noLink">
+      <notes>
+        <note category="description">Explain mode of the Relations tab, both the plain rho and the partial one are under 0.1</note>
+      </notes>
+      <segment>
+        <source>no link with Y, alone or with the others held equal</source>
+        <target>nicio legătură cu Y, nici singur, nici când ceilalți sunt ținuți egali</target>
+      </segment>
+    </unit>
     <unit id="relations.with.copiesOne">
       <notes>
         <note category="description">Button of the Relations tab showing the rows that nearly copy the row above (one)</note>
@@ -604,6 +622,24 @@
       <segment>
         <source>No indicator matches these choices. Change or clear the filters above.</source>
         <target>Niciun indicator nu corespunde acestor alegeri. Modificați sau anulați filtrele de mai sus.</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.pickedConstant">
+      <notes>
+        <note category="description">Shown when the indicator picked in What goes with… does not vary</note>
+      </notes>
+      <segment>
+        <source>This indicator has the same value at every place, so it cannot be compared with another. Choose another indicator.</source>
+        <target>Acest indicator are aceeași valoare peste tot, așa că nu poate fi comparat cu altul. Alegeți alt indicator.</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.weighing">
+      <notes>
+        <note category="description">Shown while no row has the evidence grades chosen yet and some are still weighed</note>
+      </notes>
+      <segment>
+        <source>Checking the evidence of each pair…</source>
+        <target>Se verifică dovezile fiecărei perechi…</target>
       </segment>
     </unit>
     <unit id="relations.with.colIndicator">
@@ -779,6 +815,15 @@
       <segment>
         <source><ph id="0" equiv="pairs" disp="pairs"/> pairs computed · <ph id="1" equiv="forbidden" disp="forbidden"/> never compared · <ph id="2" equiv="few" disp="few"/> with too few places · <ph id="3" equiv="shown" disp="shown"/> shown · evidence weighed for <ph id="4" equiv="weighed" disp="weighed"/></source>
         <target>Perechi calculate: <ph id="0" equiv="pairs" disp="pairs"/> · niciodată comparate: <ph id="1" equiv="forbidden" disp="forbidden"/> · cu prea puține valori comune: <ph id="2" equiv="few" disp="few"/> · afișate: <ph id="3" equiv="shown" disp="shown"/> · cu verificările făcute: <ph id="4" equiv="weighed" disp="weighed"/></target>
+      </segment>
+    </unit>
+    <unit id="relations.with.countsConstant">
+      <notes>
+        <note category="description">End of the counts line of What goes with…; pairs with an indicator that has one value at every place</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="n" disp="same"/> with the same value at every place</source>
+        <target>cu aceeași valoare peste tot: <ph id="0" equiv="n" disp="same"/></target>
       </segment>
     </unit>
     <unit id="relations.with.imageTitle">

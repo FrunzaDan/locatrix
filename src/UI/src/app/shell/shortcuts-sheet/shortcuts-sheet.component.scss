@@ -7,6 +7,10 @@
 
 .sheet {
   width: min(380px, calc(100vw - 32px));
+  // A short window (zoomed in, a phone on its side): the list scrolls instead of leaving over the top.
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px 16px 16px;
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);

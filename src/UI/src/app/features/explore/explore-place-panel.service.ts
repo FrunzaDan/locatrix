@@ -25,6 +25,7 @@ import { ExploreRankings } from './explore-rankings.service';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
 import { ExploreWords } from './explore-words.service';
+import { ExploreSwipe } from './swipe/explore-swipe.service';
 import { rankedValues } from '../../shared/analytics/coverage-gaps';
 
 /**
@@ -41,6 +42,7 @@ export class ExplorePlacePanel {
   private readonly values = inject(ExploreValues);
   private readonly words = inject(ExploreWords);
   private readonly rankings = inject(ExploreRankings);
+  private readonly swipe = inject(ExploreSwipe);
 
   /**
    * The selected place's file and the country's (ADR-0037), for the trend of a dataset published per year: two small
@@ -159,9 +161,9 @@ export class ExplorePlacePanel {
     const row = this.rankings.rankingRows().find((r) => r.id === entity.id);
     const viewed = this.values.viewed();
     const value = this.values.shownValues().get(entity.id);
-    const reference = this.values.scale().reference;
+    const reference = this.swipe.mapScale().reference;
     // No verdict in words on a coverage gap or a small group (ADR-0103).
-    const judged = !unrankedIds(this.values.scale())?.has(entity.id);
+    const judged = !unrankedIds(this.swipe.mapScale())?.has(entity.id);
     const verdict =
       reference && value !== undefined && entity.id !== country?.id && judged
         ? verdictOf(value, reference.value, reference.direction)
@@ -216,7 +218,7 @@ export class ExplorePlacePanel {
     return id && option && ranked.has(id) && ranked.size >= 2 && !isCategorical(option.indicator)
       ? {
           values: this.values.shownValues(),
-          scale: this.values.scale(),
+          scale: this.swipe.mapScale(),
           direction: rankDirection(this.values.scaleIndicator()),
           places: this.words.placesNoun(),
           format: this.values.formatFn(),

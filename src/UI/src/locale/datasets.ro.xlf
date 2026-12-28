@@ -426,6 +426,42 @@
         <target>Frecvența datelor</target>
       </segment>
     </unit>
+    <unit id="datasets.datasetDetail.resolutionAnnual">
+      <notes>
+        <note category="description">How often a dataset has a value, under Data frequency</note>
+      </notes>
+      <segment>
+        <source>Yearly</source>
+        <target>Anuală</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.resolutionQuarterly">
+      <notes>
+        <note category="description">How often a dataset has a value, under Data frequency</note>
+      </notes>
+      <segment>
+        <source>Quarterly</source>
+        <target>Trimestrială</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.resolutionMonthly">
+      <notes>
+        <note category="description">How often a dataset has a value, under Data frequency</note>
+      </notes>
+      <segment>
+        <source>Monthly</source>
+        <target>Lunară</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.resolutionSnapshot">
+      <notes>
+        <note category="description">Under Data frequency, a dataset that says how things stood on a date, such as a register, and has no regular series</note>
+      </notes>
+      <segment>
+        <source>State at one date</source>
+        <target>Situația de la o anumită dată</target>
+      </segment>
+    </unit>
     <unit id="datasets.datasetDetail.updateFrequency">
       <notes>
         <note category="description">Dataset metadata: how often the source publishes new data</note>

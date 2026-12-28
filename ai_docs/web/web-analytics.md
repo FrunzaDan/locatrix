@@ -1,7 +1,7 @@
 # Web: Analytics, Explore URL, links, downloads, About
 
 Read when: you change Explore or Analytics URLs, tabs, Links found, downloads or About.
-Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -40,6 +40,7 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
   chosen in Correlation stands right under its list.
 - Over time, `others=1`: the other places of the level as grey lines behind the compared ones (`compare/compare-context.ts`): levels of at most 60
   places, never sensitive, categorical or modelled figures; the whole dataset is read only then. A place's trend links there.
+- Over time names the chosen places that have no value.
 - Copy link (`lx-copy-link`): copies `location.href`; falls back to a selected read-only field.
 - Downloads carry credits (`core/data/download-credits.ts`): own licence or each source's, attributions, computed
   notes, disclaimer. CSV: table first, then `#,<text>` note rows; split into parts past Excel's row limit

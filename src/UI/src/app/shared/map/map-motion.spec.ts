@@ -1,6 +1,6 @@
 import { SceneInfo } from '../../interfaces/catalog';
 import { FALLBACK_CATEGORY_ICON } from '../indicators/data-icons';
-import { quantileScale } from '../colour/color-scale';
+import { categoryScale, quantileScale } from '../colour/color-scale';
 import {
   geometryIcon,
   legendEntryOf,
@@ -96,6 +96,17 @@ describe('legendEntryOf', () => {
     const last = scale.classes.length - 1;
     expect(legendEntryOf(scale, 1, false)).toBe('c0');
     expect(legendEntryOf(scale, 10, false)).toBe(`c${last}`);
+  });
+
+  it('tells categories apart that share a colour, and one the catalog does not list', () => {
+    const categories = Array.from({ length: 11 }, (_, i) => ({ code: i + 1, label: `P${i + 1}` }));
+    const parties = categoryScale(categories);
+    expect([9, 10, 11].map((code) => legendEntryOf(parties, code, false))).toEqual([
+      'c8',
+      'c9',
+      'c10',
+    ]);
+    expect(legendEntryOf(parties, 99, false)).toBe('noData');
   });
 
   it('names no data and coverage gaps', () => {

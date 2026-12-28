@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { GeoEntity } from '../../../../interfaces/geography';
 import { FakeDataSource, provideFakeData, testDataset } from '../../../../testing/fake-data-source';
+import { ScaleReference } from '../../../../shared/colour/color-scale';
 import { RowView } from '../../place-dataset.component';
 import { PointedPlace } from '../../../../shared/pointed-place/pointed-place.service';
 import { PlaceDistributionComponent } from './place-distribution.component';
@@ -30,6 +31,7 @@ async function render(
   values: Map<string, number>,
   row: RowView = view(),
   source = new FakeDataSource(),
+  reference?: ScaleReference,
 ) {
   TestBed.configureTestingModule({
     providers: [
@@ -43,6 +45,7 @@ async function render(
   fixture.componentRef.setInput('values', values);
   fixture.componentRef.setInput('view', row);
   fixture.componentRef.setInput('period', '2024');
+  fixture.componentRef.setInput('reference', reference);
   fixture.componentRef.setInput('parent', { id: 'XX', name: 'Testland' });
   await fixture.whenStable();
   fixture.detectChanges();
@@ -88,13 +91,16 @@ describe('PlaceDistributionComponent', () => {
     expect(near).toContain('Alba, West');
   });
 
-  it('labels the reference with the country’s value and credits the source', async () => {
+  it('draws the reference the map compares with, whatever the period, and credits the source', async () => {
+    // The map stepped back to a year whose national value (250) is not the place file's latest (300).
     const { el, text } = await render(
       VALUES,
       view({ aggregation: 'none', unit: '%', decimals: 0 }),
+      new FakeDataSource(),
+      { value: 250, label: 'Testland', direction: 'higher-is-better', sense: 'better' },
     );
     expect(el.querySelector('.ref-label')?.textContent).toContain('Testland');
-    expect(el.querySelector('.ref-label')?.textContent).toContain('300');
+    expect(el.querySelector('.ref-label')?.textContent).toContain('250');
     expect(text()).toContain('in 2024');
     expect(el.querySelector('lx-source-chip')?.textContent).toContain('Test statistics');
   });

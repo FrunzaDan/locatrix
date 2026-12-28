@@ -50,18 +50,20 @@ export interface ExplainResult {
   /** R² of the controls alone; null without controls. */
   readonly base: number | null;
   readonly terms: readonly ExplainTerm[];
+  /** Whether Y does not vary over the places (status `constant`). */
+  readonly constantY: boolean;
   /** X indices that do not vary over the places (status `constant`). */
   readonly constant: readonly number[];
   /** X indices the X's before them (and the controls) already account for (status `collinear`). */
   readonly collinear: readonly number[];
 }
 
-/** Classifies a partial ρ: keeps the link, keeps it with the other sign than alone, or loses it. */
-export type ExplainVerdict = 'keeps' | 'turns' | 'loses';
+/** Classifies a partial ρ: keeps the link, keeps it with the other sign than alone, loses it, or had none alone either. */
+export type ExplainVerdict = 'keeps' | 'turns' | 'loses' | 'none';
 
 export function explainVerdict(term: ExplainTerm): ExplainVerdict {
   if (term.partial === null || Math.abs(term.partial) < KEEP_FLOOR) {
-    return 'loses';
+    return term.rho === null || Math.abs(term.rho) < KEEP_FLOOR ? 'none' : 'loses';
   }
   return term.rho !== null &&
     Math.abs(term.rho) >= KEEP_FLOOR &&
@@ -180,6 +182,7 @@ export function explain(input: ExplainInput): ExplainResult {
     rSquared: null,
     base: null,
     terms: input.xs.map(() => ({ rho: null, partial: null, step: null, drop: null })),
+    constantY: false,
     constant: [],
     collinear: [],
     ...extra,
@@ -195,7 +198,7 @@ export function explain(input: ExplainInput): ExplainResult {
   const standard = transformed.map(standardise);
   const constant = standard.slice(1, 1 + k).flatMap((s, j) => (s ? [] : [j]));
   if (!standard[0] || constant.length > 0 || standard.slice(1 + k).some((s) => !s)) {
-    return empty('constant', { constant });
+    return empty('constant', { constantY: !standard[0], constant });
   }
   const z = standard as number[][];
   // Predictors 0…k−1 are the X's, k… the controls; ry[j] = r(Y, predictor j).
@@ -253,6 +256,7 @@ export function explain(input: ExplainInput): ExplainResult {
     rSquared: full.r2,
     base: base?.r2 ?? null,
     terms,
+    constantY: false,
     constant: [],
     collinear: [],
   };

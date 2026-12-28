@@ -83,7 +83,9 @@ test('Avrig: every train there and back is in the timetable that day; the Overvi
       expect(raw).toContain(ride);
     }
   }
-  await row.getByRole('link').click();
+  // Beside the place's name, the row links to the trip on the map.
+  await expect(row.locator('a[href*="/gods-eye?"]')).toHaveCount(1);
+  await row.getByRole('link', { name: 'Municipiul Sibiu', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/places/${sibiu}`));
 
   await page.goto(`places/${id}`);

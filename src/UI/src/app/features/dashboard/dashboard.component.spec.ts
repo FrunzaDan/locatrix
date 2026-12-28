@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { map, Observable, of, throwError } from 'rxjs';
+import { map, NEVER, Observable, of, throwError } from 'rxjs';
 import { Changelog } from '../../interfaces/changelog';
 import { ContentRanking } from '../../interfaces/content';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
@@ -230,6 +230,28 @@ describe('DashboardComponent levels', () => {
       'Alba, West',
       'Alba, East',
     ]);
+  });
+
+  it('counts no places while the list of places is not here', async () => {
+    const source = new FakeDataSource();
+    source.geography = () => NEVER;
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: source },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DashboardComponent);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('lx-kpi-card')).not.toBeNull();
+    });
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('lx-kpi-card');
+    const coverage = [...cards].at(-1)!;
+    expect(coverage.textContent).toContain('Datasets and places');
+    expect(coverage.querySelector('.caption')).toBeNull();
+    fixture.destroy();
   });
 
   it('counts a level’s places by its configured coverage label when there is one', async () => {

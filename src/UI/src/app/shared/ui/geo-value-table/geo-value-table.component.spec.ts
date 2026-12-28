@@ -51,6 +51,14 @@ describe('GeoValueTableComponent', () => {
     expect(valueCell(el, 'West')!.querySelector('lx-value-flag')).toBeNull();
   });
 
+  it('says it waits for the first rows, and that there are none only once it knows', async () => {
+    const waits = await render([], { loading: true });
+    expect(waits.querySelector('tbody')?.textContent).toContain('Loading the values…');
+    expect(waits.querySelector('.table-scroll')?.getAttribute('aria-busy')).toBe('true');
+    const none = await render([]);
+    expect(none.querySelector('tbody')?.textContent).toContain('No values for this selection');
+  });
+
   it('explains the flags shown, including a code the source did not describe', async () => {
     const el = await render(rows);
     expect(el.querySelector('.flag-legend')?.textContent).toContain(

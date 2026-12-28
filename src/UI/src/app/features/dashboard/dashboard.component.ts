@@ -290,9 +290,8 @@ export class DashboardComponent {
     return {
       datasets: datasetCount(datasets.length),
       indicators: indicatorCount(datasets.reduce((n, d) => n + d.indicators.length, 0)),
-      /** "42 counties · 3,181 municipalities (UAT)": places per published boundary level, coarse first. */
-      places: this.catalog
-        .boundaryLevels()
+      /** "42 counties · 3,181 municipalities (UAT)", coarse first; none until the list of places is here. */
+      places: (this.geography.ready() ? this.catalog.boundaryLevels() : [])
         .map((l) => this.placeCount(l, this.geography.atLevel(l).length))
         .join(' · '),
     };

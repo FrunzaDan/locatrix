@@ -355,7 +355,7 @@
         @for (r of rows(); track r.key) {
           <tr>
             <th scope="row">
-              <span class="swatch" [style.background]="r.color" aria-hidden="true"></span
+              <span class="swatch" [style.background]="swatch(r.color)" aria-hidden="true"></span
               >{{ r.label }}
             </th>
             <td class="num lx-num">{{ fixed(r.stats.n) }}</td>
@@ -444,7 +444,11 @@
             @for (r of m.rows; track r.key) {
               <tr>
                 <th scope="row">
-                  <span class="swatch" [style.background]="r.color" aria-hidden="true"></span
+                  <span
+                    class="swatch"
+                    [style.background]="swatch(r.color)"
+                    aria-hidden="true"
+                  ></span
                   >{{ r.label }}
                 </th>
                 <td class="num lx-num" [class.thin]="r.n < 5">{{ fixed(r.n) }}</td>
@@ -458,7 +462,7 @@
                       ><span
                         class="dot"
                         [style.left.%]="50 + r.drawn * 45"
-                        [style.background]="r.color"
+                        [style.background]="swatch(r.color)"
                       ></span
                     ></span>
                   }

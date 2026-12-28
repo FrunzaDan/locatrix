@@ -60,9 +60,7 @@ export class TabBarComponent {
     // Links to a part of the page stop under the bar, however many rows its tabs take.
     afterNextRender(() => destroyRef.onDestroy(publishScrollTop(host)));
     let first = true;
-    afterRenderEffect(() => {
-      this.active();
-      this.tabs();
+    const place = (atOnce: boolean) => {
       const row = this.links()?.nativeElement;
       const current = row?.querySelector<HTMLElement>('a.current');
       const next = current
@@ -79,9 +77,31 @@ export class TabBarComponent {
       // Keep the current tab in the middle of the sideways-scrolling row (at once the first time, then smoothly).
       if (row && current) {
         const left = current.offsetLeft - row.clientWidth / 2 + current.offsetWidth / 2;
-        row.scrollTo?.({ left, behavior: first || reducedMotion() ? 'auto' : 'smooth' });
+        row.scrollTo?.({ left, behavior: atOnce || reducedMotion() ? 'auto' : 'smooth' });
         first = false;
       }
+    };
+    afterRenderEffect(() => {
+      this.active();
+      this.tabs();
+      place(first);
+    });
+    // Another width (a turned phone, a resized window) moves the tabs: the marker and the current tab follow. The height
+    // alone changes with the open theme, which the effect above has placed.
+    afterNextRender(() => {
+      const row = this.links()?.nativeElement;
+      if (!row || typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      let width = row.clientWidth;
+      const observer = new ResizeObserver(() => {
+        if (row.clientWidth !== width) {
+          width = row.clientWidth;
+          place(true);
+        }
+      });
+      observer.observe(row);
+      destroyRef.onDestroy(() => observer.disconnect());
     });
   }
 

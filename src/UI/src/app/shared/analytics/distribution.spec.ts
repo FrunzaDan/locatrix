@@ -118,6 +118,18 @@ describe('percentileWords', () => {
     expect(percentileWords(at(42, 42), undefined, 'counties')).toBe('Lower than 100% of counties');
   });
 
+  it('never rounds up to 100 %: only the first place is above all others, only the last below all', () => {
+    expect(percentileWords(at(2, 3181), undefined, 'towns')).toBe('Higher than 99.9% of towns');
+    expect(percentileWords(at(2, 3181), 'lower-is-better', 'towns')).toBe(
+      'Better than 99.9% of towns',
+    );
+    expect(percentileWords(at(3180, 3181), undefined, 'towns')).toBe('Lower than 99.9% of towns');
+    expect(percentileWords(at(1, 3181), undefined, 'towns')).toBe('Higher than 100% of towns');
+    expect(percentileWords(at(3181, 3181), undefined, 'towns')).toBe('Lower than 100% of towns');
+    const tied = { rank: 1, of: 3181, tied: 3179, percentile: percentileOf(1, 3181, 3179) };
+    expect(percentileWords(tied, undefined, 'towns')).toBe('Same value as 99.9% of towns');
+  });
+
   it('says "same value" when most places tie with it, never "better than 100 %"', () => {
     const tied = { rank: 1, of: 42, tied: 40, percentile: percentileOf(1, 42, 40) };
     expect(percentileWords(tied, 'lower-is-better', 'counties')).toBe(

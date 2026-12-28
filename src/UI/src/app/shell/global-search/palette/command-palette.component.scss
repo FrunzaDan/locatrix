@@ -204,7 +204,8 @@ mark {
 /* Small screens: the key hints say little to a touch screen. */
 @media (max-width: 600px) {
   :host {
-    max-height: calc(100dvh - 24px);
+    /* From its place under the top (`open-palette.ts`) to just above the bottom edge: nothing of it off the screen. */
+    max-height: calc(100dvh - min(12vh, 96px) - 12px);
   }
   .foot,
   .esc {

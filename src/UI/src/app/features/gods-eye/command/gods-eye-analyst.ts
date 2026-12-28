@@ -54,6 +54,7 @@ import {
   compareAnswer,
   countAnswer,
   layerNotCounted,
+  layerYearProblem,
   loadFailed,
   nearestAnswer,
   nearestUnknown,
@@ -202,12 +203,13 @@ export class GodsEyeAnalyst {
     }
     const info = entry.info;
     const sources = this.catalog.sources(info.sourceIds);
-    if (info.geometry !== 'point') {
-      return layerNotCounted(info, 'notPoints', sources);
-    }
     const years = overlayYears(info);
-    if (year && years.length > 0 && !years.includes(year)) {
-      return noPeriod(info.title, year, years, sources);
+    const problem =
+      info.geometry === 'point'
+        ? layerYearProblem(info, year, years, sources)
+        : layerNotCounted(info, 'notPoints', sources);
+    if (problem) {
+      return problem;
     }
     const shownYear = year && years.includes(year) ? year : entry.year;
     if (!drawsFile(info, shownYear)) {
@@ -218,11 +220,12 @@ export class GodsEyeAnalyst {
       this.overlays.toggleOverlay(id, true);
     }
     const loaded = this.overlays.loadedFile(id);
+    const file = loaded
+      ? of(loaded)
+      : this.dataSource.overlay(id).pipe(map((f) => this.overlays.named()(f)));
     return {
       info,
-      file: loaded
-        ? of(loaded)
-        : this.dataSource.overlay(id).pipe(map((file) => this.overlays.named()(file))),
+      file,
       filter: yearFilter(info, shownYear),
       switchedOn,
       everyKind: entry.hidden.length > 0 ? EVERY_KIND : null,
@@ -432,14 +435,10 @@ export class GodsEyeAnalyst {
     );
   }
 
-  private unknownIndicator(): Observable<AnalystAnswer> {
-    return of(loadFailed());
-  }
-
   private rank(q: Extract<AnalystQuestion, { kind: 'rank' }>): Observable<AnalystAnswer> {
     const option = this.option(q.indicator.key);
     if (!option) {
-      return this.unknownIndicator();
+      return of(loadFailed());
     }
     const { dataset, indicator } = option;
     const sources = this.catalog.sources(dataset.sourceIds);
@@ -524,7 +523,7 @@ export class GodsEyeAnalyst {
     const option = this.option(q.indicator.key);
     const level = this.geography.entity(q.place.id)?.level;
     if (!option || !level) {
-      return this.unknownIndicator();
+      return of(loadFailed());
     }
     const sources = this.catalog.sources(option.dataset.sourceIds);
     if (!option.dataset.geoLevels.includes(level)) {
@@ -555,7 +554,7 @@ export class GodsEyeAnalyst {
     const levelA = this.geography.entity(a.id)?.level;
     const levelB = this.geography.entity(b.id)?.level;
     if (!option || !levelA || !levelB) {
-      return this.unknownIndicator();
+      return of(loadFailed());
     }
     const sources = this.catalog.sources(option.dataset.sourceIds);
     const missing = [levelA, levelB].find((l) => !option.dataset.geoLevels.includes(l));

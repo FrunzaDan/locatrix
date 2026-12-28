@@ -1,6 +1,11 @@
 import { computed, inject, Injectable, linkedSignal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { CatalogStore, IndicatorOption } from '../../core/stores/catalog-store.service';
+import { GeographyStore } from '../../core/stores/geography-store.service';
+import { valueOf } from '../../core/stores/resource-value';
 import { parseIndicatorKey } from '../../interfaces/catalog';
+import { GeoLevel } from '../../interfaces/geography';
+import { ObservationStore } from '../../shared/analytics/observation-store.service';
 import {
   isAxisCandidate,
   isForbiddenPair,
@@ -23,6 +28,8 @@ export interface LayerGroup {
 @Injectable()
 export class GodsEyeLayerChoice {
   private readonly catalog = inject(CatalogStore);
+  private readonly geography = inject(GeographyStore);
+  private readonly observations = inject(ObservationStore);
   private readonly link = inject(GodsEyeLink);
   private readonly levels = inject(GodsEyeLevels);
 
@@ -70,6 +77,38 @@ export class GodsEyeLayerChoice {
   readonly option = computed(() =>
     this.catalog.indicatorOption(parseIndicatorKey(this.layerKey() ?? '')),
   );
+
+  /** Which periods the layer has per level; for a dataset published per year, without loading its rows. */
+  readonly outline = rxResource({
+    params: () => this.option()?.dataset.id,
+    stream: ({ params }) => this.observations.outline(params),
+  });
+  /**
+   * The levels the layer has values at: a dataset by county and municipality may hold an indicator at one of them only
+   * (seats of a county council). The dataset's levels until its outline has loaded, or when it has none.
+   */
+  readonly layerGeoLevels = computed<readonly GeoLevel[]>(() => {
+    const option = this.option();
+    if (!option) {
+      return [];
+    }
+    const { dataset, indicator } = option;
+    const outline = valueOf(this.outline);
+    if (outline?.datasetId !== dataset.id) {
+      return dataset.geoLevels;
+    }
+    const mapped = this.levels.boundaryLevels();
+    const held = dataset.geoLevels.filter(
+      (level) =>
+        mapped.includes(level) &&
+        outline.periods(
+          indicator.id,
+          level,
+          new Set(this.geography.atLevel(level).map((p) => p.id)),
+        ).length > 0,
+    );
+    return held.length > 0 ? held : dataset.geoLevels;
+  });
 
   // ── Bivariate mode: a second indicator ──
   /** Indicators that can be compared with the layer (any other mapped indicator). */

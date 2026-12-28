@@ -48,28 +48,29 @@ export class GodsEyeBoundaries {
   readonly wantedFillLevel = computed<GeoLevel | null>(
     () => this.heldLevel() ?? this.zoomFillLevel(),
   );
-  /** Level the current layer should be drawn at, given the zoom and the levels its dataset is published at. */
+  /** Level the current layer should be drawn at, given the zoom and the levels it has values at. */
   readonly zoomFillLevel = computed<GeoLevel | null>(() => {
     const coarse = this.levels.coarseLevel();
     const fine = this.levels.fineLevel();
-    const dataset = this.choice.option()?.dataset;
+    const layer = this.choice.option();
+    const held = this.choice.layerGeoLevels();
     // A selected place of a level above the pair, zoomed out: its level, if the layer has values there.
     const selected = this.place.selectedEntity()?.level;
     if (
       selected &&
       this.levels.extraLevels().includes(selected) &&
       !this.levels.detailed() &&
-      (!dataset || dataset.geoLevels.includes(selected))
+      (!layer || held.includes(selected))
     ) {
       return selected;
     }
-    if (!dataset) {
+    if (!layer) {
       return this.levels.detailed() ? fine : coarse;
     }
-    const hasFine = !!fine && dataset.geoLevels.includes(fine);
-    const hasCoarse = !!coarse && dataset.geoLevels.includes(coarse);
+    const hasFine = !!fine && held.includes(fine);
+    const hasCoarse = !!coarse && held.includes(coarse);
     if (!hasCoarse && !hasFine) {
-      return defaultMapLevel(this.levels.mapLevels(), dataset.geoLevels);
+      return defaultMapLevel(this.levels.mapLevels(), held);
     }
     return (this.levels.detailed() && hasFine) || !hasCoarse ? fine : coarse;
   });
@@ -139,8 +140,8 @@ export class GodsEyeBoundaries {
     }
     if (wanted && this.levels.extraLevels().includes(wanted) && !valueOf(this.extraBoundaries)) {
       // While the regions load: the counties, when the layer has values there (or there is no layer).
-      const dataset = this.choice.option()?.dataset;
-      return !dataset || (!!coarse && dataset.geoLevels.includes(coarse)) ? coarse : wanted;
+      const held = this.choice.layerGeoLevels();
+      return !this.choice.option() || (!!coarse && held.includes(coarse)) ? coarse : wanted;
     }
     return wanted;
   });
@@ -234,7 +235,11 @@ export class GodsEyeBoundaries {
     if (dataset && !dataset.geoLevels.includes(fine) && this.levels.detailed()) {
       return $localize`:Zoomed in, but the mapped dataset has no finer level (lower-case level name)@@godsEye.layers.onlyLevel:This dataset is published by ${lowerFirst(this.fillLevelName())}:level: only.`;
     }
-    if (!this.levels.detailed() && (!dataset || dataset.geoLevels.includes(fine))) {
+    const held = this.choice.layerGeoLevels();
+    if (dataset && !held.includes(fine) && this.levels.detailed()) {
+      return $localize`:Zoomed in, but the mapped indicator has no values at the finer level, which its dataset has for others (lower-case level name)@@godsEye.layers.onlyLevelIndicator:This indicator is published by ${lowerFirst(this.fillLevelName())}:level: only.`;
+    }
+    if (!this.levels.detailed() && !this.fillIsFine() && (!dataset || held.includes(fine))) {
       return $localize`:Hint under the indicator choice (lower-case level name, e.g. municipality)@@godsEye.layers.zoomIn:Zoom in to see each ${fineName}:level:.`;
     }
     return null;

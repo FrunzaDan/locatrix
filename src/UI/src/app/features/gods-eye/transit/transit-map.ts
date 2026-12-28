@@ -289,6 +289,7 @@ export function transitVehicle(
     mode: feed.routes[feed.trips[run.trip].route]?.mode ?? 'other',
     destination: destinationOf(feed, run.trip),
     position: [round(run.longitude), round(run.latitude)],
+    time: run.time,
     ...(feed.trips[run.trip].way
       ? { place: { state: run.from === run.to ? 'at' : 'between', share: run.fraction } as const }
       : {}),

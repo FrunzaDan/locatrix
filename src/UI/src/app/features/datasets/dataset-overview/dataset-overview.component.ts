@@ -5,6 +5,8 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
+  Signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -41,6 +43,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { categoryLink, exploreLink, godsEyeLink } from '../../../shared/url/app-links';
+import { periodSpan } from '../dataset-strips';
 import { DatasetCoverageComponent } from './coverage/dataset-coverage.component';
 import {
   categoryCounts,
@@ -57,6 +60,13 @@ import { DatasetIndicatorCardsComponent } from './indicator-cards/dataset-indica
 import { DatasetOverviewMapComponent } from './overview-map/dataset-overview-map.component';
 import { DatasetSpreadComponent } from './spread/dataset-spread.component';
 import { PointedPlace } from '../../../shared/pointed-place/pointed-place.service';
+
+/** What the page keeps of the Overview's map in its address (null: the default). */
+export interface OverviewQuery {
+  /** The indicator's id in the dataset. */
+  readonly indicator: string | null;
+  readonly level: string | null;
+}
 
 /**
  * The dataset page's Overview tab (UX wave 3, ADR-0079): a map of one indicator's latest period at one level (picker
@@ -86,6 +96,11 @@ import { PointedPlace } from '../../../shared/pointed-place/pointed-place.servic
 })
 export class DatasetOverviewComponent {
   readonly dataset = input.required<DatasetInfo>();
+  /** The address's `indicator` and `level`; one the map cannot show is left aside. */
+  readonly askedIndicator = input<string>();
+  readonly askedLevel = input<string>();
+  /** What the reader chose for the map, for the address. */
+  readonly picked = output<Partial<OverviewQuery>>();
   /** Whether the Overview tab is shown: data loads the first time it is. */
   readonly active = input(true);
   /** The date of the dataset's current version, formatted; null when unknown. */
@@ -103,10 +118,14 @@ export class DatasetOverviewComponent {
     computation: (active, previous) => active || (previous?.value ?? false),
   });
 
-  // What is shown: an indicator (the key one first) at a level with boundaries.
-  protected readonly indicatorId = linkedSignal(
+  // What is shown: an indicator (the key one, unless the address names another) at a level with boundaries.
+  private readonly keyIndicatorId = computed(
     () => keyIndicator(this.dataset().indicators)?.id ?? null,
   );
+  protected readonly indicatorId: Signal<string | null> = computed(() => {
+    const asked = this.askedIndicator();
+    return asked && this.mappable().has(asked) ? asked : this.keyIndicatorId();
+  });
   protected readonly indicator = computed(() =>
     this.dataset().indicators.find((i) => i.id === this.indicatorId()),
   );
@@ -119,18 +138,25 @@ export class DatasetOverviewComponent {
   protected readonly mapLevelOptions = computed(() =>
     this.catalog.boundaryLevels().filter((l) => this.dataset().geoLevels.includes(l)),
   );
-  /**
-   * The map's level: Explore's default among the mapped levels where the indicator has values (all of them before the
-   * outline loads); the reader may pick another. A new indicator starts again from the default.
-   */
-  protected readonly level = linkedSignal<GeoLevel | null>(() => {
+  /** The mapped levels where the indicator has values (all of them before the outline loads). */
+  private readonly levelsWithValues = computed(() => {
     const indicatorId = this.indicatorId();
-    const all = this.mapLevelOptions();
     const loaded = !!valueOf(this.outline);
-    const options = all.filter((l) => !loaded || this.periodsAt(l, indicatorId).length > 0);
+    return this.mapLevelOptions().filter(
+      (l) => !loaded || this.periodsAt(l, indicatorId).length > 0,
+    );
+  });
+  /** Explore's default among them. */
+  private readonly defaultLevel = computed<GeoLevel | null>(() => {
+    const all = this.mapLevelOptions();
+    const options = this.levelsWithValues();
     const preferred = defaultMapLevel(mapLevels(this.catalog.boundaryLevels()), options);
     return preferred && options.includes(preferred) ? preferred : (options[0] ?? all[0] ?? null);
   });
+  /** The map's level: the one the address names when it is one of the buttons, else the default. */
+  protected readonly level = computed<GeoLevel | null>(
+    () => this.mapLevelOptions().find((l) => l === this.askedLevel()) ?? this.defaultLevel(),
+  );
   private readonly idsOf = computed(() => {
     this.geography.entities();
     return new Map(
@@ -331,7 +357,7 @@ export class DatasetOverviewComponent {
     );
   });
   /** The indicators the map can show: values at a mapped level (all of them before the outline loads). */
-  protected readonly mappable = computed(() => {
+  protected readonly mappable: Signal<ReadonlySet<string>> = computed(() => {
     const options = this.mapLevelOptions();
     const loaded = !!valueOf(this.outline);
     return new Set(
@@ -421,20 +447,23 @@ export class DatasetOverviewComponent {
   protected readonly failed = computed(() => !!this.outline.error() || !!this.index.error());
 
   protected chooseIndicator(event: Event): void {
-    this.indicatorId.set((event.target as HTMLSelectElement).value);
+    this.mapIndicator((event.target as HTMLSelectElement).value);
   }
 
+  /** Another indicator starts again from its own default level. */
   protected mapIndicator(id: string): void {
-    this.indicatorId.set(id);
+    this.picked.emit({ indicator: id === this.keyIndicatorId() ? null : id, level: null });
+  }
+
+  protected setLevel(level: GeoLevel): void {
+    this.picked.emit({ level: level === this.defaultLevel() ? null : level });
   }
 
   protected levelName(level: GeoLevel): string {
     return this.catalog.levelPlural(level);
   }
 
-  protected periodWords(period: string | undefined): string {
-    return formatPeriod(period);
-  }
+  protected readonly periodSpan = periodSpan;
 
   protected number(n: number): string {
     return formatNumber(n);

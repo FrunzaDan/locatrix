@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
+import { OverlayCollection } from '../../../interfaces/catalog';
+import { TEST_OVERLAY_FEATURES } from '../../../testing/fake-data-source';
 import { OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
 import { openGodsEye } from '../../../testing/gods-eye-page';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
@@ -79,6 +82,37 @@ describe("God's Eye watch list", () => {
     await stable();
     expect(rows(el).length).toBe(0);
     expect(state(GodsEyePins).params()['pins']).toBeNull();
+  });
+
+  it('flies to a pinned feature whose layer was off once its file is loaded', async () => {
+    const source = new OverlayDataSource();
+    const file = new Subject<OverlayCollection>();
+    source.overlay = () => file;
+    const { el, map, stable } = await openGodsEye('/gods-eye?pins=f:xx-stations:s1', source);
+    const fit = vi.spyOn(map(), 'fitBox').mockReturnValue(true);
+    (panel(el).querySelector('button.open') as HTMLButtonElement).click();
+    await stable();
+    expect(fit).not.toHaveBeenCalled();
+    file.next(TEST_OVERLAY_FEATURES);
+    await stable();
+    const [lng, lat] = TEST_OVERLAY_FEATURES.features.find((f) => f.id === 's1')!.geometry
+      .coordinates as number[];
+    expect(fit).toHaveBeenCalledExactlyOnceWith([lng, lat, lng, lat], expect.anything());
+  });
+
+  it('keeps the focus in the list when a pin is removed or all are cleared', async () => {
+    const { el, stable } = await openGodsEye('/gods-eye?pins=p:XX1,p:XX2', new OverlayDataSource());
+    const press = async (selector: string) => {
+      (panel(el).querySelector(selector) as HTMLButtonElement).click();
+      await stable();
+    };
+    await press('button.remove');
+    expect(rows(el).length).toBe(1);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe(
+      'Remove South from the watch list',
+    );
+    await press('.actions button:last-child');
+    expect(document.activeElement?.id).toBe('pins-heading');
   });
 
   it('stops at the limit, says so on the button and still unpins', async () => {

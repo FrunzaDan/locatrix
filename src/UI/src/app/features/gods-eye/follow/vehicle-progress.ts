@@ -60,7 +60,7 @@ export function vehicleProgress(
   seconds: number,
 ): VehicleProgress | null {
   const stops = vehicle.stops;
-  const time = vehicleTime(stops, seconds);
+  const time = vehicle.time ?? vehicleTime(stops, seconds);
   if (time === null) {
     return null;
   }

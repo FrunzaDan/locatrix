@@ -218,13 +218,25 @@
       <lx-icon name="download" matButtonIcon /> CSV
     </button>
   </div>
-  <p
-    class="unit-line lx-muted"
-    i18n="Above the table of the Gaps tab; the unit of the means@@gaps.panel.unitLine"
-  >
-    Means and differences are in {{ unitText() }}; Gini, the coefficient of variation and the ratio
-    have no unit.
-  </p>
+  @if (gapUnitText(); as points) {
+    <p
+      class="unit-line lx-muted"
+      i18n="
+        Above the table of the Gaps tab for an indicator in percent; the unit of the means and
+        percentage points@@gaps.panel.unitLinePoints"
+    >
+      Means are in {{ unitText() }}, differences in {{ points }}; Gini, the coefficient of variation
+      and the ratio have no unit.
+    </p>
+  } @else {
+    <p
+      class="unit-line lx-muted"
+      i18n="Above the table of the Gaps tab; the unit of the means@@gaps.panel.unitLine"
+    >
+      Means and differences are in {{ unitText() }}; Gini, the coefficient of variation and the
+      ratio have no unit.
+    </p>
+  }
   <div class="table-scroll" lxScrollHint>
     <table class="lx-table gaps-table">
       <caption
@@ -338,7 +350,7 @@
             @if (basis()) {
               <td class="num lx-num">{{ ratioText(s.ratio, 2) }}</td>
             }
-            <td class="num lx-num">{{ num(s.gap) }}</td>
+            <td class="num lx-num">{{ num(s.gap, gapDecimals()) }}</td>
           </tr>
         }
       </tbody>
@@ -394,6 +406,12 @@
           </p>
         }
         <lx-lorenz-chart #lorenzChart [points]="points" [weighted]="weighted()" />
+      } @else if (lorenzLoading()) {
+        <lx-view-state
+          kind="loading"
+          message="Loading the values…"
+          i18n-message="@@gaps.panel.loading"
+        />
       } @else if (lorenzNoPopulation()) {
         <p
           class="lx-muted key"
@@ -463,6 +481,13 @@
             <p class="hint lx-muted">{{ hint }}</p>
           }
         </div>
+        @if (catchLoading()) {
+          <lx-view-state
+            kind="loading"
+            message="Loading the values…"
+            i18n-message="@@gaps.panel.loading"
+          />
+        }
         <p class="hint lx-muted" role="status">{{ catchBroken()?.text }}</p>
         @if (catchBroken(); as b) {
           @if (b.start) {

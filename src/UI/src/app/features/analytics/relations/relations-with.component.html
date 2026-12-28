@@ -78,7 +78,24 @@
       >
       <span class="lx-muted period">{{ levelName() }}</span>
     </h3>
-    @if (rows().length === 0) {
+    @if (pickedConstant()) {
+      <lx-view-state
+        kind="empty"
+        reason="no-data"
+        message="This indicator has the same value at every place, so it cannot be compared with another. Choose another indicator."
+        i18n-message="
+          Shown when the indicator picked in What goes with… does not
+          vary@@relations.with.pickedConstant"
+      />
+    } @else if (rows().length === 0 && weighing()) {
+      <lx-view-state
+        kind="loading"
+        message="Checking the evidence of each pair…"
+        i18n-message="
+          Shown while no row has the evidence grades chosen yet and some are still
+          weighed@@relations.with.weighing"
+      />
+    } @else if (rows().length === 0) {
       <lx-view-state
         kind="empty"
         reason="no-match"
@@ -353,10 +370,9 @@
     <tr class="detail">
       <td colspan="7">
         <div class="detail-body">
-          @let evidence = fullEvidence(row);
-          @if (evidence) {
+          @if (row.evidence) {
             <lx-evidence-ladder
-              [evidence]="evidence"
+              [evidence]="row.evidence"
               [xName]="pickedName()"
               [yName]="row.name"
               [controlNames]="controlNames()"

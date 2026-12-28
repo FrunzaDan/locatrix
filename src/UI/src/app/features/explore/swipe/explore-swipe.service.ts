@@ -14,7 +14,11 @@ import { formatPeriod, formatValue } from '../../../core/i18n/format';
 import { withKindLabel } from '../../../core/data/indicator-kind';
 import { valueOf } from '../../../core/stores/resource-value';
 import { ColorScale, indicatorScale } from '../../../shared/colour/color-scale';
-import { splitCoverageGaps, withCoverageGaps } from '../../../shared/analytics/coverage-gaps';
+import {
+  splitCoverageGaps,
+  withCoverageGaps,
+  withViewedSmallGroups,
+} from '../../../shared/analytics/coverage-gaps';
 import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/dataset-outline';
 import {
   atPeriod,
@@ -352,12 +356,15 @@ export class ExploreSwipe {
   );
   private readonly leftMeasured = computed(() => {
     const subject = this.leftContext()?.subject;
-    return splitCoverageGaps(
-      this.leftValues(),
-      valueOf(this.index),
-      subject?.dataset,
-      subject?.indicator.id,
-      subject?.period,
+    return withViewedSmallGroups(
+      splitCoverageGaps(
+        this.leftValues(),
+        valueOf(this.index),
+        subject?.dataset,
+        subject?.indicator.id,
+        subject?.period,
+      ),
+      this.viewed(),
     );
   });
 
@@ -418,6 +425,8 @@ export class ExploreSwipe {
     const shared = this.sharedScale();
     return shared ? withCoverageGaps(shared, this.values.measured()) : null;
   });
+  /** The page map's scale: the shared one while two periods are compared, else its own. */
+  readonly mapScale = computed<ColorScale>(() => this.rightScale() ?? this.values.scale());
   /** The left map's scale: the shared one, or the other indicator's own. */
   readonly leftScale = computed<ColorScale>(() => {
     const shared = this.sharedScale();

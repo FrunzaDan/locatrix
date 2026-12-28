@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Clipboard } from '@angular/cdk/clipboard';
 import { Dialog } from '@angular/cdk/dialog';
 import { provideRouter } from '@angular/router';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
@@ -78,6 +79,15 @@ describe('ShareDialogComponent', () => {
     const code = el.querySelector('textarea')!.value;
     expect(code).toContain('/embed/chart?place=XX1&amp;dataset=xx-income&amp;indicator=income');
     expect(code).toContain('title="');
+  });
+
+  it('copies the address it shows, not the one of the tab the page is on', async () => {
+    const { panel } = await openDialog('XX1', []);
+    const copy = vi.spyOn(TestBed.inject(Clipboard), 'copy').mockReturnValue(true);
+    const shown = panel()!.querySelector('code.address')!.textContent!.trim();
+    panel()!.querySelector<HTMLButtonElement>('lx-copy-link button')!.click();
+    expect(shown).toMatch(/\/places\/XX1$/);
+    expect(copy).toHaveBeenCalledWith(shown);
   });
 
   it('draws the place, its values with period and source, and the licence line on the canvas', async () => {

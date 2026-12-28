@@ -117,10 +117,13 @@ test('a justice indicator against a civic one stays empty, with its reason in wo
     .catalog()
     .datasets.filter((d) => d.geoLevels.includes('nuts3') && d.status === 'published')
     .flatMap((d) =>
-      d.indicators.map(
-        (i) =>
-          ({ key: `${d.id}/${i.id}`, s: (i as { sensitivity?: string }).sensitivity }) as const,
-      ),
+      d.indicators
+        // Categories have no order to rank, so the matrix does not offer them.
+        .filter((i) => !i.categories)
+        .map(
+          (i) =>
+            ({ key: `${d.id}/${i.id}`, s: (i as { sensitivity?: string }).sensitivity }) as const,
+        ),
     );
   const justice = all.find((e) => e.s === 'justice');
   const civic = all.find((e) => e.s === 'civic');

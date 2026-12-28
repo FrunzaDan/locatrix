@@ -10,6 +10,7 @@ import {
 } from '../../testing/gods-eye-overlay-data';
 import { openGodsEye } from '../../testing/gods-eye-page';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
+import { GodsEyeSelection } from './gods-eye-selection.service';
 import { GodsEyeViewport } from './gods-eye-viewport.service';
 import { OTHER_COLOR } from '../../shared/map/overlay-format';
 import { SEQUENTIAL } from '../../core/theme/palette';
@@ -225,6 +226,43 @@ describe("God's Eye overlays", () => {
       new FakeDataSource({ ...testCatalog(), overlays: [timed] }),
     );
     expect(unknown.map().featureLayers()[0]?.filter).toEqual({ property: 'since', prefix: '1961' });
+  });
+
+  it('shows the year of a feature chosen in the search, then the one the reader chooses', async () => {
+    const timed = testOverlay({
+      period: '1961–1970',
+      time: { property: 'since', resolution: 'year' },
+    });
+    const { map, router, state, stable } = await openGodsEye(
+      '/gods-eye',
+      new FakeDataSource({ ...testCatalog(), overlays: [timed] }),
+    );
+    const year = () => map().featureLayers()[0]?.filter?.prefix;
+    state(GodsEyeSelection).goToFeature({ layerId: timed.id, id: 's1', position: [0.2, 0.8] });
+    await stable();
+    await stable();
+    expect(year()).toBe('1961');
+    const query = () => router.parseUrl(router.url).queryParamMap;
+    expect(query().get('otime')).toBe('xx-stations:1961');
+    expect(query().get('feature')).toBe('xx-stations/s1');
+
+    state(GodsEyeOverlays).setOverlayYear(timed.id, '1965');
+    await stable();
+    await stable();
+    expect(year()).toBe('1965');
+  });
+
+  it('opens a link to a feature on the feature’s year', async () => {
+    const timed = testOverlay({
+      period: '1961–1970',
+      time: { property: 'since', resolution: 'year' },
+    });
+    const { map, state } = await openGodsEye(
+      '/gods-eye?overlays=xx-stations&feature=xx-stations/s1',
+      new FakeDataSource({ ...testCatalog(), overlays: [timed] }),
+    );
+    expect(map().featureLayers()[0]?.filter?.prefix).toBe('1961');
+    expect(state(GodsEyeOverlays).selectedFeature()?.featureId).toBe('s1');
   });
 
   it('draws an overlay without time whole, with no year control', async () => {

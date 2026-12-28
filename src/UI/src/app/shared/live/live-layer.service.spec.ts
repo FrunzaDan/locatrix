@@ -18,6 +18,14 @@ const LAYER: LiveLayerInfo = {
   windows: ['hour', 'day', 'week'],
   bbox: [19.26, 42.61, 30.72, 49.27],
 };
+const EMSC: LiveLayerInfo = {
+  ...LAYER,
+  id: 'ro-emsc-earthquakes',
+  title: 'Earthquakes now (EMSC)',
+  sourceIds: ['emsc-seismicportal'],
+  url: 'https://www.seismicportal.eu/fdsnws/event/1/query?format=json&starttime={start}',
+  feed: 'emsc-fdsn-geojson',
+};
 const DAY = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson';
 const WEEK = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson';
 
@@ -58,17 +66,9 @@ describe('LiveLayerService', () => {
   });
 
   it('fills in the start of an EMSC window at each request and keeps the layer live between polls', () => {
-    const emsc: LiveLayerInfo = {
-      ...LAYER,
-      id: 'ro-emsc-earthquakes',
-      title: 'Earthquakes now (EMSC)',
-      sourceIds: ['emsc-seismicportal'],
-      url: 'https://www.seismicportal.eu/fdsnws/event/1/query?format=json&starttime={start}',
-      feed: 'emsc-fdsn-geojson',
-    };
     const at = (start: string) =>
       `https://www.seismicportal.eu/fdsnws/event/1/query?format=json&starttime=${start}`;
-    service.layers.set([emsc]);
+    service.layers.set([EMSC]);
     service.activeIds.set(['ro-emsc-earthquakes']);
     flush();
     // A day before 2026-12-05T00:00:16Z, to the minute.
@@ -83,6 +83,18 @@ describe('LiveLayerService', () => {
     expect(service.stateOf(service.views()[0])).toBe('live');
     http.expectOne(at('2026-12-04T00:01:00')).flush(EMSC_FEED_SAMPLE);
     expect(service.views()[0].answers).toBe(2);
+  });
+
+  it('is live with no events when EMSC has no earthquake in the window (204), and drops those that left it', () => {
+    service.layers.set([EMSC]);
+    service.activeIds.set([EMSC.id]);
+    flush();
+    const answer = () => http.expectOne((r) => r.url.startsWith('https://www.seismicportal.eu/'));
+    answer().flush(EMSC_FEED_SAMPLE);
+    vi.advanceTimersByTime(60_000);
+    answer().flush(null, { status: 204, statusText: 'No Content' });
+    expect(service.views()[0].events).toEqual([]);
+    expect(service.stateOf(service.views()[0])).toBe('live');
   });
 
   it('polls at the layer cadence, never faster, and keeps the events in the box', () => {

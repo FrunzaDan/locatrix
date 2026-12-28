@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   inject,
   linkedSignal,
   output,
@@ -88,6 +90,18 @@ export class GodsEyeStopComponent {
   private readonly catalog = inject(CatalogStore);
 
   readonly closed = output();
+
+  constructor() {
+    // Another stop is read from its name on: the card it is shown in may be scrolled to the last one's end.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    effect(() => {
+      this.stop.chosen();
+      const card = host.closest('aside');
+      if (card) {
+        card.scrollTop = 0;
+      }
+    });
+  }
 
   protected readonly ink = MAP_INK.hatch;
   protected readonly nearbyMetres = formatNumber(NEARBY_METRES);

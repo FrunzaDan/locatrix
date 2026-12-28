@@ -25,6 +25,12 @@ describe('matrix URL state', () => {
     });
   });
 
+  it('keeps an empty choice apart from no choice', () => {
+    const state = parseMatrix({ mcat: '', mind: '' });
+    expect([state.categories, state.indicators]).toEqual([[], []]);
+    expect(matrixParams(state)).toMatchObject({ mcat: '', mind: '' });
+  });
+
   it('is off and empty without keys, and ignores a year that is not four digits', () => {
     const state = parseMatrix({ mperiod: 'soon' });
     expect(state).toEqual({

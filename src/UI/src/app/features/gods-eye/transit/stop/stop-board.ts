@@ -10,7 +10,7 @@ import { addDays, DAY_SECONDS } from '../../../../shared/timetable/timetable-day
 import { metresBetween } from '../../timetable/along-line';
 import { hasLongGap, TimeKind, timeKindAt } from '../time-kinds';
 import { destinationOf } from '../transit-map';
-import { PreparedFeed, servicesOn, withinValidity } from '../transit-schedule';
+import { PreparedFeed, servicesOn } from '../transit-schedule';
 
 /** How near, in a straight line, a stop of the same name counts as the same place: 97% of them have one within it. */
 export const NEARBY_METRES = 300;
@@ -199,7 +199,7 @@ export function departuresOn(
 ): StopDeparture[] {
   const { feed } = prepared;
   const { trips, at } = departuresFrom(prepared, stop);
-  const days: { date: string; flags: Uint8Array | null }[] = [];
+  const days: { date: string; flags: Uint8Array }[] = [];
   const found = new Map<string, StopDeparture>();
   trips.forEach((trip, k) => {
     const { start, offsets, service, timeKinds } = feed.trips[trip];
@@ -212,11 +212,10 @@ export function departuresOn(
     let day = days[daysBefore];
     if (!day) {
       const serviceDate = addDays(date, -daysBefore);
-      const valid = withinValidity(feed, serviceDate);
-      day = { date: serviceDate, flags: valid ? servicesOn(prepared, serviceDate) : null };
+      day = { date: serviceDate, flags: servicesOn(prepared, serviceDate) };
       days[daysBefore] = day;
     }
-    if (day.flags?.[service] !== 1) {
+    if (day.flags[service] !== 1) {
       return;
     }
     const key = lineOf(feed, trip);

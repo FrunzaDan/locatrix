@@ -1,4 +1,5 @@
 import { StripRow } from '../../../shared/charts/strip-chart/strip-chart.component';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideEchartsCore } from 'ngx-echarts';
@@ -8,6 +9,8 @@ import { GroupsTemplate } from '../../../core/config/country-content.constants';
 import { Catalog, DatasetInfo } from '../../../interfaces/catalog';
 import { GeographyArtifact } from '../../../interfaces/geography';
 import { ObservationsArtifact } from '../../../interfaces/observations';
+import { ColorTheme, themedColor } from '../../../core/theme/palette';
+import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { PanelUrlReport } from '../analytics-url-state';
 import { GroupsUrlState } from '../groups-url-state';
@@ -219,7 +222,7 @@ interface Internals {
   axis: () => { label: string };
 }
 
-async function open(inputs: Record<string, string>) {
+async function open(inputs: Record<string, string>, theme: ColorTheme = 'light') {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -229,6 +232,7 @@ async function open(inputs: Record<string, string>) {
         useValue: withContent(new Testland(), {}, publishedExamples({ groups: TEMPLATES })),
       },
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
+      { provide: COLOR_THEME, useValue: signal(theme) },
     ],
   });
   const fixture = TestBed.createComponent(GroupsPanelComponent);
@@ -258,6 +262,21 @@ describe('GroupsPanelComponent (wave 19, agent G)', () => {
     ),
   );
   afterAll(() => vi.unstubAllGlobals());
+
+  it('draws the swatches in the colours of the theme, as the chart', async () => {
+    const { element, panel } = await open({ gind: MONEY, glevel: 'lau', gby: 'urban' }, 'dark');
+    const swatches = [...element.querySelectorAll<HTMLElement>('.groups-table .swatch')];
+    const css = (color: string) => {
+      const probe = document.createElement('span');
+      probe.style.background = color;
+      return probe.style.background;
+    };
+    const colors = panel.rows().map((r) => r.color);
+    expect(swatches.map((s) => s.style.background)).toEqual(
+      colors.map((c) => css(themedColor(c, 'dark'))),
+    );
+    expect(colors.some((c) => themedColor(c, 'dark') !== c)).toBe(true);
+  });
 
   it('offers a PNG of the strip chart whose footer carries the title, the notes, the credits and the disclaimer', async () => {
     const { element, panel } = await open({ gind: MONEY, glevel: 'lau', gby: 'size' });
@@ -326,6 +345,8 @@ describe('GroupsPanelComponent (wave 19, agent G)', () => {
     const { fixture, element, panel } = await open({ gind: MONEY, glevel: 'lau', gby: 'region' });
     document.body.append(element);
     const details = element.querySelector<HTMLDetailsElement>('details.examples')!;
+    // The list drawn open tells it with a toggle event of its own, a task later.
+    await new Promise((resolve) => setTimeout(resolve, 10));
     expect(details.open).toBe(true);
     expect(details.querySelector('h3')?.textContent?.trim()).toBe('Examples');
     const count = String(panel.examples().length);

@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { provideRouter, Router } from '@angular/router';
+import { Observable, of, Subject } from 'rxjs';
 import { BuildFreshness, BuildReport } from '../../../interfaces/build-report';
 import { Licence } from '../../../interfaces/catalog';
+import { ObservationsArtifact } from '../../../interfaces/observations';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import {
   FakeDataSource,
@@ -170,6 +171,120 @@ describe('DatasetDetailComponent downloads', () => {
     const { name, error } = await download('Part 2 of 6', 7, undefined, listed);
     expect(name).toBeUndefined();
     expect(error).toContain('The dataset has 3 rows, not the 6 the catalog lists');
+  });
+});
+
+describe('DatasetDetailComponent when its dataset changes', () => {
+  /** Values that arrive when the test says so. */
+  class Slow extends FakeDataSource {
+    readonly answers: Subject<ObservationsArtifact>[] = [];
+    override observations(): Observable<ObservationsArtifact> {
+      const answer = new Subject<ObservationsArtifact>();
+      this.answers.push(answer);
+      return answer;
+    }
+  }
+  const other = testDataset({
+    id: 'xx-other',
+    title: 'Something else',
+    indicators: [{ ...dataset.indicators[0], id: 'other', unit: 'metres' }],
+  });
+
+  async function render() {
+    const source = new Slow(testCatalog([dataset, other]));
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: source },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DatasetDetailComponent);
+    fixture.componentRef.setInput('tab', 'details'); // the Overview would ask for the values too
+    fixture.componentRef.setInput('id', dataset.id);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const csv = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('.header-actions button')].find(
+        (b) => b.textContent?.trim() === 'CSV',
+      )!;
+    const settle = async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+    };
+    return { source, fixture, el, csv, settle };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('writes the file of the dataset asked for, and leaves the new page alone', async () => {
+    const names: string[] = [];
+    const blobs: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      blobs.push(blob as Blob);
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    const { source, fixture, csv, settle } = await render();
+    csv().click();
+    await fixture.whenStable();
+    expect(csv().disabled).toBe(true);
+    fixture.componentRef.setInput('id', other.id);
+    await fixture.whenStable();
+    expect(csv().disabled).toBe(false);
+    source.answers[0].next({
+      datasetId: dataset.id,
+      version: dataset.version,
+      columns: ['indicator', 'geo', 'period', 'value'],
+      rows: [['population', 'XX', '2024', 300]],
+    });
+    source.answers[0].complete();
+    await settle();
+    expect(names).toEqual([`${dataset.id}-${dataset.version}.csv`]);
+    const unit = dataset.indicators[0].unit;
+    expect((await blobs[0].text()).split('\r\n')[1]).toBe(
+      `population,XX,Testland,country,2024,300,${unit},,`,
+    );
+  });
+
+  it('does not carry an error over to the next dataset', async () => {
+    const { source, fixture, el, csv, settle } = await render();
+    csv().click();
+    await fixture.whenStable();
+    source.answers[0].error(new Error('offline'));
+    await settle();
+    expect(el.querySelector('.error')).not.toBeNull();
+    fixture.componentRef.setInput('id', other.id);
+    await fixture.whenStable();
+    expect(el.querySelector('.error')).toBeNull();
+  });
+
+  it('keeps the Overview’s choice in the address, and through its tabs', async () => {
+    const { fixture } = await render();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const page = fixture.componentInstance as unknown as {
+      setView(query: Record<string, string | null>): void;
+    };
+    page.setView({ indicator: 'population', level: null });
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { indicator: 'population', level: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      }),
+    );
+    fixture.componentRef.setInput('indicator', 'population');
+    await fixture.whenStable();
+    expect(TestBed.inject(PageTabsService).tabs()[1].link.queryParams).toMatchObject({
+      indicator: 'population',
+      tab: 'indicators',
+    });
   });
 });
 

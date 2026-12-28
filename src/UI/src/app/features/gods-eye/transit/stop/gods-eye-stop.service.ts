@@ -148,6 +148,9 @@ export class GodsEyeStop {
     effect(() => {
       const id = this.chosen();
       this.transit.wantCity((id !== null && parseStopRef(id)?.feed) || null);
+      if (id !== null) {
+        this.clock.refreshNow();
+      }
     });
     effect(() => {
       if (this.state()?.status === 'unknown') {

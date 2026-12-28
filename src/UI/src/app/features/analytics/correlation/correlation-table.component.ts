@@ -9,6 +9,7 @@ import {
 import { MatButton } from '@angular/material/button';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { ContentStore } from '../../../core/stores/content-store.service';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { placeLink } from '../../../shared/url/app-links';
@@ -44,6 +45,7 @@ export class CorrelationTableComponent {
   private readonly selection = inject(CorrelationSelection);
   private readonly data = inject(CorrelationData);
   private readonly downloads = inject(CorrelationExport);
+  private readonly byName = inject(ContentStore).byName;
 
   protected readonly holding = inject(CorrelationChart).holding;
   protected readonly chosenLevel = this.selection.chosenLevel;
@@ -57,6 +59,22 @@ export class CorrelationTableComponent {
   private readonly sort = viewChild(MatSort);
 
   constructor() {
+    // Names compare in the country's collation (the default sort compares code units: "Ș" after "Z").
+    this.tableSource.sortData = (data, sort) => {
+      const column = sort.active;
+      if (!column || sort.direction === '') {
+        return data;
+      }
+      const sign = sort.direction === 'asc' ? 1 : -1;
+      const byName = this.byName();
+      return data.sort(
+        (a, b) =>
+          sign *
+          (column === 'x' || column === 'y' || column === 'z'
+            ? a[column] - b[column]
+            : byName(a.name, b.name)),
+      );
+    };
     effect(() => {
       this.tableSource.data = this.data.points();
     });

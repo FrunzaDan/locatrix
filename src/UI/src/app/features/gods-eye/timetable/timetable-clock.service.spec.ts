@@ -196,4 +196,60 @@ describe('TimetableClock', () => {
     c.setEnabled(false);
     expect(c.playing()).toBe(false);
   });
+
+  it('goes on where it was after the page was hidden, instead of skipping hours', async () => {
+    let next: FrameRequestCallback | null = null;
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => ((next = f), 1));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    try {
+      const c = await clock();
+      c.want();
+      TestBed.tick();
+      c.stepped.set(false);
+      c.chosenDate.set('2026-12-14');
+      c.chosenSeconds.set(8 * 3600);
+      c.play(60);
+      next!(1000);
+      expect(c.seconds()).toBe(8 * 3600 + 60);
+      // No frames for five minutes: a hidden tab.
+      next!(301_000);
+      expect(c.seconds()).toBeLessThan(8 * 3600 + 180);
+      c.pause();
+    } finally {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('takes a date of a field only once it is whole and within the timetable', async () => {
+    const c = await clock();
+    c.want();
+    TestBed.tick();
+    c.chosenDate.set('2026-12-28');
+    // What Chrome's field gives while 5 January 2027 is typed.
+    for (const typed of ['2026-12-05', '2026-01-05', '0002-01-05', '0202-01-05', '']) {
+      c.chooseDate(typed);
+      expect(c.date()).toBe('2026-12-28');
+      expect(c.chosenDate()).toBe('2026-12-28');
+    }
+    c.chooseDate('2027-01-05');
+    expect(c.date()).toBe('2027-01-05');
+  });
+
+  it('refreshes "now" for a list just opened, but never a time the reader chose or a clock that plays', async () => {
+    const c = await clock();
+    const opened = new Date('2026-12-14T06:00:00Z');
+    c.now.set(opened);
+    c.chosenSeconds.set(3600);
+    c.refreshNow();
+    expect(c.now()).toBe(opened);
+    c.chosenSeconds.set(null);
+    c.speed.set(60);
+    c.refreshNow();
+    expect(c.now()).toBe(opened);
+    c.speed.set(0);
+    c.refreshNow();
+    expect(c.now()).not.toBe(opened);
+  });
 });

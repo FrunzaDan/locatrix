@@ -3,6 +3,7 @@ import { GeoEntity, GeoLevel } from '../../../interfaces/geography';
 import { fingerprint } from '../overview/place-overview';
 import { RowView } from '../place-dataset.component';
 import { SectionView } from '../place-page.views';
+import { searchEntry } from '../../../shared/indicators/search';
 import {
   analyticsIndicator,
   findingText,
@@ -208,6 +209,23 @@ describe('side by side (versus)', () => {
     expect(analyticsIndicator(categories)).toEqual({ datasetId: 'income', indicatorId: 'income' });
   });
 
+  it('writes both values with the decimals that tell them apart when one is said to be higher', () => {
+    const share = { id: 'share', unit: '%', aggregation: 'none' as const, decimals: 1 };
+    const pair = (a: number, b: number) =>
+      versusCategories(
+        [section('s', [row('d', share, { value: a })])],
+        [section('s', [row('d', share, { value: b })])],
+        [],
+        2026,
+      )[0].pairs[0];
+    const close = pair(22.9576, 23.0047);
+    expect([close.a?.value, close.b?.value]).toEqual(['22.96 %', '23.00 %']);
+    expect(close.finding).toEqual({ kind: 'compared', higher: 'b', better: null });
+    // Already told apart, or equal: as the page writes them elsewhere.
+    expect(pair(20, 30).a?.value).toBe('20');
+    expect(pair(20, 20).a?.value).toBe('20');
+  });
+
   it('shows the figures the country names after the populations, each once, from a dataset both places are in', () => {
     const people = row('pop', { id: 'population', concept: 'population.domicile' });
     const local = row('local', { id: 'births', unit: '%' });
@@ -278,5 +296,10 @@ describe('side by side (versus)', () => {
     ]);
     expect(versusChoices(places, north, [], 'south testland', parent).total).toBe(1);
     expect(versusChoices(places, north, [], '', parent).total).toBe(0);
+    // The page finds a place by its other names too (PlaceSearch).
+    const named = versusChoices(places, north, [], 'other', parent, 8, undefined, (e, choice) =>
+      searchEntry(choice, e.name, [], [], 0, { names: e.id === 'XX3' ? ['Other'] : [], kinds: [] }),
+    );
+    expect(named.items.map((c) => c.id)).toEqual(['XX3']);
   });
 });

@@ -272,6 +272,15 @@
         <target>Fiecare indicator apare la perioada din tabelul indicatorilor. Se compară cel mult <ph id="0" equiv="max"/> indicatori deodată, iar o pereche are nevoie de cel puțin <ph id="1" equiv="min"/> locuri cu ambele valori.</target>
       </segment>
     </unit>
+    <unit id="matrix.notes.gaps">
+      <notes>
+        <note category="description">Note under the correlation matrix; values left out; labels are quoted flag labels</note>
+      </notes>
+      <segment>
+        <source>Values flagged <ph id="0" equiv="labels" disp="orList(gapLabels.map(quoted))"/> are not measured: they are left out of ρ and n, as in the chart of the pair.</source>
+        <target>Valorile cu marcajul <ph id="0" equiv="labels"/> nu sunt măsurate: nu intră în ρ și în n, la fel ca în graficul perechii.</target>
+      </segment>
+    </unit>
     <unit id="matrix.notes.forbidden">
       <notes>
         <note category="description">Note under the correlation matrix; empty cells</note>

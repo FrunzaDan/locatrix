@@ -6,13 +6,14 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { firstValueFrom } from 'rxjs';
@@ -43,6 +44,7 @@ import {
 import { EXCEL_ROW_LIMIT } from '../../../shared/export/export.constants';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
+import { DatasetInfo } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
 import {
   creditLines,
@@ -61,7 +63,7 @@ import {
   unitLabel,
 } from '../../../core/i18n/format';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
-import { levelSegments, periodTicks } from '../dataset-strips';
+import { frequencyName, levelSegments, periodSpan, periodTicks } from '../dataset-strips';
 import { versionDate } from '../../../core/stores/whats-new';
 import { appLanguage, pluralCategory, SOURCE_LANGUAGE } from '../../../core/i18n/locale';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
@@ -77,7 +79,10 @@ import {
 } from '../../../shared/url/app-links';
 import { IndicatorDescriptionComponent } from '../../../shared/indicators/indicator-description/indicator-description.component';
 import { PageTabsService } from '../../../core/stores/page-tabs.service';
-import { DatasetOverviewComponent } from '../dataset-overview/dataset-overview.component';
+import {
+  DatasetOverviewComponent,
+  OverviewQuery,
+} from '../dataset-overview/dataset-overview.component';
 import { DatasetConnectedComponent } from './connected/dataset-connected.component';
 import { followTabChanges, openTabOfFragment } from './dataset-tab-effects';
 import {
@@ -152,6 +157,9 @@ export class DatasetDetailComponent {
   readonly id = input.required<string>();
   /** Query parameter `tab` (router input binding): the tab shown; none or an unknown one shows the Overview. */
   readonly tab = input<string>();
+  /** Query parameters `indicator` and `level` (router input binding): what the Overview's map shows; none, its defaults. */
+  readonly indicator = input<string>();
+  readonly level = input<string>();
 
   /** The page's tabs (UX wave 3): Overview, Indicators, Sources and licences, Details and provenance. */
   protected readonly tabs = computed(() => datasetTabs());
@@ -163,7 +171,9 @@ export class DatasetDetailComponent {
   protected readonly indicatorsTab = INDICATORS_TAB;
   protected readonly sourcesTab = SOURCES_TAB;
   protected readonly detailsTab = DETAILS_TAB;
-  private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly fragment = toSignal(this.route.fragment);
   /** The indicator the address points at (`#indicator-<id>`, `#connected-<id>`), when the dataset has it. */
   protected readonly askedIndicator = computed(() => {
     const id = indicatorOfFragment(this.fragment());
@@ -216,7 +226,24 @@ export class DatasetDetailComponent {
       direction: this.direction,
     });
     // The search palette's "On this page" (ADR-0079).
-    inject(PageTabsService).provide(computed(() => datasetPageTabs(this.id(), this.tabs())));
+    inject(PageTabsService).provide(
+      computed(() =>
+        datasetPageTabs(this.id(), this.tabs(), {
+          indicator: this.indicator(),
+          level: this.level(),
+        }),
+      ),
+    );
+  }
+
+  /** Puts what the reader chose on the Overview in the address, so Back, a reload and a copied link keep it. */
+  protected setView(query: Partial<OverviewQuery>): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: query,
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   protected readonly dataset = computed(() => this.catalog.dataset(this.id()));
@@ -291,7 +318,7 @@ export class DatasetDetailComponent {
   private readonly details = computed(() => this.catalog.datasetDetails(this.id()));
   protected readonly notes = computed(() => this.details()?.notes ?? []);
   protected readonly sourceUrls = computed(() => this.details()?.sourceUrls ?? []);
-  protected readonly showAllUrls = signal(false);
+  protected readonly showAllUrls = linkedSignal({ source: this.id, computation: () => false });
   protected readonly visibleUrls = computed(() => {
     const urls = this.sourceUrls();
     return this.showAllUrls() ? urls : urls.slice(0, 5);
@@ -314,9 +341,18 @@ export class DatasetDetailComponent {
       : { size, parts: csvParts(d.observationCount, notes, this.excelRowLimit) };
   });
 
-  protected readonly csvBusy = signal(false);
-  protected readonly jsonBusy = signal(false);
-  protected readonly csvError = signal<string | null>(null);
+  // The downloads of the dataset shown: another one's page starts afresh (`stillShown`).
+  protected readonly csvBusy = linkedSignal({ source: this.id, computation: () => false });
+  protected readonly jsonBusy = linkedSignal({ source: this.id, computation: () => false });
+  protected readonly csvError = linkedSignal<string, string | null>({
+    source: this.id,
+    computation: () => null,
+  });
+  /** Whether the page still shows the dataset a download began on; if not, its end says nothing here. */
+  private stillShown(): () => boolean {
+    const id = this.id();
+    return () => this.id() === id;
+  }
 
   /**
    * The observations as one JSON file, as published or, for a dataset published per year, joined from its yearly
@@ -330,6 +366,7 @@ export class DatasetDetailComponent {
     if (!d || !credited) {
       return;
     }
+    const shown = this.stillShown();
     this.jsonBusy.set(true);
     this.csvError.set(null);
     try {
@@ -345,11 +382,15 @@ export class DatasetDetailComponent {
       };
       downloadText(`${d.id}-${d.version}.json`, JSON.stringify(file), 'application/json');
     } catch {
-      this.csvError.set(
-        $localize`:Error when the JSON download failed to load the data@@datasets.datasetDetail.jsonError:The values could not be loaded, so the JSON was not created.`,
-      );
+      if (shown()) {
+        this.csvError.set(
+          $localize`:Error when the JSON download failed to load the data@@datasets.datasetDetail.jsonError:The values could not be loaded, so the JSON was not created.`,
+        );
+      }
     } finally {
-      this.jsonBusy.set(false);
+      if (shown()) {
+        this.jsonBusy.set(false);
+      }
     }
   }
 
@@ -358,14 +399,14 @@ export class DatasetDetailComponent {
    * whole table in one file (pandas and R read it all); `excelPlan` warns when Excel cannot.
    */
   protected async downloadCsv(): Promise<void> {
-    await this.writeCsv((index, notes) => {
-      downloadCsv(this.csvName(), CSV_HEADER, this.csvRows(index), notes, { split: false });
+    await this.writeCsv((d, index, notes) => {
+      downloadCsv(csvName(d), CSV_HEADER, this.csvRows(d, index), notes, { split: false });
     });
   }
 
   /** One Excel-sized part of the CSV, with the part's note and all the credits (`csvParts`). */
   protected async downloadCsvPart(planned: CsvPart): Promise<void> {
-    await this.writeCsv((index, notes) => {
+    await this.writeCsv((d, index, notes) => {
       const rows = index.artifact.rows.length;
       const p = csvParts(rows, notes.length, this.excelRowLimit)[planned.part - 1];
       if (!p || p.parts !== planned.parts) {
@@ -375,45 +416,53 @@ export class DatasetDetailComponent {
         );
       }
       downloadCsv(
-        partFilename(this.csvName(), p),
+        partFilename(csvName(d), p),
         CSV_HEADER,
-        this.csvRows(index, p.from, p.to),
+        this.csvRows(d, index, p.from, p.to),
         [partNote(p, this.excelRowLimit), ...notes],
         { split: false },
       );
     });
   }
 
+  /** Loads the values and hands them to `write` with the dataset asked for: the page may show another one by then. */
   private async writeCsv(
-    write: (index: ObservationIndex, notes: readonly string[]) => void,
+    write: (d: DatasetInfo, index: ObservationIndex, notes: readonly string[]) => void,
   ): Promise<void> {
     const credited = this.credits();
     const d = this.dataset();
     if (!d || !credited) {
       return;
     }
+    const shown = this.stillShown();
     this.csvBusy.set(true);
     this.csvError.set(null);
     let index: ObservationIndex;
     try {
       index = await firstValueFrom(this.observations.index(d.id));
     } catch {
-      this.csvError.set(
-        $localize`:Error when the CSV download failed to load the data@@datasets.datasetDetail.csvLoadError:The values could not be loaded, so the CSV was not created.`,
-      );
-      this.csvBusy.set(false);
+      if (shown()) {
+        this.csvError.set(
+          $localize`:Error when the CSV download failed to load the data@@datasets.datasetDetail.csvLoadError:The values could not be loaded, so the CSV was not created.`,
+        );
+        this.csvBusy.set(false);
+      }
       return;
     }
     try {
-      write(index, creditLines(credited));
+      write(d, index, creditLines(credited));
     } catch (e) {
-      this.csvError.set(
-        e instanceof Error
-          ? e.message
-          : $localize`:Error when the CSV could not be written@@datasets.datasetDetail.csvError:The CSV could not be created.`,
-      );
+      if (shown()) {
+        this.csvError.set(
+          e instanceof Error
+            ? e.message
+            : $localize`:Error when the CSV could not be written@@datasets.datasetDetail.csvError:The CSV could not be created.`,
+        );
+      }
     } finally {
-      this.csvBusy.set(false);
+      if (shown()) {
+        this.csvBusy.set(false);
+      }
     }
   }
 
@@ -421,16 +470,7 @@ export class DatasetDetailComponent {
   protected readonly flagAnchor = flagAnchor;
   protected readonly flagMeaning = flagMeaning;
 
-  private csvName(): string {
-    const d = this.dataset();
-    return d ? `${d.id}-${d.version}.csv` : 'dataset.csv';
-  }
-
-  private csvRows(index: ObservationIndex, from = 0, to?: number): CsvValue[][] {
-    const d = this.dataset();
-    if (!d) {
-      return [];
-    }
+  private csvRows(d: DatasetInfo, index: ObservationIndex, from = 0, to?: number): CsvValue[][] {
     const indicators = new Map(d.indicators.map((i) => [i.id, i] as const));
     return index.artifact.rows.slice(from, to).map(([indicator, geo, period, value, code]) => {
       const entity = this.geography.entity(geo);
@@ -484,6 +524,9 @@ export class DatasetDetailComponent {
     return levels.map((l) => names.get(l) ?? l).join(', ');
   }
 
+  protected readonly periodSpan = periodSpan;
+  protected readonly frequency = frequencyName;
+
   protected period(p: string | undefined): string {
     return formatPeriod(p);
   }
@@ -499,4 +542,8 @@ export class DatasetDetailComponent {
   protected unit(u: string): string {
     return unitLabel(u);
   }
+}
+
+function csvName(d: DatasetInfo): string {
+  return `${d.id}-${d.version}.csv`;
 }

@@ -39,7 +39,9 @@ export interface OverlayTable {
   /** Said when kinds switched off in the legend are left out (`kindsShownText`); null otherwise. */
   readonly kindsShown: string | null;
   readonly columns: readonly string[];
-  /** Null while the file loads or when it failed (the layer panel says which). */
+  /** Its file could not be loaded. */
+  readonly failed: boolean;
+  /** Null while the file loads or when it failed. */
   readonly rows: readonly FeatureTableRow[] | null;
 }
 
@@ -207,6 +209,7 @@ export class GodsEyeTable {
             return {
               info: e.info,
               tiled: e.fromTiles,
+              failed: e.state === 'failed',
               kindsShown: kindsShownText(e),
               columns: shown.map((p) => p.name),
               rows:

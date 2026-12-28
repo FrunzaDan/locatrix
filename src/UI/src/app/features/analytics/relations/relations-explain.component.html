@@ -12,12 +12,12 @@
     (valueChange)="setY($event)"
   />
   <ol class="xs">
-    @for (key of xs(); track key; let i = $index) {
+    @for (key of xs(); track $index; let i = $index) {
       <li class="x">
         <lx-indicator-select
           class="picker"
           [label]="'X' + (i + 1)"
-          [groups]="xGroups(i)"
+          [groups]="xGroups()[i]"
           [value]="key"
           (valueChange)="setX(i, $event)"
         />

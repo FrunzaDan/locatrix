@@ -6,6 +6,9 @@ import { PlaceArtifact } from '../../../interfaces/place';
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
 import { placeFilesSeries } from '../../../shared/analytics/place-file-profile';
 import { valueOf } from '../../../core/stores/resource-value';
+import { LineSeries } from '../../../shared/charts/line-chart/line-chart.component';
+import { joinPlaceNames } from '../../../shared/geography/place-names';
+import { unavailableText } from '../analytics-url-state';
 
 /** What the compared places' data is read from. */
 export interface CompareDataDeps {
@@ -14,8 +17,10 @@ export interface CompareDataDeps {
   readonly observations: ObservationStore;
   /** A place's file; null when it has none or fails. */
   readonly placeFile: (id: string) => Observable<PlaceArtifact | null>;
-  /** How many lines the chart draws now. */
-  readonly seriesCount: () => number;
+  /** The lines the chart draws now. */
+  readonly series: () => readonly LineSeries[];
+  /** A place's name in a sentence. */
+  readonly name: (id: string) => string;
 }
 
 /** Reads what the comparison needs, and the loading and error state of it (call in an injection context). */
@@ -89,8 +94,20 @@ export function compareData(deps: CompareDataDeps) {
     () =>
       outline.isLoading() ||
       index.isLoading() ||
-      (placeFiles.isLoading() && deps.seriesCount() === 0),
+      (placeFiles.isLoading() && deps.series().length === 0),
   );
 
-  return { fileSeries, files, index, loadError, loading };
+  /** Names the compared places that have no value of the indicator, so no line and no column; null when all have. */
+  const withoutValues = computed(() => {
+    const fromFiles = fileSeries();
+    const datasetId = deps.option()?.dataset.id;
+    // A place added a moment ago is not said to have none while its file loads.
+    const read = (id: string) =>
+      fromFiles ? fromFiles.has(id) : !!datasetId && valueOf(index)?.datasetId === datasetId;
+    const drawn = new Set(deps.series().map((s) => s.id));
+    const ids = deps.selection().filter((id) => read(id) && !drawn.has(id));
+    return ids.length > 0 ? unavailableText(joinPlaceNames(ids.map(deps.name))) : null;
+  });
+
+  return { fileSeries, files, index, loadError, loading, withoutValues };
 }

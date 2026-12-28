@@ -15,7 +15,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { IconName } from '../../../core/config/icons.constants';
-import { formatNumber, formatPeriod, formatUtcDate } from '../../../core/i18n/format';
+import { formatPeriod, formatUtcDate } from '../../../core/i18n/format';
 import { windowLabel } from '../../../shared/live/live-summary';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { PeriodPlayerComponent } from '../../../shared/ui/period-player/period-player.component';
@@ -35,7 +35,9 @@ import {
   isSection,
   liveWindows,
   openSection,
+  playLabel,
   speedChoice,
+  speedText,
   TimelineSection,
 } from './timeline';
 
@@ -168,12 +170,6 @@ export class GodsEyeTimelineComponent {
   protected readonly maxSeconds = DAY_SECONDS - STEP_SECONDS;
   protected readonly step = STEP_SECONDS;
   protected readonly speeds = CLOCK_SPEEDS;
-  /** The speed Play starts at (the one picked last). */
-  protected readonly speed = signal(CLOCK_SPEEDS[0]);
-  /** The speed the choice shows: the clock's while it plays (started elsewhere, maybe), else the one Play starts at. */
-  protected readonly speedShown = computed(() =>
-    this.clock.playing() ? this.clock.speed() : this.day.active() ? this.day.speed() : this.speed(),
-  );
   protected readonly dateText = computed(() => {
     const date = this.clock.date();
     return date ? formatUtcDate(date) : '';
@@ -185,9 +181,7 @@ export class GodsEyeTimelineComponent {
     this.clock.playing() ? 'pause' : 'play_arrow',
   );
   protected readonly playLabel = computed(() =>
-    this.clock.playing()
-      ? $localize`:Timeline bar button that pauses the scheduled clock@@timeline.clock.pause:Pause the scheduled clock`
-      : $localize`:Timeline bar button that plays the scheduled clock; speed is e.g. ×60@@timeline.clock.play:Play the scheduled clock at ${this.speedText(this.speedShown())}:speed:`,
+    playLabel(this.clock.playing(), this.day.speedShown()),
   );
 
   // ── Live ──
@@ -236,7 +230,7 @@ export class GodsEyeTimelineComponent {
         if (wasPlaying !== null && playing !== wasPlaying) {
           this.announcement.set(
             playing
-              ? $localize`:Said by a screen reader when the scheduled clock starts; speed is e.g. ×60@@timeline.clock.started:Scheduled clock playing at ${this.speedText(this.clock.speed())}:speed:`
+              ? $localize`:Said by a screen reader when the scheduled clock starts; speed is e.g. ×60@@timeline.clock.started:Scheduled clock playing at ${speedText(this.clock.speed())}:speed:`
               : $localize`:Said by a screen reader when the scheduled clock stops, with the date and time it shows@@timeline.clock.stopped:Scheduled clock paused at ${this.dateText()}:date:, ${this.clock.timeText()}:time:`,
           );
         }
@@ -253,20 +247,11 @@ export class GodsEyeTimelineComponent {
     this.periodPlaying.emit(playing);
   }
 
-  /** "×60". */
-  protected speedText(speed: number): string {
-    return `×${formatNumber(speed)}`;
-  }
+  protected readonly speedText = speedText;
 
   /** A speed in words, the speed button's tooltip and accessible description. */
   protected speedLabel(speed: number): string {
-    return SPEED_LABELS[speed] ?? this.speedText(speed);
-  }
-
-  protected onDate(value: string): void {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      this.clock.chosenDate.set(value);
-    }
+    return SPEED_LABELS[speed] ?? speedText(speed);
   }
 
   /** The slider moved: the clock stops there. */
@@ -275,27 +260,15 @@ export class GodsEyeTimelineComponent {
     this.clock.chosenSeconds.set(seconds);
   }
 
-  protected togglePlay(): void {
-    if (this.day.byHour()) {
-      this.day.stepHour(true);
-    } else if (this.day.active()) {
-      this.day.togglePlay();
-    } else if (this.clock.playing()) {
-      this.clock.pause();
-    } else {
-      this.clock.play(this.speed());
-    }
-  }
-
   /** A speed picked: it plays at once at that speed while the clock runs, else it is the one Play starts at. */
   protected setSpeed(speed: number): void {
     if (this.day.active()) {
       this.day.setSpeed(speedChoice(speed));
       return;
     }
-    this.speed.set(speedChoice(speed));
+    this.day.clockSpeed.set(speedChoice(speed));
     if (this.clock.playing()) {
-      this.clock.play(this.speed());
+      this.clock.play(this.day.clockSpeed());
     }
   }
 
@@ -314,7 +287,7 @@ export class GodsEyeTimelineComponent {
     }
     event.preventDefault();
     if (!event.repeat) {
-      this.togglePlay();
+      this.day.playPause();
     }
   }
 

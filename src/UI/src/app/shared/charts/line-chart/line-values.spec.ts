@@ -1,6 +1,6 @@
 import { chartInk } from '../../../core/theme/palette';
 import { FlaggedPoint, ValueFlag } from '../../analytics/flags';
-import { labelledPoints, lineSummary, lineValueText, valueMarks } from './line-values';
+import { labelledPoints, lineSummary, lineValueText, lonePoints, valueMarks } from './line-values';
 
 const line = (...values: number[]): FlaggedPoint[] =>
   values.map((value, i) => ({ period: String(2010 + i), value, flag: null }));
@@ -42,6 +42,27 @@ describe('valueMarks', () => {
       ['9', 'top', 'left'],
       ['3', 'bottom', 'right'],
     ]);
+  });
+});
+
+describe('lonePoints', () => {
+  const periods = ['2010', '2011', '2012', '2013', '2014'];
+
+  it('finds the values no line joins to another: between gaps, and in a run of their own', () => {
+    const points = line(1, 2, 3, 4, 5);
+    expect(lonePoints(points, periods, [[1, null, 3, 4, null]]).map((p) => p.period)).toEqual([
+      '2010',
+    ]);
+    // Split at breaks in 2012 and 2013: the value between them stands alone in its run.
+    const runs = [
+      [1, 2, null, 4, 5],
+      [null, null, 3, null, null],
+    ];
+    expect(lonePoints(points, periods, runs).map((p) => p.period)).toEqual(['2012']);
+  });
+
+  it('finds the one value of a one-period axis', () => {
+    expect(lonePoints(line(7), ['2010'], [[7], [null]]).map((p) => p.value)).toEqual([7]);
   });
 });
 

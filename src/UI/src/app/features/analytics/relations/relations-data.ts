@@ -79,6 +79,11 @@ function prepareIndicator(indicator: RelationIndicator, index: number): Prepared
   return { key: relationKey(indicator), index, indicator, values, order, spread };
 }
 
+/** Whether an indicator has one same value at every place that has a value. */
+export function isConstant({ values, order }: PreparedIndicator): boolean {
+  return order.length > 0 && values[order[0]] === values[order[order.length - 1]];
+}
+
 /** Sorts every indicator once and finds the controls among them. */
 export function prepareRelations(artifact: RelationsArtifact): PreparedRelations {
   const indicators = artifact.indicators.map(prepareIndicator);
@@ -326,8 +331,10 @@ export interface WithScan {
   readonly scanned: number;
   /** Pairs never computed: justice × civic or identity. */
   readonly forbidden: number;
-  /** Pairs with under {@link MIN_PAIR_PLACES} places with both values, or one side constant there. */
+  /** Pairs with under {@link MIN_PAIR_PLACES} places with both values. */
   readonly tooFew: number;
+  /** Pairs with enough places, but one side has the same value at all of them. */
+  readonly constant: number;
 }
 
 /** Places the near-copy screen looks at (every k-th place). */
@@ -389,6 +396,7 @@ export function scanWith(set: PreparedRelations, pickedKey: string): WithScan | 
   const scratch = new RankScratch(set.artifact.places.length);
   let forbidden = 0;
   let tooFew = 0;
+  let constant = 0;
   const computed: Omit<RelationRow, 'copyOf'>[] = [];
   for (const other of set.indicators) {
     if (other === picked) {
@@ -400,7 +408,11 @@ export function scanWith(set: PreparedRelations, pickedKey: string): WithScan | 
     }
     const stats = pairStats(picked, other, set.controls, scratch);
     if (!stats) {
-      tooFew++;
+      if (rankCorrelation(picked, other, scratch).n < MIN_PAIR_PLACES) {
+        tooFew++;
+      } else {
+        constant++;
+      }
       continue;
     }
     computed.push({
@@ -435,7 +447,7 @@ export function scanWith(set: PreparedRelations, pickedKey: string): WithScan | 
     heads.push({ key: row.key, prepared: row.prepared, size });
     return { ...row, copyOf: null };
   });
-  return { picked, rows, scanned: computed.length, forbidden, tooFew };
+  return { picked, rows, scanned: computed.length, forbidden, tooFew, constant };
 }
 
 /** Values of each place for the evidence checks, from the file. */

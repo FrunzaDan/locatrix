@@ -382,4 +382,11 @@
     message="Loading the values…"
     i18n-message="While the Stand-outs tab loads its observations@@standouts.panel.loading"
   />
+} @else if (periodOptions().length === 0) {
+  <lx-view-state
+    kind="empty"
+    reason="no-data"
+    message="No place has a value of this indicator at this level. Choose another indicator or level."
+    i18n-message="@@clusters.panel.empty"
+  />
 }

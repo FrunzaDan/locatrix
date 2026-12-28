@@ -229,11 +229,7 @@ export class GodsEyeTrip {
     effect(() => {
       if (this.open()) {
         this.clock.want();
-        untracked(() => {
-          if (!this.clock.playing() && this.clock.chosenSeconds() === null) {
-            this.clock.now.set(new Date());
-          }
-        });
+        this.clock.refreshNow();
       }
     });
     effect(() => {

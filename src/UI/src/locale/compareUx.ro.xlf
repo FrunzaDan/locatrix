@@ -304,6 +304,15 @@
         <target>Arătați-le și pe celelalte în fundal</target>
       </segment>
     </unit>
+    <unit id="compareUx.noValues">
+      <notes>
+        <note category="description">Shown when places are chosen in the time comparison but none has a value</note>
+      </notes>
+      <segment>
+        <source>None of the places chosen has a value for this indicator. Choose other places or another indicator.</source>
+        <target>Niciunul dintre locurile alese nu are valori pentru acest indicator. Alegeți alte locuri sau alt indicator.</target>
+      </segment>
+    </unit>
     <unit id="compareUx.others.noteAdd">
       <notes>
         <note category="description">Under the comparison chart when the other places of the level are drawn grey behind the chosen ones; places is e.g. counties</note>

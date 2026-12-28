@@ -324,6 +324,15 @@ export class IndicatorSelectComponent {
     if (value !== this.value()) {
       this.valueChange.emit(value);
     }
+    // A picker that only adds keeps no value: its field is empty again, ready for the next one.
+    afterNextRender(
+      () => {
+        if (this.value() === null && this.query() === null) {
+          this.restore();
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Moving down the list draws more before the last drawn row is reached (the list would wrap to the top). */

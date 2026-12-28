@@ -41,6 +41,7 @@ import { findPlaces, FindResult, IndicatorValues, mostRestrictive } from './find
 import { exampleSearches, questionOf, ReadySearch, readyQuestions } from './find-examples';
 import {
   conditionKey,
+  decimalsOf,
   FIND_OPS,
   FindCondition,
   MAX_CONDITIONS,
@@ -326,9 +327,10 @@ export class FindPageComponent {
   /** The question the search is, with its note; undefined for a search of the reader's own. */
   protected readonly question = computed(() => questionOf(this.questions(), this.conditions()));
 
-  private formatOf(c: FindCondition): (value: number) => string {
+  private formatOf(c: FindCondition, least = 0): (value: number) => string {
     const indicator = this.option(c)?.indicator;
-    return (v) => formatValue(v, indicator?.unit ?? '', indicator?.decimals ?? 0);
+    const decimals = Math.max(indicator?.decimals ?? 0, least);
+    return (v) => formatValue(v, indicator?.unit ?? '', decimals);
   }
   private lineOf(c: FindCondition): string {
     const option = this.option(c);
@@ -337,7 +339,7 @@ export class FindPageComponent {
       needsValue(c.op) && c.value !== undefined
         ? c.value === 0
           ? formatNumber(0)
-          : this.formatOf(c)(c.value)
+          : this.formatOf(c, decimalsOf(c.value))(c.value)
         : null;
     return conditionLine(option?.indicator.name ?? conditionKey(c), op, value);
   }

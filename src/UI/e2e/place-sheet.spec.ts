@@ -144,8 +144,17 @@ test.describe('on a phone', () => {
     const village = published.entity('lau', 'Biertan');
     await page.goto(`places/${village.id}?tab=economy`);
     await expect(page.locator('section.lx-card.category').first()).toBeVisible();
+    // The header's buttons are one row that scrolls sideways: the focus brings this one into sight, whole, and the page
+    // itself never scrolls sideways.
+    await button(page).focus();
+    await expect
+      .poll(async () => {
+        const { x, width } = (await button(page).boundingBox())!;
+        return x >= 0 && x + width <= 360;
+      })
+      .toBe(true);
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
     const box = (await button(page).boundingBox())!;
-    expect(box.x + box.width).toBeLessThanOrEqual(360);
     expect(box.height).toBeGreaterThanOrEqual(44);
     await button(page).press('Enter');
     const [paper, ...others] = await papers();

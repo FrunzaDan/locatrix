@@ -42,7 +42,12 @@ import {
 } from '../../../shared/ui/period-player/period-play';
 import { PeriodPlayerComponent } from '../../../shared/ui/period-player/period-player.component';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
-import { indicatorScale, quantileScale, unrankedIds } from '../../../shared/colour/color-scale';
+import {
+  indicatorScale,
+  quantileScale,
+  ScaleReference,
+  unrankedIds,
+} from '../../../shared/colour/color-scale';
 import { traitFormat, rankDirection } from '../../../shared/indicators/indicator-traits';
 import { mapAttribution } from '../../../shared/map/attribution';
 import { BasemapService } from '../../../shared/map/basemap.service';
@@ -116,6 +121,8 @@ export class PlaceOverviewMapComponent {
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
     readonly colorFor: (value: number) => string;
+    /** What the colours compare with (the country's value of the period shown, the average, a cited target). */
+    readonly reference?: ScaleReference;
     /** The places that get no position in words (coverage gaps, small groups). */
     readonly unranked?: ReadonlySet<string>;
     /** A place's flag on its value (provisional, a coverage gap). */
@@ -154,12 +161,14 @@ export class PlaceOverviewMapComponent {
     effect(() => {
       const values = this.values();
       const period = this.coloured() ? (this.shownPeriod() ?? null) : null;
-      const { colorFor } = this.scale();
+      const { colorFor, reference } = this.scale();
       const unranked = unrankedIds(this.scale());
       const viewed = this.viewed();
       const flag = (id: string) => viewed?.flag(id) ?? null;
       const loading = this.loading();
-      untracked(() => this.valuesShown.emit({ period, values, colorFor, unranked, flag, loading }));
+      untracked(() =>
+        this.valuesShown.emit({ period, values, colorFor, reference, unranked, flag, loading }),
+      );
     });
     // Fetch the period after the one shown while the reader looks (the next step is then at once); one at a time.
     effect(() => {
@@ -500,15 +509,22 @@ export class PlaceOverviewMapComponent {
     this.coloured() ? MAP_INK.separator : MAP_INK.line,
   );
 
-  /** God's Eye with this place selected (and filled with the indicator when the map is coloured). */
+  /** God's Eye with this place selected (and filled with the indicator, in the period drawn, when the map is coloured). */
   protected readonly godsEye = computed(() =>
-    godsEyeLink(this.coloured() ? this.ref() : null, { place: this.place().id }),
+    godsEyeLink(this.coloured() ? this.ref() : null, {
+      period: this.shownPeriod(),
+      place: this.place().id,
+    }),
   );
-  /** Explore with the indicator at the place's level, the place selected; null when the map is not coloured. */
+  /** Explore with the indicator at the place's level in the period drawn, the place selected; null when the map is not coloured. */
   protected readonly explore = computed(() => {
     const ref = this.ref();
     return ref && this.coloured()
-      ? exploreLink(ref, { level: this.level(), place: this.place().id })
+      ? exploreLink(ref, {
+          level: this.level(),
+          period: this.shownPeriod(),
+          place: this.place().id,
+        })
       : null;
   });
 

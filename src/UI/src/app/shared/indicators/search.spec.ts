@@ -63,6 +63,23 @@ describe('search', () => {
     expect(entryRank(inCluj, 'loresti cluj')).toBeNull();
   });
 
+  it('ranks another name as the name itself', () => {
+    const town = searchEntry('town', 'Municipiul Roman', [], [], 3, { names: ['Roman'] });
+    const commune = searchEntry('commune', 'Românești', [], [], 3);
+    expect(search([commune, town], 'roman', 1, collator).items).toEqual(['town']);
+  });
+
+  it('matches a word for the kind of thing beside the name, also with an ending', () => {
+    const county = searchEntry('county', 'Cluj', [], [], 2, { kinds: ['județ', 'county', 'UAT'] });
+    for (const query of ['județul Cluj', 'judetului cluj', 'Cluj county', 'jud cluj', 'uat cluj']) {
+      expect(search([county], query, 8, collator).items, query).toEqual(['county']);
+    }
+    // The kind alone names nothing, and a longer word is another word.
+    expect(entryRank(county, 'judetul')).toBeNull();
+    expect(entryRank(county, 'judecatoria cluj')).toBeNull();
+    expect(entryRank(county, 'uatul cluj')).toBeNull();
+  });
+
   it('returns at most the limit and counts every match', () => {
     const entries = Array.from({ length: 20 }, (_, i) => searchEntry(i, `Place ${i}`));
     const result = search(entries, 'place', 8, collator);

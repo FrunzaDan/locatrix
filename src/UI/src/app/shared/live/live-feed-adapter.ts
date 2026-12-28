@@ -12,7 +12,8 @@ export interface LiveFeedAdapter {
   readonly feed: string;
   /**
    * Reads the feed's answer: its events (a feature without an id, a position or a time is skipped and counted), or null
-   * when the answer is not this feed's shape at all (the layer then says it failed).
+   * when the answer is not this feed's shape at all (the layer then says it failed). `json` is null for an answer without
+   * a body.
    */
   parse(json: unknown): LiveFeedRead | null;
   /** What its events are, in their rings on the map and beside their words (`npm run icons:add -- <name>` for a new one). */

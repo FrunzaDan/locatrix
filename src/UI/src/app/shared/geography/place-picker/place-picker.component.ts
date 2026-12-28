@@ -15,9 +15,10 @@ import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { GeoLevel } from '../../../interfaces/geography';
-import { search, searchEntry } from '../../indicators/search';
+import { search } from '../../indicators/search';
 import { PlacePreviewDirective } from '../../place-preview/place-preview.directive';
 import { IconComponent } from '../../ui/icon/icon.component';
+import { PLACES_FAILED, PLACES_LOADING, PlaceSearch } from '../place-search';
 
 let nextId = 0;
 
@@ -31,8 +32,8 @@ interface Choice {
 }
 
 /**
- * Finds one place by typing its name (the Compare page's "Add a place", Find's "near which place"): a search over the places of `levels` (the global search's ranking, `shared/indicators/search.ts`; a
- * parent's name helps a query of several words); each result is a button that emits the place's id.
+ * Finds one place by typing its name (the Compare page's "Add a place", Find's "near which place"): a search over the places of `levels` (the global search's matching, `PlaceSearch`); each result is a button that emits
+ * the place's id, and Enter in the field takes the first.
  */
 @Component({
   selector: 'lx-place-picker',
@@ -52,6 +53,7 @@ export class PlacePickerComponent {
 
   private readonly geography = inject(GeographyStore);
   private readonly catalog = inject(CatalogStore);
+  private readonly placeSearch = inject(PlaceSearch);
   private readonly collator = new Intl.Collator(formatLocale());
 
   protected readonly fieldId = `lx-place-picker-${nextId++}`;
@@ -67,25 +69,27 @@ export class PlacePickerComponent {
       .filter((e) => levels.includes(e.level) && !exclude.has(e.id))
       .map((e) => {
         const parent = e.parentId ? (this.geography.entity(e.parentId)?.name ?? null) : null;
-        return searchEntry<Choice>(
-          {
-            id: e.id,
-            name: e.name,
-            parent,
-            level: withLevel ? lowerFirst(this.catalog.levelName(e.level)) : null,
-          },
-          e.name,
-          [],
-          parent ? [parent] : [],
-        );
+        return this.placeSearch.entry<Choice>(e, {
+          id: e.id,
+          name: e.name,
+          parent,
+          level: withLevel ? lowerFirst(this.catalog.levelName(e.level)) : null,
+        });
       });
   });
   protected readonly found = computed(() => search(this.entries(), this.query(), 8, this.collator));
 
-  /** What the search found, for the live region: nothing until something is typed. */
+  protected readonly failed = this.geography.failed;
+  /** What the search found, for the live region: nothing until something is typed, or that there is nothing to search. */
   protected readonly status = computed(() => {
+    if (this.failed()) {
+      return PLACES_FAILED;
+    }
     if (!this.query().trim()) {
       return '';
+    }
+    if (!this.geography.ready()) {
+      return PLACES_LOADING;
     }
     const { items, total } = this.found();
     const shown = formatNumber(items.length);
@@ -105,6 +109,15 @@ export class PlacePickerComponent {
 
   protected onInput(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  /** Enter takes the first result, as in the search palette. */
+  protected onEnter(event: Event): void {
+    const first = this.found().items[0];
+    if (first && !(event as KeyboardEvent).isComposing) {
+      event.preventDefault();
+      this.pick(first.id);
+    }
   }
 
   protected pick(id: string): void {

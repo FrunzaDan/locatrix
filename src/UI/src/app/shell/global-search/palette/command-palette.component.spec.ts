@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
+import { DialogRef } from '@angular/cdk/dialog';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { map, Observable, of } from 'rxjs';
+import { map, NEVER, Observable, of, throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { iconPath, loadMoreIcons } from '../../../core/config/icon-loader';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
@@ -108,13 +109,26 @@ class TabsPageComponent {
   }
 }
 
+/** Lets the page draw without waiting for the places, which never arrive here (`whenStable()` would wait for them). */
+async function draw(): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+}
+
 describe('CommandPaletteComponent', () => {
   let fixture: ComponentFixture<CommandPaletteComponent>;
   let el: HTMLElement;
   let router: Router;
   let matchMedia: typeof window.matchMedia;
+  const close = vi.fn();
 
-  async function render(wide = false, source = new PaletteDataSource()): Promise<void> {
+  async function render(
+    wide = false,
+    source = new PaletteDataSource(),
+    settled: () => Promise<unknown> = () => fixture.whenStable(),
+  ): Promise<void> {
     window.matchMedia = ((query: string) => ({
       matches: wide,
       media: query,
@@ -127,17 +141,19 @@ describe('CommandPaletteComponent', () => {
         provideRouter([{ path: '**', component: StubPageComponent }]),
         { provide: APP_CONFIG, useValue: TEST_CONFIG },
         { provide: LocatrixDataSource, useValue: source },
+        { provide: DialogRef, useValue: { close } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(CommandPaletteComponent);
     el = fixture.nativeElement as HTMLElement;
     document.body.append(el);
     router = TestBed.inject(Router);
-    await fixture.whenStable();
+    await settled();
   }
 
   beforeEach(() => {
     localStorage.removeItem('lx-recent');
+    close.mockClear();
     matchMedia = window.matchMedia;
   });
 
@@ -148,10 +164,13 @@ describe('CommandPaletteComponent', () => {
 
   const input = () => el.querySelector<HTMLInputElement>('input')!;
 
-  async function type(text: string): Promise<void> {
+  async function type(
+    text: string,
+    settled: () => Promise<unknown> = () => fixture.whenStable(),
+  ): Promise<void> {
     input().value = text;
     input().dispatchEvent(new Event('input'));
-    await fixture.whenStable();
+    await settled();
   }
 
   async function key(name: string, init: KeyboardEventInit = {}): Promise<KeyboardEvent> {
@@ -382,6 +401,55 @@ describe('CommandPaletteComponent', () => {
     expect(preview.textContent).toContain('Open in Explore');
     await key('ArrowDown');
     expect(el.querySelector('lx-palette-preview')).toBeNull();
+  });
+
+  it('stays open while the page shown writes its own query, and closes when another page opens', async () => {
+    await render();
+    await router.navigateByUrl('/explore');
+    expect(close).not.toHaveBeenCalled();
+    await type('nor');
+    await router.navigateByUrl('/explore?period=2023', { replaceUrl: true });
+    await router.navigateByUrl('/explore?period=2024', { replaceUrl: true });
+    expect(close).not.toHaveBeenCalled();
+    await router.navigateByUrl('/datasets');
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes on a link of its preview, also one to the page shown, but not on one that opens a new tab', async () => {
+    await render(true);
+    await router.navigateByUrl('/explore?dataset=xx-income&indicator=income');
+    await type('unemploy');
+    const explore = [...el.querySelectorAll<HTMLAnchorElement>('lx-palette-preview a')].find((a) =>
+      a.textContent?.includes('Open in Explore'),
+    )!;
+    explore.addEventListener('click', (e) => e.preventDefault());
+    explore.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }),
+    );
+    expect(close).not.toHaveBeenCalled();
+    explore.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/explore?dataset=xx-jobs&indicator=rate');
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why no place is found while the places load, and when they could not be', async () => {
+    const waiting = new PaletteDataSource();
+    waiting.geography = () => NEVER;
+    await render(false, waiting, draw);
+    await type('zzz', draw);
+    const live = () => el.querySelector('.status[aria-live="polite"]')!.textContent!.trim();
+    expect(live()).toBe('Loading the places…');
+    expect(el.querySelector('.empty')!.textContent).not.toContain('Nothing found');
+    el.remove();
+    TestBed.resetTestingModule();
+
+    const broken = new PaletteDataSource();
+    broken.geography = () => throwError(() => new Error('offline'));
+    await render(false, broken);
+    await type('unemploy');
+    expect(el.querySelector('.empty')!.textContent).toContain('list of places could not be loaded');
+    expect(live()).toContain('2 results. The list of places could not be loaded.');
   });
 
   it('finds a thing measured once, and shows its figures (ADR-0100)', async () => {

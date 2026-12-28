@@ -17,6 +17,7 @@ import { overlayIcon } from '../../shared/indicators/thing-icons';
 import { FeatureEntry, featureEntries, matchFeatures } from './feature-search';
 import { subUnitFacts } from './sub-unit-facts';
 import { PlaceNames } from '../../shared/geography/place-names';
+import { withoutKind } from '../../shared/geography/place-search';
 
 const MAX_SUGGESTIONS = 30;
 
@@ -51,12 +52,6 @@ export interface FeatureSuggestion {
 
 /** The search index's state: not asked for yet, loading, failed, or its entries. */
 type FeatureIndexState = 'idle' | 'loading' | 'failed' | readonly FeatureEntry[];
-
-/** "Sibiu" of "Municipiul Sibiu", whose kind is "municipiu"; the name itself when it does not start with its kind. */
-function withoutKind({ name, kind }: Pick<GeoEntity, 'name' | 'kind'>): string {
-  const [first, ...rest] = name.split(' ');
-  return kind && rest.length > 0 && fold(first).startsWith(fold(kind)) ? rest.join(' ') : name;
-}
 
 /** Coordinates typed in the search, as its one line. */
 export interface PointSuggestion {

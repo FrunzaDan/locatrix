@@ -44,7 +44,7 @@ test('Explore: after choosing an indicator and a level, the copied link reopens 
     await expect.poll(() => param(page, 'level')).not.toBe(coarse);
   }
 
-  const copied = await copyLink(page, page.getByRole('region', { name: 'Filters' }));
+  const copied = await copyLink(page, page.locator('lx-page-header'));
 
   // Reopen it in the same tab: a background tab does not draw the map.
   const again = page;

@@ -12,6 +12,7 @@ import {
   testCatalog,
   testDataset,
 } from '../../../testing/fake-data-source';
+import { twoLevelCatalog, TwoLevelDataSource } from '../../../testing/gods-eye-page';
 import { DatasetOverviewComponent } from './dataset-overview.component';
 
 /** The fake data with two periods, so the coverage and the series have something to show. */
@@ -152,6 +153,62 @@ describe('DatasetOverviewComponent', () => {
     expect(hrefs.some((h) => h.startsWith('/explore?'))).toBe(true);
     expect(hrefs.some((h) => h.startsWith('/gods-eye?'))).toBe(true);
     expect(hrefs.some((h) => h.startsWith('/analytics?'))).toBe(true);
+  });
+
+  it('maps what the address names, leaves aside what it cannot show, and hands choices to the page', async () => {
+    const two = twoLevelCatalog().datasets.find((d) => d.geoLevels.includes('lau'))!;
+    const births = { ...two.indicators[0], id: 'births', name: 'Births' };
+    const dataset = { ...two, indicators: [two.indicators[0], births] };
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: new TwoLevelDataSource() },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DatasetOverviewComponent);
+    const el = fixture.nativeElement as HTMLElement;
+    const picked: unknown[] = [];
+    fixture.componentInstance.picked.subscribe((q) => picked.push(q));
+    const show = async (indicator?: string, level?: string) => {
+      fixture.componentRef.setInput('askedIndicator', indicator);
+      fixture.componentRef.setInput('askedLevel', level);
+      await fixture.whenStable();
+      return el
+        .querySelector('.levels [aria-pressed="true"]')
+        ?.textContent?.trim()
+        .concat(' / ', el.querySelector('.caption')?.textContent ?? '');
+    };
+    fixture.componentRef.setInput('dataset', dataset);
+    const plain = await show();
+    expect(plain).toContain('Population by regions');
+    expect(await show('population', 'lau')).toContain('Population by municipality');
+    expect(await show('gone', 'nowhere')).toBe(plain);
+
+    const levels = [...el.querySelectorAll<HTMLButtonElement>('.levels button')];
+    levels.forEach((b) => b.click());
+    const select = el.querySelector<HTMLSelectElement>(
+      '[data-testid="dataset-overview-indicator"]',
+    );
+    // Only an indicator with values can be picked: the fake data has none for births.
+    expect(select).toBeNull();
+    expect(picked).toEqual([{ level: null }, { level: 'lau' }]);
+  });
+
+  it('starts another indicator from its own level, the key one without a parameter', async () => {
+    const births = { ...population.indicators[0], id: 'births', name: 'Births' };
+    const { fixture } = await render({
+      dataset: testDataset({ indicators: [population.indicators[0], births] }),
+    });
+    const picked: unknown[] = [];
+    fixture.componentInstance.picked.subscribe((q) => picked.push(q));
+    const overview = fixture.componentInstance as unknown as { mapIndicator(id: string): void };
+    overview.mapIndicator('births');
+    overview.mapIndicator('population');
+    expect(picked).toEqual([
+      { indicator: 'births', level: null },
+      { indicator: null, level: null },
+    ]);
   });
 
   it('loads nothing until the Overview is shown', async () => {

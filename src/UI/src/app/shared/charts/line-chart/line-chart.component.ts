@@ -32,14 +32,20 @@ import { bandNote } from '../../indicators/indicator-traits';
 import { ChartInk, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { breakLineLabel, breakNote, PlacedBreak, placedBreaks, trendTooltip } from '../trend-chart';
-import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
+import {
+  chartChrome,
+  chartMotion,
+  echartsThemeName,
+  END_LABEL_ROOM,
+  END_LABEL_TEXT,
+} from '../chart-theme';
 import { KEY_EVENTS, KeyEventsSetting } from '../../../core/stores/key-events';
 import { axisFloor, axisLeavesOutZero } from '../axis-start';
 import { eventTooltipLines, keyEventSeries, placedEvents } from '../key-events';
 import { KeyEventsKeyComponent } from '../key-events-key/key-events-key.component';
 import { escapeHtml } from '../../map/attribution';
 import { contextId, ContextLine, contextSeries } from './line-context';
-import { lineSummary, lineValueText, valueMarks } from './line-values';
+import { lineSummary, lineValueText, loneMarks, lonePoints, valueMarks } from './line-values';
 
 export interface LineSeries {
   readonly id: string;
@@ -89,6 +95,7 @@ interface LegendSelectChanged {
  * "Break in series" with the series it applies to. With `resolution`, a period the dataset's frequency expects but no
  * series published is put on the axis, so a missing value is a gap (never a joined line), said under the chart
  * ("No value for 2020"). The rules are `shared/analytics/series-segments.ts`'s (ADR-0080 idea 3).
+ * A value with nothing beside it to be joined to (gaps, breaks, a series of one period) is a dot.
  * A break line belongs to its series: hiding a series in the legend hides its break unless another shown series
  * carries the same break, and the label, tooltip and text under the chart name only the shown series.
  * The country's key events (ADR-0093) that fall on the axis are dotted lines with their icon at the top, named in the
@@ -255,17 +262,19 @@ export class LineChartComponent implements ImageTarget {
       show: true,
       formatter: () => `${s.name}\n${lineValueText(s.points.at(-1)?.value ?? NaN, decimals)}`,
       color: ink.secondary,
-      fontSize: 11,
+      ...END_LABEL_TEXT,
     });
     const context = this.context();
     const flags: ReadonlyMap<string, ValueFlag>[] = series.map(
       (s) => new Map(s.points.flatMap((p) => (p.flag ? [[p.period, p.flag] as const] : []))),
     );
-    // A new option shows every series again (the legend is reset), so the lines start from all of them.
+    // A new option resets the legend: the series the reader hid stay hidden (new series show them all). Untracked: ECharts
+    // hides one itself, without a new option.
+    const { hidden, breaks } = untracked(() => ({ hidden: this.hidden(), breaks: this.breaks() }));
     const theme = this.theme();
     const chrome = chartChrome(theme);
     const ink = chrome.ink;
-    const markLines = breakMarkLines(series, placedBreaks(series), ink, periods[0]);
+    const markLines = breakMarkLines(series, breaks, ink, periods[0]);
     const events = this.events();
     const eventSeries = keyEventSeries(events, ink);
 
@@ -274,7 +283,7 @@ export class LineChartComponent implements ImageTarget {
       ...chartMotion(),
       grid: {
         left: 8,
-        right: endLabels ? 96 : 16,
+        right: endLabels ? END_LABEL_ROOM : 16,
         // Room for a value written over the highest point.
         top: showLegend ? 36 : alone ? 28 : 12,
         bottom: 8,
@@ -285,6 +294,7 @@ export class LineChartComponent implements ImageTarget {
         ? {
             // The bands share their line's name (one legend entry hides both) but are not listed.
             data: series.map((s) => s.name),
+            selected: Object.fromEntries([...hidden].map((name) => [name, false])),
             top: 0,
             left: 0,
             icon: 'roundRect',
@@ -359,6 +369,7 @@ export class LineChartComponent implements ImageTarget {
           const runs = breakRuns(shapes[i], periods);
           // Hollow points for the flagged values that are not breaks (a break draws its dashed line instead).
           const flagged = s.points.filter((p) => p.flag && !p.flag.seriesBreak);
+          const lone = lonePoints(s.points, periods, [runs.even, runs.odd]);
           const color = themedColor(s.color, theme);
           const split = shapes[i].breaks.length > 0;
           return {
@@ -378,7 +389,7 @@ export class LineChartComponent implements ImageTarget {
             labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
             // Flagged values: a hollow point ringed in the series' colour (shape, not colour, says "flagged").
             markPoint:
-              flagged.length > 0 || alone
+              flagged.length > 0 || lone.length > 0 || alone
                 ? {
                     silent: true,
                     symbol: 'circle',
@@ -390,6 +401,7 @@ export class LineChartComponent implements ImageTarget {
                         name: p.flag?.label,
                         coord: [p.period, p.value],
                       })),
+                      ...loneMarks(lone, color, ink),
                       ...(alone
                         ? valueMarks(s.points, decimals, color, ink, axisFloor(this.axisValues()))
                         : []),

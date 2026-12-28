@@ -11,6 +11,7 @@ import {
   PeriodSummary,
   RatioBasis,
 } from '../../../shared/analytics/inequality';
+import { differenceUnit } from '../../../shared/analytics/value-view-difference';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
 import {
   baseNotPositiveNote,
@@ -213,7 +214,7 @@ export function spreadCsv(
     `top_fifth_mean [${unit}]`,
     `top_fifth_median [${unit}]`,
     'top_bottom_ratio',
-    `top_minus_bottom [${unit}]`,
+    `top_minus_bottom [${differenceUnit(unit)}]`,
     ...(weighting
       ? [
           'places_weighted',

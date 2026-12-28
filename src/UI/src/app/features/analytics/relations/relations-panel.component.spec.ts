@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
@@ -9,7 +10,10 @@ import { TEST_CONFIG } from '../../../testing/fake-data-source';
 import { RelationsData, relationsCatalog, testRelations } from '../../../testing/test-relations';
 import { PanelUrlReport } from '../analytics-url-state';
 import { RelationsUrlState } from '../relations-url-state';
+import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
+import { prepareRelations } from './relations-data';
 import { RelationsPanelComponent } from './relations-panel.component';
+import { RelationsWithComponent } from './relations-with.component';
 
 async function open(inputs: Record<string, string>, data = new RelationsData()) {
   TestBed.configureTestingModule({
@@ -165,6 +169,69 @@ describe('RelationsPanelComponent', () => {
     expect(links.some((l) => l.includes('tab=correlation3d') && l.includes('z='))).toBe(true);
   });
 
+  it('gives an opened row one grade: its badge takes that of the checks under it', async () => {
+    const { element, settle, fixture } = await open({ rind: 'xx-grants/grants' });
+    await settle();
+    const row = [
+      ...element.querySelectorAll('lx-relations-with .card > .table-scroll tbody tr'),
+    ].find((tr) => tr.querySelector('th.name')?.textContent?.includes('Roads per inhabitant'))!;
+    const badge = () => row.querySelector('.grade')!.getAttribute('data-grade');
+    const before = badge();
+    row.querySelector<HTMLButtonElement>('td.actions button')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    // Both divide by the population: only the full checks shuffle it.
+    expect(badge()).not.toBe(before);
+    expect(row.nextElementSibling!.querySelector('.grade')!.getAttribute('data-grade')).toBe(
+      badge(),
+    );
+  });
+
+  it('says the evidence is still weighed, not that nothing matches the grade chosen', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: APP_CONFIG, useValue: TEST_CONFIG },
+        { provide: LocatrixDataSource, useValue: new RelationsData() },
+      ],
+    });
+    const fixture = TestBed.createComponent(RelationsWithComponent);
+    fixture.componentRef.setInput('set', prepareRelations(testRelations()));
+    fixture.componentRef.setInput('indicator', 'xx-jobs/jobs');
+    fixture.componentRef.setInput('grades', ['fragile']);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain('Checking the evidence of each pair…');
+    expect(text).not.toContain('No indicator matches these choices');
+  });
+
+  it('says an indicator with one value everywhere cannot be compared, in both modes', async () => {
+    const base = testRelations();
+    const jobs = base.indicators.find((i) => i.indicatorId === 'jobs')!;
+    const flat = {
+      ...jobs,
+      datasetId: 'xx-flat',
+      indicatorId: 'flat',
+      values: jobs.values.map(() => 0),
+    };
+    const file = testRelations({ indicators: [...base.indicators, flat] });
+    const { element, fixture, settle } = await open(
+      { rind: 'xx-flat/flat', ry: 'xx-flat/flat', rx: 'xx-jobs/jobs' },
+      new RelationsData(relationsCatalog(file), file),
+    );
+    expect(element.textContent).toContain('This indicator has the same value at every place');
+    expect(element.textContent).not.toContain('Change or clear the filters');
+    expect(element.querySelector('.counts')!.textContent).toContain('0 with too few places');
+    expect(element.querySelector('.counts')!.textContent).toContain(
+      '12 with the same value at every place',
+    );
+    fixture.componentRef.setInput('rmode', 'explain');
+    await settle();
+    expect(element.querySelector('lx-relations-explain .problem')!.textContent).toContain(
+      'The main indicator has the same value at every place: flat. Choose another to continue.',
+    );
+  });
+
   it("gives each control the ladder's verdict, also for a weak pattern", async () => {
     const { element, settle, fixture } = await open({ rind: 'xx-jobs/jobs' });
     await settle();
@@ -204,6 +271,25 @@ describe('RelationsPanelComponent', () => {
       '40 places',
     );
     expect(rows[0].textContent).toContain('keeps a link with Y when the others are held equal');
+  });
+
+  it('Explain…: a picker keeps its choices while used and its field when the indicator changes', async () => {
+    const { element, fixture, settle } = await open({
+      rmode: 'explain',
+      ry: 'xx-jobs/jobs',
+      rx: 'xx-income/income',
+    });
+    const picker = fixture.debugElement.query(By.css('.xs lx-indicator-select'))
+      .componentInstance as IndicatorSelectComponent;
+    const input = element.querySelector<HTMLInputElement>('.xs input')!;
+    const groups = picker.groups();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await settle();
+    expect(picker.groups()).toBe(groups);
+    fixture.componentRef.setInput('rx', 'xx-density/density');
+    await settle();
+    expect(element.querySelector('.xs input')).toBe(input);
+    expect(input.value).toBe('Population density');
   });
 
   it('Explain…: refuses a forbidden pair and more than six indicators, with notices', async () => {

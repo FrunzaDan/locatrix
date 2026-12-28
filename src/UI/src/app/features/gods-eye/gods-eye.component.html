@@ -35,6 +35,26 @@
       [direction]="tableView.ranksBy()"
     />
   </ng-template>
+  <!-- The values are loading or could not be loaded: in the layer panel, and in the table in its place. -->
+  <ng-template #valuesState>
+    @if (
+      valueState.outline.isLoading() ||
+      valueState.index.isLoading() ||
+      valueState.viewExtra.isLoading()
+    ) {
+      <lx-view-state
+        kind="loading"
+        message="Loading the values…"
+        i18n-message="Shown while the mapped dataset loads@@godsEye.layers.loadingObservations"
+      />
+    } @else if (valueState.outline.error() || valueState.index.error()) {
+      <lx-view-state
+        kind="error"
+        message="The values of this dataset could not be loaded."
+        i18n-message="The mapped dataset failed to load@@godsEye.layers.observationsFailed"
+      />
+    }
+  </ng-template>
   <!-- Panels come first in the DOM so the tab order follows the page: panel, map, details. -->
   @if (!panels.panelOpen() || panels.tableOpen()) {
     <h1 class="lx-visually-hidden">God's Eye</h1>
@@ -78,6 +98,7 @@
         <p class="lx-muted" i18n="Table view intro, after the legend title@@godsEye.table.intro">
           {{ valueState.legendTitle() }}. Select a place to open its details and show it on the map.
         </p>
+        <ng-container [ngTemplateOutlet]="valuesState" />
         @if (bivariate.classes()) {
           <p
             class="hint lx-muted"
@@ -178,6 +199,10 @@
               }
             </span>
           </lx-feature-table>
+        } @else if (t.failed) {
+          <lx-view-state kind="error" [message]="overlayNotLoaded(t.info.title)" />
+        } @else {
+          <lx-view-state kind="loading" [message]="loadingOverlay(t.info.title)" />
         }
       }
       <lx-timetable-table />
@@ -477,23 +502,7 @@
             (valueChange)="look.commitOpacity($event)"
           />
         </mat-slider>
-        @if (
-          valueState.outline.isLoading() ||
-          valueState.index.isLoading() ||
-          valueState.viewExtra.isLoading()
-        ) {
-          <lx-view-state
-            kind="loading"
-            message="Loading the values…"
-            i18n-message="Shown while the mapped dataset loads@@godsEye.layers.loadingObservations"
-          />
-        } @else if (valueState.outline.error() || valueState.index.error()) {
-          <lx-view-state
-            kind="error"
-            message="The values of this dataset could not be loaded."
-            i18n-message="The mapped dataset failed to load@@godsEye.layers.observationsFailed"
-          />
-        }
+        <ng-container [ngTemplateOutlet]="valuesState" />
       }
 
       <h2>
@@ -707,7 +716,7 @@
         Accessible name of the panel with a scheduled train's or bus's
         details@@follow.page.vehicleDetails"
     >
-      <lx-gods-eye-vehicle-card />
+      <lx-gods-eye-vehicle-card (closed)="focusMapIfLost()" />
     </aside>
   } @else if (trip.open()) {
     <!-- A trip by train between two stations (ADR-0115). -->
@@ -743,7 +752,7 @@
       aria-label="Area report"
       i18n-aria-label="Accessible name of the panel with the drawn area's report@@area.page.report"
     >
-      <lx-gods-eye-area-report />
+      <lx-gods-eye-area-report (closed)="focusMap()" />
     </aside>
   } @else if (areaState.aroundOpen()) {
     <aside

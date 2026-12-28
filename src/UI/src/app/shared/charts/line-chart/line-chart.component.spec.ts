@@ -24,6 +24,7 @@ interface MarkedSeries {
   };
 }
 interface ChartOption {
+  readonly legend?: { readonly selected: Record<string, boolean> };
   readonly series: MarkedSeries[];
   readonly xAxis: { readonly data: string[] };
   readonly tooltip: { formatter: (params: unknown[]) => string };
@@ -102,6 +103,59 @@ describe('LineChartComponent source flags', () => {
       { period: '2023', value: 295 },
     ],
   };
+
+  it('draws a value with nothing beside it as a dot, also when every series has one period', () => {
+    const one = (id: string, ...points: LineSeries['points']): LineSeries => ({
+      id,
+      name: id,
+      color: '#123456',
+      points,
+    });
+    const single = render([
+      one('A', { period: '2021', value: 1 }),
+      one('B', { period: '2021', value: 2 }),
+    ]);
+    expect(single.option.series.map((s) => s.markPoint?.data.map((d) => d.coord))).toEqual([
+      [['2021', 1]],
+      [['2021', 2]],
+    ]);
+  });
+
+  it('draws a value between two gaps as a dot', () => {
+    const gaps = render(
+      [
+        {
+          id: 'A',
+          name: 'A',
+          color: '#123456',
+          points: ['2018', '2019', '2021', '2023', '2024'].map((period) => ({ period, value: 5 })),
+        },
+        country,
+      ],
+      'annual',
+    );
+    expect(gaps.option.series[0].markPoint?.data.map((d) => d.coord)).toEqual([['2021', 5]]);
+    expect(gaps.option.series[1].markPoint).toBeUndefined();
+  });
+
+  it('keeps a series hidden in the legend hidden when the chart is drawn anew, with its break elsewhere', () => {
+    const { chart, fixture, toggle } = render([north, south]);
+    toggle({ North: false, South: true });
+    TestBed.inject(KeyEventsSetting).set(!TestBed.inject(KeyEventsSetting).shown());
+    fixture.detectChanges();
+    const { legend, series } = chart.options();
+    expect(legend?.selected).toEqual({ North: false });
+    expect(series[1].markLine?.data.map((d) => d.name)).toEqual(['Break in series: South']);
+    localStorage.removeItem('lx-key-events');
+    fixture.componentRef.setInput('series', [south, country]);
+    fixture.detectChanges();
+    expect(chart.options().legend?.selected).toEqual({});
+  });
+
+  it('gives a long name at the end of a line room to wrap', () => {
+    const { option } = render([north, south]);
+    expect(option.series[0].endLabel).toMatchObject({ width: 88, overflow: 'break' });
+  });
 
   it('marks flagged points with a hollow point and draws the break once, from the flags', () => {
     const { option } = render([country, north, south]);

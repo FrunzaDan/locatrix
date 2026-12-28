@@ -16,4 +16,4 @@ full. Only the % change of "What changed" is computed, and the page says so.
 - What changed (`changes/place-changes.ts`): pairs across a `seriesBreak`, another flag, non-consecutive periods or an
   earlier value ≤ 0 are left out and counted. With a better side green better / red worse; without, green higher /
   ochre lower, never red.
-- Distribution (`distribution/`): ranked values only, at least three places.
+- Distribution (`distribution/`): ranked values only, at least three places. Its line is the map's own reference, in every period.

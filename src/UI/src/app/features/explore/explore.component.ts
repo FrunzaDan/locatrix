@@ -19,8 +19,6 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { BasemapService } from '../../shared/map/basemap.service';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
-import { themedColor } from '../../core/theme/palette';
-import { COLOR_THEME } from '../../core/theme/theme.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { PeopleBarsComponent } from '../../shared/map/people-bars/people-bars.component';
@@ -49,6 +47,7 @@ import { ExplorePlacePanel } from './explore-place-panel.service';
 import { ExploreQuery } from './explore-query.service';
 import { ExploreRankings } from './explore-rankings.service';
 import { ExploreSelection } from './explore-selection.service';
+import { ExploreShown } from './explore-shown.service';
 import { ExploreValues } from './explore-values.service';
 import { ExploreWords } from './explore-words.service';
 import { DrawBarComponent } from './draw/draw-bar.component';
@@ -127,6 +126,7 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
     ExploreLinkSync,
     ExploreSwipe,
     ExploreDraw,
+    ExploreShown,
   ],
   templateUrl: './explore.component.html',
   styleUrl: './explore.component.scss',
@@ -134,7 +134,6 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
 export class ExploreComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly placeNames = inject(PlaceNames);
-  private readonly theme = inject(COLOR_THEME);
   private readonly defaultBasemap = inject(APP_CONFIG).basemaps[0];
   /** The default basemap (ADR-0019), or boundaries only. */
   protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.defaultBasemap);
@@ -146,7 +145,7 @@ export class ExploreComponent {
   private readonly valueState = inject(ExploreValues);
   private readonly words = inject(ExploreWords);
   private readonly layers = inject(ExploreMap);
-  private readonly rankings = inject(ExploreRankings);
+  private readonly shown = inject(ExploreShown);
   private readonly placePanel = inject(ExplorePlacePanel);
   private readonly exports = inject(ExploreExport);
   private readonly linkSync = inject(ExploreLinkSync);
@@ -257,10 +256,8 @@ export class ExploreComponent {
   protected readonly rankOrder = this.words.rankOrder;
   /** What the map's ranks follow: none for a total (ADR-0097). */
   protected readonly ranksBy = computed(() => rankDirection(this.valueState.scaleIndicator()));
-  protected readonly tableNote = this.words.tableNote.bind(this.words);
   protected readonly kindNote = this.words.kindNote;
   protected readonly legendTitle = this.words.legendTitle;
-  protected readonly valueName = this.words.valueName;
   protected readonly levelNoun = this.words.levelNoun;
   protected readonly placesLabel = this.words.placesLabel;
   protected readonly placesNoun = this.words.placesNoun;
@@ -307,31 +304,21 @@ export class ExploreComponent {
   protected readonly selectFromTable = this.layers.selectFromTable.bind(this.layers);
 
   // ── The tables under the map ──
-  protected readonly rankingRows = this.rankings.rankingRows;
-  /** Top and bottom: the ranks its moves are counted from, and why there are none across a change of method. */
-  protected readonly rankMoves = this.rankings.rankMoves;
-  protected readonly uatRows = this.rankings.uatRows;
-  protected readonly uatView = this.rankings.uatView;
-  protected readonly uatNotice = this.rankings.uatNotice;
-  protected readonly tableDetails = this.rankings.details;
-  protected readonly uatDetails = this.rankings.uatDetails;
-  protected readonly uatReference = this.rankings.uatReference;
+  protected readonly ranking = this.shown.ranking;
+  protected readonly drill = this.shown.drill;
+  protected readonly topBottom = this.shown.topBottom;
+  protected readonly loading = this.shown.loading;
 
   // ── The selected place's side panel ──
   protected readonly flagOf = this.placePanel.flagOf;
   protected readonly nationalFlag = this.placePanel.nationalFlag;
-  protected readonly selectedDetail = this.placePanel.selectedDetail;
-  protected readonly selectedDistribution = this.placePanel.selectedDistribution;
-  protected readonly bandRank = this.placePanel.bandRank;
+  protected readonly panel = this.shown.panel;
 
   // ── Downloads ──
   protected readonly exporting = this.exports.exporting;
   protected readonly exportFailed = this.exports.exportFailed;
   protected readonly exportGeoJson = this.exports.exportGeoJson.bind(this.exports);
-  protected readonly exportContext = this.exports.exportContext;
-  protected readonly exportNotes = this.exports.exportNotes;
   protected readonly exportName = this.exports.exportName;
-  protected readonly municipalityNotes = this.exports.municipalityNotes;
   protected readonly imageFooter = this.exports.imageFooter;
 
   // ── The swipe map (ADR-0080) ──
@@ -345,13 +332,7 @@ export class ExploreComponent {
   protected readonly circles = this.draws.circles;
   protected readonly mapZoom = this.draws.zoom;
   /** The page map's colours: one scale over both periods while comparing two, else the page's. */
-  protected readonly mapScale = computed(() => this.swipeState.rightScale() ?? this.scale());
-  /** The bars of the top and bottom places take the map's colours, in the theme on screen. */
-  protected readonly barColor = computed(() => {
-    const scale = this.mapScale();
-    const theme = this.theme();
-    return (value: number) => themedColor(scale.colorFor(value), theme);
-  });
+  protected readonly mapScale = this.swipeState.mapScale;
   /** The legend entry pointed at in the comparison's legends, on the page's map (the right side). */
   protected readonly swipeHighlight = this.swipeState.rightHighlight;
   /** Where the divider stands: the page's map keeps its key hints right of it. */

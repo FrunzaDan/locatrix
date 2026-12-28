@@ -1,7 +1,7 @@
 # Web: stand-outs, Analytics tab and place page (ADR-0087)
 
 Read when: you change the Stand-outs tab or a place's stand-outs.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -21,6 +21,7 @@ one-off, a definition, or real.
   the map; an id not at the level is ignored).
 - Rank wording (`shared/analytics/standouts-texts.ts`; place page, table, map tooltip, CSV): with a direction "ranks
   above N % of places" (100 − percentile when lower is better); none, or sensitive: "Value percentile (0 = lowest)".
+- Expected ranks are shown clamped to 0–100; z and the CSV have the raw number.
 - Controls from `links.json` `LinkLevel.controls`, never hard-coded; a level without them is not offered, with a reason.
 - Picker: not sensitive, categorical, modelled or a band bound; per level not of a control's dataset. No fit below 30
   places, when more than half share one value, or without spread; the reason is said.

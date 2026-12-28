@@ -1,7 +1,7 @@
 # Web: Relations tab (any indicator against every other)
 
 Read when: you change the Relations tab.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -35,6 +35,8 @@ or a main indicator against up to six at once ("Several at once…", `explain` i
   on ρ with the picked indicator and a 256-place screen of rank r (≥ 0.8) skip most exact checks.
 - Evidence: `weighEvidence` per row in ≈ 12 ms slices on timers (`scanned` = pairs computed), without the
   shared-denominator shuffles; opening a row ("Checks") weighs it in full. Grade filter and sort wait for the slices.
+- Opening a row replaces its badge with the full grade; filter, sort and CSV keep the scan's, so an opened row never moves.
+- Pairs where one side never varies are counted apart from pairs with too few places.
 - Controls verdict chips, their CSV columns and the ladder use one rule and one wording (`evidenceControlVerdict`,
   `controlVerdictWord`), so a chip cannot contradict the row's checks. A row opens 2D (X = picked, Y = row, level) or
   3D with Z = the control that moves ρ most.
@@ -44,6 +46,7 @@ or a main indicator against up to six at once ("Several at once…", `explain` i
   when removed, partial ρ² = drop ÷ (1 − R² without it) with the sign of its coefficient. An X the earlier ones
   explain (R² > 0.9999) or that does not vary → a notice, not NaN. Wording: "keeps a link with Y when the others are
   held equal" (|partial| ≥ 0.1), "keeps a link of the other sign", "loses it"; never a cause.
+- Under 0.1 both alone and with the others held equal, the verdict is "no link with Y".
 - Notes on screen, in the CSV (`#` rows) and the PNG footer: places not people, ρ on ranks, chance hits, computed by
   the app; trait notes of sensitive or money indicators; credits of every dataset used (`download-credits.ts`).
 - PNG: `lx-image-export` reads the card's heading and tables (the actions column has a hidden header, so it is left out).

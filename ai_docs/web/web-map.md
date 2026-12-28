@@ -1,7 +1,7 @@
 # Web: map, overlays, tiles, basemap
 
 Read when: you change the choropleth map, overlays, tiles or the basemap.
-Last verified: 2026-12-26, 359fd1a2 and the uncommitted work
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -44,6 +44,7 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   on a map under 1,200 px they show on load, then fold to (i) after 6 s or the first pointer move (`createMap`).
 - Hover: `place-text` `card()` → `shared/hover-card` (bar, rank, parent, trend); `MapHoverLink` links a map with the
   page's rows and charts through `PointedPlace` (ADR-0123). Legend entries count their places and `highlight` dims the others.
+- An open card is made anew when the values change under a resting pointer or after a tap (`map-pointer.ts`).
 - Height: at least 360 px by default. In a box that sets the height (embed, place page) the host's `.map` needs
   `min-height: 0`, or the map runs over what is under it. The docked legend under a narrow map is
   `min(172px, 45%)` high, so a short embed keeps its map and buttons (`e2e/map-height.spec.ts`).

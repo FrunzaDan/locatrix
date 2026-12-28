@@ -7,7 +7,13 @@ import { RankHistory, rankPeriods, revealPeriods } from '../../analytics/rank-hi
 import { themedColor } from '../../../core/theme/palette';
 import { escapeHtml } from '../../map/attribution';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
-import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
+import {
+  chartChrome,
+  chartMotion,
+  echartsThemeName,
+  END_LABEL_ROOM,
+  END_LABEL_TEXT,
+} from '../chart-theme';
 import { KEY_EVENTS, KeyEventsSetting } from '../../../core/stores/key-events';
 import { eventTooltipLines, keyEventSeries, placedEvents } from '../key-events';
 import { KeyEventsKeyComponent } from '../key-events-key/key-events-key.component';
@@ -84,7 +90,7 @@ export class RankChartComponent {
       ...chartMotion(),
       grid: {
         left: 8,
-        right: endLabels ? 96 : 16,
+        right: endLabels ? END_LABEL_ROOM : 16,
         top: showLegend ? 36 : 12,
         bottom: 8,
         outerBoundsMode: 'same',
@@ -157,7 +163,7 @@ export class RankChartComponent {
             itemStyle: { color, borderColor: ink.surface, borderWidth: 2 },
             emphasis: { focus: 'series' },
             endLabel: endLabels
-              ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
+              ? { show: true, formatter: '{a}', color: ink.secondary, ...END_LABEL_TEXT }
               : undefined,
             labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
           };

@@ -29,7 +29,8 @@ const HAS_VALUE: MapExpression = ['==', ['typeof', ['feature-state', 'value']], 
 /**
  * Whether a place belongs to the highlighted legend entry, as an expression over the feature-state the map sets on
  * every place (`color` as drawn, `value`): the class by its drawn colour (so a value on a class bound goes where its
- * colour went), no data and coverage gaps by the no-data colour without or with a value. Null: nothing highlighted,
+ * colour went), a category by its code (categories may share a colour), no data and coverage gaps by the no-data colour
+ * without or with a value. Null: nothing highlighted,
  * or an entry the scale does not have.
  */
 export function highlightCondition(
@@ -45,7 +46,12 @@ export function highlightCondition(
   }
   if (highlight.kind === 'class') {
     const found = scale.classes[highlight.index];
-    return found ? ['==', COLOR, ink(found.color)] : null;
+    if (!found) {
+      return null;
+    }
+    return scale.categorical
+      ? ['==', ['feature-state', 'value'], found.from]
+      : ['==', COLOR, ink(found.color)];
   }
   const noData: MapExpression = ['==', COLOR, ink(scale.noDataColor)];
   if (highlight.kind === 'noData') {

@@ -157,15 +157,13 @@ export class GodsEyeStation {
         }
       }
     });
-    // A station on the map asks about its trains: the timetable is loaded with the first one selected.
+    // A station on the map asks about its trains: the timetable is loaded with the first one selected. The code is read
+    // so that each station chosen after another starts from the current time too.
     effect(() => {
+      this.code();
       if (this.selected()) {
         this.clock.want();
-        untracked(() => {
-          if (!this.clock.playing() && this.clock.chosenSeconds() === null) {
-            this.clock.now.set(new Date());
-          }
-        });
+        this.clock.refreshNow();
       }
     });
   }

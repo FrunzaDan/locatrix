@@ -1,5 +1,5 @@
 <section class="pins" aria-labelledby="pins-heading" data-testid="pins">
-  <h2 id="pins-heading">
+  <h2 #heading id="pins-heading" tabindex="-1">
     <lx-icon class="lx-head-icon" name="keep" />
     <ng-container
       i18n="Heading of the watch list in the layer panel; n is the number of pins@@pins.heading"
@@ -71,13 +71,12 @@
             }
           </button>
           <button
+            #removeButton
             matIconButton
             type="button"
             class="remove"
-            aria-label="Remove {{ row.name }} from the watch list"
-            i18n-aria-label="
-              Name of the button removing a pin; the name is the pin's@@pins.row.remove"
-            (click)="pins.remove(row.pin)"
+            [attr.aria-label]="removeLabel(row.name)"
+            (click)="remove(row, $index)"
           >
             <lx-icon name="close" />
           </button>
@@ -91,7 +90,7 @@
           >Show all</ng-container
         >
       </button>
-      <button matButton type="button" (click)="pins.clear()">
+      <button matButton type="button" (click)="clear()">
         <lx-icon name="delete" matButtonIcon />
         <ng-container i18n="Button of the watch list: remove every pin@@pins.clear"
           >Clear all</ng-container

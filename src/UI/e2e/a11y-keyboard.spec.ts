@@ -65,8 +65,8 @@ test('Explore: keyboard focus shows the centre mark and its tooltip, and Enter s
 }) => {
   await page.goto(`explore?${SCHOOLS_QUERY}`);
   await mapReady(page);
-  // Reach the map with Tab, as a keyboard user does, from the control just before it.
-  await page.getByRole('button', { name: /GeoJSON/ }).focus();
+  // Reach the map with Tab, as a keyboard user does, from the control just before it: what the map shows.
+  await page.locator('.map-card').getByRole('radio', { name: 'Areas', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(mapCanvas(page)).toBeFocused();
   await expect(page.locator('lx-choropleth-map .keys')).toBeVisible();

@@ -100,13 +100,16 @@ export function rankWording(
   };
 }
 
-/** The rank as the table, place page and tooltip show it: the share of places for a direction, else the percentile. */
+/**
+ * The rank as the table, place page and tooltip show it: the share of places for a direction, else the percentile. The
+ * fit can expect a rank outside 0–100, which no place can have: shown as the end of the scale (the CSV keeps it raw).
+ */
 export function rankText(
   rank: number,
   direction: 'higher-is-better' | 'lower-is-better' | undefined,
 ): string {
   const share = rankWording(direction).share(rank);
-  return formatNumber(share ?? rank, share === null ? 1 : 0);
+  return formatNumber(Math.min(100, Math.max(0, share ?? rank)), share === null ? 1 : 0);
 }
 
 /** The map tooltip's line with the rank and the rank its controls predict. */

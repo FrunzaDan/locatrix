@@ -1,3 +1,5 @@
+import { formatNumber } from '../../../core/i18n/format';
+
 /**
  * The timeline bar of God's Eye (wave B, ADR-0074): which kinds of time it shows, which one is open, and the live
  * windows it offers. Pure logic, beside `gods-eye-timeline.component.ts`.
@@ -90,4 +92,16 @@ export function liveWindows(
 /** The speed closest to `speed` among `CLOCK_SPEEDS` (the clock's speed while paused is 0: the first). */
 export function speedChoice(speed: number): number {
   return CLOCK_SPEEDS.includes(speed) ? speed : CLOCK_SPEEDS[0];
+}
+
+/** "×60". */
+export function speedText(speed: number): string {
+  return `×${formatNumber(speed)}`;
+}
+
+/** What the scheduled clock's play button does, on the timeline and on a followed vehicle's card. */
+export function playLabel(playing: boolean, speed: number): string {
+  return playing
+    ? $localize`:Timeline bar button that pauses the scheduled clock@@timeline.clock.pause:Pause the scheduled clock`
+    : $localize`:Timeline bar button that plays the scheduled clock; speed is e.g. ×60@@timeline.clock.play:Play the scheduled clock at ${speedText(speed)}:speed:`;
 }

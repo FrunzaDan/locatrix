@@ -1,4 +1,5 @@
-import { Map as MapLibreMap, Popup } from 'maplibre-gl';
+import { effect, untracked } from '@angular/core';
+import { LngLat, Map as MapLibreMap, Popup } from 'maplibre-gl';
 import { FeatureHit } from './feature-layers';
 import { featurePick, MapSpots } from './map-spots';
 import { roundedPosition } from './map-camera';
@@ -87,6 +88,8 @@ export interface PointerExtras {
   readonly drawing?: MapDrawing;
   /** Something else stands over the map (a group's list): no tooltip beside it. */
   readonly covered?: () => boolean;
+  /** The keyboard's centre mark shows the tooltip now: it is not the pointer's to change. */
+  readonly keyboard?: () => boolean;
   /** The point or line under the mouse, when it changes; null for none. Never by touch, which points at nothing. */
   readonly pointed?: (feature: MapFeatureRef | null) => void;
 }
@@ -96,7 +99,8 @@ const TOUCH_ECHO_MS = 1000;
 
 /**
  * One handler for every layer: features of the top-most feature layer win over the place under them, in the tooltip
- * and on click (a point or line that opens a card, else the place).
+ * and on click (a point or line that opens a card, else the place). Gives back how to make the open tooltip anew where it
+ * stands, for {@link refreshTooltip}: a resting pointer, or a finger that has left, sends no event when the values change.
  */
 export function registerPointer(
   map: MapLibreMap,
@@ -104,10 +108,12 @@ export function registerPointer(
   spots: MapSpots,
   places: PlaceLayers,
   selected: MapSelection,
-  { drawing, covered, pointed }: PointerExtras = {},
-): void {
+  { drawing, covered, keyboard, pointed }: PointerExtras = {},
+): () => void {
   let touched = -Infinity;
   let last: string | null = null;
+  /** Where the pointer's tooltip stands; null while it shows none. */
+  let shownAt: LngLat | null = null;
   const point = (feature: MapFeatureRef | null) => {
     const key = feature && `${feature.layerId}/${feature.featureId}`;
     if (key !== last) {
@@ -129,9 +135,11 @@ export function registerPointer(
     } else {
       popup.remove();
     }
+    shownAt = spot ? e.lngLat : null;
   });
   map.on('mouseout', () => {
     point(null);
+    shownAt = null;
     map.getCanvas().style.cursor = '';
     places.setHovered(map, null);
     popup.remove();
@@ -153,5 +161,24 @@ export function registerPointer(
     if (id !== undefined) {
       selected.place(id);
     }
+  });
+  return () => {
+    if (!shownAt || !popup.isOpen() || keyboard?.()) {
+      return;
+    }
+    const spot = spots.at(map, map.project(shownAt));
+    if (spot) {
+      popup.setDOMContent(spot.element);
+    } else {
+      popup.remove();
+    }
+  };
+}
+
+/** Makes the open tooltip anew (`refresh`) whenever what it is made of changes: a play's next period, another indicator. */
+export function refreshTooltip(madeOf: () => unknown, refresh: () => void): void {
+  effect(() => {
+    madeOf();
+    untracked(refresh);
   });
 }

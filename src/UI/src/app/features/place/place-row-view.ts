@@ -103,6 +103,16 @@ export function decimalsApart(
   return { value: decimals, reference: decimals };
 }
 
+/** The fewest decimals, from the indicator's own, with which two different values do not read the same. */
+export function decimalsBetween(a: number, b: number, decimals: number): number {
+  for (let d = decimals; d <= MOST_DECIMALS; d++) {
+    if (a.toFixed(d) !== b.toFixed(d)) {
+      return d;
+    }
+  }
+  return decimals;
+}
+
 /**
  * A row as the table shows it. An ancestor's value is labelled as its own (in the template) and never compared
  * or ranked as the place's; a sensitive or categorical value has no rank, percentile or comparison (ADR-0048), and

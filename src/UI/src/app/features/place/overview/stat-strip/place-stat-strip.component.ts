@@ -15,11 +15,10 @@ export interface OverviewCoverage {
   readonly share: number;
 }
 
-/** How many ranked values sit in the top and bottom tenth among the places of the level. */
+/** How many values each list of the Stands out tab has. */
 export interface OverviewTenths {
   readonly top: number;
   readonly bottom: number;
-  readonly ranked: number;
 }
 
 /**
@@ -36,7 +35,8 @@ export interface OverviewTenths {
 })
 export class PlaceStatStripComponent {
   readonly coverage = input.required<OverviewCoverage>();
-  readonly tenths = input.required<OverviewTenths>();
+  /** Null: no value can stand out here (the country, or too few places of the level), so the counts are left out. */
+  readonly tenths = input.required<OverviewTenths | null>();
   /** Whether the Stands out tab has a list of each side: its number leads straight to it, else to the tab. */
   readonly lists = input<{ readonly top: boolean; readonly bottom: boolean }>({
     top: false,

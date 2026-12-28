@@ -25,7 +25,7 @@ import {
   positionOf,
 } from '../../../../shared/analytics/distribution';
 import { upperFirst } from '../../../../shared/analytics/coverage-gaps';
-import { indicatorReference } from '../../../../shared/colour/color-scale';
+import { ScaleReference } from '../../../../shared/colour/color-scale';
 import { isRanked, rankDirection } from '../../../../shared/indicators/indicator-traits';
 import { PlacePreviewDirective } from '../../../../shared/place-preview/place-preview.directive';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
@@ -124,6 +124,8 @@ export class PlaceDistributionComponent {
   readonly place = input.required<GeoEntity>();
   /** Every place of the level on the map's value and period (the map's `valuesShown`). */
   readonly values = input.required<ReadonlyMap<string, number>>();
+  /** What the map's colours compare with, so the strip's line and the map say the same; none: no line. */
+  readonly reference = input<ScaleReference>();
   /** Places drawn but given no position (coverage gaps, small groups; ADR-0103). */
   readonly unranked = input<ReadonlySet<string>>();
   /** The place's row of the value shown: its indicator, unit and sources. */
@@ -176,23 +178,6 @@ export class PlaceDistributionComponent {
   private nameOf(id: string): string {
     return this.placeNames.name(id);
   }
-
-  /** The reference as Explore's scale takes it: the country's value of a rate, else the average of the places. */
-  private readonly reference = computed(() => {
-    const view = this.view();
-    const period = this.period();
-    // The country's value is the place file's latest one: used only when the map shows that period.
-    const national =
-      view.latest && view.latest.period === period
-        ? (view.latest.countryValue ?? undefined)
-        : undefined;
-    return indicatorReference(
-      [...this.values().values()],
-      view.row.indicator,
-      { value: national, label: this.geography.country()?.name ?? '' },
-      period,
-    );
-  });
 
   private readonly layout = computed(() => {
     if (!this.shown()) {

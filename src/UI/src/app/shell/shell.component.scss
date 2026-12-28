@@ -268,6 +268,10 @@
     outline-offset: 2px;
   }
 }
+/* Under the phone's open menu the page takes no input (it is inert): nothing of it floats over the backdrop. */
+.main[inert] .to-top {
+  visibility: hidden;
+}
 /* Printing a page (wave 11, agent Q; roadmap D7): only the page's own content, without the navigation, search, banner or skip link. */
 @media print {
   :host {

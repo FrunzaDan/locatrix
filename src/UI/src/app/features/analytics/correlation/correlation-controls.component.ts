@@ -14,7 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
-import { formatNumber, formatPeriod } from '../../../core/i18n/format';
+import { formatPeriod } from '../../../core/i18n/format';
 import { logBlockedText } from './correlation-texts';
 import {
   AXIS_OPS,
@@ -239,9 +239,7 @@ export class CorrelationControlsComponent {
             formatPeriod,
           )
         : null,
-      leftOut: combined
-        ? combineExclusionText(combined.missing, combined.zeroBase, (n) => formatNumber(n))
-        : null,
+      leftOut: combined ? combineExclusionText(combined.missing, combined.zeroBase) : null,
     };
   }
 

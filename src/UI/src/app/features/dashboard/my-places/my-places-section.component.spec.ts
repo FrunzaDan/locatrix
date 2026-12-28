@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MY_PLACES_STORAGE, MyPlacesService } from '../../../core/stores/my-places.service';
-import { of } from 'rxjs';
+import { map, NEVER, of, throwError } from 'rxjs';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import {
   FakeDataSource,
@@ -24,7 +24,19 @@ function changedDatasets(count: number): FakeDataSource {
   return source;
 }
 
-async function render(pins: { id: string; seen: string }[] = [], source?: FakeDataSource) {
+/** Lets the page draw without waiting for the places, which never arrive here (`whenStable()` would wait for them). */
+async function draw(): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+}
+
+async function render(
+  pins: { id: string; seen: string }[] = [],
+  source?: FakeDataSource,
+  settled?: () => Promise<void>,
+) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -36,8 +48,12 @@ async function render(pins: { id: string; seen: string }[] = [], source?: FakeDa
   const service = TestBed.inject(MyPlacesService);
   pins.forEach((p) => service.pin(p.id, p.seen));
   const fixture = TestBed.createComponent(MyPlacesSectionComponent);
-  await fixture.whenStable();
-  await fixture.whenStable();
+  if (settled) {
+    await settled();
+  } else {
+    await fixture.whenStable();
+    await fixture.whenStable();
+  }
   const root = fixture.nativeElement as HTMLElement;
   document.body.append(root);
   const names = () => [...root.querySelectorAll('.card h3')].map((h) => h.textContent!.trim());
@@ -60,6 +76,46 @@ describe('MyPlacesSectionComponent', () => {
     expect(links).toContain('/places/XX');
     expect(root.querySelector('.where')!.textContent).toContain('Testland');
     expect(root.querySelector('.changed')).toBeNull();
+  });
+
+  it('never shows an id for a name: it waits for the places, and says when they could not be read', async () => {
+    const waiting = new FakeDataSource();
+    waiting.geography = () => NEVER;
+    const { root, names } = await render([{ id: 'XX1', seen: '2099-01-01' }], waiting, draw);
+    expect(names()).toEqual([]);
+    expect(root.textContent).toContain('Loading the places…');
+    expect(root.textContent).not.toContain('XX1');
+    root.remove();
+    TestBed.resetTestingModule();
+
+    const broken = new FakeDataSource();
+    broken.geography = () => throwError(() => new Error('offline'));
+    const failed = await render([{ id: 'XX1', seen: '2099-01-01' }], broken);
+    expect(failed.root.querySelector('[role="alert"]')!.textContent).toContain(
+      'The list of places could not be loaded.',
+    );
+    expect(failed.root.textContent).not.toContain('XX1');
+  });
+
+  it('names a place pinned under a former id, and unpins it', async () => {
+    const source = new FakeDataSource();
+    const geography = source.geography.bind(source);
+    source.geography = (code) =>
+      geography(code).pipe(
+        map((g) => ({
+          ...g,
+          entities: g.entities.map((e) => (e.id === 'XX1' ? { ...e, formerIds: ['OLD1'] } : e)),
+        })),
+      );
+    const { fixture, root, names, service } = await render(
+      [{ id: 'OLD1', seen: '2099-01-01' }],
+      source,
+    );
+    expect(names()).toEqual(['North']);
+    expect(root.querySelector('.card h3 a')!.getAttribute('href')).toBe('/places/XX1');
+    root.querySelector<HTMLButtonElement>('.unpin')!.click();
+    await fixture.whenStable();
+    expect(service.places()).toEqual([]);
   });
 
   it('marks a place changed, in words with each dataset linked, when the changelog is newer than its stamp', async () => {

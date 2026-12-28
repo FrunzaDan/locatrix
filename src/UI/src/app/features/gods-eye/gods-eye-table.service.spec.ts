@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { NEVER, throwError } from 'rxjs';
 import { FakeDataSource, testCatalog, testOverlay } from '../../testing/fake-data-source';
 import { FlaggedDataSource } from '../../testing/flagged-data';
 import {
@@ -71,6 +73,24 @@ describe("God's Eye keyboard and table view", () => {
     expect(el.querySelector('[aria-label="Map feature details"] h2')?.textContent).toContain(
       'Hilltop',
     );
+  });
+
+  it('says that a layer or the mapped values could not be loaded, or still load', async () => {
+    const failing = new OverlayDataSource(['xx-stations']);
+    failing.observations = () => throwError(() => new Error('offline'));
+    const failed = await openGodsEye(
+      '/gods-eye?layer=xx-population/population&overlays=xx-stations&table=1',
+      failing,
+    );
+    const words = tablePanel(failed.el)!.textContent;
+    expect(words).toContain('The values of this dataset could not be loaded.');
+    expect(words).toContain('Weather stations could not be loaded.');
+    TestBed.resetTestingModule();
+
+    const slow = new OverlayDataSource();
+    slow.overlay = () => NEVER;
+    const waiting = await openGodsEye('/gods-eye?overlays=xx-stations&table=1', slow);
+    expect(tablePanel(waiting.el)!.textContent).toContain('Loading Weather stations…');
   });
 
   const overlayCount = async (source: FakeDataSource) => {

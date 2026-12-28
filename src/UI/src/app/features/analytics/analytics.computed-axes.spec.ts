@@ -264,6 +264,13 @@ describe('Correlation computed axes', () => {
     );
   });
 
+  it('grades a ratio set against its own denominator as true by definition', async () => {
+    const { text } = await open(VOTERS_OVER.replace('xx-group/group', 'xx-population/population'));
+    expect(text('.evidence-block .check[data-status="fail"]').join(' ')).toContain(
+      'Both are computed from a shared published indicator.',
+    );
+  });
+
   it('turns the lag off while an axis is computed', async () => {
     const { param, notice } = await open(`${VOTERS_OVER}&lag=-1`);
     expect(param('lag')).toBeNull();

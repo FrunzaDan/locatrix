@@ -4,6 +4,7 @@ import { splitRelations, testRelations } from '../../../testing/test-relations';
 import {
   definitionOf,
   earlierRho,
+  isConstant,
   maskedRanks,
   prepareRelations,
   RankScratch,
@@ -64,6 +65,29 @@ describe('relations-data', () => {
     expect(scan.scanned).toBe(artifact.indicators.length - 1 - 2);
     expect(scan.scanned).toBe(scan.rows.length);
     expect(relationForbidden(artifact.indicators[5], artifact.indicators[4])).toBe(true);
+  });
+
+  it('counts a pair with an indicator that never varies apart from one with too few places', () => {
+    const jobs = artifact.indicators.find((i) => i.indicatorId === 'jobs')!;
+    const flat = {
+      ...jobs,
+      datasetId: 'xx-flat',
+      indicatorId: 'flat',
+      values: jobs.values.map(() => 0),
+    };
+    const few = {
+      ...jobs,
+      datasetId: 'xx-few',
+      indicatorId: 'few',
+      values: jobs.values.map((v, i) => (i < 20 ? v : null)),
+    };
+    const set = prepareRelations(
+      testRelations({ indicators: [...artifact.indicators, flat, few] }),
+    );
+    const scan = scanWith(set, key('jobs'))!;
+    expect([scan.tooFew, scan.constant]).toEqual([1, 1]);
+    expect(isConstant(set.byKey.get(key('flat'))!)).toBe(true);
+    expect(isConstant(scan.picked)).toBe(false);
   });
 
   it('gives Spearman ρ on the places with both values, strongest first', () => {

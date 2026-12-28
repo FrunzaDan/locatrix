@@ -84,7 +84,8 @@ export type LegendEntry = `c${number}` | 'noData' | 'gap';
 
 /**
  * The legend entry of the place under the pointer, so the legend can mark where that place falls: a coverage gap,
- * no data, or the class whose colour the map draws for its value (the same match the legend's own highlight uses).
+ * no data, or the class whose colour the map draws for its value (the same match the legend's own highlight uses). Two
+ * categories may share a colour (those past the palette's slots), so a category is found by its code.
  */
 export function legendEntryOf(
   scale: ColorScale,
@@ -98,6 +99,8 @@ export function legendEntryOf(
     return 'noData';
   }
   const color = scale.colorFor(value);
-  const at = scale.classes.findIndex((c) => c.color === color);
+  const at = scale.classes.findIndex((c) =>
+    scale.categorical ? c.from === value : c.color === color,
+  );
   return at < 0 ? 'noData' : `c${at}`;
 }

@@ -90,6 +90,12 @@ export function echartsThemeName(theme: ColorTheme): string {
   return `lx-${theme}`;
 }
 
+/** Room (px) right of a plot for the names at the ends of its lines. */
+export const END_LABEL_ROOM = 96;
+
+/** A name at the end of a line: a long one ("Municipiul Cluj-Napoca") wraps in that room, it is never cut at the edge. */
+export const END_LABEL_TEXT = { fontSize: 11, width: 88, overflow: 'break' } as const;
+
 /** Seconds a chart's tooltip takes to move to the next point (ECharts' default 0.4 s trails the pointer). */
 export const TOOLTIP_FOLLOW_S = 0.12;
 

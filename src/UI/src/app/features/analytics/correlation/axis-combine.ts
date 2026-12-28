@@ -1,4 +1,6 @@
 import { IndicatorDefinition, IndicatorSensitivity } from '../../../interfaces/catalog';
+import { isPercentUnit } from '../../../shared/analytics/value-view-difference';
+import { placeCount } from './correlation-texts';
 
 /**
  * A correlation axis computed in the browser from its indicator A and a second indicator B of the same level
@@ -104,9 +106,17 @@ export function combinedName(op: AxisOp, a: string, b: string): string {
 /** The word for the unit of a ratio, after a value ("1.04 ratio"). */
 export const RATIO_UNIT = $localize`:Unit of a correlation axis computed as one indicator divided by another, after a value such as 1.04@@axisMaths.unit.ratio:ratio`;
 
-/** The unit of the computed axis: A's for a difference, a ratio, or percent for a share. */
+/** The unit of a difference of two percentages, as `formatDelta` writes it. */
+const POINTS = $localize`:Abbreviation of "percentage points", after a change such as "−0.4 pp"@@core.format.percentagePoints:pp`;
+
+/** A − B's unit: A's, but percentage points for two percentages ("% of area" gives "pp of area"). */
+function differenceUnitOf(aUnit: string): string {
+  return isPercentUnit(aUnit) ? `${POINTS}${aUnit.startsWith('% ') ? aUnit.slice(1) : ''}` : aUnit;
+}
+
+/** The unit of the computed axis: that of the difference, a ratio, or percent for a share. */
 export function combinedUnit(op: AxisOp, aUnit: string): string {
-  return op === 'minus' ? aUnit : op === 'share' ? 'percent' : RATIO_UNIT;
+  return op === 'minus' ? differenceUnitOf(aUnit) : op === 'share' ? 'percent' : RATIO_UNIT;
 }
 
 /**
@@ -220,23 +230,19 @@ export function combineInputsText(
 }
 
 /** The places left out of a computed axis, in words; null when none. */
-export function combineExclusionText(
-  missing: number,
-  zeroBase: number,
-  format: (n: number) => string,
-): string | null {
+export function combineExclusionText(missing: number, zeroBase: number): string | null {
   if (missing === 0 && zeroBase === 0) {
     return null;
   }
-  const m = format(missing);
-  const z = format(zeroBase);
+  const m = placeCount(missing);
+  const z = placeCount(zeroBase);
   if (zeroBase === 0) {
-    return $localize`:Hint under a computed correlation axis; places lacking A or B have no value; n is a number@@axisMaths.leftOut.missing:Left out: ${m}:n: places with only one of the two values.`;
+    return $localize`:Hint under a computed correlation axis; places lacking A or B have no value; n such as 3 places@@axisMaths.leftOut.missing:Left out: ${m}:n: with only one of the two values.`;
   }
   if (missing === 0) {
-    return $localize`:Hint under a computed correlation axis; places where B is 0 have no ratio or share; n is a number@@axisMaths.leftOut.zero:Left out: ${z}:n: places where B is 0.`;
+    return $localize`:Hint under a computed correlation axis; places where B is 0 have no ratio or share; n such as 3 places@@axisMaths.leftOut.zero:Left out: ${z}:n: where B is 0.`;
   }
-  return $localize`:Hint under a computed correlation axis; places lacking a value, and places where B is 0@@axisMaths.leftOut.both:Left out: ${m}:missing: places with only one of the two values, ${z}:zero: places where B is 0.`;
+  return $localize`:Hint under a computed correlation axis; places lacking a value, and places where B is 0; each such as 3 places@@axisMaths.leftOut.both:Left out: ${m}:missing: with only one of the two values, ${z}:zero: where B is 0.`;
 }
 
 /** A period's position in time, for {@link nearestPeriod}: "2024" → 2024, "2024-07" → 2024.5, "2024-Q3" → 2024.5. */

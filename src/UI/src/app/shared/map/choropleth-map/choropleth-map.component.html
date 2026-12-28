@@ -6,11 +6,13 @@
     >
     <span
       >{{ unavailable() }}
-      <ng-container
-        i18n="Where the values are when the map cannot start@@maps.choroplethMap.tableInstead"
-        >The table below shows the same values.</ng-container
-      ></span
-    >
+      @if (hasTable()) {
+        <ng-container
+          i18n="Where the values are when the map cannot start@@maps.choroplethMap.tableInstead"
+          >The table below shows the same values.</ng-container
+        >
+      }
+    </span>
   </div>
 } @else {
   <p class="lx-visually-hidden" [id]="instructionsId">{{ keysDescription() }}</p>

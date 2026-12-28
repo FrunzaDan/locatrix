@@ -22,6 +22,8 @@ import { GroupsTemplate } from '../../../core/config/country-content.constants';
 import { GeoLevel } from '../../../interfaces/geography';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { themedColor } from '../../../core/theme/palette';
+import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { ExamplesFoldDirective } from '../examples-fold.directive';
 import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
 import { placeLink, AppLink } from '../../../shared/url/app-links';
@@ -119,6 +121,7 @@ export class GroupsPanelComponent {
   private readonly config = inject(APP_CONFIG);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly theme = inject(COLOR_THEME);
   // The panel's state lives in the feature-local services (provided per panel); this class binds the router's inputs
   // to them, derives the groups, and gives the template its names.
   private readonly selection = inject(GroupsSelection);
@@ -269,6 +272,11 @@ export class GroupsPanelComponent {
         )
       : null,
   );
+
+  /** A group's colour as the chart draws it in the current theme. */
+  protected swatch(color: string): string {
+    return themedColor(color, this.theme());
+  }
 
   protected shareText(share: number | null): string {
     return aboveText(share);

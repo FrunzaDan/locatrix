@@ -125,6 +125,9 @@
       @defer (when active() === overviewTab) {
         <lx-dataset-overview
           [dataset]="d"
+          [askedIndicator]="indicator()"
+          [askedLevel]="level()"
+          (picked)="setView($event)"
           [active]="active() === overviewTab"
           [lastChanged]="lastChanged()"
         />
@@ -362,7 +365,7 @@
               Period covered
             </dt>
             <dd>
-              {{ period(d.periods[0]) }} – {{ period(d.periods.at(-1)) }} (<ng-container
+              {{ periodSpan(d.periods) }} (<ng-container
                 i18n="
                   Number of periods (years, quarters…) the dataset
                   covers@@datasets.datasetDetail.periodCount"
@@ -390,7 +393,7 @@
             >
               Data frequency
             </dt>
-            <dd>{{ d.temporalResolution }}</dd>
+            <dd>{{ frequency(d.temporalResolution) }}</dd>
           </div>
           <div>
             <dt

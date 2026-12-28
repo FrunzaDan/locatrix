@@ -1,12 +1,29 @@
 import { LinksArtifact } from '../../../interfaces/links';
 import { periodSpread } from '../../../shared/analytics/inequality';
-import { changeModes, measureValue, offeredMeasures, sizeControl } from './gaps-measures';
+import {
+  changeModes,
+  measureDecimals,
+  measureUnit,
+  measureValue,
+  offeredMeasures,
+  sizeControl,
+} from './gaps-measures';
 import { gapsNotes } from './gaps-report';
 
 describe('Gaps measures (wave 20b)', () => {
   it('offers Gini and the ratios only with a ratio basis', () => {
     expect(offeredMeasures('rate')).toEqual(['gini', 'cv', 'ratio', 'gap']);
     expect(offeredMeasures(null)).toEqual(['sd', 'gap']);
+  });
+
+  it('gives the gap between two percentages in points, like the changes', () => {
+    expect(measureUnit('gap', '%')).toBe('pp');
+    expect(measureUnit('gap', 'EUR')).toBe('EUR');
+    expect(measureUnit('sd', '°C')).toBe('°C');
+    expect(measureUnit('gini', '%')).toBe('');
+    expect(measureUnit(null, '%')).toBe('');
+    expect(measureDecimals('gap', { unit: '%', decimals: 0 })).toBe(1);
+    expect(measureDecimals('gap', { unit: 'EUR', decimals: 0 })).toBe(0);
   });
 
   it('measures change as the value views do', () => {

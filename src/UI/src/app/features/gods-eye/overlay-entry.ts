@@ -37,6 +37,16 @@ import {
 const TOOLTIP_PROPERTIES = 3;
 const NO_KIND_LABEL = $localize`:Legend entry of a map layer for the features whose category the source does not give@@overlayKinds.none:Not stated`;
 
+/** Said while an overlay's file loads, in the layer panel and the table. */
+export function loadingOverlay(title: string): string {
+  return $localize`:Shown while an overlay's file loads@@godsEye.overlay.loading:Loading ${title}:overlay:…`;
+}
+
+/** Said of an overlay whose file could not be loaded; the text of the layer panel's template, so its placeholder too. */
+export function overlayNotLoaded(title: string): string {
+  return $localize`:An overlay's file or tiles failed to load@@godsEye.overlay.failed:${title}:INTERPOLATION: could not be loaded.`;
+}
+
 /** An overlay's file: loaded, loading or failed. */
 export type OverlayState = OverlayCollection | 'loading' | 'failed';
 

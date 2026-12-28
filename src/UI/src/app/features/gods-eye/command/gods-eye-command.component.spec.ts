@@ -173,6 +173,17 @@ describe("God's Eye command box", () => {
     expect(box.state(GodsEyePanels).tableOpen()).toBe(true);
   });
 
+  it('brings the layer panel back from under the table', async () => {
+    const box = await open(`${LAYER}&table=1`);
+    await box.key(document.body, { key: 'k', ctrlKey: true });
+    await box.type('panel');
+    expect(box.lines()).toEqual(['Show the layer panel']);
+    await box.key(box.input()!, { key: 'Enter' });
+    await box.stable();
+    expect(box.el.querySelector('.table-panel')).toBeNull();
+    expect(box.el.querySelector('.layers')).not.toBeNull();
+  });
+
   it('hides the panel, and help lists every command again', async () => {
     const box = await open();
     await box.key(document.body, { key: 'k', ctrlKey: true });

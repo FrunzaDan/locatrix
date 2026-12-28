@@ -1,7 +1,7 @@
 # God's Eye analyst tools (ADR-0075)
 
 Read when: you change area reports, distances, the watch list or the command box.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -23,6 +23,7 @@ find overlay features by name, share several views as one story link. Page: [god
 - Watch list: `pins=` (`p:<place>`, `f:<layer>:<feature>`, cap 20).
 - Questions (fixed words `analyst.words.*`, no model): `count`, `top|bottom N`, `<indicator> of <place>`,
   `nearest`, `compare … and … by …`; indicators published at the level asked about come first; each answer has numbers, a source chip and "Show on map".
+- `count … <year>` on a layer without years is refused unless its period names that year.
 - `nearest` measures from `levelCentres` (ADR-0105): where people live (localities), the middle of the area (counties, regions).
 - Layers in the view `map-gaps` are incomplete: `nearest` and `count` say so, and give no distance from a locality where INS counts one
   and the map has none (ADR-0102; `command/map-gaps.ts`). A town comes before the county of the same name; other levels are named.

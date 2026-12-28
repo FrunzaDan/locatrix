@@ -90,7 +90,10 @@ function slotOf(time: number): number {
   return Math.floor(Math.max(time, 0) / SLOT_SECONDS);
 }
 
-/** 1 for each service of the feed that runs on `date`; computed once per date. */
+/**
+ * 1 for each service of the feed that runs on `date`; computed once per date. None outside the feed's validity: a feed can
+ * have calendars that go on for decades after the days it is published for.
+ */
 export function servicesOn(prepared: PreparedFeed, date: string): Uint8Array {
   let flags = prepared.runningServices.get(date);
   if (!flags) {
@@ -99,7 +102,8 @@ export function servicesOn(prepared: PreparedFeed, date: string): Uint8Array {
     }
     const services = prepared.feed.services;
     flags = new Uint8Array(services.length);
-    for (let i = 0; i < services.length; i++) {
+    const valid = withinValidity(prepared.feed, date);
+    for (let i = 0; valid && i < services.length; i++) {
       flags[i] = serviceRuns(services[i], date) ? 1 : 0;
     }
     prepared.runningServices.set(date, flags);

@@ -2,6 +2,12 @@ import { IndicatorDefinition } from '../../../interfaces/catalog';
 import { LinksArtifact, LinkSide } from '../../../interfaces/links';
 import { isModelled } from '../../../core/data/indicator-kind';
 import { ChangeMode, PeriodSpread, RatioBasis } from '../../../shared/analytics/inequality';
+import {
+  differenceDecimals,
+  differenceUnit,
+  differenceUnitText,
+  isPercentUnit,
+} from '../../../shared/analytics/value-view-difference';
 import { GapMeasure } from './gaps-texts';
 
 /** The id of the links' control that holds size fixed (`links.json`, ADR-0058). */
@@ -59,10 +65,23 @@ export function sizeControl(
   return entry?.controls.find((c) => c.id === SIZE_CONTROL)?.indicator ?? null;
 }
 
-/** Decimals of a measure: the indicator's for the ones in its unit, 3 for Gini and the CV, 2 for the ratio. */
+/** The unit of a measure: percentage points for the gap between two percentages, none for a pure number. */
+export function measureUnit(measure: GapMeasure | null, unit: string): string {
+  if (!measure || !inUnit(measure)) {
+    return '';
+  }
+  return measure === 'gap' ? differenceUnit(unit) : unit;
+}
+
+/** The words for the unit of the gaps when it is not the values' own (points between two percentages), else null. */
+export function gapUnitText(unit: string): string | null {
+  return isPercentUnit(unit) ? differenceUnitText(unit) : null;
+}
+
+/** Decimals of a measure: the indicator's (a difference's for the gap), 3 for Gini and the CV, 2 for the ratio. */
 export function measureDecimals(
   measure: GapMeasure | null,
-  indicator: Pick<IndicatorDefinition, 'decimals'> | undefined,
+  indicator: Pick<IndicatorDefinition, 'decimals' | 'unit'> | undefined,
 ): number {
   switch (measure) {
     case 'gini':
@@ -70,6 +89,8 @@ export function measureDecimals(
       return 3;
     case 'ratio':
       return 2;
+    case 'gap':
+      return differenceDecimals(indicator?.unit ?? '', indicator?.decimals ?? 0);
     default:
       return indicator?.decimals ?? 0;
   }

@@ -5,11 +5,13 @@ import { DataVersionError, dataVersionMessage } from '../../../core/data/contrac
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { EvidencePoint, weighEvidence } from '../../../shared/analytics/evidence';
 import {
+  definitionOf,
   EarlierFiles,
   earlierFilesOf,
   EarlierValues,
   evidenceContext,
   EvidenceSide,
+  MadeOf,
 } from '../../../shared/analytics/evidence-relations';
 import { controlName } from '../../../shared/analytics/standouts-texts';
 import { CatalogStore, IndicatorOption } from '../../../core/stores/catalog-store.service';
@@ -32,7 +34,9 @@ import {
   isCategorical,
   isSensitive,
 } from '../../../shared/indicators/indicator-traits';
+import { POPULATION_CONCEPTS } from '../../../shared/indicators/indicator-concepts';
 import { axisNoteLines } from './axis-notes';
+import { ActiveCombine } from './correlation-combine';
 import { valueOf } from '../../../core/stores/resource-value';
 import { isYear, lagRows } from './correlation-options';
 import {
@@ -60,6 +64,20 @@ const sameFiles = (a: EarlierFiles | null, b: EarlierFiles | null) =>
   (!!a &&
     !!b &&
     (['x', 'y'] as const).every((k) => a[k].path === b[k].path && a[k].hash === b[k].hash));
+
+/** What a computed axis (ADR-0092) is made of, for the evidence checks. */
+function madeOf(c: ActiveCombine | null): { readonly madeOf?: MadeOf } {
+  return c
+    ? {
+        madeOf: {
+          a: c.a.ref,
+          b: c.b.ref,
+          perInhabitant:
+            c.op !== 'minus' && POPULATION_CONCEPTS.some((p) => p === c.b.indicator.concept),
+        },
+      }
+    : {};
+}
 
 /** The clear sentence for a file of another contract version; null for any other error. An error may wrap it. */
 function versionProblemOf(error: unknown): string | null {
@@ -341,12 +359,14 @@ export class CorrelationReading {
       indicatorId: xo.indicator.id,
       period: s.xPeriod(),
       computed: !!s.xChange(),
+      ...madeOf(s.xCombine.active()),
     };
     const y: EvidenceSide = {
       datasetId: yo.dataset.id,
       indicatorId: yo.indicator.id,
       period: s.yPeriod(),
       computed: !!s.yChange() || s.lagOn(),
+      ...madeOf(s.yCombine.active()),
     };
     return { xo, yo, x, y };
   });
@@ -403,11 +423,7 @@ export class CorrelationReading {
       points: evidencePoints,
       controlIds: context?.controlIds,
       controlsNotApplicable: context?.controlsNotApplicable,
-      definition: context
-        ? context.definition
-        : x.datasetId === y.datasetId
-          ? 'same-dataset'
-          : undefined,
+      definition: context ? context.definition : definitionOf(x, y, undefined, undefined),
       perInhabitant: context?.perInhabitant,
       earlier: context?.earlier,
       earlierNotLoaded: context?.earlierNotLoaded,

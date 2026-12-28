@@ -89,6 +89,14 @@ tr.selected td {
     width: 28px;
   }
 }
+/* The rows of the period before, until the next are there: dimmed only when that takes a moment. */
+table {
+  transition: opacity var(--lx-motion-fast) linear;
+}
+.waiting table {
+  opacity: 0.6;
+  transition-delay: var(--lx-motion-medium);
+}
 .colour {
   white-space: nowrap;
 }

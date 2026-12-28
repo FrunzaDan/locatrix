@@ -127,7 +127,7 @@ export function sortedValues(
  * "Lower than 80 % of counties" (the share of the other places ranked above it), so the last place never reads "higher
  * than 0 %". With ties the largest of the shares below, above and tied names the position; tied largest: "Same value
  * as 95 % of counties". With a direction, "Better" / "Worse" (ADR-0015: never better or worse
- * without one). `places` is the level's plural in a sentence (lower case). Null without a percentile.
+ * without one). "100 %" only when it is every other place. `places` is the level's plural in a sentence (lower case). Null without a percentile.
  */
 export function percentileWords(
   position: Pick<Position, 'rank' | 'of' | 'percentile' | 'tied'> | null | undefined,
@@ -138,22 +138,27 @@ export function percentileWords(
   if (!position || p === null || p === undefined) {
     return null;
   }
-  const percent = (value: number) => formatPercent(value / 100, Number.isInteger(value) ? 0 : 1);
   // The shares of the other places above and tied: ties share the better rank, so they count as neither above nor
   // below. The largest of below, above and tied names the place's position.
   const above = percentileOf(position.of - position.rank + 1, position.of) ?? 0;
   const tied = position.tied ? Math.round((position.tied * 1000) / (position.of - 1)) / 10 : 0;
+  const others = position.of - 1;
+  // Rounded, 3,179 of 3,180 others is 100 %; only every one of them is.
+  const percent = (value: number, places: number) => {
+    const share = places < others ? Math.min(value, 99.9) : value;
+    return formatPercent(share / 100, Number.isInteger(share) ? 0 : 1);
+  };
   if (tied > p && tied > above) {
-    const same = percent(tied);
+    const same = percent(tied, position.tied ?? 0);
     return $localize`:Where a place's value sits among the places of its level when most of them hold the same value, e.g. "Same value as 95 % of counties"@@position.distribution.sameAs:Same value as ${same}:share: of ${places}:places:`;
   }
   if (p >= 50 || p >= above) {
-    const share = percent(p);
+    const share = percent(p, position.of - position.rank - (position.tied ?? 0));
     return direction
       ? $localize`:Where a place's value sits among the places of its level, upper half, indicator with a better side, e.g. "Better than 87 % of counties"@@position.distribution.betterThan:Better than ${share}:share: of ${places}:places:`
       : $localize`:Where a place's value sits among the places of its level, upper half, indicator without a better side, e.g. "Higher than 87 % of counties"@@position.distribution.higherThan:Higher than ${share}:share: of ${places}:places:`;
   }
-  const share = percent(above);
+  const share = percent(above, position.rank - 1);
   return direction
     ? $localize`:Where a place's value sits among the places of its level, lower half, indicator with a better side, e.g. "Worse than 80 % of counties"@@position.distribution.worseThan:Worse than ${share}:share: of ${places}:places:`
     : $localize`:Where a place's value sits among the places of its level, lower half, indicator without a better side, e.g. "Lower than 80 % of counties"@@position.distribution.lowerThan:Lower than ${share}:share: of ${places}:places:`;

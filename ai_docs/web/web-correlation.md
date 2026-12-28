@@ -1,7 +1,7 @@
 # Web: correlation (2D/3D), examples, gallery, residuals
 
 Read when: you change the 2D or 3D correlation, its examples or residuals.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -29,8 +29,10 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
 - Residuals ("Above or below the trend", 2D): a map of standardised distance from the chart's own fit (±0.5/1/2 SD;
   rating colours only with a direction on Y), table, CSV (a percentage Y's difference in "pp", ro "p.p."; "%" only in the ratio mode). Sensitive X or Y: only named ≥ 2 SD places, A–Z.
 - Paradox check: r within each parent (groups ≥ 8); chip "Same sign in k of m"; a sentence only when most flip.
-- Matrix (`correlation/matrix/`): ≤ 12 indicators, Spearman ρ from n ≥ 10, forbidden pairs "×", blue/orange by
+- Matrix (`correlation/matrix/`): ≤ 12 indicators, Spearman ρ from n ≥ 10, forbidden pairs "×", green/yellow by
   sign (never better/worse), a cell opens 2D.
+- Coverage gaps are left out of the matrix's ρ and n, as in 2D. An empty `mcat=` or `mind=` means none chosen; a missing one, the default.
+- 2D and 3D open at a level where each indicator itself has values, not only its dataset.
 - Pick out places (2D, `correlation/linked/`): box, above/below trend, top fifth; a linked map; off for sensitive.
   `cplace=<geo id>` (ADR-0118) picks out one place from a link; dropped once cleared or not on the chart.
 - Hover: dots show the shared hover card (2D and 3D; 3D `cardOf3d`, no position bars when any axis is sensitive); the
@@ -47,5 +49,6 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
   indicator, `xOption()` what it shows (formula name, strictest sensitivity, no direction). B pickers refuse forbidden
   pairs; a place lacking A or B has none, B = 0 none for over/share (said under the axis, CSV and image notes); % change
   and log work on the combined values; lag off.
+- A − B of two percentages is in percentage points.
 - "How sure is this pattern?" (2D, under the reading): `lx-evidence-ladder` from `CorrelationReading.evidence`, with the
   level's relations context file and the two sides' earlier files (cached); not for the identity line, categorical axes or 3D. See [evidence](evidence.md).

@@ -687,6 +687,15 @@
         <target>Acest set de date este publicat doar la nivel de <ph id="0" equiv="level"/>.</target>
       </segment>
     </unit>
+    <unit id="godsEye.layers.onlyLevelIndicator">
+      <notes>
+        <note category="description">Zoomed in, but the mapped indicator has no values at the finer level, which its dataset has for others (lower-case level name)</note>
+      </notes>
+      <segment>
+        <source>This indicator is published by <ph id="0" equiv="level" disp="lowerFirst(this.fillLevelName())"/> only.</source>
+        <target>Acest indicator este publicat doar la nivel de <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
     <unit id="godsEye.layers.zoomIn">
       <notes>
         <note category="description">Hint under the indicator choice (lower-case level name, e.g. municipality)</note>

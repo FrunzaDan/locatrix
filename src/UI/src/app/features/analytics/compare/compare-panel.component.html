@@ -55,6 +55,14 @@
     message="Loading the values…"
     i18n-message="Shown while the time comparison loads@@data.comparePanel.loading"
   />
+} @else if (series().length === 0 && selection().length > 0) {
+  <lx-view-state
+    kind="empty"
+    reason="no-data"
+    message="None of the places chosen has a value for this indicator. Choose other places or another indicator."
+    i18n-message="
+      Shown when places are chosen in the time comparison but none has a value@@compareUx.noValues"
+  />
 } @else if (series().length === 0) {
   <lx-view-state
     kind="empty"
@@ -63,6 +71,9 @@
     i18n-message="Shown when no place is chosen in the time comparison@@data.comparePanel.empty"
   />
 } @else {
+  @if (withoutValues(); as text) {
+    <p class="without-values lx-muted" role="status">{{ text }}</p>
+  }
   @if (!categorical()) {
     @if (canRank()) {
       <div class="view-bar">
@@ -242,7 +253,7 @@
                   [fragment]="placeLink(m.id).fragment"
                   [lxPlacePreview]="m.id"
                   class="mover-name"
-                  >{{ moverName(m.id) }}</a
+                  >{{ entityName(m.id) }}</a
                 >
                 <span class="mover-text"
                   ><strong>{{ moverText(m.places) }}</strong></span

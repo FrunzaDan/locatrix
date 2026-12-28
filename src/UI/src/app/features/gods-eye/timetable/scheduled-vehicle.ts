@@ -27,6 +27,11 @@ export interface ScheduledVehicle {
   readonly place?: { readonly state: 'at' | 'between'; readonly share: number };
   /** Its stops in order with their scheduled times (seconds from midnight of its service date; past a day after midnight). */
   readonly stops: readonly ScheduledVehicleStop[];
+  /**
+   * The clock's time on its own count (seconds from midnight of its service date), where a run can take more than a day:
+   * the time of day alone then fits it twice.
+   */
+  readonly time?: number;
   /** The source registry id whose credit it carries. */
   readonly sourceId: string;
 }

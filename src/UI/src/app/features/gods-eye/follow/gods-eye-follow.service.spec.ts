@@ -6,6 +6,7 @@ import { TEST_TRACKS } from '../../../testing/test-timetable';
 import { timetableCatalog } from '../../../testing/test-timetable-catalog';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeLevels } from '../gods-eye-levels.service';
+import { GodsEyePanels } from '../gods-eye-panels.service';
 import { TIMETABLE_TRAINS_LAYER, TimetableClock } from '../timetable/timetable-clock.service';
 import { FOLLOW_TRAIL_LAYER, GodsEyeFollow } from './gods-eye-follow.service';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
@@ -33,7 +34,7 @@ class FakeMap {
   }
 }
 
-async function setup(tracks = false) {
+async function setup(tracks = false, narrow = false) {
   const map = new FakeMap();
   const currentView = signal<MapView | null>(VIEW);
   TestBed.configureTestingModule({
@@ -43,6 +44,10 @@ async function setup(tracks = false) {
       { provide: GodsEyeTransit, useValue: NO_TRANSIT },
       { provide: GodsEyeCamera, useValue: { map: () => map } },
       { provide: GodsEyeLevels, useValue: { currentView } },
+      {
+        provide: GodsEyePanels,
+        useValue: { narrow: () => narrow, fitPadding: () => ({ top: 64, bottom: 464 }) },
+      },
     ],
   });
   const clock = TestBed.inject(TimetableClock);
@@ -117,6 +122,23 @@ describe('GodsEyeFollow', () => {
     expect(map.centred.length).toBe(2);
     expect(follow.following()).toBe(true);
     expect(map.centred[1][0]).toBeGreaterThan(map.centred[0][0]);
+  });
+
+  it('keeps the vehicle above its card on a narrow screen, and goes on following', async () => {
+    const { follow, clock, map, currentView } = await setup(false, true);
+    follow.select(REF);
+    follow.toggleFollow();
+    TestBed.tick();
+    const { center } = map.flown[0];
+    // 200 px below the vehicle at zoom 8.
+    expect(center[0]).toBeCloseTo(0.4, 5);
+    expect(center[1]).toBeCloseTo(0.4 - (200 * 360) / (512 * 2 ** 8), 3);
+    currentView.set({ ...VIEW, center });
+    TestBed.tick();
+    clock.chosenSeconds.set(5700);
+    TestBed.tick();
+    expect(follow.following()).toBe(true);
+    expect(map.centred[0][0]).toBeGreaterThan(center[0]);
   });
 
   it('stops following when the reader moves the map away, and when the card closes', async () => {

@@ -55,11 +55,32 @@ export class GapsCatchUp {
       ? { ...why, label: why.start === null ? null : formatPeriod(why.start) }
       : null;
   });
+  /** The start's or the latest period's values are on their way. */
+  readonly loading = computed(
+    () =>
+      this.selection.catchActive() &&
+      !this.broken() &&
+      [this.selection.from(), this.selection.end()].some((p) => this.selection.valuesLoading(p)),
+  );
+  /** The size control is read in three steps, after the values. */
+  private readonly controlLoading = computed(
+    () =>
+      this.selection.links.isLoading() ||
+      this.selection.controlOutline.isLoading() ||
+      this.selection.controlIndex.isLoading(),
+  );
   readonly result = computed(() => {
     const from = this.selection.from();
     const end = this.selection.end();
     const change = this.selection.change();
-    if (!this.selection.catchActive() || !from || !end || !change || this.broken()) {
+    if (
+      !this.selection.catchActive() ||
+      !from ||
+      !end ||
+      !change ||
+      this.broken() ||
+      this.loading()
+    ) {
       return null;
     }
     const values = this.selection.valuesAt();
@@ -123,11 +144,13 @@ export class GapsCatchUp {
       n: formatNumber(result.points.length),
       partial: result.partial
         ? formatNumber(result.partial.rho, 2)
-        : this.selection.links.error() ||
-            this.selection.controlOutline.error() ||
-            this.selection.controlIndex.error()
-          ? CONTROL_FAILED
-          : NO_CONTROL,
+        : this.controlLoading()
+          ? '…'
+          : this.selection.links.error() ||
+              this.selection.controlOutline.error() ||
+              this.selection.controlIndex.error()
+            ? CONTROL_FAILED
+            : NO_CONTROL,
       partialN: result.partial ? formatNumber(result.partial.n) : null,
       control: this.selection.controlOption()?.indicator.name ?? null,
     };

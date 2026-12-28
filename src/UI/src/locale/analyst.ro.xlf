@@ -390,6 +390,15 @@
         <target>Pentru „<ph id="0" equiv="name"/>” nu există valori aici.</target>
       </segment>
     </unit>
+    <unit id="analyst.answer.layerNoYears">
+      <notes>
+        <note category="description">Answer of the command box when a map layer without years is asked about a year; layer is its title, year the year asked, date the date or period of its data</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="layer.title"/> cannot be counted in <ph id="1" equiv="year" disp="year"/>. Its only data: <ph id="2" equiv="date" disp="layer.period"/>.</source>
+        <target>Stratul „<ph id="0" equiv="layer"/>” nu poate fi numărat pentru <ph id="1" equiv="year"/>. Singurele lui date: <ph id="2" equiv="date"/>.</target>
+      </segment>
+    </unit>
     <unit id="analyst.answer.notAtLevel">
       <notes>
         <note category="description">Answer of the command box when an indicator is not published at a level; level and levels are lower-case level names</note>
@@ -505,6 +514,15 @@
       <segment>
         <source>the</source>
         <target>cel, cea, cei, cele</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.afterNumber">
+      <notes>
+        <note category="description">Words left out between the number and the level in a ranking question of the command box (top 20 of the counties), comma-separated</note>
+      </notes>
+      <segment>
+        <source>of, of the</source>
+        <target>de, dintre</target>
       </segment>
     </unit>
     <unit id="analyst.line.countView">

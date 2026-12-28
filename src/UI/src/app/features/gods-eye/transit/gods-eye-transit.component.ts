@@ -94,7 +94,8 @@ export class GodsEyeTransitComponent {
     if (state.status === 'failed') {
       return $localize`:A city's timetable file failed to load@@transit.panel.cityFailed:could not be loaded`;
     }
-    if (city.outside) {
+    // Just after midnight of the last day its last vehicles are still under way.
+    if (city.outside && !city.vehicles) {
       return $localize`:The clock's date is outside a city's timetable validity@@transit.panel.cityOutside:no timetable on this date (valid ${formatUtcDate(city.entry.validFrom)}:from: – ${formatUtcDate(city.entry.validTo)}:to:)`;
     }
     const n = city.vehicles ?? 0;

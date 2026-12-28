@@ -46,12 +46,19 @@ describe('what the pointer tells the page and opens', () => {
     const map = {
       on: (event: string, handler: (e: unknown) => void) => handlers.set(event, handler),
       getCanvas: () => ({ style: {} }),
+      project: (at: { lng: number; lat: number }) => at,
     } as unknown as MapLibreMap;
+    let isOpen = false;
+    let keyboard = false;
+    let refreshing: string | null = null;
     let feature: MapFeatureRef | null = null;
     let group = false;
     let covered = false;
     const spots = {
-      at: () => ({ element: document.createElement('div'), text: '', key: '', feature }),
+      at: (_: unknown, point: { lng?: number; lat?: number }) => {
+        refreshing = point.lng === undefined ? null : `${point.lng},${point.lat}`;
+        return { element: document.createElement('div'), text: '', key: '', feature };
+      },
       cardFeatureAt: () => ({
         layer: { id: 'l' },
         properties: { id: 'a' },
@@ -62,12 +69,24 @@ describe('what the pointer tells the page and opens', () => {
     const log: string[] = [];
     const popup = {
       setLngLat: () => popup,
-      setDOMContent: () => popup,
-      addTo: () => log.push('tooltip'),
-      remove: () => log.push('no tooltip'),
+      setDOMContent: () => {
+        if (refreshing) {
+          log.push(`content at ${refreshing}`);
+        }
+        return popup;
+      },
+      addTo: () => {
+        isOpen = true;
+        log.push('tooltip');
+      },
+      remove: () => {
+        isOpen = false;
+        log.push('no tooltip');
+      },
+      isOpen: () => isOpen,
     } as unknown as Popup;
     const told: (string | null)[] = [];
-    registerPointer(
+    const refresh = registerPointer(
       map,
       popup,
       spots,
@@ -77,7 +96,11 @@ describe('what the pointer tells the page and opens', () => {
         group: () => log.push('group'),
         place: () => log.push('place'),
       },
-      { covered: () => covered, pointed: (f) => told.push(f && f.featureId) },
+      {
+        covered: () => covered,
+        keyboard: () => keyboard,
+        pointed: (f) => told.push(f && f.featureId),
+      },
     );
     const event = { point: { x: 1, y: 2 }, lngLat: { lng: 25, lat: 45 } };
     return {
@@ -90,6 +113,9 @@ describe('what the pointer tells the page and opens', () => {
       },
       onGroup: () => (group = true),
       cover: () => (covered = true),
+      refresh,
+      close: () => (isOpen = false),
+      useKeyboard: () => (keyboard = true),
     };
   }
 
@@ -118,6 +144,24 @@ describe('what the pointer tells the page and opens', () => {
     onGroup();
     fire('click');
     expect(log).toEqual(['feature a', 'no tooltip', 'group']);
+  });
+
+  it('makes the open tooltip anew where it stands when what it says changed under a resting pointer', () => {
+    const { log, over, fire, refresh, close, useKeyboard } = setup();
+    refresh();
+    expect(log).toEqual([]); // the pointer has shown none yet
+    over('a');
+    refresh();
+    expect(log).toEqual(['tooltip', 'content at 25,45']);
+    close();
+    refresh(); // closed with Escape: it does not come back
+    over('a');
+    useKeyboard();
+    refresh(); // the keyboard's own
+    expect(log).toEqual(['tooltip', 'content at 25,45', 'tooltip']);
+    fire('mouseout');
+    refresh();
+    expect(log.at(-1)).toBe('no tooltip');
   });
 
   it('shows no tooltip beside the list of a group', () => {

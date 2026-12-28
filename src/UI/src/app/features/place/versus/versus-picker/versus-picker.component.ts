@@ -4,6 +4,7 @@ import { formatNumber } from '../../../../core/i18n/format';
 import { formatLocale } from '../../../../core/i18n/locale';
 import { GeographyStore } from '../../../../core/stores/geography-store.service';
 import { GeoEntity } from '../../../../interfaces/geography';
+import { PlaceSearch } from '../../../../shared/geography/place-search';
 import { PlacePreviewDirective } from '../../../../shared/place-preview/place-preview.directive';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { versusChoices, versusQuery } from '../versus';
@@ -28,6 +29,7 @@ export class VersusPickerComponent {
   readonly exclude = input<readonly string[]>([]);
 
   private readonly geography = inject(GeographyStore);
+  private readonly places = inject(PlaceSearch);
   private readonly collator = new Intl.Collator(formatLocale());
 
   protected readonly fieldId = `lx-versus-picker-${nextId++}`;
@@ -41,6 +43,7 @@ export class VersusPickerComponent {
       (id) => (id ? (this.geography.entity(id)?.name ?? null) : null),
       8,
       this.collator,
+      (place, choice) => this.places.entry(place, choice),
     ),
   );
   protected readonly versusQuery = versusQuery;

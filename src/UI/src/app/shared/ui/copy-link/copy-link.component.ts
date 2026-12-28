@@ -30,7 +30,7 @@ export const LINK_NOT_COPIED = $localize`:Screen-reader announcement when the br
 
 /**
  * "Copy link": copies the page's current address (`location.href`), whose query parameters hold the whole view, so
- * the link reopens the same view. Says so twice: a snackbar (seen) and a polite live region (heard; the snackbar
+ * the link reopens the same view; or the `link` given, where the page shows another one (the share dialog). Says so twice: a snackbar (seen) and a polite live region (heard; the snackbar
  * itself is silent so the message is not read twice). When the browser refuses the copy, it says so and shows the
  * link selected in a read-only field to copy by hand. The button answers in the same frame: its link icon turns into a
  * check mark for two seconds. Injects only the CDK clipboard and the snackbar.
@@ -47,6 +47,8 @@ export class CopyLinkComponent {
   readonly appearance = input<'outlined' | 'text'>('outlined');
   /** Icon only, its words in a tooltip (on hover and focus), where a row of controls has no room for them. */
   readonly compact = input(false);
+  /** The address to copy; the page's current one when not given. */
+  readonly link = input<string | null>(null);
 
   private readonly clipboard = inject(Clipboard);
   private readonly snackBar = inject(MatSnackBar);
@@ -70,7 +72,7 @@ export class CopyLinkComponent {
   }
 
   protected copy(): void {
-    const link = this.document.location.href;
+    const link = this.link() ?? this.document.location.href;
     if (this.clipboard.copy(link)) {
       this.manualLink.set(null);
       this.copied.set(true);

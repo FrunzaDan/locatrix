@@ -15,6 +15,7 @@ import {
   yearsRequest,
 } from '../../../../shared/analytics/dataset-outline';
 import { ObservationIndex } from '../../../../shared/analytics/observation-index';
+import { mergeGaps, splitCoverageGaps } from '../../../../shared/analytics/coverage-gaps';
 import { ObservationStore } from '../../../../shared/analytics/observation-store.service';
 import {
   MatrixCell,
@@ -31,7 +32,7 @@ import {
 } from '../../../../shared/indicators/indicator-traits';
 import { mapLevels } from '../../../../shared/map/map-levels';
 import { choiceNotice, resolveChoice } from '../../analytics-url-state';
-import { MatrixUrlState } from './matrix-url-state';
+import { MatrixUrlState, splitList } from './matrix-url-state';
 
 /** What the page binds: the matrix keys of the link. */
 export interface MatrixLink {
@@ -86,10 +87,14 @@ export class MatrixModel {
       .map((o) => ({ id: o.id, depth: o.depth, name: this.catalog.categoryName(o.id) })),
   );
   private readonly categoryIds = computed(() => this.categoryOptions().map((o) => o.id));
-  private readonly requestedCategories = computed(() => split(this.link.mcat()));
+  /** The link's categories; null when it names none, empty when the reader unticked them all (`mcat=`). */
+  private readonly requestedCategories = computed(() => splitList(this.link.mcat()));
   readonly categoryChoice = computed(() => {
     const ids = this.categoryIds();
-    const asked = this.requestedCategories();
+    const asked = this.requestedCategories() ?? [];
+    if (this.requestedCategories()?.length === 0) {
+      return { value: [], rejected: [] };
+    }
     const known = asked.filter((id) => ids.includes(id));
     if (known.length > 0) {
       return { value: known, rejected: asked.filter((id) => !ids.includes(id)) };
@@ -152,7 +157,7 @@ export class MatrixModel {
   private readonly candidateKeys = computed(() => this.candidates().map((o) => o.key));
   readonly indicatorChoice = computed(() => {
     const keys = this.candidateKeys();
-    const asked = split(this.link.mind());
+    const asked = splitList(this.link.mind()) ?? [];
     const known = asked.filter((k) => keys.includes(k));
     const featured = this.catalog.featured();
     const ordered = featuredFirst(
@@ -166,10 +171,11 @@ export class MatrixModel {
       overflow: Math.max(0, known.length - MAX_MATRIX),
     };
   });
-  /** The indicators chosen; null: the default ones (the first of the categories). */
-  readonly picked = linkedSignal<string[] | null>(() =>
-    split(this.link.mind()).length > 0 ? this.indicatorChoice().value : null,
-  );
+  /** The indicators chosen, none when all were unticked (`mind=`); null: the default ones (the first of the categories). */
+  readonly picked = linkedSignal<string[] | null>(() => {
+    const asked = splitList(this.link.mind());
+    return asked && asked.length > 0 ? this.indicatorChoice().value : asked;
+  });
   readonly chosenKeys = computed<string[]>(() => this.picked() ?? this.indicatorChoice().value);
   readonly chosen = computed(() => {
     const byKey = new Map(this.candidates().map((o) => [o.key, o] as const));
@@ -280,8 +286,8 @@ export class MatrixModel {
   readonly failed = computed(() => !!this.outlines.error() || !!this.data.error());
   readonly loading = computed(() => this.outlines.isLoading() || this.data.isLoading());
 
-  /** The values of each chosen indicator at its period, coverage-gap flagged values kept (as in Correlation 2D). */
-  readonly columns = computed<MatrixColumn[]>(() => {
+  /** Each chosen indicator's values at its period, split as the 2D chart does: a coverage gap is no measurement (ADR-0027). */
+  private readonly splits = computed(() => {
     const data = valueOf(this.data);
     if (!data || !this.ready()) {
       return [];
@@ -292,9 +298,16 @@ export class MatrixModel {
         index && period && index.holds(period)
           ? index.valuesAt(option.indicator.id, period, this.placeIds())
           : new Map<string, number>();
-      return { key: option.key, values };
+      return splitCoverageGaps(values, index, option.dataset, option.indicator.id, period);
     });
   });
+  /** The measured values of each chosen indicator: what ρ and n are computed from. */
+  readonly columns = computed<MatrixColumn[]>(() => {
+    const indicators = this.indicators();
+    return this.splits().map((s, i) => ({ key: indicators[i].option.key, values: s.measured }));
+  });
+  /** The labels of the flags whose values were left out; none for most indicators. */
+  readonly gapLabels = computed(() => mergeGaps(...this.splits()).labels);
   readonly shown = computed<MatrixIndicator[]>(() =>
     this.indicators().map((i, at) => ({ ...i, places: this.columns()[at]?.values.size ?? 0 })),
   );
@@ -372,15 +385,4 @@ export class MatrixModel {
     level: this.level(),
     period: this.year(),
   }));
-}
-
-function split(text: string | undefined): string[] {
-  return [
-    ...new Set(
-      (text ?? '')
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-    ),
-  ];
 }

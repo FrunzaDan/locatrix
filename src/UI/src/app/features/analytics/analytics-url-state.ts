@@ -345,6 +345,11 @@ export function resolvePlaces(
   };
 }
 
+/** "No data for this indicator, left out: Alpha, Beta." */
+export function unavailableText(names: string): string {
+  return $localize`:Analytics link notice; places of the link without values for the chosen indicator@@data.analyticsUrlState.unavailablePlaces:No data for this indicator, left out: ${names}:places:.`;
+}
+
 /** Short sentences for the places of a link that were left out. */
 export function placeNotices(
   resolution: PlaceResolution,
@@ -361,10 +366,7 @@ export function placeNotices(
     );
   }
   if (resolution.unavailable.length > 0) {
-    const names = resolution.unavailable.map(name).join(', ');
-    notices.push(
-      $localize`:Analytics link notice; places of the link without values for the chosen indicator@@data.analyticsUrlState.unavailablePlaces:No data for this indicator, left out: ${names}:places:.`,
-    );
+    notices.push(unavailableText(resolution.unavailable.map(name).join(', ')));
   }
   if (resolution.overflow.length > 0) {
     notices.push(overflowNotice(max, resolution.overflow.map(name).join(', ')));

@@ -1,7 +1,7 @@
 # God's Eye time (ADR-0074)
 
 Read when: you change God's Eye's timeline, event feed, transit clock or following a vehicle.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
 
 ## What it is
 
@@ -24,6 +24,9 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
   `frequencies.txt` trips and expired feeds left out. Feeds without a stated licence credited "licence not stated".
 - One clock: `TimetableClock` (date + seconds) for trains and transit; `tdate`/`ttime` written on pause. A link's `tdate` outside
   the timetable moves to its nearest day and says so once the file is loaded (`checkClockDate`).
+- A clock step covers at most 1.5 s of real time, so a hidden tab goes on where it was. `refreshNow` sets "now" again when a list of
+  departures opens; `chooseDate` takes only whole dates within the timetable.
+- Outside a city feed's validity nothing runs, whatever its calendars say (Ploiești's run to 2080).
 - "Play the whole day" (ADR-0137, `timetable/train-day/`): ×900 from 00:00 to the end of the date, `play(speed, true)`: at most 15
   steps a second. By the hour under reduced motion. Ready but not playing: `/gods-eye?trains=1`.
 - Who moves the clock for a while (a card's followed vehicle, the whole day) borrows it: `follow/clock-loan.ts`, one borrower at a
@@ -54,6 +57,7 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
 - Follow: a train or vehicle card with next stop and stops; "Follow" centres the map each tick; stops when
   the reader moves the map (`follow-gestures.directive.ts`), on Close or another vehicle. The trains or transit off
   closes the card; the clock pauses only when both are off.
+- On a narrow screen the card stands where the timeline does, so it has the clock's play button and the vehicle is centred above it.
 
 ## Gotchas
 

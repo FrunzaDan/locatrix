@@ -1,8 +1,9 @@
-import { inject, Injectable } from '@angular/core';
+import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import {
   MapFeaturePick,
   MapFeatureRef,
 } from '../../shared/map/choropleth-map/choropleth-map.component';
+import { overlayFeatureBounds } from '../../shared/map/in-view';
 import { GodsEyeBoundaries } from './gods-eye-boundaries.service';
 import { GodsEyeCards } from './gods-eye-cards.service';
 import { GodsEyeCamera } from './gods-eye-camera.service';
@@ -40,6 +41,32 @@ export class GodsEyeSelection {
   private readonly levels = inject(GodsEyeLevels);
   private readonly panels = inject(GodsEyePanels);
 
+  /** A feature chosen in a list that knows no position: the camera goes to it once its layer's file has it. */
+  private readonly framing = signal<MapFeatureRef | null>(null);
+
+  constructor() {
+    effect(() => {
+      const ref = this.framing();
+      if (!ref) {
+        return;
+      }
+      const selected = this.overlays.selectedFeature();
+      if (selected?.layerId !== ref.layerId || selected.featureId !== ref.featureId) {
+        this.framing.set(null);
+        return;
+      }
+      const file = this.overlays.loadedFile(ref.layerId);
+      if (!file) {
+        return;
+      }
+      const feature = file.features.find((f) => f.id === ref.featureId);
+      const box = feature ? overlayFeatureBounds(feature) : null;
+      if (!box || untracked(() => this.camera.map()?.fitBox(box, this.panels.fitPadding(true)))) {
+        this.framing.set(null);
+      }
+    });
+  }
+
   /**
    * A place clicked on the map: selected, or unselected when it already was. While the area report covers the selected
    * place's details, a click on that place shows them instead.
@@ -73,6 +100,15 @@ export class GodsEyeSelection {
     const [lng, lat] = feature.position;
     const zoom = Math.max(this.levels.currentView()?.zoom ?? 0, FEATURE_ZOOM);
     this.camera.map()?.fitBox([lng, lat, lng, lat], this.panels.fitPadding(true), zoom, zoom);
+  }
+
+  /** A pinned feature: its overlay switched on if it was off, its card, and the camera to it once its file is loaded. */
+  goToPinned(ref: MapFeatureRef): void {
+    if (!this.overlays.activeOverlayIds().includes(ref.layerId)) {
+      this.overlays.toggleOverlay(ref.layerId, true);
+    }
+    this.selectFeature(ref);
+    this.framing.set({ layerId: ref.layerId, featureId: ref.featureId });
   }
 
   zoomToSelected(): void {

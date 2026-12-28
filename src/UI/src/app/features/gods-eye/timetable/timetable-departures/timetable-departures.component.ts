@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -194,6 +195,16 @@ export class TimetableDeparturesComponent {
   protected readonly visible = computed(() => this.asked() || this.clock.timetable() !== null);
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  constructor() {
+    // Each list opened starts from the current time, not from the one the page was opened at.
+    effect(() => {
+      this.placeId();
+      if (this.visible()) {
+        this.clock.refreshNow();
+      }
+    });
+  }
 
   /** The button goes when the list comes: focus stays with the section, on its heading. */
   protected show(): void {

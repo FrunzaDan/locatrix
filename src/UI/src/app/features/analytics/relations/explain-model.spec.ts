@@ -101,6 +101,15 @@ describe('explain-model', () => {
     const result = explain({ y, xs: [series(40, 12), y.map(() => 3)] });
     expect(result.status).toBe('constant');
     expect(result.constant).toEqual([1]);
+    expect(result.constantY).toBe(false);
+  });
+
+  it('a Y that does not vary is said, not an empty list', () => {
+    const x = series(40, 12);
+    const result = explain({ y: x.map(() => 0), xs: [x] });
+    expect(result.status).toBe('constant');
+    expect(result.constantY).toBe(true);
+    expect(result.constant).toEqual([]);
   });
 
   it('uses only places with every value and refuses too few', () => {
@@ -132,11 +141,13 @@ describe('explain-model', () => {
     expect(explainVerdict(within.terms[0])).toBe('keeps');
   });
 
-  it('words a partial ρ: keeps, turns or loses', () => {
+  it('words a partial ρ: keeps, turns, loses or never had a link', () => {
     expect(explainVerdict({ rho: 0.5, partial: 0.3, step: null, drop: null })).toBe('keeps');
     expect(explainVerdict({ rho: 0.5, partial: -0.3, step: null, drop: null })).toBe('turns');
     expect(explainVerdict({ rho: 0.5, partial: 0.05, step: null, drop: null })).toBe('loses');
     expect(explainVerdict({ rho: 0.05, partial: -0.3, step: null, drop: null })).toBe('keeps');
-    expect(explainVerdict({ rho: null, partial: null, step: null, drop: null })).toBe('loses');
+    expect(explainVerdict({ rho: 0.02, partial: 0.02, step: null, drop: null })).toBe('none');
+    expect(explainVerdict({ rho: -0.09, partial: 0.05, step: null, drop: null })).toBe('none');
+    expect(explainVerdict({ rho: null, partial: null, step: null, drop: null })).toBe('none');
   });
 });

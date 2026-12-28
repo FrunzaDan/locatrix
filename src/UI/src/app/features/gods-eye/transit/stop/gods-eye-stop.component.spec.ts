@@ -370,6 +370,16 @@ describe('GodsEyeStopComponent', () => {
     expect([clock.date(), clock.seconds()]).toEqual(['2026-12-15', 50000]);
   });
 
+  it('is read from its name on when another stop is chosen, however far the last one was scrolled', async () => {
+    const { card, stop, stable } = await render(STATION);
+    const panel = card()!.closest('aside')!;
+    panel.scrollTop = 300;
+    stop.goTo('gtfs-xx-northtown/p');
+    await stable();
+    expect(card()!.closest('aside')).toBe(panel);
+    expect(panel.scrollTop).toBe(0);
+  });
+
   it('is the only card on the right: a stop closes the others and closes for them', async () => {
     const { stop, follow, stable, press } = await render(STATION, {}, 28900);
     const cards = TestBed.inject(GodsEyeCards);

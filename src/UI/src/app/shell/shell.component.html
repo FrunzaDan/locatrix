@@ -7,7 +7,13 @@
   >Skip to main content</a
 >
 
-<lx-sidebar [rail]="rail()" [open]="navOpen()" [narrow]="narrow()" (closed)="closeNav()" />
+<lx-sidebar
+  [rail]="rail()"
+  [open]="navOpen()"
+  [narrow]="narrow()"
+  (closed)="closeNav()"
+  (click)="onMenuClick($event)"
+/>
 
 <div class="backdrop" (click)="closeNav()" aria-hidden="true"></div>
 

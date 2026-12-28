@@ -1,10 +1,10 @@
 import { IconName } from '../../../core/config/icons.constants';
-import { formatPeriod } from '../../../core/i18n/format';
+import { formatPeriod, formatValue } from '../../../core/i18n/format';
 import { IndicatorRef } from '../../../interfaces/catalog';
 import { GeoEntity } from '../../../interfaces/geography';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
 import { isRanked, isSensitive, rankDirection } from '../../../shared/indicators/indicator-traits';
-import { search, searchEntry } from '../../../shared/indicators/search';
+import { search, SearchEntry, searchEntry } from '../../../shared/indicators/search';
 import {
   distinct,
   FingerprintDot,
@@ -17,6 +17,7 @@ import {
 } from '../overview/place-overview';
 import { RowView } from '../place-dataset.component';
 import { SectionView } from '../place-page.views';
+import { decimalsBetween } from '../place-row-view';
 import { VERSUS_TAB } from '../place-tabs';
 
 /**
@@ -116,6 +117,27 @@ export function pairFinding(a: RowView | null, b: RowView | null): PairFinding |
           : 'b'
       : null;
   return { kind: 'compared', higher, better };
+}
+
+/** The pair, with more decimals where one value is said to be higher and both would read the same ("23.0 %" twice). */
+function toldApart(
+  a: RowView | null,
+  b: RowView | null,
+): { readonly a: RowView | null; readonly b: RowView | null } {
+  const finding = pairFinding(a, b);
+  if (!a?.latest || !b?.latest || finding?.kind !== 'compared' || finding.higher === 'same') {
+    return { a, b };
+  }
+  const { unit, decimals } = a.row.indicator;
+  const apart = decimalsBetween(a.latest.value, b.latest.value, decimals);
+  if (apart === decimals) {
+    return { a, b };
+  }
+  const written = (view: RowView, value: number): RowView => ({
+    ...view,
+    value: formatValue(value, unit, Math.max(apart, view.comparison?.valueDecimals ?? 0)),
+  });
+  return { a: written(a, a.latest.value), b: written(b, b.latest.value) };
 }
 
 /** The finding in words, with the places' names. */
@@ -245,7 +267,7 @@ export function versusCategories(
       const key = rowKey(view);
       const ra = rowsA.get(key) ?? null;
       const rb = rowsB.get(key) ?? null;
-      return { key, a: ra, b: rb, view, finding: pairFinding(ra, rb) };
+      return { key, ...toldApart(ra, rb), view, finding: pairFinding(ra, rb) };
     });
     const section = sa ?? sb!;
     return [
@@ -330,7 +352,8 @@ export interface VersusChoice {
 
 /**
  * The places of `place`'s level matching `query` (the global search's ranking, `shared/indicators/search.ts`: a
- * parent's name helps a query of several words), the place itself and `exclude` left out; at most `limit`.
+ * parent's name helps a query of several words), the place itself and `exclude` left out; at most `limit`. The page
+ * gives `entryOf` from `PlaceSearch`, so a town is found by its name without its kind, as in the other searches.
  */
 export function versusChoices(
   candidates: readonly GeoEntity[],
@@ -340,18 +363,12 @@ export function versusChoices(
   parentName: (id: string | undefined) => string | null,
   limit = 8,
   collator?: Intl.Collator,
+  entryOf: (place: GeoEntity, choice: VersusChoice) => SearchEntry<VersusChoice> = (e, choice) =>
+    searchEntry(choice, e.name, [], choice.parent ? [choice.parent] : []),
 ): { readonly items: readonly VersusChoice[]; readonly total: number } {
   const entries = candidates
     .filter((e) => e.level === place.level && e.id !== place.id && !exclude.includes(e.id))
-    .map((e) => {
-      const parent = parentName(e.parentId);
-      return searchEntry<VersusChoice>(
-        { id: e.id, name: e.name, parent },
-        e.name,
-        [],
-        parent ? [parent] : [],
-      );
-    });
+    .map((e) => entryOf(e, { id: e.id, name: e.name, parent: parentName(e.parentId) }));
   return search(entries, query, limit, collator);
 }
 

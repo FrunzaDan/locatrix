@@ -1,5 +1,6 @@
 import { AppConfig } from '../app/core/config/app-config.constants';
 import { basemapsAt } from './basemaps';
+import { PLACE_ALIASES } from './place-aliases';
 
 /** Production configuration. No secrets: the app only reads public, static data artifacts. */
 export const environment: AppConfig = {
@@ -17,4 +18,5 @@ export const environment: AppConfig = {
    * Missing → public styles, then none.
    */
   basemaps: basemapsAt('../basemap/'),
+  placeAliases: PLACE_ALIASES,
 };

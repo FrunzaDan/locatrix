@@ -7,7 +7,14 @@ import type { ArtifactCredits, OverlayValue, SourceInfo } from '../../../interfa
 import type { TimetableArtifact } from '../../../interfaces/timetable';
 import { CATEGORICAL } from '../../../core/theme/palette';
 import type { ScheduledVehicle } from './scheduled-vehicle';
-import { addDays, clampDate, clockText, DAY_SECONDS, zonedNow } from './timetable-clock';
+import {
+  addDays,
+  clampDate,
+  clockText,
+  DAY_SECONDS,
+  parseClockDate,
+  zonedNow,
+} from './timetable-clock';
 import { reducedMotion } from '../../../shared/ui/motion';
 import { licensedAttribution } from '../../../shared/map/attribution';
 import { RailTracks } from './rail-tracks';
@@ -43,6 +50,8 @@ const TRAIN_ICON_ZOOM = 7;
 const DAY_STEP_MS = 66;
 /** And at most this much real time at once: a page that was hidden goes on where it was, it does not skip hours. */
 const DAY_LONGEST_MS = 250;
+/** The same for any other play, whose steps are a second apart under reduced motion. */
+const LONGEST_MS = 1500;
 
 /** Said under every train's name in the map tooltip. */
 const NOT_LIVE = $localize`:Map tooltip line of a scheduled train@@timetable.clock.notLive:Scheduled position from the timetable, not live`;
@@ -263,6 +272,25 @@ export class TimetableClock {
     this.tracksWanted.set(true);
   }
 
+  /**
+   * A list of trains opens: while the reader has chosen no time and the clock does not play, "now" is the current time
+   * again, not the one the page was opened at.
+   */
+  refreshNow(): void {
+    if (!untracked(this.playing) && untracked(this.chosenSeconds) === null) {
+      this.now.set(new Date());
+    }
+  }
+
+  /** The date of a date field: a half-typed one (each key can give a date) or one outside the timetable is not taken. */
+  chooseDate(value: string): void {
+    const t = this.timetable();
+    const date = parseClockDate(value);
+    if (t && date && t.validFrom <= date && date <= t.validTo) {
+      this.chosenDate.set(date);
+    }
+  }
+
   setEnabled(on: boolean): void {
     if (on) {
       this.wantTracks();
@@ -304,7 +332,7 @@ export class TimetableClock {
         return;
       }
       last = now;
-      const taken = oneDay ? Math.min(passed, DAY_LONGEST_MS) : passed;
+      const taken = Math.min(passed, oneDay ? DAY_LONGEST_MS : LONGEST_MS);
       this.advance((taken / 1000) * this.speed(), oneDay);
     };
     if (this.stepped()) {

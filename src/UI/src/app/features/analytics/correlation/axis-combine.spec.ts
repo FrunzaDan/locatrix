@@ -80,6 +80,12 @@ describe('axis-combine (ADR-0092)', () => {
       combinedUnit('over', 'lei'),
       combinedUnit('share', 'lei'),
     ]).toEqual(['lei', RATIO_UNIT, 'percent']);
+    // A difference of two percentages is in percentage points.
+    expect(['%', 'percent', '% of area'].map((u) => combinedUnit('minus', u))).toEqual([
+      'pp',
+      'pp',
+      'pp of area',
+    ]);
     expect(combinedDecimals('minus', 2, [1000])).toBe(2);
     expect(combinedDecimals('share', 0, [12])).toBe(1);
     expect(combinedDecimals('over', 0, [5000, 4800, 5100])).toBe(0);
@@ -124,13 +130,11 @@ describe('axis-combine (ADR-0092)', () => {
   });
 
   it('says the places left out', () => {
-    const n = (v: number) => String(v);
-    expect(combineExclusionText(0, 0, n)).toBeNull();
-    expect(combineExclusionText(3, 0, n)).toBe(
-      'Left out: 3 places with only one of the two values.',
-    );
-    expect(combineExclusionText(0, 2, n)).toBe('Left out: 2 places where B is 0.');
-    expect(combineExclusionText(3, 2, n)).toBe(
+    expect(combineExclusionText(0, 0)).toBeNull();
+    expect(combineExclusionText(1, 0)).toBe('Left out: 1 place with only one of the two values.');
+    expect(combineExclusionText(3, 0)).toBe('Left out: 3 places with only one of the two values.');
+    expect(combineExclusionText(0, 2)).toBe('Left out: 2 places where B is 0.');
+    expect(combineExclusionText(3, 2)).toBe(
       'Left out: 3 places with only one of the two values, 2 places where B is 0.',
     );
   });

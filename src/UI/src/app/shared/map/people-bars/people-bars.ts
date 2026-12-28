@@ -189,18 +189,6 @@ export function countFlags(
 }
 
 /**
- * The entry whose colour the map draws for a value. Two categories may share a colour (the parties without one of
- * their own), so a category is found by its code.
- */
-function entryOf(scale: ColorScale, value: number | undefined, gap: boolean): LegendEntry {
-  if (scale.categorical && !gap && value !== undefined) {
-    const at = scale.classes.findIndex((c) => c.from === value);
-    return at < 0 ? 'noData' : `c${at}`;
-  }
-  return legendEntryOf(scale, value, gap);
-}
-
-/**
  * The places and the people of each colour. Every place of `placeIds` is in exactly one row: a class, "no data" or the
  * coverage gaps; colours without a place are left out.
  */
@@ -215,7 +203,7 @@ export function colourShares(
   let uncounted = 0;
   for (const id of placeIds) {
     const value = values.get(id);
-    const entry = entryOf(scale, value, scale.gap?.ids.has(id) ?? false);
+    const entry = legendEntryOf(scale, value, scale.gap?.ids.has(id) ?? false);
     const sum = sums.get(entry) ?? { places: 0, people: 0, seen: [] };
     if (value !== undefined) {
       sum.seen.push(value);

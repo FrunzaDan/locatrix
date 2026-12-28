@@ -83,12 +83,19 @@ export function tabQuery(id: string): string | null {
   return id === OVERVIEW_TAB ? null : id;
 }
 
-/** The tabs as the search palette offers them ("On this page"), each a link to the dataset page on that tab. */
-export function datasetPageTabs(datasetId: string, tabs: readonly DatasetTab[]): PageTab[] {
+/**
+ * The tabs as the search palette offers them ("On this page"), each a link to the dataset page on that tab; `kept` is
+ * the rest of the address, which a change of tab leaves as it is.
+ */
+export function datasetPageTabs(
+  datasetId: string,
+  tabs: readonly DatasetTab[],
+  kept: Readonly<Record<string, string | undefined>> = {},
+): PageTab[] {
   return tabs.map((t) => ({
     id: t.id,
     label: t.label,
-    link: { commands: ['/datasets', datasetId], queryParams: { tab: tabQuery(t.id) } },
+    link: { commands: ['/datasets', datasetId], queryParams: { ...kept, tab: tabQuery(t.id) } },
   }));
 }
 

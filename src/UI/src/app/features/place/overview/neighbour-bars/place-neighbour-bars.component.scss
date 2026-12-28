@@ -1,5 +1,6 @@
 :host {
   display: block;
+  container-type: inline-size;
 }
 h2 {
   margin: 0;
@@ -22,7 +23,7 @@ h2 {
   margin: 8px 0 12px;
   padding: 0;
   display: grid;
-  grid-template-columns: minmax(90px, 150px) 1fr auto auto;
+  grid-template-columns: minmax(90px, 150px) minmax(80px, 1fr) auto auto;
   gap: 6px 12px;
 }
 .bar-row {
@@ -85,6 +86,7 @@ a.bar-name {
   padding: 0 8px;
   border-radius: 999px;
   font-size: var(--lx-fs-sm);
+  white-space: nowrap;
   color: var(--lx-chip-text);
   background: var(--lx-chip);
   text-decoration: none;
@@ -106,6 +108,20 @@ a.bar-name {
 }
 .bar-value {
   font-weight: 600;
-  white-space: nowrap;
   text-align: end;
+}
+// A narrow card: the name, the value (on two lines when its unit is long) and the link, the bar on a row of its own.
+@container (max-width: 520px) {
+  .bars {
+    grid-template-columns: minmax(min(9ch, 50%), 1fr) auto auto;
+    row-gap: 8px;
+  }
+  .bar-row {
+    row-gap: 4px;
+  }
+  .bar-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 8px;
+  }
 }

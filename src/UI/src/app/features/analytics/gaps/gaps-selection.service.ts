@@ -251,6 +251,10 @@ export class GapsSelection {
     return this.fromFile() && file ? file : loadedRows(this.periodValues());
   });
   readonly valuesAt = computed(() => new Map(this.periodValues().map((p) => [p.period, p.values])));
+  /** Whether a period's values are still loading: while the file is used, only the periods shown are asked for. */
+  valuesLoading(period: string | null): boolean {
+    return !!period && !this.valuesAt().has(period) && this.index.isLoading();
+  }
   /** Whether the periods are known (the outline loaded or failed): before, the link's period choices are kept. */
   private readonly periodsKnown = computed(
     () => valueOf(this.outline)?.datasetId === this.option()?.dataset.id || !!this.outline.error(),

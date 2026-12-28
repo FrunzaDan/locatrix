@@ -217,6 +217,8 @@ export class GodsEyeOverlays {
   });
   /** The last feature picked on the map with the properties it was drawn with (a tiled layer has no file loaded). */
   private readonly pickedFeature = signal<MapFeaturePick | null>(null);
+  /** The selection whose year was shown (`showSelectedYear`). */
+  private yearShownFor: string | null = null;
   readonly selectedFeatureCard = computed(() => {
     const ref = this.selectedFeature();
     const entry = this.overlayEntries().find((e) => e.info.id === ref?.layerId);
@@ -330,18 +332,49 @@ export class GodsEyeOverlays {
   /** The kind of a feature of the loaded file, or of the one picked on the map; null when neither has it. */
   private kindOfFeature(ref: MapFeatureRef): string | null {
     const property = this.catalog.overlays().find((o) => o.id === ref.layerId)?.style.colorBy;
+    const feature = this.knownFeature(ref);
+    return property && feature ? kindOf(feature, property) : null;
+  }
+
+  /** A feature of the loaded file, else the one picked on the map or found in its tiles. */
+  private knownFeature(ref: MapFeatureRef) {
     const picked = this.pickedFeature();
-    const feature =
+    return (
       this.loadedFile(ref.layerId)?.features.find((f) => f.id === ref.featureId) ??
       (picked?.layerId === ref.layerId && picked.featureId === ref.featureId
         ? pickedCardFeature(picked)
-        : null);
-    return property && feature ? kindOf(feature, property) : null;
+        : null)
+    );
   }
 
   /** Shows another year of an overlay by year (ADR-0045). */
   setOverlayYear(overlayId: string, year: string): void {
     this.overlayTimes.update((current) => new Map(current).set(overlayId, year));
+  }
+
+  /**
+   * Shows the year of a feature selected from the search, a pin or a link, once its file (or its tile) has it: the map
+   * draws one year at a time (run in an effect; once per selection).
+   */
+  showSelectedYear(): void {
+    const ref = this.selectedFeature();
+    const key = ref && `${ref.layerId}/${ref.featureId}`;
+    const year = ref && this.yearOfFeature(ref);
+    if (key === this.yearShownFor || (key && !year)) {
+      return;
+    }
+    this.yearShownFor = key;
+    const entry = untracked(this.overlayEntries).find((e) => e.info.id === ref?.layerId);
+    if (ref && year && entry?.years.includes(year) && entry.year !== year) {
+      untracked(() => this.setOverlayYear(ref.layerId, year));
+    }
+  }
+
+  /** The year of a dated layer's feature (its file's, or the one picked on the map); null when it is not known. */
+  private yearOfFeature(ref: MapFeatureRef): string | null {
+    const info = this.catalog.overlays().find((o) => o.id === ref.layerId);
+    const date = info?.time ? this.knownFeature(ref)?.properties[info.time.property] : null;
+    return typeof date === 'string' ? date.slice(0, 4) : null;
   }
 
   /** Colours an overlay by one of its measures, or by its categories when `propertyId` is empty. */

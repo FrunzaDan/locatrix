@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { map as mapTo, Observable, of } from 'rxjs';
 import { Catalog } from '../../interfaces/catalog';
 import { BoundaryCollection, BoundsArtifact, GeoLevel } from '../../interfaces/geography';
+import { ObservationRow, ObservationsArtifact } from '../../interfaces/observations';
+import { GodsEyeBoundaries } from './gods-eye-boundaries.service';
+import { GodsEyeValues } from './gods-eye-values.service';
 import { openGodsEye, TwoLevelDataSource } from '../../testing/gods-eye-page';
 import { AreasProvincesParishes } from '../../testing/other-levels';
 import { isTiled } from '../../shared/map/choropleth-map/choropleth-map.component';
@@ -54,6 +57,66 @@ describe("God's Eye page with municipalities", () => {
       new TwoLevelDataSource(),
     );
     expect(panelText(el)).toContain('This dataset is published by region only.');
+  });
+
+  describe('an indicator without the levels or years of its dataset', () => {
+    /** Population at the given places and years only. */
+    class SomeLevels extends TwoLevelDataSource {
+      constructor(private readonly years: Readonly<Record<string, readonly string[]>>) {
+        super();
+      }
+      override observations(datasetId: string): Observable<ObservationsArtifact> {
+        return super.observations(datasetId).pipe(
+          mapTo((file) => ({
+            ...file,
+            rows: Object.entries(this.years).flatMap(([place, years]) =>
+              years.map((y): ObservationRow => ['population', place, y, 10]),
+            ),
+          })),
+        );
+      }
+    }
+    const open = async (years: Readonly<Record<string, readonly string[]>>, query: string) => {
+      const page = await openGodsEye(
+        `/gods-eye?layer=xx-population/population&${query}`,
+        new SomeLevels(years),
+      );
+      const zoom = async (to: number) => {
+        page.map().viewChanged.emit({ center: [0.5, 0.5], zoom: to, pitch: 0, bearing: 0 });
+        await page.stable();
+        await page.stable();
+      };
+      const values = page.state(GodsEyeValues);
+      return { ...page, zoom, period: () => values.selectedPeriod() };
+    };
+
+    it('stays at the counties when only they have values, in the year asked for', async () => {
+      const years = { XX1: ['2020', '2024'], XX2: ['2020', '2024'] };
+      const page = await open(years, 'period=2020&view=0.5,0.5,9');
+      expect(page.state(GodsEyeBoundaries).fillLevel()).toBe('nuts3');
+      expect(page.period()).toBe('2020');
+      expect(panelText(page.el)).toContain('This indicator is published by region only.');
+      expect(page.el.querySelector('lx-link-notice [role="status"]')).toBeNull();
+      await page.zoom(6);
+      expect(page.period()).toBe('2020');
+    });
+
+    it('fills the municipalities at any zoom when only they have values', async () => {
+      const page = await open({ XX_11: ['2024'], XX_21: ['2024'] }, 'view=0.5,0.5,6');
+      expect(page.state(GodsEyeBoundaries).fillLevel()).toBe('lau');
+      expect(page.map().values().size).toBe(2);
+      expect(panelText(page.el)).not.toContain('Zoom in');
+    });
+
+    it('gives the year back after zooming to a level without it', async () => {
+      const years = { XX1: ['2011', '2021'], XX2: ['2011', '2021'], XX_11: ['2011'] };
+      const page = await open(years, 'period=2021&view=0.5,0.5,6');
+      await page.zoom(9);
+      expect(page.period()).toBe('2011');
+      await page.zoom(6);
+      expect(page.period()).toBe('2021');
+      expect(page.router.parseUrl(page.router.url).queryParamMap.get('period')).toBe('2021');
+    });
   });
 
   it('opens a municipality dossier ranked among municipalities, with its county one click away', async () => {

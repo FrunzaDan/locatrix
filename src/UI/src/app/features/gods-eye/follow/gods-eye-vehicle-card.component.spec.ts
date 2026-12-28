@@ -1,10 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideFakeData } from '../../../testing/fake-data-source';
+import { FakeDataSource, provideFakeData } from '../../../testing/fake-data-source';
+import { openGodsEye } from '../../../testing/gods-eye-page';
 import { timetableCatalog } from '../../../testing/test-timetable-catalog';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeLevels } from '../gods-eye-levels.service';
+import { GodsEyePanels } from '../gods-eye-panels.service';
+import { GodsEyeTrainDay } from '../timetable/train-day/gods-eye-train-day.service';
 import { TIMETABLE_TRAINS_LAYER, TimetableClock } from '../timetable/timetable-clock.service';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
 
@@ -23,6 +26,8 @@ describe('GodsEyeVehicleCardComponent', () => {
         { provide: GodsEyeTransit, useValue: NO_TRANSIT },
         { provide: GodsEyeCamera, useValue: { map: () => undefined } },
         { provide: GodsEyeLevels, useValue: { currentView: signal(null) } },
+        { provide: GodsEyePanels, useValue: { narrow: signal(false) } },
+        { provide: GodsEyeTrainDay, useValue: { byHour: () => false, speedShown: () => 60 } },
       ],
     });
     const clock = TestBed.inject(TimetableClock);
@@ -119,5 +124,66 @@ describe('GodsEyeVehicleCardComponent', () => {
     );
     expect(el.querySelector<HTMLButtonElement>('button.follow')!.disabled).toBe(true);
     expect(el.querySelector('header button')).not.toBeNull();
+  });
+
+  describe('in the page', () => {
+    const URL = '/gods-eye?trains=1&tdate=2026-12-14&ttime=0130';
+    const REF = { layerId: TIMETABLE_TRAINS_LAYER, featureId: 'Rail One|100|2026-12-14' };
+
+    async function openPage() {
+      const page = await openGodsEye(URL, new FakeDataSource(timetableCatalog()));
+      const stable = async () => {
+        for (let i = 0; i < 3; i++) {
+          await page.stable();
+        }
+      };
+      await stable();
+      page.state(GodsEyeFollow).select(REF);
+      await stable();
+      const card = page.el.querySelector<HTMLElement>('lx-gods-eye-vehicle-card')!;
+      const play = () => card.querySelector<HTMLButtonElement>('[data-testid="vehicle-play"]');
+      return { ...page, stable, card, play };
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      sessionStorage.clear();
+    });
+
+    it('plays and pauses the clock on a narrow screen, where the card hides the timeline', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        media: query,
+        matches: query === '(max-width: 960px)',
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      const { state, stable, play } = await openPage();
+      const clock = state(TimetableClock);
+      state(GodsEyeTrainDay).clockSpeed.set(300);
+      await stable();
+      expect(play()?.getAttribute('aria-label')).toBe('Play the scheduled clock at ×300');
+      play()!.click();
+      await stable();
+      expect([clock.playing(), clock.speed()]).toEqual([true, 300]);
+      expect(play()?.getAttribute('aria-label')).toBe('Pause the scheduled clock');
+      play()!.click();
+      await stable();
+      expect(clock.playing()).toBe(false);
+    });
+
+    it('leaves the clock to the timeline on a wide one, and the focus to the map when closed', async () => {
+      const { el, stable, card, play } = await openPage();
+      expect(play()).toBeNull();
+      document.body.append(el);
+      const canvas = document.createElement('canvas');
+      canvas.tabIndex = 0;
+      el.querySelector('lx-choropleth-map')!.append(canvas);
+      const close = card.querySelector<HTMLElement>('header button')!;
+      close.focus();
+      close.click();
+      await stable();
+      expect(document.activeElement).toBe(canvas);
+      el.remove();
+    });
   });
 });

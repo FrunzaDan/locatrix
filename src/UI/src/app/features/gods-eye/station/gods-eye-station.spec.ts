@@ -4,6 +4,7 @@ import { FakeDataSource, testOverlay } from '../../../testing/fake-data-source';
 import { openGodsEye } from '../../../testing/gods-eye-page';
 import { timetableCatalog } from '../../../testing/test-timetable-catalog';
 import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
+import { GodsEyeSelection } from '../gods-eye-selection.service';
 import { TimetableClock } from '../timetable/timetable-clock.service';
 import { GodsEyeStation } from './gods-eye-station.service';
 import { REACH_LAYER, REACH_WAY_LAYER } from './station-map';
@@ -91,7 +92,10 @@ describe('a railway station on God’s Eye', () => {
     // The link keeps what was asked for.
     expect(page.router.url).toContain('ttime=0050');
     expect(page.router.url).not.toContain('trains=1');
-    follow.clear();
+    const canvas = document.createElement('canvas');
+    canvas.tabIndex = 0;
+    page.el.querySelector('lx-choropleth-map')!.append(canvas);
+    page.el.querySelector<HTMLElement>('lx-gods-eye-vehicle-card header button')!.click();
     await page.stable();
     expect([clock.enabled(), clock.timeText()]).toEqual([false, '00:50']);
     expect(rows(page.el).length).toBeGreaterThan(0);
@@ -191,5 +195,16 @@ describe('a railway station on God’s Eye', () => {
     await none.stable();
     expect(get(none.el, 'station-unknown')).not.toBeNull();
     expect(get(none.el, 'station-reach')).toBeNull();
+  });
+
+  it('lists the trains of each station chosen from the current time', async () => {
+    const page = await open('/gods-eye?overlays=xx-rail-stations&feature=xx-rail-stations/1');
+    const clock = page.state(TimetableClock);
+    const old = new Date('2026-12-14T06:00:00Z');
+    clock.now.set(old);
+    page.state(GodsEyeSelection).selectFeature({ layerId: 'xx-rail-stations', featureId: '2' });
+    await page.stable();
+    expect(page.state(GodsEyeStation).code()).toBe('2');
+    expect(clock.now()).not.toBe(old);
   });
 });

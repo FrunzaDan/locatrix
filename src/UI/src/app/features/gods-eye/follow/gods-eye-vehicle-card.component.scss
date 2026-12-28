@@ -67,8 +67,11 @@ dd.missing {
     flex: none;
   }
 }
-.follow {
-  align-self: flex-start;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 section {
   display: flex;

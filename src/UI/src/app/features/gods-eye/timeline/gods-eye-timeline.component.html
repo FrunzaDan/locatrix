@@ -86,12 +86,14 @@
               >Date</span
             >
             <input
+              #date
               type="date"
               data-testid="timetable-date"
               [min]="t.validFrom"
               [max]="t.validTo"
               [value]="clock.date()"
-              (change)="onDate($any($event.target).value)"
+              (change)="clock.chooseDate(date.value)"
+              (blur)="date.value = clock.date() ?? ''"
             />
           </label>
           <mat-slider
@@ -117,7 +119,7 @@
               class="play"
               data-testid="timeline-clock-play"
               [attr.aria-label]="playLabel()"
-              (click)="togglePlay()"
+              (click)="day.playPause()"
             >
               @for (icon of [playIcon()]; track icon) {
                 <lx-icon [name]="icon" class="lx-enter-pop" />
@@ -125,7 +127,7 @@
             </button>
             <mat-button-toggle-group
               class="speeds"
-              [value]="speedShown()"
+              [value]="day.speedShown()"
               (change)="setSpeed($event.value)"
               aria-label="Speed of the scheduled clock"
               i18n-aria-label="

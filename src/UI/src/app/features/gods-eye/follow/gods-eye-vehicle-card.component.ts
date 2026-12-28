@@ -1,12 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { IconName } from '../../../core/config/icons.constants';
 import { CATEGORY_OTHER } from '../../../core/theme/palette';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { thingIcon } from '../../../shared/indicators/thing-icons';
 import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
+import { GodsEyePanels } from '../gods-eye-panels.service';
+import { playLabel } from '../timeline/timeline';
 import { TimetableClock, TRAIN_COLOR } from '../timetable/timetable-clock.service';
+import { GodsEyeTrainDay } from '../timetable/train-day/gods-eye-train-day.service';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
 import { aboutTimes, hasLongGap, kindTimeText, whyDoubtful } from '../transit/time-kinds';
 import { modeColors, modeName } from '../transit/transit-map';
@@ -36,6 +40,22 @@ export class GodsEyeVehicleCardComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly transit = inject(GodsEyeTransit);
   protected readonly clock = inject(TimetableClock);
+  protected readonly day = inject(GodsEyeTrainDay);
+  private readonly panels = inject(GodsEyePanels);
+
+  /** Closed by its button, which goes with it: focus needs another place. */
+  readonly closed = output<void>();
+
+  /** On a narrow screen the card stands where the timeline does: it then has the clock's play button. */
+  protected readonly playable = computed(
+    () => this.panels.narrow() && this.clock.timetable() !== null && !this.day.byHour(),
+  );
+  protected readonly playIcon = computed<IconName>(() =>
+    this.clock.playing() ? 'pause' : 'play_arrow',
+  );
+  protected readonly playLabel = computed(() =>
+    playLabel(this.clock.playing(), this.day.speedShown()),
+  );
 
   protected readonly vehicle = computed(() => this.follow.selected());
   /** The kind of line the map has the vehicle on for at least a part of its run; null: straight lines only. */
@@ -111,6 +131,11 @@ export class GodsEyeVehicleCardComponent {
       ? whyDoubtful()
       : null;
   });
+  protected close(): void {
+    this.follow.clear();
+    this.closed.emit();
+  }
+
   protected readonly stops = computed(() => {
     const vehicle = this.vehicle();
     const passed = this.passed();

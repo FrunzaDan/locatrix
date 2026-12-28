@@ -256,6 +256,18 @@ describe('PlaceOverviewMapComponent', () => {
       expect(shown.at(-1)).toBe('2023');
     });
 
+    it('says what the colours compare with and links to the maps in the period drawn', async () => {
+      const r = await render({ indicator: POPULATION, source: new YearsDataSource() });
+      let reference: number | undefined;
+      r.fixture.componentInstance.valuesShown.subscribe((v) => (reference = v.reference?.value));
+      await click(r, '.time .back');
+      expect(reference).toBe(135);
+      expect(reference).toBe(r.map().scale().reference?.value);
+      for (const id of ['place-map-explore', 'place-map-gods-eye']) {
+        expect(new URL(r.link(id)!.href).searchParams.get('period')).toBe('2023');
+      }
+    });
+
     it('plays to the latest period with one colour scale, then stops', async () => {
       const r = await render({ indicator: POPULATION, source: new YearsDataSource() });
       await click(r, '.time .back');

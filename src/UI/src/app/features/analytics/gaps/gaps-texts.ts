@@ -17,7 +17,7 @@ export const MEASURE_HINTS: Record<GapMeasure, string> = {
   gini: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintGini:How unevenly the total is spread over the places: 0 when every place has the same value; nearer 1 the more of the total a few places hold.`,
   cv: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintCv:How far apart the places are relative to their mean: the standard deviation over the places divided by the mean.`,
   ratio: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintRatio:How many times larger the highest values are than the lowest: the mean of the fifth of places with the highest values divided by the mean of the fifth with the lowest.`,
-  gap: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintGap:How much larger the highest values are than the lowest, in the indicator's unit: the mean of the fifth of places with the highest values minus the mean of the fifth with the lowest.`,
+  gap: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintGap:How much larger the highest values are than the lowest, in the indicator's unit (percentage points for a percentage): the mean of the fifth of places with the highest values minus the mean of the fifth with the lowest.`,
   sd: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintSd:How far the places' values lie from their mean, in the indicator's unit.`,
 };
 

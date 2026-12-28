@@ -238,11 +238,7 @@
   }
 
   @if (fingerprint().length > 0) {
-    <lx-place-fingerprint
-      [rows]="fingerprint()"
-      [ranked]="tenths().ranked"
-      [places]="levelNoun()"
-    />
+    <lx-place-fingerprint [rows]="fingerprint()" [ranked]="ranked()" [places]="levelNoun()" />
   }
 
   @if (trend() || (hasMap() && neighbours().length > 0)) {
@@ -329,6 +325,7 @@
       [place]="place()"
       [values]="mapValues().values"
       [unranked]="mapValues().unranked"
+      [reference]="mapValues().reference"
       [view]="m"
       [period]="mapValues().period ?? ''"
       [parent]="parent()"

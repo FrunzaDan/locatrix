@@ -137,7 +137,7 @@ describe("Explore's drill-down per inhabitant (ADR-0057)", () => {
     '/explore?dataset=xx-spend&indicator=spend&period=2024&values=capita&pop=xx-regional/population' +
     '&level=nuts2&place=P1&tab=uat';
   const rows = (page: () => ExploreComponent) =>
-    (page()['uatRows']() as { id: string; value: number | null }[]).map((r) => [r.id, r.value]);
+    (page()['drill']().rows as { id: string; value: number | null }[]).map((r) => [r.id, r.value]);
   const drillNotice = (el: HTMLElement) => el.querySelector('.drill-notice')?.textContent?.trim();
 
   it('divides the parishes by their own population when the one chosen is by province only, and says so', async () => {
@@ -161,7 +161,7 @@ describe("Explore's drill-down per inhabitant (ADR-0057)", () => {
     );
     expect(page()['scale']().reference?.value).toBe(1500); // P1 1600, P2 1400
     // Every parish of the country (400, 1200, 1400), also the one outside the selected province.
-    expect(page()['uatReference']()?.value).toBe(1000);
+    expect(page()['drill']().reference?.value).toBe(1000);
   });
 
   it('says why the parishes cannot be divided when no population is published for them', async () => {

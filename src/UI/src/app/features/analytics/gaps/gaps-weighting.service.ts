@@ -40,6 +40,11 @@ export class GapsWeighting {
   readonly hint = computed(() => this.reason() ?? (this.failed() ? WEIGHT_FAILED : WEIGHT_HINT));
   readonly loading = computed(() => this.selection.weightIndexes.isLoading());
 
+  /** The Lorenz curve's values, or the populations that weight them, are on their way: no reason is given yet. */
+  readonly lorenzLoading = computed(
+    () => this.selection.valuesLoading(this.selection.period()) || this.loading(),
+  );
+
   /** Each period's weighted measures, in the order of the periods; empty while not weighted. */
   readonly periods = computed(() => {
     if (!this.weighted()) {

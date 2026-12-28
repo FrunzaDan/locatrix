@@ -30,7 +30,8 @@ import { ThemeChoice, ThemeService } from '../core/theme/theme.service';
 import { IconName } from '../core/config/icons.constants';
 import { NavStateService } from '../core/stores/nav-state.service';
 import { FragmentScrollService } from './fragment-scroll.service';
-import { OPENS_PAGE, PageScrollService } from './page-scroll.service';
+import { followsLink } from './followed-link';
+import { OPENS_PAGE, PageScrollService, pathOf } from './page-scroll.service';
 import { RouteProgressComponent } from './route-progress/route-progress.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { ShortcutsSheetComponent } from './shortcuts-sheet/shortcuts-sheet.component';
@@ -116,6 +117,8 @@ export class ShellComponent {
   /** The language link just clicked: shown pressed while the other build loads (reset when Back shows this page again). */
   protected readonly switching = signal<string | null>(null);
   private readonly router = inject(Router);
+  /** The path shown; null until the first navigation ends. */
+  private path = this.router.navigated ? pathOf(this.router.url) : null;
 
   protected readonly country = this.catalogStore.country;
   protected readonly catalogError = this.catalogStore.error;
@@ -128,7 +131,7 @@ export class ShellComponent {
   protected readonly languageHrefs = signal<Readonly<Record<string, string>>>({});
 
   constructor() {
-    // Close the mobile navigation after each navigation, and point the language links at the new address.
+    // Close the mobile navigation when another page opens, and point the language links at the new address.
     // In this order: a new page goes to its top, then to the element its link names.
     inject(PageScrollService);
     inject(FragmentScrollService);
@@ -139,7 +142,13 @@ export class ShellComponent {
         takeUntilDestroyed(),
       )
       .subscribe(() => {
-        this.closeNav();
+        // Not when the page shown writes its own query (a play, the first values that arrive), nor for the first page.
+        const path = pathOf(this.router.url);
+        const opens = this.router.currentNavigation()?.extras.info === OPENS_PAGE;
+        if (opens || (this.path !== null && path !== this.path)) {
+          this.closeNav();
+        }
+        this.path = path;
         this.updateLanguageHrefs();
       });
     const root = inject(DOCUMENT).documentElement;
@@ -262,6 +271,13 @@ export class ShellComponent {
     }
     this.navOpen.set(true);
     afterNextRender(() => this.sidebar().focusFirst(), { injector: this.injector });
+  }
+
+  /** A link of the menu was followed: it closes, also when the link leads to the page shown. */
+  protected onMenuClick(event: MouseEvent): void {
+    if (followsLink(event)) {
+      this.closeNav();
+    }
   }
 
   /** Slides the sidebar out and gives the focus back to the menu button. */

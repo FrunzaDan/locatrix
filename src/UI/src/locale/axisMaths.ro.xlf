@@ -58,29 +58,29 @@
     </unit>
     <unit id="axisMaths.leftOut.missing">
       <notes>
-        <note category="description">Hint under a computed correlation axis; places lacking A or B have no value; n is a number</note>
+        <note category="description">Hint under a computed correlation axis; places lacking A or B have no value; n such as 3 places</note>
       </notes>
       <segment>
-        <source>Left out: <ph id="0" equiv="n" disp="m"/> places with only one of the two values.</source>
-        <target>Locuri lăsate deoparte pentru că au doar una dintre cele două valori: <ph id="0" equiv="n"/>.</target>
+        <source>Left out: <ph id="0" equiv="n" disp="m"/> with only one of the two values.</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="n"/> cu doar una dintre cele două valori.</target>
       </segment>
     </unit>
     <unit id="axisMaths.leftOut.zero">
       <notes>
-        <note category="description">Hint under a computed correlation axis; places where B is 0 have no ratio or share; n is a number</note>
+        <note category="description">Hint under a computed correlation axis; places where B is 0 have no ratio or share; n such as 3 places</note>
       </notes>
       <segment>
-        <source>Left out: <ph id="0" equiv="n" disp="z"/> places where B is 0.</source>
-        <target>Locuri lăsate deoparte pentru că B este 0: <ph id="0" equiv="n"/>.</target>
+        <source>Left out: <ph id="0" equiv="n" disp="z"/> where B is 0.</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="n"/> unde B este 0.</target>
       </segment>
     </unit>
     <unit id="axisMaths.leftOut.both">
       <notes>
-        <note category="description">Hint under a computed correlation axis; places lacking a value, and places where B is 0</note>
+        <note category="description">Hint under a computed correlation axis; places lacking a value, and places where B is 0; each such as 3 places</note>
       </notes>
       <segment>
-        <source>Left out: <ph id="0" equiv="missing" disp="m"/> places with only one of the two values, <ph id="1" equiv="zero" disp="z"/> places where B is 0.</source>
-        <target>Locuri lăsate deoparte: <ph id="0" equiv="missing"/> cu doar una dintre cele două valori, <ph id="1" equiv="zero"/> unde B este 0.</target>
+        <source>Left out: <ph id="0" equiv="missing" disp="m"/> with only one of the two values, <ph id="1" equiv="zero" disp="z"/> where B is 0.</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="missing"/> cu doar una dintre cele două valori, <ph id="1" equiv="zero"/> unde B este 0.</target>
       </segment>
     </unit>
     <unit id="axisMaths.control.opLabel">

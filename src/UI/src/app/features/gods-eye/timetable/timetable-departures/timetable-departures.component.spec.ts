@@ -148,4 +148,29 @@ describe('TimetableDeparturesComponent', () => {
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
   });
+
+  it('starts from the current time when it is opened, and again for the next place', async () => {
+    TestBed.configureTestingModule({
+      imports: [TimetableDeparturesComponent],
+      providers: [...provideFakeData(timetableCatalog())],
+    });
+    const clock = TestBed.inject(TimetableClock);
+    const old = new Date('2026-12-14T06:00:00Z');
+    clock.now.set(old);
+    const fixture = TestBed.createComponent(TimetableDeparturesComponent);
+    fixture.componentRef.setInput('placeId', 'XX1');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(clock.now()).toBe(old);
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('[data-testid="timetable-show-departures"]')!
+      .click();
+    await fixture.whenStable();
+    expect(clock.now()).not.toBe(old);
+    // The file is here now: the next place lists its trains at once.
+    clock.now.set(old);
+    fixture.componentRef.setInput('placeId', 'XX2');
+    await fixture.whenStable();
+    expect(clock.now()).not.toBe(old);
+  });
 });

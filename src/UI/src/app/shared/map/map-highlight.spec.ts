@@ -1,4 +1,4 @@
-import { quantileScale } from '../colour/color-scale';
+import { categoryScale, quantileScale } from '../colour/color-scale';
 import { bivariateHighlight, highlightCondition } from './map-highlight';
 
 describe('highlightCondition', () => {
@@ -15,6 +15,17 @@ describe('highlightCondition', () => {
       '==',
       ['feature-state', 'color'],
       `ink(${second.color})`,
+    ]);
+  });
+
+  it('matches a category by its code, for categories may share a colour', () => {
+    const categories = Array.from({ length: 11 }, (_, i) => ({ code: i + 1, label: `P${i + 1}` }));
+    const parties = categoryScale(categories);
+    expect(parties.classes[8].color).toBe(parties.classes[10].color);
+    expect(highlightCondition({ kind: 'class', index: 10 }, parties, ink)).toEqual([
+      '==',
+      ['feature-state', 'value'],
+      11,
     ]);
   });
 

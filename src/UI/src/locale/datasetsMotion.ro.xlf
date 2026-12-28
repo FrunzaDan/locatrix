@@ -5,7 +5,7 @@
     <unit id="datasetsMotion.list.fresh">
       <segment>
         <source><pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span class=&quot;dot&quot; aria-hidden=&quot;true&quot;&gt;" dispEnd="&lt;/span&gt;"></pc>Recently changed</source>
-        <target>Modificat recent</target>
+        <target><pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span class=&quot;dot&quot; aria-hidden=&quot;true&quot;&gt;" dispEnd="&lt;/span&gt;"></pc>Modificat recent</target>
       </segment>
     </unit>
     <unit id="datasetsMotion.about.kindsLabel">

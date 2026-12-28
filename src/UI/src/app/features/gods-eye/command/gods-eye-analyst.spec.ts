@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { map, Observable, of, throwError } from 'rxjs';
-import { OverlayCollection } from '../../../interfaces/catalog';
+import { Catalog, OverlayCollection } from '../../../interfaces/catalog';
 import { BoundaryCollection } from '../../../interfaces/geography';
 import { ObservationRow, ObservationsArtifact } from '../../../interfaces/observations';
-import { FakeDataSource, TEST_CONTENT } from '../../../testing/fake-data-source';
+import { FakeDataSource, TEST_CONTENT, testDataset } from '../../../testing/fake-data-source';
 import { fakeTimeoutsOnly, realTimers } from '../../../testing/fake-timeouts';
 import { openGodsEye } from '../../../testing/gods-eye-page';
 import { FiresDataSource, OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
+import { GodsEyeLayerChoice } from '../gods-eye-layer-choice.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { GodsEyePlace } from '../gods-eye-place.service';
 import { GodsEyeValues } from '../gods-eye-values.service';
@@ -134,8 +135,23 @@ class GapsDataSource extends AnalystDataSource {
   }
 }
 
-async function open<T extends FakeDataSource>(data: T) {
-  const page = await openGodsEye('/gods-eye?layer=xx-population/population', data);
+/** The same, with a second dataset of the same years. */
+class TwoDatasets extends AnalystDataSource {
+  override catalog(): Observable<Catalog> {
+    return super.catalog().pipe(
+      map((c) => ({
+        ...c,
+        datasets: [...c.datasets, testDataset({ id: 'xx-gdp', title: 'GDP by region' })],
+      })),
+    );
+  }
+}
+
+async function open<T extends FakeDataSource>(
+  data: T,
+  url = '/gods-eye?layer=xx-population/population',
+) {
+  const page = await openGodsEye(url, data);
   const input = () => page.el.querySelector<HTMLInputElement>('lx-gods-eye-command input');
   const lines = () =>
     [...page.el.querySelectorAll('lx-gods-eye-command [role="option"] .text')].map((o) =>
@@ -255,6 +271,25 @@ describe("God's Eye command box: analyst questions", () => {
     expect(box.state(GodsEyePlace).selectedId()).toBe('XX2');
     expect(box.state(GodsEyeValues).selectedPeriod()).toBe('2023');
     expect(box.said()).toContain('Done: The first 2 regions');
+  });
+
+  it('shows the answer’s year, not the one of the other layer on the map', async () => {
+    const box = await open(new TwoDatasets(), '/gods-eye?layer=xx-gdp/population&period=2022');
+    expect(box.state(GodsEyeValues).selectedPeriod()).toBe('2022');
+    await box.ask('top 2 regions by population 2023');
+    box.card()!.querySelector<HTMLButtonElement>('button.show')!.click();
+    vi.advanceTimersByTime(100);
+    await box.stable();
+    await box.stable();
+    expect(box.state(GodsEyeLayerChoice).layerKey()).toBe('xx-population/population');
+    expect(box.state(GodsEyeValues).selectedPeriod()).toBe('2023');
+  });
+
+  it('refuses to count a layer without years in another year than its data', async () => {
+    const box = await open(new AnalystDataSource());
+    await box.ask('count weather stations in north 2015');
+    expect(box.sentence()).toMatch(/^Weather stations cannot be counted in 2015\. Its only data: /);
+    expect(box.rows()).toEqual([]);
   });
 
   it('gives a published value without its first word, and says a missing year', async () => {

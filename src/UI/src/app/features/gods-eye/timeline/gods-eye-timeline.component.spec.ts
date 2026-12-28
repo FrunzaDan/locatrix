@@ -111,6 +111,12 @@ describe("God's Eye timeline bar", () => {
     date.value = '';
     date.dispatchEvent(new Event('change'));
     expect(clock.chosenDate()).toBe('2027-01-04');
+    // Half typed or outside the timetable: not taken, and the field shows the clock's date again once left.
+    date.value = '0202-01-04';
+    date.dispatchEvent(new Event('change'));
+    expect(clock.chosenDate()).toBe('2027-01-04');
+    date.dispatchEvent(new Event('blur'));
+    expect(date.value).toBe('2027-01-04');
   });
 
   it('plays and pauses the clock, at the speed picked, and says only the start and the stop', async () => {

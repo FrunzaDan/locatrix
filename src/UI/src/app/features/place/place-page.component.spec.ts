@@ -279,6 +279,8 @@ describe('PlacePageComponent', () => {
     expect(text(cards[0].querySelector('.card-foot'))).toBe('See the 1 value');
     // The big numbers and the fingerprint: one dot per ranked value, rows linking to their tabs.
     expect(text(overview.querySelector('.stat'))).toContain('Values in 3 categories');
+    // Too few regions for one to stand out: no number that leads to an empty list.
+    expect(overview.querySelector('.stat.good, .stat.low')).toBeNull();
     const fp = [...overview.querySelectorAll('.fp-row')];
     expect(fp.map((r) => text(r.querySelector('.fp-name')))).toEqual(['Economy', 'Demographics']);
     expect(fp[0].querySelector('.fp-name')?.getAttribute('href')).toBe('/?tab=economy');
@@ -584,6 +586,7 @@ describe('PlacePageComponent', () => {
       expect(navigate).toHaveBeenCalledWith(['/places', 'XX1'], {
         replaceUrl: true,
         queryParamsHandling: 'preserve',
+        preserveFragment: true,
       });
     } finally {
       vi.restoreAllMocks();

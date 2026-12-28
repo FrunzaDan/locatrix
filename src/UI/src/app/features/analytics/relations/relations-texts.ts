@@ -50,9 +50,17 @@ export function explainVerdictLabel(verdict: ExplainVerdict): string {
       return $localize`:Explain mode of the Relations tab, what an indicator's partial rho says@@relations.explain.keeps:keeps a link with Y when the others are held equal`;
     case 'turns':
       return $localize`:Explain mode of the Relations tab, the partial rho has the other sign than the plain one@@relations.explain.turns:keeps a link with Y, but in the opposite direction, when the others are held equal`;
+    case 'none':
+      return $localize`:Explain mode of the Relations tab, both the plain rho and the partial one are under 0.1@@relations.explain.noLink:no link with Y, alone or with the others held equal`;
     default:
       return $localize`:Explain mode of the Relations tab, the partial rho is under 0.1@@relations.explain.loses:loses its link with Y when the others are held equal`;
   }
+}
+
+/** End of the counts line: the pairs with an indicator that never varies. */
+export function constantCount(n: number): string {
+  const same = formatNumber(n);
+  return $localize`:End of the counts line of What goes with…; pairs with an indicator that has one value at every place@@relations.with.countsConstant:${same}:n: with the same value at every place`;
 }
 
 /** "+3 near-copies" on the button that shows them. */

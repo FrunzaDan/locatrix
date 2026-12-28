@@ -67,6 +67,13 @@ describe('EmbedChartComponent', () => {
     expect(el.querySelector('button, input, select, nav')).toBeNull();
   });
 
+  it('gives the chart the years the dataset publishes, so a missing one is a gap', async () => {
+    const { chart } = await open('/embed/chart?place=XX1&dataset=xx-income&indicator=income');
+    const income = placeCatalog().datasets.find((d) => d.id === 'xx-income')!;
+    expect(chart()!.resolution()).toBe(income.temporalResolution);
+    expect(chart()!.periods()).toEqual(income.periods);
+  });
+
   it('names a place with its parent when another has the same name', async () => {
     const source = withSameNames(new FakeDataSource(placeCatalog()));
     const { el } = await open('/embed/chart?place=XX1&dataset=xx-income&indicator=income', source);

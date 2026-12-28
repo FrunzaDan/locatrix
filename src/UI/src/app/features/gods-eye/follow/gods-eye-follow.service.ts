@@ -19,10 +19,12 @@ import { reducedMotion } from '../../../shared/ui/motion';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeCards } from '../gods-eye-cards.service';
 import { GodsEyeLevels } from '../gods-eye-levels.service';
+import { GodsEyePanels } from '../gods-eye-panels.service';
 import type { ScheduledVehicle } from '../timetable/scheduled-vehicle';
 import { TIMETABLE_TRAINS_LAYER, TimetableClock } from '../timetable/timetable-clock.service';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
 import { TRANSIT_VEHICLES_LAYER } from '../transit/transit-map';
+import { centreAbove } from './centre-above';
 import { ClockLoan } from './clock-loan';
 import { trailOf, vehicleProgress } from './vehicle-progress';
 
@@ -58,6 +60,7 @@ export class GodsEyeFollow {
   private readonly transit = inject(GodsEyeTransit);
   private readonly camera = inject(GodsEyeCamera);
   private readonly levels = inject(GodsEyeLevels);
+  private readonly panels = inject(GodsEyePanels);
 
   /** The vehicle picked on the map (its layer and id). */
   readonly picked = signal<MapFeatureRef | null>(null);
@@ -282,17 +285,27 @@ export class GodsEyeFollow {
     if (this.easing) {
       return;
     }
-    this.remember(position);
     const view = this.levels.currentView();
+    const centre = view ? this.clearOfCard(position, view) : position;
+    this.remember(centre);
     if (!this.eased) {
       this.eased = true;
       if (view && !reducedMotion()) {
         this.easing = true;
-        map.flyToView({ ...view, center: position });
+        map.flyToView({ ...view, center: centre });
         return;
       }
     }
-    map.centerOn(position);
+    map.centerOn(centre);
+  }
+
+  /** The centre that shows the vehicle: on a narrow screen its card covers the middle of the map, so it stands above it. */
+  private clearOfCard(position: MapPosition, view: MapView): MapPosition {
+    if (!this.panels.narrow()) {
+      return position;
+    }
+    const { top, bottom } = this.panels.fitPadding(true);
+    return centreAbove(position, view, (bottom - top) / 2);
   }
 
   private remember(position: MapPosition): void {

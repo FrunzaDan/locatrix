@@ -14,8 +14,10 @@ import {
   testCatalog,
   testDataset,
 } from '../../../testing/fake-data-source';
+import { SmallGroupAtStart } from '../../../testing/small-group-data';
 import { ExploreComponent } from '../explore.component';
 import { ExploreSelection } from '../explore-selection.service';
+import { ExploreShown } from '../explore-shown.service';
 import { ExploreValues } from '../explore-values.service';
 import { ExploreSwipe } from './explore-swipe.service';
 
@@ -107,11 +109,11 @@ class SwipeData extends FakeDataSource {
   }
 }
 
-async function open(url: string) {
+async function open(url: string, source: LocatrixDataSource = new SwipeData()) {
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(),
-      { provide: LocatrixDataSource, useValue: new SwipeData() },
+      { provide: LocatrixDataSource, useValue: source },
       // The selected place's trend chart is never drawn here.
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
       provideRouter(
@@ -177,6 +179,33 @@ describe('Explore swipe map (ADR-0080)', () => {
     // The map image is off while comparing, and says why.
     expect(el.querySelector('.export-note')?.textContent).toContain('Close the split map');
     expect(url()).toBe(`${base}&swipe=2022&split=30`);
+  });
+
+  it('compares the table and the panel with the average the two maps share', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    const { el, maps, service } = await open(`${base}&swipe=2022&place=XX1`);
+    // The mean of 80, 170, 100 and 200, not of 2024 alone (150).
+    expect(maps()[0].scale().reference?.value).toBe(137.5);
+    expect(service(ExploreShown).ranking().reference?.value).toBe(137.5);
+    expect(el.querySelector('lx-entity-panel .comparison')?.textContent).toContain('138 people');
+    vi.unstubAllGlobals();
+  });
+
+  it('ranks on the left no change that starts at a small group', async () => {
+    const { maps } = await open(
+      `${base}&swipe=2023&values=change&from=2022`,
+      new SmallGroupAtStart(),
+    );
+    const [main, left] = maps();
+    expect([...(left.scale().smallGroups ?? [])]).toEqual(['XX1']);
+    expect([...(main.scale().smallGroups ?? [])]).toEqual(['XX1']);
   });
 
   it('moves the divider with the keyboard slider and writes where it stands', async () => {

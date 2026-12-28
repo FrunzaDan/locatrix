@@ -562,6 +562,22 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
     expect(element.textContent).not.toMatch(/caught up\./);
   });
 
+  it('does not say the level has no size control while the links load', async () => {
+    const source = new Testland();
+    source.links = () => of(LINKS).pipe(delay(30));
+    const { panel, fixture } = await open(
+      { gapind: GDP, gapchange: 'diff' },
+      undefined,
+      false,
+      source,
+    );
+    fixture.componentRef.setInput('gapcatch', '1');
+    fixture.detectChanges();
+    expect(panel.catchChips()).toMatchObject({ n: '6', partial: '…' });
+    await fixture.whenStable();
+    expect(panel.catchChips()!.partialN).toBe('6');
+  });
+
   it('catching up reads only the start year of a size control published per year, never the whole file', async () => {
     const source = new PerYearDensity();
     const { panel } = await open(
@@ -602,6 +618,33 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
       );
       expect(panel.catchChips()!.n).toBe('6');
       expect([...source.gdpYears].sort()).toEqual(['2012', '2022']);
+    });
+
+    it('says the values are loading, not that they are missing, when another period is asked for', async () => {
+      const source = new PerYearGdp();
+      const part = source.observationPart.bind(source);
+      source.observationPart = (...args) => part(...args).pipe(delay(30));
+      const { panel, element, fixture } = await open(
+        { gapind: GDP, gaplevel: 'nuts3', gapchange: 'diff' },
+        undefined,
+        false,
+        source,
+      );
+      expect(panel.lorenz()).not.toBeNull();
+      fixture.componentRef.setInput('gapperiod', '2012');
+      fixture.componentRef.setInput('gapcatch', '1');
+      fixture.detectChanges();
+      expect(element.querySelector('.lorenz')?.textContent).toContain('Loading the values…');
+      expect(element.textContent).not.toContain('No Lorenz curve');
+      expect(element.querySelector('#gaps-catch-body')?.textContent).toContain(
+        'Loading the values…',
+      );
+      expect(panel.catchChips()).toBeNull();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(panel.lorenz()).not.toBeNull();
+      expect(panel.catchChips()!.n).toBe('6');
+      expect(element.textContent).not.toContain('Loading the values…');
     });
 
     it('falls back quietly to every year without a file, with a failed one or one of another version', async () => {

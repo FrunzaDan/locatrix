@@ -15,7 +15,7 @@ import {
   rhoPValue,
   weighEvidence,
 } from './evidence';
-import { earlierFilesOf, evidenceContext } from './evidence-relations';
+import { definitionOf, earlierFilesOf, EvidenceSide, evidenceContext } from './evidence-relations';
 import { ranks, spearman } from './stats';
 import {
   RELATION_PLACES,
@@ -170,6 +170,32 @@ describe('evidence: the checks on the relations fixture', () => {
       expect(earlierFilesOf(context, x, twin)).toBeNull();
       expect(evidenceContext(context, x, twin, null).earlierNotLoaded).toBeUndefined();
     }
+  });
+
+  it('knows what a computed side is made of (ADR-0092)', () => {
+    const ref = (id: string) => ({ datasetId: `xx-${id}`, indicatorId: id });
+    const ratio = (a: string, b: string, perInhabitant = false): EvidenceSide => ({
+      ...ref(a),
+      indicatorId: `${a}~over~${b}`,
+      madeOf: { a: ref(a), b: ref(b), perInhabitant },
+    });
+    const of = (x: EvidenceSide, y: EvidenceSide) => definitionOf(x, y, undefined, undefined);
+    // Voters ÷ population against the population, or against the voters, in either order.
+    const perHead = ratio('voters', 'people', true);
+    expect(of(perHead, ref('people'))).toBe('shared-input');
+    expect(of(ref('people'), perHead)).toBe('shared-input');
+    expect(of(perHead, ref('voters'))).toBe('shared-input');
+    expect(of(ratio('beds', 'rooms'), ratio('guests', 'rooms'))).toBe('shared-input');
+    // Two sides divided by the population are the shared-population check's.
+    expect(of(perHead, ratio('doctors', 'people', true))).toBeUndefined();
+    expect(of(perHead, ref('rain'))).toBeUndefined();
+
+    const { context } = splitRelations(testRelations());
+    const both = evidenceContext(context, perHead, ratio('doctors', 'people', true), null);
+    expect(both.perInhabitant).toEqual({ x: true, y: true });
+    const own = evidenceContext(context, perHead, ref('people'), null);
+    const points = context.places.map((id, i) => own.point(id, 100 - i, i));
+    expect(weighEvidence({ ...own, points }).grade).toBe('definition');
   });
 
   it('counts the coverage and the mostly-zero side', () => {

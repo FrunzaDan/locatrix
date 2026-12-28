@@ -72,6 +72,13 @@ describe('CopyLinkComponent', () => {
     expect(view.root.querySelector('input')).toBeNull();
   });
 
+  it('copies the address it is given instead', async () => {
+    const view = await render();
+    view.fixture.componentRef.setInput('link', 'https://example.org/en/places/XX1');
+    await view.click();
+    expect(view.clipboard.copied).toEqual(['https://example.org/en/places/XX1']);
+  });
+
   it('turns its icon into a check mark at once, and back after a moment', async () => {
     const view = await render(false, true);
     const path = () => view.root.querySelector('button path')?.getAttribute('d');

@@ -219,7 +219,7 @@
             [style.color]="step.fill.ink"
             >{{ step.sign === 'positive' ? '+' : '−' }}</span
           >
-          {{ step.from }}{{ step.to ? '–' + step.to : '+' }}
+          {{ bound(step.from) }}{{ step.to ? '–' + bound(step.to) : '+' }}
         </li>
       }
     </ul>

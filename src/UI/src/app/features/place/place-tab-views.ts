@@ -9,7 +9,7 @@ import { lowerFirst } from '../../core/i18n/text';
 import { verdictClass, verdictIcon, comparisonSense } from '../../shared/colour/color-scale';
 import { isRanked, isRate, rankDirection } from '../../shared/indicators/indicator-traits';
 import { percentileWords } from '../../shared/analytics/distribution';
-import { PlaceIndicatorRow, standOuts } from './place-file';
+import { PlaceIndicatorRow, STAND_OUT_MIN_PEERS, standOuts } from './place-file';
 import { ChildPlace } from './place-children-table.component';
 
 /** The view models of the place page's tabs (2026-12-09), already in words. */
@@ -104,6 +104,21 @@ function standOutRow(s: StandOutView): RankPlotRow {
 /** Whether a stand-out value is among the best or highest; the others are among the worst or lowest. */
 export function isHigh(view: RowView): boolean {
   return (view.meter ?? 0) >= 0.5;
+}
+
+/**
+ * How many values each list of the Stands out tab has, for the numbers that lead there; null where nothing can stand out
+ * (the country, or fewer places than {@link STAND_OUT_MIN_PEERS}, as the regions).
+ */
+export function standOutTenths(
+  standOuts: readonly StandOutView[],
+  peers: number | null,
+): { readonly top: number; readonly bottom: number } | null {
+  if (peers === null || peers < STAND_OUT_MIN_PEERS) {
+    return null;
+  }
+  const top = standOuts.filter((s) => isHigh(s.view)).length;
+  return { top, bottom: standOuts.length - top };
 }
 
 /** The datasets of a category, for its tab's "jump to" links, in page order. */

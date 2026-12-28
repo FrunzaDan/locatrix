@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, openPlaceTab, published, test } from './fixtures';
+import { expect, openPlaceTab, param, published, showPlaceTab, test } from './fixtures';
 
 // A change of query only (a filter, a selected row, a tab) leaves the reader where they are; another page, or a page
 // chosen again in the sidebar, starts at its top; Back returns to where the reader was
@@ -88,16 +88,26 @@ test('Back and Forward between two tabs of a place return to where each was read
   const read = page.locator('lx-place-fingerprint');
   await scrollTo(page, read);
   const left = await scrollY(page);
+  // On a wide window the tab stands under its theme, whose name opens the theme's first tab: two steps, so two Backs.
+  await showPlaceTab(page, 'health');
+  await expect.poll(() => param(page, 'tab')).not.toBeNull();
+  const theme = param(page, 'tab');
+  expect(theme).not.toBe('health');
   await openPlaceTab(page, 'health');
   await expect.poll(async () => Math.abs((await scrollY(page)) - left)).toBeGreaterThan(100);
   await page.waitForTimeout(800);
   const health = await scrollY(page);
+  await page.goBack();
+  await expect.poll(() => param(page, 'tab')).toBe(theme);
   await page.goBack();
   await expect(read).toBeVisible();
   await expect.poll(async () => Math.abs((await topOf(read)) - TOP)).toBeLessThan(40);
   // Held there: the tab's own start does not pull the page back.
   await stays(page, read);
   await page.goForward();
+  await expect.poll(() => param(page, 'tab')).toBe(theme);
+  await page.goForward();
+  await expect.poll(() => param(page, 'tab')).toBe('health');
   await expect.poll(async () => Math.abs((await scrollY(page)) - health)).toBeLessThan(40);
 });
 

@@ -39,6 +39,41 @@ export function labelledPoints(points: readonly FlaggedPoint[], decimals = 0): F
 }
 
 /**
+ * The points of a line drawn as `runs` (its values on the axis, null where another run or none is) that have no
+ * neighbour to be joined to: a line alone would not show them.
+ */
+export function lonePoints(
+  points: readonly FlaggedPoint[],
+  periods: readonly string[],
+  runs: readonly (readonly (number | null)[])[],
+): FlaggedPoint[] {
+  const lone = new Set(
+    runs.flatMap((run) =>
+      periods.filter(
+        (_, i) => run[i] !== null && (run[i - 1] ?? null) === null && (run[i + 1] ?? null) === null,
+      ),
+    ),
+  );
+  return points.filter((p) => lone.has(p.period));
+}
+
+/** The dot of a point the line draws, as a mark point. */
+function dot(p: FlaggedPoint, color: string, ink: ChartInk) {
+  return {
+    coord: [p.period, p.value],
+    symbol: 'circle',
+    // A flagged value already has its hollow point.
+    symbolSize: p.flag && !p.flag.seriesBreak ? 0 : 6,
+    itemStyle: { color, borderColor: ink.surface, borderWidth: 1 },
+  };
+}
+
+/** {@link lonePoints} as ECharts mark points: small dots. */
+export function loneMarks(points: readonly FlaggedPoint[], color: string, ink: ChartInk): object[] {
+  return points.map((p) => dot(p, color, ink));
+}
+
+/**
  * The written values of a line as ECharts mark points: a small dot and the value on the side the line leaves free.
  * `floor`: where the axis starts.
  */
@@ -62,11 +97,7 @@ export function valueMarks(
     const under =
       room && (i === 0 ? after > p.value : i === last ? before > p.value : before >= p.value);
     return {
-      coord: [p.period, p.value],
-      symbol: 'circle',
-      // A flagged value already has its hollow point.
-      symbolSize: p.flag && !p.flag.seriesBreak ? 0 : 6,
-      itemStyle: { color, borderColor: ink.surface, borderWidth: 1 },
+      ...dot(p, color, ink),
       label: {
         show: true,
         formatter: lineValueText(p.value, decimals),

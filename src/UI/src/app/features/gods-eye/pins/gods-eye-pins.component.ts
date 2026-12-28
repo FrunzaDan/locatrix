@@ -1,10 +1,15 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
+  Injector,
   output,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
@@ -72,6 +77,10 @@ export class GodsEyePinsComponent {
   private readonly camera = inject(GodsEyeCamera);
   private readonly panels = inject(GodsEyePanels);
   private readonly place = inject(GodsEyePlace);
+  private readonly injector = inject(Injector);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  // Material buttons: the element, not the component.
+  private readonly removeButtons = viewChildren('removeButton', { read: ElementRef<HTMLElement> });
 
   /** The rows without the camera: names, values and positions change with the data, not with every camera move. */
   private readonly rows = computed<readonly PinRow[]>(() => {
@@ -169,14 +178,30 @@ export class GodsEyePinsComponent {
       this.opened.emit();
       return;
     }
-    if (row.layerOff) {
-      this.overlays.toggleOverlay(pin.layerId, true);
-    }
-    this.selection.selectFeature({ layerId: pin.layerId, featureId: pin.id });
-    if (row.box) {
-      this.camera.map()?.fitBox(row.box, this.panels.fitPadding());
-    }
+    this.selection.goToPinned({ layerId: pin.layerId, featureId: pin.id });
     this.opened.emit();
+  }
+
+  /** In code: Angular sets a translated `aria-label` with a value in it as a property, which names nothing. */
+  protected removeLabel(name: string): string {
+    return $localize`:Name of the button removing a pin; the name is the pin's@@pins.row.remove:Remove ${name}:INTERPOLATION: from the watch list`;
+  }
+
+  /** The row goes with its button: the focus goes to the next row's (or the last one's), else to the heading. */
+  protected remove(row: PinRowInView, index: number): void {
+    this.pins.remove(row.pin);
+    this.focusNext(() => this.removeButtons()[Math.min(index, this.removeButtons().length - 1)]);
+  }
+
+  protected clear(): void {
+    this.pins.clear();
+    this.focusNext(() => undefined);
+  }
+
+  private focusNext(button: () => ElementRef<HTMLElement> | undefined): void {
+    afterNextRender(() => (button() ?? this.heading())?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected showAll(): void {

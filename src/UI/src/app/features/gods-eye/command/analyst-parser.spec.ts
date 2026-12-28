@@ -27,6 +27,7 @@ const RO_ANALYST: AnalystWords = {
   polygon: wordList('poligon, formă, zonă'),
   clear: wordList('golește, șterge tot'),
   article: wordList('cel, cea, cei, cele'),
+  afterNumber: wordList('de, dintre'),
 };
 
 const PLACES = [
@@ -442,6 +443,17 @@ describe('analyst questions', () => {
       expect(ro('compară Cluj și Iași după population').actions[0]).toMatchObject({
         question: { kind: 'compare' },
       });
+    });
+
+    it('reads "20 de" before a level, as Romanian writes it from 20 up', () => {
+      for (const text of [
+        'primele 20 de counties după population',
+        'primele 20 counties după population',
+      ]) {
+        expect(ro(text).actions[0]).toMatchObject({
+          question: { kind: 'rank', n: 20, level: { id: 'nuts3' } },
+        });
+      }
     });
 
     it('keeps "de" inside a layer title (Stații de pompieri) when no place follows', () => {

@@ -395,6 +395,36 @@ describe('Analytics page URL state', () => {
     expect(notice()).toContain('No data for this indicator, left out: Alpha.');
   });
 
+  it('says that a chosen place has no value instead of asking for places', async () => {
+    // GDP has no values for the country and Region 1, whatever its dataset's levels say.
+    class NoValues extends AnalyticsDataSource {
+      override catalog(): Observable<Catalog> {
+        return super.catalog().pipe(
+          map((c) => ({
+            ...c,
+            datasets: c.datasets.map((d) => ({ ...d, geoLevels: ['country', 'nuts3', 'lau'] })),
+          })),
+        );
+      }
+      override observations(datasetId: string): Observable<ObservationsArtifact> {
+        return super
+          .observations(datasetId)
+          .pipe(map((a) => ({ ...a, rows: a.rows.filter(([, geo]) => geo !== 'XX1') })));
+      }
+    }
+    const { el, navigate } = await open('/analytics?indicator=xx-gdp/gdp', new NoValues());
+    expect(el.textContent).toContain('None of the places chosen has a value for this indicator.');
+    expect(el.textContent).not.toContain('Select one or more places to compare.');
+    await navigate('/analytics?tab=compare&indicator=xx-gdp/gdp&places=XX1,XX2');
+    expect(el.querySelector('.without-values')?.textContent).toBe(
+      'No data for this indicator, left out: Region 1.',
+    );
+    await navigate('/analytics?tab=compare&indicator=xx-gdp/gdp&places=XX2');
+    expect(el.querySelector('.without-values')).toBeNull();
+    await navigate('/analytics?tab=compare&indicator=xx-gdp/gdp&places=');
+    expect(el.textContent).toContain('Select one or more places to compare.');
+  });
+
   it('does not report places left behind by the user’s own change of indicator', async () => {
     const { param, notice, pickIndicator } = await open(
       '/analytics?indicator=xx-population/population&places=XX1,XX_11',
@@ -688,6 +718,54 @@ describe('Analytics page URL state', () => {
       el.querySelector(`#${group.getAttribute('aria-describedby')}`)?.textContent?.trim(),
     ).toBe('The two indicators are not both published by municipality.');
     expect(el.querySelector('.link-notice')?.textContent ?? '').toBe('');
+  });
+
+  it('opens at a level where the indicator itself has values, not only its dataset', async () => {
+    class NoRegions extends LevelsDataSource {
+      override observations(datasetId: string): Observable<ObservationsArtifact> {
+        return super
+          .observations(datasetId)
+          .pipe(
+            map((a) =>
+              datasetId === 'xx-doctors'
+                ? { ...a, rows: a.rows.filter(([, geo]) => geo.startsWith('XX_')) }
+                : a,
+            ),
+          );
+      }
+    }
+    const pair = '/analytics?tab=correlation&x=xx-population/population&y=xx-doctors/doctors';
+    const { el, param, notice } = await open(pair, new NoRegions());
+    expect(param('level')).toBe('lau');
+    expect(notice()).toBe('');
+    expect(el.querySelector('.level-hint')?.textContent).toContain('region');
+    expect(el.querySelectorAll('lx-correlation-table tbody tr').length).toBe(3);
+    TestBed.resetTestingModule();
+    const asked = await open(`${pair}&level=nuts3`, new NoRegions());
+    expect(asked.param('level')).toBe('lau');
+    expect(asked.notice()).toContain('not both published by region; showing municipality instead');
+  });
+
+  it('sorts the table by name in the country’s order', async () => {
+    class Accented extends AnalyticsDataSource {
+      override geography(countryCode: string): Observable<GeographyArtifact> {
+        const names: Record<string, string> = { XX1: 'Zalău', XX2: 'Șona', XX3: 'Sebeș' };
+        return super.geography(countryCode).pipe(
+          map((g) => ({
+            ...g,
+            entities: g.entities.map((e) => ({ ...e, name: names[e.id] ?? e.name })),
+          })),
+        );
+      }
+    }
+    const { el } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&y=xx-gdp/gdp&level=nuts3',
+      new Accented(),
+    );
+    const names = [...el.querySelectorAll('lx-correlation-table tbody a')].map((a) =>
+      a.textContent?.trim(),
+    );
+    expect(names.slice(-3)).toEqual(['Sebeș', 'Șona', 'Zalău']);
   });
 
   it('falls back from a level that is not shared or not known, saying which', async () => {

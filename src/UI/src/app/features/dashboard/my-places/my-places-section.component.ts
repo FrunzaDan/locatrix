@@ -22,13 +22,18 @@ import { formatNumber } from '../../../core/i18n/format';
 import { focusAfterRender } from '../focus-after';
 import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
 import { PlaceNames } from '../../../shared/geography/place-names';
+import { PLACES_FAILED, PLACES_LOADING } from '../../../shared/geography/place-search';
+import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 
 /** The changed datasets a card names before "and N more": a data build changes hundreds. */
 const CHANGED_SHOWN = 3;
 
 /** One card of the section. */
 interface PlaceCard {
+  /** The id it is pinned under. */
   readonly id: string;
+  /** Its id now, when that was a former one (ADR-0023). */
+  readonly placeId: string;
   readonly name: string;
   /** Its name where the parent is not beside it: with the parent when another place has the same name. */
   readonly label: string;
@@ -58,6 +63,7 @@ interface PlaceCard {
     MatIconButton,
     IconComponent,
     PlacePreviewDirective,
+    ViewStateComponent,
   ],
   templateUrl: './my-places-section.component.html',
   styleUrl: './my-places-section.component.scss',
@@ -77,11 +83,18 @@ export class MyPlacesSectionComponent {
   /** The cards that list every changed dataset. */
   private readonly expanded = signal<ReadonlySet<string>>(new Set());
 
+  /** The list of places is here: without it a card could only say an id. */
+  protected readonly ready = this.geography.ready;
+  protected readonly failed = this.geography.failed;
+  protected readonly loadingText = PLACES_LOADING;
+  protected readonly failedText = PLACES_FAILED;
+
   protected readonly cards = computed<PlaceCard[]>(() => {
     const pins = this.myPlaces.places();
     const changelog = this.freshness.changelog();
     return pins.map((pin, i) => {
-      const entity = this.geography.entity(pin.id);
+      const placeId = this.geography.currentId(pin.id);
+      const entity = this.geography.entity(placeId);
       const parent = this.geography.entity(entity?.parentId);
       const changed = changedSince(changelog, pin.seen, entity?.level, (id) =>
         this.catalog.dataset(id),
@@ -89,8 +102,9 @@ export class MyPlacesSectionComponent {
       const expanded = this.expanded().has(pin.id);
       return {
         id: pin.id,
+        placeId,
         name: entity?.name ?? pin.id,
-        label: this.placeNames.name(pin.id),
+        label: this.placeNames.name(placeId),
         level: entity ? this.catalog.levelName(entity.level) : '',
         parent: parent ? { id: parent.id, name: parent.name } : null,
         changed: expanded ? changed : changed.slice(0, CHANGED_SHOWN),

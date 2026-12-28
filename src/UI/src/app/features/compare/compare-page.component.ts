@@ -23,7 +23,7 @@ import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { PlaceStore } from '../../core/stores/place-store.service';
 import { valueOf } from '../../core/stores/resource-value';
-import { SourceInfo } from '../../interfaces/catalog';
+import { parseIndicatorKey, SourceInfo } from '../../interfaces/catalog';
 import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 import { ValueDetailsButtonComponent } from '../../shared/value-details/value-details-button.component';
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
@@ -46,7 +46,7 @@ import {
 } from './compare-places';
 import { compareCategories, CompareRow, RowNote } from './compare-rows';
 import { CompareStartComponent } from './start/compare-start.component';
-import { CompareMapQuery } from './maps/compare-maps';
+import { CompareMapQuery, levelsInside } from './maps/compare-maps';
 import { CompareMapsComponent } from './maps/compare-maps.component';
 import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 import { PlaceNames } from '../../shared/geography/place-names';
@@ -296,8 +296,29 @@ export class ComparePageComponent {
   protected readonly placeLink = placeLink;
   protected readonly datasetLink = datasetLink;
 
+  /** The level of the places when one was last taken out: what the address's maps were chosen for. */
+  private emptiedLevel: GeoLevel | null = null;
+
+  /**
+   * What a first place changes in the address's maps: at another level than before, their own level and period go, and
+   * so does an indicator without values there. The reader chose none of it for these places.
+   */
+  private mapsFor(id: string): Partial<CompareMapQuery> {
+    const level = this.geography.entity(id)?.level;
+    if (!level || this.chosen().length > 0 || level === this.emptiedLevel) {
+      return {};
+    }
+    const inside = levelsInside(level, this.catalog.boundaryLevels());
+    const option = this.catalog.indicatorOption(parseIndicatorKey(this.map() ?? ''));
+    const offered = option?.dataset.geoLevels.some((l) => inside.includes(l));
+    return { mlevel: null, mperiod: null, ...(offered ? {} : { map: null }) };
+  }
+
   protected add(id: string): void {
-    const added = this.go(withPlace(this.chosenIds(), id), false);
+    const added = this.write(
+      { places: withPlace(this.chosenIds(), id), ...this.mapsFor(id) },
+      false,
+    );
     // The picker is gone once the last place is added: its card's button then.
     this.focusAfter(added, () => this.pickerField() ?? this.removeButtons().at(-1));
   }
@@ -310,6 +331,7 @@ export class ComparePageComponent {
   }
   protected remove(id: string): void {
     const at = this.chosenIds().indexOf(id);
+    this.emptiedLevel = this.chosen()[0]?.level ?? null;
     const removed = this.go(withoutPlace(this.chosenIds(), id), false);
     this.focusAfter(removed, () => {
       const left = this.removeButtons();

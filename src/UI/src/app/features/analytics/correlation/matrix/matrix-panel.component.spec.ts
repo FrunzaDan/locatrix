@@ -55,6 +55,16 @@ const DATASETS: DatasetInfo[] = [
     periods: ['2024'],
     indicators: [indicator('turnout', { sensitivity: 'civic' })],
   }),
+  // In a category of its own: the three lowest parishes are a flagged 0 ("none mapped"), no measurement.
+  testDataset({
+    id: 'xx-shops',
+    title: 'Shops',
+    category: 'environment',
+    geoLevels: ['lau'],
+    periods: ['2024'],
+    flags: [{ code: 'unmapped', label: 'none mapped', count: 3, coverageGap: true }],
+    indicators: [indicator('shops'), indicator('stalls')],
+  }),
 ];
 
 function catalog(): Catalog {
@@ -140,6 +150,19 @@ class Testland extends FakeDataSource {
       } else if (datasetId === 'xx-vote') {
         rows.push(['turnout', id, '2024', (i * 5) % 13]);
       }
+    }
+    if (datasetId === 'xx-shops') {
+      return of({
+        datasetId,
+        version: 'test',
+        columns: ['indicator', 'geo', 'period', 'value', 'flag'],
+        rows: PLACES.flatMap((i): ObservationsArtifact['rows'] => [
+          i <= 3
+            ? ['shops', `XX_${i}`, '2024', 0, 'unmapped']
+            : ['shops', `XX_${i}`, '2024', 30 - i, null],
+          ['stalls', `XX_${i}`, '2024', i, null],
+        ]),
+      });
     }
     return of({
       datasetId,
@@ -236,6 +259,44 @@ describe('MatrixPanelComponent (wave 20b, agent A3)', () => {
     expect(element.querySelector('[data-testid="matrix-year"]')?.textContent).toContain(
       'Latest of each indicator',
     );
+  });
+
+  it('leaves coverage gaps out of ρ and n, as the 2D chart does, and says so', async () => {
+    const { panel, element } = await open({
+      cview: 'matrix',
+      mcat: 'environment',
+      mlevel: 'lau',
+    });
+    // With the three flagged zeros counted ρ would not be −1 and n would be 14.
+    expect(panel.rows()[0][1]).toMatchObject({ kind: 'rho', text: '-1.00', n: '11' });
+    expect(element.querySelector('.indicators tbody tr')?.textContent).toContain('11');
+    expect(panel.notes()).toContain(
+      'Values flagged “none mapped” are not measured: they are left out of ρ and n, as in the chart of the pair.',
+    );
+  });
+
+  it('keeps an empty choice of categories or indicators instead of going back to the default', async () => {
+    const { last, element } = await open({ cview: 'matrix', mcat: '', mlevel: 'lau' });
+    expect(last.state.categories).toEqual([]);
+    expect(last.notices).toEqual([]);
+    expect(element.textContent).toContain('Choose at least two indicators.');
+    TestBed.resetTestingModule();
+    const none = await open({ cview: 'matrix', mcat: 'Demography', mlevel: 'lau', mind: '' });
+    expect(none.last.state.indicators).toEqual([]);
+    expect(none.element.textContent).toContain('Choose at least two indicators.');
+  });
+
+  it('writes the bounds of the colour key as the page language does', async () => {
+    const localize = $localize as unknown as { locale?: string };
+    const before = localize.locale;
+    localize.locale = 'ro';
+    try {
+      const { element } = await open({ cview: 'matrix', mcat: 'Demography', mlevel: 'lau' });
+      const key = element.querySelector('.key li')?.textContent?.replace(/\s+/g, ' ').trim();
+      expect(key).toBe('+ 0,2–0,4');
+    } finally {
+      localize.locale = before;
+    }
   });
 
   it('says what it could not use from the link and falls back', async () => {

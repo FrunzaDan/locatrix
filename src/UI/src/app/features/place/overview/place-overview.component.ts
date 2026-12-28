@@ -19,6 +19,7 @@ import { categoricalColor, NO_DATA, themedColor } from '../../../core/theme/pale
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
 import { ValueFlag, valueFlag } from '../../../shared/analytics/flags';
+import { ScaleReference } from '../../../shared/colour/color-scale';
 import {
   LineChartComponent,
   LineSeries,
@@ -30,10 +31,11 @@ import { bringStartIntoView, scrollTopOf } from '../../../shared/ui/tab-bar/tab-
 import { ChildPlace } from '../place-children-table.component';
 import { RowView } from '../place-dataset.component';
 import { SectionView, StandOutView } from '../place-page.views';
-import { isHigh } from '../place-tab-views';
+import { isHigh, standOutTenths } from '../place-tab-views';
 import { AROUND_TAB, STAND_OUT_TAB, tabQuery } from '../place-tabs';
 import {
   CategoryHighlight,
+  coverageOf,
   featuredTrend,
   fingerprint,
   glanceRows,
@@ -236,42 +238,26 @@ export class PlaceOverviewComponent {
 
   /** Every ranked value per category at its position: the place's fingerprint. */
   protected readonly fingerprint = computed(() => fingerprint(this.sections()));
-  /** How many values sit in the top and the bottom tenth, every category counted. */
-  protected readonly tenths = computed(() =>
-    this.fingerprint().reduce(
-      (t, r) => ({
-        top: t.top + r.top,
-        bottom: t.bottom + r.bottom,
-        ranked: t.ranked + r.dots.length,
-      }),
-      { top: 0, bottom: 0, ranked: 0 },
-    ),
+  /** How many values are ranked, every category counted. */
+  protected readonly ranked = computed(() =>
+    this.fingerprint().reduce((n, r) => n + r.dots.length, 0),
   );
+  /** How many values each list of Stands out has; null where too few places are ranked for any to stand out. */
+  protected readonly tenths = computed(() => standOutTenths(this.standOuts(), this.peerCount()));
   /** Which of the two lists of Stands out the page has: a number leads to its own list only when it is there. */
   protected readonly standOutLists = computed(() => ({
     top: this.standOuts().some((s) => isHigh(s.view)),
     bottom: this.standOuts().some((s) => !isHigh(s.view)),
   }));
-  /** Values, categories and datasets on the page, and the share of the level's datasets with a value here. */
-  protected readonly coverage = computed(() => {
-    const highlights = this.highlights();
-    const values = highlights.reduce((n, h) => n + h.valueCount, 0);
-    const datasets = highlights.reduce((n, h) => n + h.datasetCount, 0);
-    const published = datasets + this.missingCount();
-    return {
-      values,
-      categories: highlights.length,
-      datasets,
-      published,
-      share: published > 0 ? datasets / published : 0,
-    };
-  });
+  /** The place's own values, their categories and datasets, and the share of the level's datasets with a value here. */
+  protected readonly coverage = computed(() => coverageOf(this.sections(), this.missingCount()));
   protected readonly trends = computed(() => trendTiles(this.highlights()));
   /** The map's values (every place of the level), for the neighbours chart; empty until the map has them. */
   protected readonly mapValues = signal<{
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
     readonly colorFor?: (value: number) => string;
+    readonly reference?: ScaleReference;
     readonly unranked?: ReadonlySet<string>;
     readonly flag?: (id: string) => ValueFlag | null;
     readonly loading: boolean;
@@ -302,6 +288,7 @@ export class PlaceOverviewComponent {
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
     readonly colorFor: (value: number) => string;
+    readonly reference?: ScaleReference;
     readonly unranked?: ReadonlySet<string>;
     readonly flag: (id: string) => ValueFlag | null;
     readonly loading: boolean;

@@ -17,6 +17,8 @@
         [series]="series()"
         [unit]="row()?.indicator?.unit ?? ''"
         [decimals]="row()?.indicator?.decimals ?? 0"
+        [resolution]="row()?.dataset?.temporalResolution ?? null"
+        [periods]="row()?.dataset?.periods ?? null"
         [height]="260"
       />
     </div>

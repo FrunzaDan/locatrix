@@ -152,6 +152,12 @@ export function parseNumber(text: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** How many decimals a number is written with ("0.75" → 2, "1e-7" → 7). */
+export function decimalsOf(value: number): number {
+  const [digits, exponent] = String(value).split('e');
+  return Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(exponent ?? 0));
+}
+
 /**
  * Reads `level` and `c`. A level the page does not offer gives the default level and a notice; each condition that
  * cannot be used (unknown indicator, not offered at the level, unknown test, a missing number, a forbidden pair) is
