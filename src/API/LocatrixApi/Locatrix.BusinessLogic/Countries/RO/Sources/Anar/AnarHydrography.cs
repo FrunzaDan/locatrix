@@ -30,23 +30,29 @@ public static class AnarHydrography
     private static readonly GeometryFactory Stereo = new(new PrecisionModel(), 3844);
     private static readonly GeometryFactory Wgs84 = new(new PrecisionModel(), 4326);
 
+    /// <summary>A layer of the package <c>hidrografie</c>.</summary>
+    public static Task<AnarLayer> LoadAsync(
+        IRawStore raw, IssueLog issues, string fileName, string shapeName, double toleranceMetres, CancellationToken ct) =>
+        LoadAsync(raw, issues, Package, fileName, shapeName, toleranceMetres, ct);
+
+    /// <param name="packageName">The data.gov.ro package, e.g. <c>hidrografie</c>.</param>
     /// <param name="fileName">The resource's file name, e.g. <c>baraje.zip</c>.</param>
     /// <param name="shapeName">The shapefile inside it, e.g. <c>Baraje</c>.</param>
     /// <param name="toleranceMetres">Douglas–Peucker tolerance applied in Stereo70 metres before reprojecting (0: none).</param>
     public static async Task<AnarLayer> LoadAsync(
-        IRawStore raw, IssueLog issues, string fileName, string shapeName, double toleranceMetres, CancellationToken ct)
+        IRawStore raw, IssueLog issues, string packageName, string fileName, string shapeName, double toleranceMetres, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(raw);
         ArgumentNullException.ThrowIfNull(issues);
         var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");
-        var package = await ckan.PackageShowAsync(Package, ct);
+        var package = await ckan.PackageShowAsync(packageName, ct);
         if (!string.Equals(package.LicenseId, "CC-BY-4.0", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidDataException($"The licence of {Package} is now '{package.LicenseId}', not CC-BY-4.0; check it before publishing.");
+            throw new InvalidDataException($"The licence of {packageName} is now '{package.LicenseId}', not CC-BY-4.0; check it before publishing.");
         }
 
         var resource = package.Resources.FirstOrDefault(r => r.Url.EndsWith("/" + fileName, StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidDataException($"{Package} has no resource {fileName}.");
+            ?? throw new InvalidDataException($"{packageName} has no resource {fileName}.");
         var file = await raw.GetAsync("data-gov-ro", resource.Url, ct);
 
         await using var stream = file.OpenRead();

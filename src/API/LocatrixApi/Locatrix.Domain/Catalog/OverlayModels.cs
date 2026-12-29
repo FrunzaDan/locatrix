@@ -169,11 +169,17 @@ public static partial class OverlayIcon
 /// web app then draws them on the "worse" ramp with a warning icon instead of neutral colours (ADR-0015). All or none.
 /// </param>
 /// <param name="Icon">The icon of this category's features (<see cref="OverlayIcon"/>); null: the layer's own.</param>
+/// <param name="Rating">
+/// For categories a cited standard ranks from bad to good (the status of a water body, ADR-0140): -2 (worst) to 2 (best),
+/// 0 in the middle. The web app then draws them on the rating scale, dark red to dark green. On every category or none,
+/// never beside a severity.
+/// </param>
 public sealed record OverlayCategory(
     string Value,
     string Label,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Severity = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Icon = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Icon = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Rating = null);
 
 public static class OverlayGeometry
 {

@@ -2025,6 +2025,12 @@ export interface OverlayCategory {
   readonly severity?: number;
   /** The icon of this category's features (OverlayIcon); null: the layer's own. */
   readonly icon?: string;
+  /**
+   * For categories a cited standard ranks from bad to good (the status of a water body, ADR-0140): -2 (worst) to 2
+   * (best), 0 in the middle. The web app then draws them on the rating scale, dark red to dark green. On every
+   * category or none, never beside a severity.
+   */
+  readonly rating?: number;
 }
 
 /**

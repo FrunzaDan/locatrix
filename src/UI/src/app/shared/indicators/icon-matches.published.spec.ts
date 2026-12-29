@@ -25,7 +25,7 @@ const READ: Readonly<Record<string, string>> = {
   demographics: 'population ageing marriage birth',
   economy: 'agriculture enterprise income staff turnover employee firm supermarket spending crop',
   education: 'school primary university teacher student spend kindergarten pupil lab children',
-  environment: 'forest arable protected timber gas',
+  environment: 'forest arable protected timber gas road railway water river',
   hazards: 'earthquake fire flood',
   health: 'hospital bed dental pharmacy doctor income creche laboratory spend dentist pharmacist',
   heritage: 'museum library performing performance monument',

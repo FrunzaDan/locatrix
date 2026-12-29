@@ -13,6 +13,7 @@ import { NearbyPointsComponent } from '../../../../shared/map/nearby-points/near
 import { MapFeatureRef } from '../../../../shared/map/choropleth-map/map-types';
 import { NearbyLayerInput, pointBox, pointPosition } from '../../../../shared/map/nearby';
 import { BAND_STYLE, shownBand } from '../../../../shared/map/value-bands';
+import { featureName } from '../../../../core/data/catalog-text';
 import { themedColor } from '../../../../core/theme/palette';
 import { COLOR_THEME } from '../../../../core/theme/theme.service';
 
@@ -92,6 +93,8 @@ export class OverlayFeatureCardComponent {
   protected readonly icon = computed(() =>
     featureIcon(overlayFeatureIcons(this.overlay()), this.feature().properties),
   );
+
+  protected readonly name = computed(() => featureName(this.overlay(), this.feature().properties));
 
   protected readonly rows = computed(() => {
     const overlay = this.overlay();

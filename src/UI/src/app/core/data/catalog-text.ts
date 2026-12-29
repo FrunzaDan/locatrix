@@ -7,6 +7,7 @@ import {
   IndicatorDefinition,
   Licence,
   OverlayInfo,
+  OverlayValue,
   SourceInfo,
   UnitForms,
 } from '../../interfaces/catalog';
@@ -35,6 +36,28 @@ export function untranslatedUnit(
   indicator: Pick<IndicatorDefinition, 'unit'> & UntranslatedUnit,
 ): string {
   return indicator.sourceUnit ?? indicator.unit;
+}
+
+type OverlayCategory = NonNullable<OverlayInfo['style']['categories']>[number];
+
+/** The untranslated label `localiseCatalog` keeps on a class of a map layer whose label it translates: app-only, as above. */
+export interface UntranslatedLabel {
+  readonly sourceLabel?: string;
+}
+
+/**
+ * The name a map feature is shown by. A layer whose features have no names of their own (flood zones, noise) names them
+ * after their class, in English: that name becomes the class's label in the site's language. Any other stays as it is.
+ */
+export function featureName(
+  overlay: Pick<OverlayInfo, 'style'>,
+  properties: Readonly<Record<string, OverlayValue>>,
+): string {
+  const name = String(properties['name'] ?? '');
+  const { colorBy, categories } = overlay.style;
+  const own: (OverlayCategory & UntranslatedLabel) | undefined =
+    colorBy === undefined ? undefined : categories?.find((c) => c.value === properties[colorBy]);
+  return own?.sourceLabel === name ? own.label : name;
 }
 
 /** A language's translations of catalog texts: English text → translation (`CatalogTexts.texts`, ADR-0029). */
@@ -78,6 +101,12 @@ export function localiseCatalog(
     attribution: t(s.attribution),
     licence: licence(s.licence),
   });
+
+  const classOf = (c: OverlayCategory): OverlayCategory & UntranslatedLabel => {
+    const label = t(c.label);
+    // The published label stays readable: features named after their class carry it (`featureName`).
+    return { ...c, label, ...(label === c.label ? {} : { sourceLabel: c.label }) };
+  };
 
   const indicator = (i: IndicatorDefinition): IndicatorDefinition & UntranslatedUnit => {
     const unit = APP_FORMATTED_UNITS.has(i.unit) ? i.unit : t(i.unit);
@@ -134,9 +163,7 @@ export function localiseCatalog(
     })),
     style: {
       ...o.style,
-      ...(o.style.categories === undefined
-        ? {}
-        : { categories: o.style.categories.map((c) => ({ ...c, label: t(c.label) })) }),
+      ...(o.style.categories === undefined ? {} : { categories: o.style.categories.map(classOf) }),
     },
     ...(o.licence === undefined ? {} : { licence: licence(o.licence) }),
   });

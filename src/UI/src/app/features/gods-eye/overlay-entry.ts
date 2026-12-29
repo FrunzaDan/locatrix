@@ -25,6 +25,7 @@ import {
 } from '../../shared/map/overlay-time';
 import { drawnCount, hiddenKinds, kindCounts, NO_KIND } from '../../shared/map/overlay-kinds';
 import { SEQUENTIAL } from '../../core/theme/palette';
+import { featureName } from '../../core/data/catalog-text';
 import { lowerFirst } from '../../core/i18n/text';
 import { iconZoomFor } from '../../shared/map/choropleth-map/feature-style';
 import { BAND_STYLE, bandOf, shownBand, bandRangeText } from '../../shared/map/value-bands';
@@ -302,6 +303,7 @@ export function overlayFeatureLayer(
       : sourcesOf(info.sourceIds)
           .map((s) => s.attribution)
           .join(' · '),
+    nameOf: (properties) => featureName(info, properties),
     // A rated value says what it means, so the colour never carries it alone.
     describe: (properties) =>
       shown.map((p) => `${p.name}: ${propertyText(info, p, properties[p.id])}`),

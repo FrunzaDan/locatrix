@@ -1958,6 +1958,202 @@
       ]
     },
     {
+      "id": "drinking-water-sources",
+      "name": { "en": "Drinking water sources", "ro": "Surse de apă potabilă" },
+      "description": {
+        "en": "How many places water is taken from to be made into drinking water, from the ground and from rivers and lakes.",
+        "ro": "Din câte locuri se ia apă pentru a deveni potabilă, din subteran și din râuri și lacuri."
+      },
+      "lead": [
+        { "dataset": "ro-water-intakes-count", "indicator": "water_intakes" }
+      ],
+      "indicators": [
+        { "dataset": "ro-water-intakes-count", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "river-status",
+      "name": { "en": "Health of rivers", "ro": "Sănătatea râurilor" },
+      "description": {
+        "en": "How many km of river are in good ecological status, the level EU law asks for, and how many are below it.",
+        "ro": "Câți km de râu sunt în stare ecologică bună, nivelul cerut de legislația UE, și câți sunt sub el."
+      },
+      "lead": [
+        { "dataset": "ro-river-status-share", "indicator": "river_good_status_pct" },
+        { "dataset": "ro-river-status-km", "indicator": "river_km_good" }
+      ],
+      "indicators": [
+        { "dataset": "ro-river-status-km", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "traffic-noise",
+      "name": { "en": "Traffic noise", "ro": "Zgomotul din trafic" },
+      "description": {
+        "en": "How much of the place hears main roads, main railways or Otopeni airport loudly, by day and at night.",
+        "ro": "Pe cât din localitate se aud tare drumurile principale, căile ferate principale sau aeroportul Otopeni, ziua și noaptea."
+      },
+      "lead": [
+        { "dataset": "ro-noise-area-share", "indicator": "noise_area_pct" },
+        { "dataset": "ro-noise-area", "indicator": "noise_area_km2" }
+      ],
+      "indicators": [
+        { "dataset": "ro-noise-area", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "large-polluters",
+      "name": {
+        "en": "Large polluters",
+        "ro": "Poluatori mari"
+      },
+      "description": {
+        "en": "How many large sites report to the EU's pollutant register and how much they release into the air.",
+        "ro": "Câte unități mari raportează în registrul european al poluanților și cât eliberează în aer."
+      },
+      "lead": [
+        {
+          "dataset": "ro-polluter-air",
+          "indicator": "air_ammonia_t"
+        },
+        {
+          "dataset": "ro-polluter-sites",
+          "indicator": "polluter_sites"
+        }
+      ],
+      "indicators": [
+        {
+          "dataset": "ro-polluter-air",
+          "indicator": "*"
+        },
+        {
+          "dataset": "ro-polluter-sites",
+          "indicator": "*"
+        }
+      ]
+    },
+    {
+      "id": "water-pollution-large-sites",
+      "name": {
+        "en": "Pollution released into water",
+        "ro": "Poluare eliberată în apă"
+      },
+      "description": {
+        "en": "How much nitrogen, phosphorus and metals large sites release into rivers, lakes and the sea.",
+        "ro": "Cât azot, fosfor și metale eliberează unitățile mari în râuri, lacuri și mare."
+      },
+      "lead": [
+        {
+          "dataset": "ro-polluter-water",
+          "indicator": "water_nitrogen_t"
+        }
+      ],
+      "indicators": [
+        {
+          "dataset": "ro-polluter-water",
+          "indicator": "*"
+        }
+      ]
+    },
+    {
+      "id": "industrial-waste",
+      "name": {
+        "en": "Waste of large sites",
+        "ro": "Deșeurile unităților mari"
+      },
+      "description": {
+        "en": "How much hazardous and other waste large sites send away.",
+        "ro": "Câte deșeuri periculoase și nepericuloase trimit unitățile mari."
+      },
+      "lead": [
+        {
+          "dataset": "ro-polluter-waste",
+          "indicator": "waste_hazardous_t"
+        }
+      ],
+      "indicators": [
+        {
+          "dataset": "ro-polluter-waste",
+          "indicator": "*"
+        }
+      ]
+    },
+    {
+      "id": "seveso-sites",
+      "name": {
+        "en": "Sites with dangerous substances",
+        "ro": "Amplasamente cu substanțe periculoase"
+      },
+      "description": {
+        "en": "How many sites the EU's rules on major accidents apply to.",
+        "ro": "Câtor amplasamente li se aplică regulile UE privind accidentele majore."
+      },
+      "lead": [
+        {
+          "dataset": "ro-seveso-sites",
+          "indicator": "seveso_sites"
+        }
+      ],
+      "indicators": [
+        {
+          "dataset": "ro-seveso-sites",
+          "indicator": "*"
+        }
+      ]
+    },
+    {
+      "id": "landfills",
+      "name": {
+        "en": "Landfills",
+        "ro": "Depozite de deșeuri"
+      },
+      "description": {
+        "en": "How many landfills for household waste that meet the EU's rules there are.",
+        "ro": "Câte depozite de deșeuri menajere care respectă regulile UE există."
+      },
+      "lead": [
+        {
+          "dataset": "ro-landfills-count",
+          "indicator": "landfills"
+        }
+      ],
+      "indicators": [
+        {
+          "dataset": "ro-landfills-count",
+          "indicator": "*"
+        }
+      ]
+    },
+    {
+      "id": "mining",
+      "name": { "en": "Mining perimeters", "ro": "Perimetre miniere" },
+      "description": {
+        "en": "How many areas are licensed for extracting minerals, and how much ground they cover.",
+        "ro": "Câte zone au licență de exploatare a mineralelor și cât teren acoperă."
+      },
+      "lead": [
+        { "dataset": "ro-mining-area", "indicator": "mining_area_km2" },
+        { "dataset": "ro-mining-area", "indicator": "mining_perimeters" }
+      ],
+      "indicators": [
+        { "dataset": "ro-mining-area", "indicator": "*" }
+      ]
+    },
+    {
+      "id": "dykes",
+      "name": { "en": "River dykes", "ro": "Diguri de râu" },
+      "description": {
+        "en": "How many km of dykes keep rivers from flooding the land beside them.",
+        "ro": "Câți km de diguri apără de inundații terenurile de lângă râuri."
+      },
+      "lead": [
+        { "dataset": "ro-dykes-km", "indicator": "dykes_km" }
+      ],
+      "indicators": [
+        { "dataset": "ro-dykes-km", "indicator": "*" }
+      ]
+    },
+    {
       "id": "water-sewer-connections",
       "name": { "en": "People with water and sewers", "ro": "Oameni cu apă și canalizare" },
       "description": {

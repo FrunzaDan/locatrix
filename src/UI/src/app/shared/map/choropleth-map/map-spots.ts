@@ -4,7 +4,7 @@ import { placeSummary } from '../map-places';
 import { groupTooltip } from './feature-groups';
 import { FeatureHit, FeatureLayers } from './feature-layers';
 import { appendTrend, HoverTrend, renderHoverCard } from '../../hover-card/hover-card';
-import { MapFeaturePick, MapFeatureRef } from './map-types';
+import { MapFeaturePick, MapFeatureRef, nameIn } from './map-types';
 import { PlaceLayers } from './place-layers';
 import { PlaceText } from './place-text';
 
@@ -57,7 +57,7 @@ export class MapSpots {
       const { title, lines } = hit.group
         ? groupTooltip(hit.layer, hit.group.count)
         : {
-            title: String(hit.properties['name'] ?? ''),
+            title: nameIn(hit.layer, hit.properties),
             lines: hit.layer.describe(hit.properties),
           };
       appendLines(element, title, lines);

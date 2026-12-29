@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anpm-landfills",
+  "name": "Municipal landfills that meet the EU's rules (ANPM)",
+  "publisher": "Agenția Națională pentru Protecția Mediului (ANPM) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/depozitare-deseuri",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANPM, list of municipal landfills that meet the legal requirements, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-29",
+  "research": "Documentation/Research/17-inspire-geoportal.md",
+  "comments": [
+    "Package depozitare-deseuri, uk-ogl (OGL-ROU-1.0): the list of January 2023 (48 landfills with WGS 84 coordinates). A second resource, \"Depozite municipale 2024\", links to www.anpm.ro, which did not resolve on 2026-12-29."
+  ],
+  "logo": {
+    "from": "https://www.anpm.ro/"
+  }
+}

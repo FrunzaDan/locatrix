@@ -67,6 +67,33 @@ public static class Laea3035
         return copy;
     }
 
+    /// <summary>A copy of an EPSG:3035 geometry in longitude/latitude.</summary>
+    public static Geometry Unproject(Geometry geometry)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+        var copy = geometry.Copy();
+        copy.Apply(new InverseFilter());
+        copy.GeometryChanged();
+        return copy;
+    }
+
+    private sealed class InverseFilter : IEntireCoordinateSequenceFilter
+    {
+        public bool Done => false;
+
+        public bool GeometryChanged => true;
+
+        public void Filter(CoordinateSequence seq)
+        {
+            for (var i = 0; i < seq.Count; i++)
+            {
+                var (lon, lat) = Inverse(seq.GetX(i), seq.GetY(i));
+                seq.SetX(i, lon);
+                seq.SetY(i, lat);
+            }
+        }
+    }
+
     private static double Q(double lat)
     {
         var s = Math.Sin(lat);

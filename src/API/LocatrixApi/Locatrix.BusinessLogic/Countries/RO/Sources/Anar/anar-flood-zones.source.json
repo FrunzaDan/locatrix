@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anar-flood-zones",
+  "name": "Flood zones (Zone inundabile), flood hazard maps of the Floods Directive (ANAR)",
+  "publisher": "Administrația Națională „Apele Române” (ANAR)",
+  "url": "https://geoportal.gov.ro/metadata_manager_v2/",
+  "licence": {
+    "id": "ANAR-zone-inundabile",
+    "name": "Non-commercial use only, with the source cited",
+    "url": "https://geoportal.gov.ro/metadata_manager_v2/csw?service=CSW&request=GetRecordById&version=2.0.2&id=%7BE5F2A942-F9B8-4D2F-B8C6-62F79FDE8422%7D&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full",
+    "commercialUse": "not-allowed"
+  },
+  "attribution": "Datele aparțin Administrației Naționale \"Apele Române\" – http://www.rowater.ro/default.aspx",
+  "checked": "2026-12-29",
+  "research": "Documentation/Research/17-inspire-geoportal.md",
+  "comments": [
+    "The terms are those of the national geoportal's record \"Zone inundabile\" ({E5F2A942-F9B8-4D2F-B8C6-62F79FDE8422}), read 2026-12-29: \"Este autorizată reproducerea în scopuri necomerciale cu condiția citării complete a sursei. Este interzisă reproducerea, distribuirea sau publicarea în scopuri comerciale, sub orice formă [...] fără acordul scris al Administrației Naționale \"Apele Române\".\" Every map must carry the sentence that is the attribution above, word for word. The record also names INSPIRE Article 13(1)(e).",
+    "The same record ends with a clause about data handed over on request: \"Materialele livrate se vor folosi numai pentru lucrările pentru care au fost solicitate. Manipularea acestor date se va face în cadrul instituției de un număr restrâns de persoane\". Clar did not request a delivery: it reads the public map service, whose own record says \"no conditions apply\". The owner decided on 2026-12-29 that the data may be used with the source named and the data unaltered; the layer says that its shapes are simplified.",
+    "If Clar ever becomes commercial, this layer must go or ANAR must agree in writing."
+  ],
+  "logo": { "from": "https://rowater.ro/" }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "point-count",
+  "id": "ro-landfills-count",
+  "title": {
+    "en": "Landfills for household waste per municipality (UAT)",
+    "ro": "Depozite pentru deșeuri menajere, pe localități (UAT)"
+  },
+  "description": {
+    "en": "How many landfills for household waste that meet the EU's rules are in every municipality, county and in the country, counted by Clar from ANPM's list of January 2023.",
+    "ro": "Câte depozite de deșeuri menajere care respectă regulile UE sunt în fiecare localitate, județ și în toată țara, numărate de Clar din lista ANPM din ianuarie 2023."
+  },
+  "category": "environment",
+  "tags": [
+    "waste",
+    "landfills",
+    "uat",
+    "county"
+  ],
+  "overlay": "ro-landfills",
+  "snapshotPeriod": "2023",
+  "zero": "none-recorded",
+  "items": {
+    "name": true
+  },
+  "indicators": [
+    {
+      "id": "landfills",
+      "name": {
+        "en": "Landfills for household waste",
+        "ro": "Depozite pentru deșeuri menajere"
+      },
+      "description": {
+        "en": "Landfills for household waste that met the EU's rules in January 2023 and lie in the place. One landfill usually serves a whole county or a large part of it. Old rubbish dumps are not counted.",
+        "ro": "Depozitele de deșeuri menajere care respectau regulile UE în ianuarie 2023 și se află în localitate sau în județ. Un depozit deservește de obicei un județ întreg sau o mare parte din el. Gropile de gunoi vechi nu sunt numărate."
+      },
+      "unit": {
+        "en": "landfills",
+        "ro": "depozite"
+      },
+      "counted": {
+        "one": "landfill",
+        "other": "landfills"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "0 means that no landfill of the list is in the place, not that there is no waste or no old dump.",
+      "ro": "0 înseamnă că niciun depozit de pe listă nu se află în localitate, nu că nu există deșeuri sau gropi vechi."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Owner's standing rules
 
 Read when: you add a source, name a person, colour or combine figures, plan a wave, or ask the owner something already decided.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-29, 20869cc8
 
 The newest decision wins. O1-O19 are the owner's numbered decisions in `Documentation/Roadmap/roadmap.md`; reasons are in `Documentation/ADR/`.
 
@@ -15,7 +15,8 @@ The newest decision wins. O1-O19 are the owner's numbered decisions in `Document
   Check every new dependency's and source's licence.
 - INS (TEMPO, census) is public, used unaltered, commercial use allowed: "Source: INS (www.insse.ro), TEMPO-Online".
   cdep.ro is public information, reusable with credit. Romanian public-institution data is free to use with the
-  source given and the data unaltered (Research 06).
+  source given and the data unaltered (Research 06). That includes ANAR and ANCPI, also where their terms speak of
+  "delivered materials" (owner, 2026-12-29; Research 17 §4-5). Shapes simplified for drawing: say so on the layer.
 - People: only MPs (name, party, group, official link, counters) and presidential candidates (vote results only,
   ADR-0096) are named. Nobody's age, birth date, address,
   photo or CV. A party name containing a person's name is shown by its abbreviation.

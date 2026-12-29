@@ -13,8 +13,8 @@ public sealed record DbfField(string Name, char Type, int Length);
 
 /// <summary>
 /// Reads an Esri shapefile (ESRI Shapefile Technical Description, July 1998) and its dBASE attribute table in one
-/// forward pass, a record at a time, so a file of hundreds of megabytes is never held in memory: points, polylines and
-/// polygons, with their Z and M variants read as two-dimensional. Coordinates are those of the file (its .prj says
+/// forward pass, a record at a time, so a file of hundreds of megabytes is never held in memory: points, groups of points,
+/// polylines and polygons, with their Z and M variants read as two-dimensional. Coordinates are those of the file (its .prj says
 /// which system); polygon rings are grouped as the format says: clockwise rings are shells, the others holes of the
 /// shell that holds them.
 /// </summary>
@@ -24,6 +24,7 @@ public static class ShapefileReader
     private const int PointShape = 1;
     private const int PolyLineShape = 3;
     private const int PolygonShape = 5;
+    private const int MultiPointShape = 8;
 
     /// <summary>The records of the shapefile <paramref name="name"/> (without extension) inside a zip archive.</summary>
     /// <remarks>The .cpg file names the attribute encoding; without one the table is read as UTF-8.</remarks>
@@ -140,6 +141,7 @@ public static class ShapefileReader
             11 or 21 => PointShape,
             13 or 23 => PolyLineShape,
             15 or 25 => PolygonShape,
+            18 or 28 => MultiPointShape,
             _ => type,
         };
         switch (baseType)
@@ -148,6 +150,20 @@ public static class ShapefileReader
                 return null;
             case PointShape:
                 return factory.CreatePoint(new Coordinate(Double(content, 4), Double(content, 12)));
+            case MultiPointShape:
+                var count = BinaryPrimitives.ReadInt32LittleEndian(content[36..]);
+                if (count < 1 || 40 + (16L * count) > content.Length)
+                {
+                    throw new InvalidDataException($"Shapefile record {number}: {count} points do not fit its length.");
+                }
+
+                var points = new Point[count];
+                for (var p = 0; p < count; p++)
+                {
+                    points[p] = factory.CreatePoint(new Coordinate(Double(content, 40 + (16 * p)), Double(content, 48 + (16 * p))));
+                }
+
+                return factory.CreateMultiPoint(points);
             case PolyLineShape:
             case PolygonShape:
                 var numParts = BinaryPrimitives.ReadInt32LittleEndian(content[36..]);

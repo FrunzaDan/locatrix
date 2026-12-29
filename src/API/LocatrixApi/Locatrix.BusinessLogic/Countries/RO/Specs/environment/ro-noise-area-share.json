@@ -1,0 +1,117 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-noise-area-share",
+  "title": {
+    "en": "Share of the area with traffic noise",
+    "ro": "Ponderea suprafeței cu zgomot din trafic"
+  },
+  "description": {
+    "en": "Out of every 100 km² of a place, how many hear main roads, main railways or Otopeni airport loudly, for every municipality (UAT), county and the country with such noise on the map. Computed by Clar from “Traffic noise: area per place” (the EU's strategic noise maps) and the area of ANCPI's UAT polygons.",
+    "ro": "Din fiecare 100 km², pe câți se aud tare drumurile principale, căile ferate principale sau aeroportul Otopeni, pentru fiecare localitate (UAT), județ și pentru țară, acolo unde harta arată un astfel de zgomot. Calculat de Clar din „Zgomotul din trafic: suprafața pe localități” (hărțile strategice de zgomot cerute de UE) și din suprafața poligoanelor UAT ale ANCPI."
+  },
+  "category": "environment",
+  "tags": [
+    "noise",
+    "roads",
+    "railways",
+    "airport",
+    "uat",
+    "county"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every five years, with the new strategic noise maps",
+    "ro": "La cinci ani, odată cu noile hărți strategice de zgomot"
+  },
+  "notes": [
+    {
+      "en": "A place without a value is not a quiet place. City streets and most roads are not mapped, so a large city can have a small share here.",
+      "ro": "O localitate fără valoare nu este neapărat liniștită. Străzile din orașe și cele mai multe drumuri nu sunt cartate, așa că un oraș mare poate avea aici o pondere mică."
+    },
+    {
+      "en": "It is a share of the area, not of the people.",
+      "ro": "Este o pondere din suprafață, nu din populație."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "noise_area_pct",
+      "name": {
+        "en": "Area with traffic noise of 55 dB or more, share",
+        "ro": "Ponderea suprafeței cu zgomot din trafic de cel puțin 55 dB"
+      },
+      "description": {
+        "en": "Out of every 100 km² of the place, how many hear main roads, main railways or Otopeni airport at 55 dB or more, on average over the days and nights of a year. Lower is better.",
+        "ro": "Din fiecare 100 km² ai localității sau ai județului, pe câți se aud drumurile principale, căile ferate principale sau aeroportul Otopeni la cel puțin 55 dB, în medie pe zilele și nopțile unui an. Mai puțin înseamnă mai bine."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "formula": {
+        "en": "km² with traffic noise of 55 dB or more ÷ area (km²) × 100",
+        "ro": "km² cu zgomot din trafic de cel puțin 55 dB ÷ suprafața (km²) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-noise-area",
+        "indicator": "noise_area_km2"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The areas of the noise maps for 2021 are divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Suprafețele din hărțile de zgomot pentru 2021 se împart la suprafața poligoanelor UAT de azi (singura perioadă din „Suprafața, pe localități (UAT)”)."
+      },
+      "snapshotDenominator": true
+    },
+    {
+      "id": "noise_area_night_pct",
+      "name": {
+        "en": "Area with traffic noise of 50 dB or more at night, share",
+        "ro": "Ponderea suprafeței cu zgomot din trafic de cel puțin 50 dB noaptea"
+      },
+      "description": {
+        "en": "Out of every 100 km² of the place, how many hear main roads, main railways or Otopeni airport at 50 dB or more at night, on average over a year. Lower is better.",
+        "ro": "Din fiecare 100 km² ai localității sau ai județului, pe câți se aud noaptea drumurile principale, căile ferate principale sau aeroportul Otopeni la cel puțin 50 dB, în medie pe un an. Mai puțin înseamnă mai bine."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "formula": {
+        "en": "km² with traffic noise of 50 dB or more at night ÷ area (km²) × 100",
+        "ro": "km² cu zgomot din trafic de cel puțin 50 dB noaptea ÷ suprafața (km²) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-noise-area",
+        "indicator": "noise_area_night_km2"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The areas of the noise maps for 2021 are divided by the area of today's UAT polygons (the one period of “Area per municipality (UAT)”).",
+        "ro": "Suprafețele din hărțile de zgomot pentru 2021 se împart la suprafața poligoanelor UAT de azi (singura perioadă din „Suprafața, pe localități (UAT)”)."
+      },
+      "snapshotDenominator": true
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "indicators": [
+          "noise_area_pct",
+          "noise_area_night_pct"
+        ],
+        "min": 0,
+        "max": 100
+      }
+    ]
+  }
+}

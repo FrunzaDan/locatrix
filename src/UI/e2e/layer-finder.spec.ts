@@ -138,7 +138,7 @@ test('works by keyboard alone and passes axe', async ({ page }) => {
   await open(page);
   const rivers = published.overlay('ro-rivers');
   await field(page).focus();
-  await page.keyboard.type('rivers');
+  await page.keyboard.type(rivers.title);
   await expect(results(page).first()).toContainText(rivers.title);
   await page.keyboard.press('Tab');
   // The field's own clear button, where the browser gives one, comes before the first result.

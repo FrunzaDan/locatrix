@@ -1,7 +1,7 @@
 # Status and known issues
 
 Read when: you want the current state, or something looks broken and may be known.
-Last verified: 2026-12-26, 5e18a299 and the uncommitted work
+Last verified: 2026-12-29, 20869cc8 and the uncommitted work
 
 Current state only. Next work and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running. Test results of finished work are in git, not here.
 
@@ -10,10 +10,10 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
 - God's Eye shows one card at a time through `GodsEyeCards` (a new card registers there); a card follows a vehicle through
   `GodsEyeFollow.followFrom`, which gives the clock and the switch back.
 - Pipeline: .NET 10 modules ([modules](../pipeline/modules.md)), spec files ([spec-kinds](../pipeline/spec-kinds.md)), kept steps by
-  fingerprint (370 steps now). Last measured full build (every step, 2026-12-26): 370 steps, 0 failed, about 660 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
+  fingerprint (370 steps now). Last measured full build (2026-12-29): 387 of 392 steps ran, 0 failed, 823 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.6 GB in 11,497 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-26): 317 datasets,
-  2,903 indicators, 30 overlays, 113 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+- Data (`src/UI/public/data`, 1.6 GB in 11,599 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the second release of 2026-12-29, ADRs 0140-0143): 330 datasets,
+  2,941 indicators, 40 overlays, 120 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 178 concepts, 1,889 relations, 5 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
@@ -21,7 +21,7 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
   Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
-- **Released without a browser run:** the data of 2026-12-26 (ADRs 0102-0133) passed the .NET and Angular unit tests only; no production build or browser test was run on it.
+- The data of 2026-12-29 passed the .NET and Angular tests and every browser spec (three only on a rerun: `image-export.spec.ts:71` takes 46 s of its 60 s alone).
 
 ## Known issues
 
@@ -75,6 +75,9 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
   counted; "-" bed places or spaces are no number: 2 UATs (Bilca, Cârna) have no bed-places value (`situr.no_number`).
 - e2e: full suite 993 s with the timing specs (target 480 s for the desktop part, 822 s now); with a dozen agents building, place
   pages and timetable specs time out.
-- Romanian of the new tabs and unit forms await the native review (O1).
+- Noise (ADR-0141): only main roads outside cities, five railway stretches and Otopeni; the ministry's table of road areas disagrees with its map (README of MmapNoise).
+- Flood zones by likelihood (ADR-0143): the rain floods of Timișoara, Ploiești and Constanța lack shapes the server cannot give; tiles are 11.3 MB (guideline 10).
+- Mining: a perimeter's card names its first two substances; three of 329 have more.
+- Romanian of the texts of ADRs 0140-0143, the new tabs and unit forms await the native review (O1).
 - Hosting: Cloudflare Workers prepared (O8, `Documentation/Hosting.md`), nothing deployed; CPU time and Range on the real
   network unchecked; `E2E_BASE_URL` untested.

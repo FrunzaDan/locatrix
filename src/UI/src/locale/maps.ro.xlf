@@ -885,5 +885,464 @@
         <target>deschis</target>
       </segment>
     </unit>
+    <unit id="maps.overlayValue.goodChemical">
+      <notes>
+        <note category="description">Chemical status of a water body, by EU rules</note>
+      </notes>
+      <segment>
+        <source>good</source>
+        <target>bună</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.poorChemical">
+      <notes>
+        <note category="description">Chemical status of a water body, by EU rules</note>
+      </notes>
+      <segment>
+        <source>poor</source>
+        <target>slabă</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.medium">
+      <notes>
+        <note category="description">How sure the status of a water body is</note>
+      </notes>
+      <segment>
+        <source>medium</source>
+        <target>medie</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.natural">
+      <notes>
+        <note category="description">Kind of water body</note>
+      </notes>
+      <segment>
+        <source>natural</source>
+        <target>natural</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.heavilyModified">
+      <notes>
+        <note category="description">Kind of water body</note>
+      </notes>
+      <segment>
+        <source>much changed by people</source>
+        <target>mult modificat de oameni</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.artificial">
+      <notes>
+        <note category="description">Kind of water body</note>
+      </notes>
+      <segment>
+        <source>made by people</source>
+        <target>creat de oameni</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.lake">
+      <notes>
+        <note category="description">Kind of water</note>
+      </notes>
+      <segment>
+        <source>lake</source>
+        <target>lac</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.reservoir">
+      <notes>
+        <note category="description">Kind of water</note>
+      </notes>
+      <segment>
+        <source>reservoir</source>
+        <target>lac de acumulare</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.coastalWater">
+      <notes>
+        <note category="description">Kind of water</note>
+      </notes>
+      <segment>
+        <source>coastal water</source>
+        <target>apă costieră</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.transitionalWater">
+      <notes>
+        <note category="description">Kind of water, where a river meets the sea</note>
+      </notes>
+      <segment>
+        <source>river mouth or lagoon</source>
+        <target>gură de râu sau lagună</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.openSea">
+      <notes>
+        <note category="description">Kind of water</note>
+      </notes>
+      <segment>
+        <source>open sea</source>
+        <target>mare deschisă</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.leftBank">
+      <notes>
+        <note category="description">The side of the river a dyke is on</note>
+      </notes>
+      <segment>
+        <source>left bank</source>
+        <target>malul stâng</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.rightBank">
+      <notes>
+        <note category="description">The side of the river a dyke is on</note>
+      </notes>
+      <segment>
+        <source>right bank</source>
+        <target>malul drept</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.bothBanks">
+      <notes>
+        <note category="description">The side of the river a dyke is on</note>
+      </notes>
+      <segment>
+        <source>both banks</source>
+        <target>ambele maluri</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.noiseRoad">
+      <notes>
+        <note category="description">Where traffic noise comes from</note>
+      </notes>
+      <segment>
+        <source>main road</source>
+        <target>drum principal</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.noiseRailway">
+      <notes>
+        <note category="description">Where traffic noise comes from</note>
+      </notes>
+      <segment>
+        <source>main railway</source>
+        <target>cale ferată principală</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.noiseAirport">
+      <notes>
+        <note category="description">Where traffic noise comes from</note>
+      </notes>
+      <segment>
+        <source>airport</source>
+        <target>aeroport</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.floodRiver">
+      <notes>
+        <note category="description">Kind of flood</note>
+      </notes>
+      <segment>
+        <source>a river rises over its banks</source>
+        <target>un râu iese din matcă</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.floodFlash">
+      <notes>
+        <note category="description">Kind of flood</note>
+      </notes>
+      <segment>
+        <source>flash flood on a small, steep river</source>
+        <target>viitură rapidă pe un râu mic și abrupt</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.floodRain">
+      <notes>
+        <note category="description">Kind of flood</note>
+      </notes>
+      <segment>
+        <source>rain that cannot drain away</source>
+        <target>apă de ploaie care nu se poate scurge</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.floodSea">
+      <notes>
+        <note category="description">Kind of flood</note>
+      </notes>
+      <segment>
+        <source>the sea comes over the shore</source>
+        <target>marea trece peste țărm</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.floodBetween">
+      <notes>
+        <note category="description">Kind of flood, on the land between two rivers that overflow</note>
+      </notes>
+      <segment>
+        <source>water between two rivers</source>
+        <target>apă între două râuri</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralSandstone">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>sandstone</source>
+        <target>gresie</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralBasalt">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>basalt</source>
+        <target>bazalt</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralLimestone">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>limestone</source>
+        <target>calcar</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralClay">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>clay</source>
+        <target>argilă</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralGranite">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>granite</source>
+        <target>granit</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralGypsum">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>gypsum</source>
+        <target>ghips</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralBrownCoal">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>brown coal</source>
+        <target>cărbune brun</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralSalt">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>salt</source>
+        <target>sare</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralMarble">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>marble</source>
+        <target>marmură</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralNaturalSecondaryAggregate">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>sand, gravel or crushed stone</source>
+        <target>nisip, pietriș sau piatră spartă</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralCoal">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>hard coal</source>
+        <target>huilă</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralMiscellaneousDimensionStones">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>building stone</source>
+        <target>piatră de construcție</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralGaseousHydrocarbons">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>gas</source>
+        <target>gaze</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralIndustrialMaterial">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>industrial mineral</source>
+        <target>mineral industrial</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralFeldspar">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>feldspar</source>
+        <target>feldspat</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralSlate">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>slate</source>
+        <target>ardezie</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralQuartz">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>quartz</source>
+        <target>cuarț</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralCopper">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>copper</source>
+        <target>cupru</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralIndustrialRock">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>industrial rock</source>
+        <target>rocă industrială</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralLime">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>lime</source>
+        <target>var</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralPeat">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>peat</source>
+        <target>turbă</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralBismuth">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>bismuth</source>
+        <target>bismut</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralMolybdenum">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>molybdenum</source>
+        <target>molibden</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralTungsten">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>tungsten</source>
+        <target>wolfram</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralDiatomite">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>diatomite</source>
+        <target>diatomit</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralTalc">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>talc</source>
+        <target>talc</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralCalcite">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>calcite</source>
+        <target>calcit</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralKaolin">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>kaolin</source>
+        <target>caolin</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayValue.mineralAnhydrite">
+      <notes>
+        <note category="description">A mineral that is extracted</note>
+      </notes>
+      <segment>
+        <source>anhydrite</source>
+        <target>anhidrit</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

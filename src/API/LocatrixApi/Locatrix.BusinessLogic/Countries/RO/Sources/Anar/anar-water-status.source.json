@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anar-water-status",
+  "name": "Water bodies and their status: Water Framework Directive reporting (ANAR)",
+  "publisher": "Administrația Națională „Apele Române” (ANAR) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/directiva-cadru-apa-2000-60-ce",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANAR (Administrația Națională „Apele Române”), Water Framework Directive reporting, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-29",
+  "research": "Documentation/Research/17-inspire-geoportal.md",
+  "comments": [
+    "Four data.gov.ro packages of ANAR, all CC-BY-4.0 (package_show, 2026-12-29; re-checked on every build): directiva-cadru-apa-2000-60-ce (the status of 3,026 surface water bodies, dca_art_5.zip, and of 143 groundwater bodies, art-3_6.zip), zone-de-administrare-restrictie-reglementare-si-unitati-de-raportare (their lines and polygons), geologie (the groundwater polygons) and zone-protejate (the drinking water intakes).",
+    "The same layers on ANAR's INSPIRE service carry another text in the national geoportal: \"Utilizare pe bază de solicitare scrisă\" (use on written request). The files used here are the ones of data.gov.ro, whose licence is CC BY 4.0.",
+    "The codes are those of the EU's WFD Reporting Guidance (CIS Guidance Document No. 35, 2016), read 2026-12-29: ecological status or potential 1 high, 2 good, 3 moderate, 4 poor, 5 bad (page 49); chemical status 2 good, 3 poor, U unknown (surface water page 62, groundwater page 86); confidence 0 no information, 1 low, 2 medium, 3 high (page 50). The EEA's own code lists (dd.eionet.europa.eu) were down that day."
+  ],
+  "logo": { "from": "https://rowater.ro/" }
+}

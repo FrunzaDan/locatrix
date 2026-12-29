@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anpm-seveso",
+  "name": "Sites with dangerous substances, Seveso directive (ANPM)",
+  "publisher": "Agenția Națională pentru Protecția Mediului (ANPM) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/amplasamente-seveso",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANPM, sites under the Seveso directive (2012/18/EU), via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-29",
+  "research": "Documentation/Research/17-inspire-geoportal.md",
+  "comments": [
+    "Package amplasamente-seveso, CKAN licence CC-BY-4.0, one .xls for 2024 with 185 sites (read 2026-12-29; licence re-checked on every build). Every operator is a company."
+  ],
+  "logo": {
+    "from": "https://www.anpm.ro/"
+  }
+}

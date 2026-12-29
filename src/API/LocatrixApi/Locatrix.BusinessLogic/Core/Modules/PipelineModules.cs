@@ -9,6 +9,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Anmcs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anofm;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anpis;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anpm;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Anrmpsg;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Apia;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Cestrin;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Cnair;
@@ -27,6 +28,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Mf;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mj;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mmap;
+using Locatrix.BusinessLogic.Countries.RO.Sources.MmapNoise;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mmuncii;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ms;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Onrc;
@@ -80,6 +82,7 @@ public static class PipelineModules
         new AnofmModule(),
         new AnpisModule(),
         new AnpmModule(),
+        new AnrmpsgModule(),
         new ApiaModule(),
         new CensusModule(),
         new CestrinModule(),
@@ -108,6 +111,7 @@ public static class PipelineModules
         new MipeModule(),
         new MjModule(),
         new MmapModule(),
+        new MmapNoiseModule(),
         new MmunciiModule(),
         new MsModule(),
         new NasaFirmsModule(),

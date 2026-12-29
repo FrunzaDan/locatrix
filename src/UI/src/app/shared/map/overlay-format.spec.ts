@@ -133,6 +133,26 @@ describe('overlay formatting', () => {
     );
   });
 
+  it('draws rated categories from dark green (best) to dark red (worst), yellow in the middle', () => {
+    const rivers = testOverlay({
+      id: 'rivers',
+      style: {
+        colorBy: 'kind',
+        categories: [
+          { value: 'high', label: 'High status', rating: 2 },
+          { value: 'moderate', label: 'Moderate status', rating: 0 },
+          { value: 'bad', label: 'Bad status', rating: -2 },
+        ],
+      },
+    });
+
+    expect(overlayColors(rivers, [rivers]).categories.map((c) => c.color)).toEqual([
+      RATING[20],
+      RATING[10],
+      RATING[0],
+    ]);
+  });
+
   it('draws ordered classes light to dark on one neutral hue, without a warning icon', () => {
     const grid = testOverlay({
       id: 'grid',

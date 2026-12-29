@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anrmpsg-mining-perimeters",
+  "name": "Mining perimeters licensed for extraction (ANRMPSG)",
+  "publisher": "Autoritatea Națională de Reglementare în Domeniul Minier, Petrolier și al Stocării Geologice a Dioxidului de Carbon (ANRMPSG)",
+  "url": "https://www.arcgis.com/home/item.html?id=56277be844c04953a2bffff8d4358d60",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Mining perimeters: ANRMPSG (the national regulator for mining, petroleum and geological CO2 storage), ArcGIS (CC BY 4.0)",
+  "checked": "2026-12-29",
+  "research": "Documentation/Research/17-inspire-geoportal.md",
+  "comments": [
+    "ArcGIS item 56277be844c04953a2bffff8d4358d60 \"Perimetre miniere de exploatare\", licenseInfo https://creativecommons.org/licenses/by/4.0/ (read 2026-12-29).",
+    "The record of the same data in the national INSPIRE geoportal has \"INSPIRE_Directive_Article13_1d\" and \"Condiții necunoscute\" (conditions unknown). The publisher's own item, which names a licence, is followed.",
+    "The record says what is missing: \"exceptând datele referitoare la minereurile radioactive, minereurile auro-argentifere şi alte metale rare\". The perimeters are of licences \"în vigoare\"; every feature is stamped 2025-07-21, the layer was last edited 2025-09-16."
+  ],
+  "logo": {
+    "none": "The regulator's site was not reachable for the build on 2026-12-29 (403)."
+  }
+}

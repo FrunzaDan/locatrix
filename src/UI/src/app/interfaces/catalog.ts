@@ -535,6 +535,7 @@ export interface OverlayStyle {
      */
     readonly severity?: number;
     readonly icon?: string; // Its features' icon; none: the layer's.
+    readonly rating?: number; // -2 (worst) to 2 (best) by a cited standard: on the rating scale (ADR-0140).
   }[];
   /** What the features are pictures of: a Material Symbols name (ADR-0109); one the app lacks is ignored. */
   readonly icon?: string;

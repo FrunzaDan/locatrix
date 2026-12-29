@@ -25,6 +25,8 @@ the accessibility rules (WCAG 2.2 AA, ADR-0024). Motion: [web-motion](web-motion
 - A map of two indicators (`shared/analytics/bivariate.ts` `bivariateColors`, 3 × 3 thirds) keeps the scheme: the first
   indicator gives the hue (red → green with a better side, else yellow → green), the second makes it darker; only the
   second rated: it gives the hue; both rated: dark red both worse, dark green both better. `bivariateColorText` says it.
+- Categories of a map layer: `severity` 1–3 (a source ranks them by danger: red side) or `rating` -2…2 (a standard ranks them from bad to good:
+  dark red → dark green, ADR-0140), through `overlayColors`; else naming colours.
 - The same rule colours legends, tooltips, tables, the dossier, dashboard bars and correlation dots; words via
   `comparisonText`, icon `verdictIcon`.
 - Traits: identity and civic data use `SEQUENTIAL_NEUTRAL` (violet, `hasNeutralColours`, ADR-0048); crime and justice are

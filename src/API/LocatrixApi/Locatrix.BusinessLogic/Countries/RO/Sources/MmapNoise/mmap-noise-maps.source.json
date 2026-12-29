@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mmap-noise-maps",
+  "name": "Strategic noise maps, stage IV: main roads outside cities, main railways, Henri Coandă airport",
+  "publisher": "Ministerul Mediului, Apelor și Pădurilor (MMAP) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/harti-de-zgomot-drumuri-principale-din-afara-aglomerarilor-art-10-directiva-2002-49-ce",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Strategic noise maps: Ministry of Environment, Waters and Forests (MMAP), with data of CNAIR S.A., Timiș and Bihor County Councils, Voluntari City Hall, CFR S.A. and Compania Aeroporturi București S.A., via data.gov.ro (CC BY 4.0); merged, simplified and converted by Clar, not the official version",
+  "checked": "2026-12-29",
+  "research": "Documentation/Research/17-inspire-geoportal.md",
+  "comments": [
+    "Three data.gov.ro packages, all CC-BY-4.0 (package_show, 2026-12-29; re-checked on every build): harti-de-zgomot-drumuri-principale-din-afara-aglomerarilor-art-10-directiva-2002-49-ce (GPKG, 339,881,984 bytes), harti-strategice-de-zgomot-pentru-caile-ferate-principale-din-romania (46,288,896 bytes), harti-strategice-de-zgomot-aeroport-henri-coanda-art-10-din-directiva-2002-49-ce (180,224 bytes).",
+    "Each page says: \"Utilizatorii au obligația de a indica în mod clar orice modificări aduse datelor și nu trebuie să creeze impresia că seturile de date modificate sau derivate reprezintă informații oficiale publicate sau validate de MMAP.\" Hence the attribution names the changes and says it is not the official version. The WMS is for viewing only; the files are CC BY 4.0, \"inclusiv în scopuri comerciale\".",
+    "The traffic is of 2021 (the road and airport files' descriptions and measureTime); the railway package says 2021-2022. The maps are redone in 2027 for the traffic of 2026."
+  ],
+  "logo": {
+    "from": "https://mmediu.ro/"
+  }
+}

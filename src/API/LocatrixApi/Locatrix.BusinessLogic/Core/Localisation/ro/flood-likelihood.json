@@ -1,0 +1,33 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "ANAR's flood zones by likelihood (ADR-0143).",
+  "texts": {
+    "Administrația Națională „Apele Române” (ANAR)": "Administrația Națională „Apele Române” (ANAR)",
+    "Flood zones (Zone inundabile), flood hazard maps of the Floods Directive (ANAR)": "Zone inundabile, hărțile de hazard la inundații din Directiva Inundații (ANAR)",
+    "Non-commercial use only, with the source cited": "Numai pentru scopuri necomerciale, cu citarea sursei",
+    "Datele aparțin Administrației Naționale \"Apele Române\" – http://www.rowater.ro/default.aspx": "Datele aparțin Administrației Naționale „Apele Române” – http://www.rowater.ro/default.aspx",
+    "Flood zones by likelihood": "Zone inundabile după probabilitate",
+    "Areas along rivers and the coast that a flood expected about once in 10, 100 or 1,000 years would cover, from the flood hazard maps of the National Administration \"Romanian Waters\" (ANAR).": "Zonele de lângă râuri și de pe litoral pe care le-ar acoperi o inundație care vine cam o dată la 10, 100 sau 1.000 de ani, din hărțile de hazard la inundații ale Administrației Naționale „Apele Române” (ANAR).",
+    "Most likely flood here": "Cea mai probabilă inundație aici",
+    "Chance in any year": "Probabilitatea în orice an",
+    "Kind of flood": "Felul inundației",
+    "About once in 10 years": "Cam o dată la 10 ani",
+    "About once in 100 years": "Cam o dată la 100 de ani",
+    "About once in 1,000 years": "Cam o dată la 1.000 de ani",
+    "The map covers only the stretches of river and coast that Romanian Waters chose as having a significant flood risk. A place outside the zones can still be flooded.": "Harta acoperă numai porțiunile de râu și de litoral pe care Apele Române le-a ales pentru că au un risc semnificativ de inundații. Și un loc din afara zonelor poate fi inundat.",
+    "Each colour is the most likely flood that reaches the ground there. What a flood of once in 10 years covers, a rarer one usually covers too.": "Fiecare culoare arată cea mai probabilă inundație care ajunge acolo. Ce acoperă o inundație care vine o dată la 10 ani acoperă, de obicei, și una mai rară.",
+    "Once in 10 years means a 10% chance in any year, once in 100 years 1%, and once in 1,000 years 0.1%. Such a flood can come two years in a row.": "O dată la 10 ani înseamnă o probabilitate de 10% în orice an, o dată la 100 de ani 1%, iar o dată la 1.000 de ani 0,1%. O astfel de inundație poate veni și doi ani la rând.",
+    "This map and the emergency inspectorate's (IGSU) flood zones do not agree everywhere. In the Danube Delta IGSU's shows far more, around Galați this one does. The publishers do not say why.": "Harta aceasta și zonele inundabile ale Inspectoratului pentru Situații de Urgență (IGSU) nu se potrivesc peste tot. În Delta Dunării cea a IGSU arată mult mai mult, iar în jurul Galațiului arată mai mult aceasta. Instituțiile nu spun de ce.",
+    "The floods are calculated, not observed. According to the publisher, the map is meant to inform people and is not precise enough for designing buildings or roads.": "Inundațiile sunt calculate, nu observate. Potrivit instituției, harta este făcută pentru informarea oamenilor și nu este destul de precisă pentru proiectarea clădirilor sau a drumurilor.",
+    "Lagoons by the sea are inside the zones, although they are always under water. The map does not say how deep the water gets.": "Lagunele de la mare sunt în interiorul zonelor, deși sunt mereu sub apă. Harta nu spune cât de adâncă ajunge apa.",
+    "For some rivers the source has several shapes for the same likelihood and does not say how they differ. Clar joins them.": "Pentru unele râuri sursa are mai multe contururi cu aceeași probabilitate și nu spune prin ce diferă. Clar le unește.",
+    "The source also has the flood of once in 100 years with climate change, which reaches further. It is not on this map.": "Sursa are și inundația care vine o dată la 100 de ani cu schimbări climatice, care ajunge mai departe. Nu este pe această hartă.",
+    "Clar gets the shapes simplified to about 10 m, leaves out pieces and gaps smaller than about 3,000 m², joins the rest and draws them simplified further when zoomed out. The downloadable file holds only rough outlines. This is not the official map, and it may not be used commercially.": "Clar primește contururile simplificate la circa 10 m, lasă deoparte bucățile și golurile mai mici de circa 3.000 m², le unește pe celelalte și le desenează și mai simplificat când harta este micșorată. Fișierul de descărcat are numai contururi aproximative. Aceasta nu este harta oficială și nu poate fi folosită în scopuri comerciale.",
+    "Romanian Waters (ANAR) has another map, loaded in 2026, which does not agree with this one everywhere: the layer \"Flood zones by likelihood\".": "Apele Române (ANAR) are o altă hartă, încărcată în 2026, care nu se potrivește peste tot cu aceasta: stratul „Zone inundabile după probabilitate”."
+  },
+  "patterns": {
+    "The source loaded this map on {day}. Its scenarios are those of the second round of EU flood maps, reported in 2022.": "Sursa a încărcat harta la {day}. Scenariile ei sunt cele din a doua rundă a hărților europene de inundații, raportate în 2022.",
+    "{n} of the source's {all} areas are missing, because its server cannot give their shape. They are at: {places}. The danger there is greater than this map shows.": "Lipsesc {n} din cele {all} zone ale sursei, pentru că serverul ei nu poate trimite conturul lor. Sunt la: {places}. Acolo pericolul este mai mare decât arată harta."
+  }
+}

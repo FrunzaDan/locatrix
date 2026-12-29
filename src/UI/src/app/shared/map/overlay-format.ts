@@ -4,6 +4,7 @@ import {
   CHART_INK,
   NATURE_GREENS,
   ratingArm,
+  ratingColor,
   SEQUENTIAL,
 } from '../../core/theme/palette';
 import { formatNumber, formatUtcDate, formatValue } from '../../core/i18n/format';
@@ -32,6 +33,57 @@ const VALUE_WORDS: Readonly<Partial<Record<string, string>>> = {
   night: $localize`:When a satellite saw a fire@@maps.overlayValue.night:by night`,
   planned: $localize`:State of a road's opening@@maps.overlayValue.planned:planned`,
   opened: $localize`:State of a road's opening@@maps.overlayValue.opened:opened`,
+  'good-chemical': $localize`:Chemical status of a water body, by EU rules@@maps.overlayValue.goodChemical:good`,
+  'poor-chemical': $localize`:Chemical status of a water body, by EU rules@@maps.overlayValue.poorChemical:poor`,
+  medium: $localize`:How sure the status of a water body is@@maps.overlayValue.medium:medium`,
+  natural: $localize`:Kind of water body@@maps.overlayValue.natural:natural`,
+  'heavily modified': $localize`:Kind of water body@@maps.overlayValue.heavilyModified:much changed by people`,
+  artificial: $localize`:Kind of water body@@maps.overlayValue.artificial:made by people`,
+  lake: $localize`:Kind of water@@maps.overlayValue.lake:lake`,
+  reservoir: $localize`:Kind of water@@maps.overlayValue.reservoir:reservoir`,
+  'coastal water': $localize`:Kind of water@@maps.overlayValue.coastalWater:coastal water`,
+  'transitional water': $localize`:Kind of water, where a river meets the sea@@maps.overlayValue.transitionalWater:river mouth or lagoon`,
+  'open sea': $localize`:Kind of water@@maps.overlayValue.openSea:open sea`,
+  'left bank': $localize`:The side of the river a dyke is on@@maps.overlayValue.leftBank:left bank`,
+  'right bank': $localize`:The side of the river a dyke is on@@maps.overlayValue.rightBank:right bank`,
+  'both banks': $localize`:The side of the river a dyke is on@@maps.overlayValue.bothBanks:both banks`,
+  road: $localize`:Where traffic noise comes from@@maps.overlayValue.noiseRoad:main road`,
+  railway: $localize`:Where traffic noise comes from@@maps.overlayValue.noiseRailway:main railway`,
+  airport: $localize`:Where traffic noise comes from@@maps.overlayValue.noiseAirport:airport`,
+  'river flood': $localize`:Kind of flood@@maps.overlayValue.floodRiver:a river rises over its banks`,
+  'flash flood': $localize`:Kind of flood@@maps.overlayValue.floodFlash:flash flood on a small, steep river`,
+  'rain flood': $localize`:Kind of flood@@maps.overlayValue.floodRain:rain that cannot drain away`,
+  'sea flood': $localize`:Kind of flood@@maps.overlayValue.floodSea:the sea comes over the shore`,
+  'flood between rivers': $localize`:Kind of flood, on the land between two rivers that overflow@@maps.overlayValue.floodBetween:water between two rivers`,
+  sandstone: $localize`:A mineral that is extracted@@maps.overlayValue.mineralSandstone:sandstone`,
+  basalt: $localize`:A mineral that is extracted@@maps.overlayValue.mineralBasalt:basalt`,
+  limestone: $localize`:A mineral that is extracted@@maps.overlayValue.mineralLimestone:limestone`,
+  clay: $localize`:A mineral that is extracted@@maps.overlayValue.mineralClay:clay`,
+  granite: $localize`:A mineral that is extracted@@maps.overlayValue.mineralGranite:granite`,
+  gypsum: $localize`:A mineral that is extracted@@maps.overlayValue.mineralGypsum:gypsum`,
+  'brown coal': $localize`:A mineral that is extracted@@maps.overlayValue.mineralBrownCoal:brown coal`,
+  salt: $localize`:A mineral that is extracted@@maps.overlayValue.mineralSalt:salt`,
+  marble: $localize`:A mineral that is extracted@@maps.overlayValue.mineralMarble:marble`,
+  naturalSecondaryAggregate: $localize`:A mineral that is extracted@@maps.overlayValue.mineralNaturalSecondaryAggregate:sand, gravel or crushed stone`,
+  coal: $localize`:A mineral that is extracted@@maps.overlayValue.mineralCoal:hard coal`,
+  miscellaneousDimensionStones: $localize`:A mineral that is extracted@@maps.overlayValue.mineralMiscellaneousDimensionStones:building stone`,
+  gaseousHydrocarbons: $localize`:A mineral that is extracted@@maps.overlayValue.mineralGaseousHydrocarbons:gas`,
+  industrialMaterial: $localize`:A mineral that is extracted@@maps.overlayValue.mineralIndustrialMaterial:industrial mineral`,
+  feldspar: $localize`:A mineral that is extracted@@maps.overlayValue.mineralFeldspar:feldspar`,
+  slate: $localize`:A mineral that is extracted@@maps.overlayValue.mineralSlate:slate`,
+  quartz: $localize`:A mineral that is extracted@@maps.overlayValue.mineralQuartz:quartz`,
+  copper: $localize`:A mineral that is extracted@@maps.overlayValue.mineralCopper:copper`,
+  industrialRock: $localize`:A mineral that is extracted@@maps.overlayValue.mineralIndustrialRock:industrial rock`,
+  lime: $localize`:A mineral that is extracted@@maps.overlayValue.mineralLime:lime`,
+  peat: $localize`:A mineral that is extracted@@maps.overlayValue.mineralPeat:peat`,
+  bismuth: $localize`:A mineral that is extracted@@maps.overlayValue.mineralBismuth:bismuth`,
+  molybdenum: $localize`:A mineral that is extracted@@maps.overlayValue.mineralMolybdenum:molybdenum`,
+  tungsten: $localize`:A mineral that is extracted@@maps.overlayValue.mineralTungsten:tungsten`,
+  diatomite: $localize`:A mineral that is extracted@@maps.overlayValue.mineralDiatomite:diatomite`,
+  talc: $localize`:A mineral that is extracted@@maps.overlayValue.mineralTalc:talc`,
+  calcite: $localize`:A mineral that is extracted@@maps.overlayValue.mineralCalcite:calcite`,
+  kaolin: $localize`:A mineral that is extracted@@maps.overlayValue.mineralKaolin:kaolin`,
+  anhydrite: $localize`:A mineral that is extracted@@maps.overlayValue.mineralAnhydrite:anhydrite`,
 };
 
 /**
@@ -146,6 +198,16 @@ export function overlayColors(
         label: c.label,
         color: SEVERITY[Math.min(Math.max((c.severity ?? 1) - 1, 0), SEVERITY.length - 1)],
         icon: 'warning',
+      })),
+    };
+  }
+  if (categories.length > 0 && categories.every((c) => c.rating !== undefined)) {
+    // Rated categories (ADR-0140): dark red (worst) → yellow → dark green (best); the label says which is which.
+    return {
+      single: null,
+      categories: categories.map((c) => ({
+        label: c.label,
+        color: ratingColor((c.rating ?? 0) / 2),
       })),
     };
   }

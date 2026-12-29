@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anpm-polluters",
+  "name": "European Pollutant Release and Transfer Register, Romania (ANPM)",
+  "publisher": "Agenția Națională pentru Protecția Mediului (ANPM) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/registrul-poluantilor-emisi-si-transferati-emisii-in-aer",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANPM, European Pollutant Release and Transfer Register (E-PRTR), via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-29",
+  "research": "Documentation/Research/17-inspire-geoportal.md",
+  "comments": [
+    "Packages registrul-poluantilor-emisi-si-transferati-complexe-industriale, -emisii-in-aer, -emisii-in-apa and -deseuri-transferate, all uk-ogl (OGL-ROU-1.0), one .xls per year 2016-2023, waste to 2022 (read 2026-12-29; licence re-checked on every build).",
+    "Not copies of one year (as ANPM's old lists of combustion plants were): 162 of 3,777 values into the air equal the site's value of the year before.",
+    "Operators' names are read to tell rows apart and are never published."
+  ],
+  "logo": {
+    "from": "https://www.anpm.ro/"
+  }
+}

@@ -120,6 +120,14 @@ public static class OverlayStyleChecks
             throw new InvalidDataException($"Overlay {draft.Id}: category severities must be 1–3 on every category of a colorBy property.");
         }
 
+        // A rating says better or worse by a cited standard (-2 to 2), for every category or none, and is the only ranking.
+        if (categories.Any(c => c.Rating is not null)
+            && (categories.Any(c => c.Rating is not (>= -2 and <= 2) || c.Severity is not null)
+                || draft.Style.ColorBy is null || draft.Style.Ordered is not null || draft.Style.Hue is not null))
+        {
+            throw new InvalidDataException($"Overlay {draft.Id}: category ratings must be -2 to 2 on every category of a colorBy property, without severities, ordered classes or a hue.");
+        }
+
         // Ordered classes are neutral (no severity) and need categories to order.
         if (draft.Style.Ordered is not null
             && (draft.Style.Ordered != true || draft.Style.ColorBy is null || categories.Count == 0 || categories.Any(c => c.Severity is not null)))

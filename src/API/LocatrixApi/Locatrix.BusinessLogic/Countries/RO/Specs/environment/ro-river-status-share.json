@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-river-status-share",
+  "title": {
+    "en": "Share of rivers in good ecological status",
+    "ro": "Ponderea râurilor în stare ecologică bună"
+  },
+  "description": {
+    "en": "Out of every 100 km of river, how many are in good ecological status or better, for every municipality (UAT), county and the country. Computed by Clar from “Rivers by ecological status: km per place” (the water authority's report under the EU's Water Framework Directive).",
+    "ro": "Din fiecare 100 km de râu, câți sunt în stare ecologică bună sau foarte bună, pentru fiecare localitate (UAT), județ și pentru toată țara. Calculat de Clar din „Râurile după starea ecologică: km pe localități” (raportul Apelor Române conform Directivei-cadru Apă a UE)."
+  },
+  "category": "environment",
+  "tags": ["rivers", "water", "ecological status", "pollution", "uat", "county"],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every six years, with the report to the European Commission",
+    "ro": "La șase ani, odată cu raportul către Comisia Europeană"
+  },
+  "notes": [
+    {
+      "en": "Where only a few km of river cross a place, one stretch decides the share: 0% or 100% can rest on a single river. The km are in “Rivers by ecological status: km per place”.",
+      "ro": "Unde localitatea este străbătută de puțini km de râu, un singur sector hotărăște ponderea: 0 % sau 100 % se pot baza pe un singur râu. Numărul de km este în „Râurile după starea ecologică: km pe localități”."
+    },
+    {
+      "en": "A place gets the status of the stretch that crosses it, even if the problem is in another place upstream.",
+      "ro": "Localitatea primește starea sectorului de râu care o străbate, chiar dacă problema este în altă localitate, în amonte."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "river_good_status_pct",
+      "name": {
+        "en": "Rivers in good ecological status, share",
+        "ro": "Ponderea râurilor în stare ecologică bună"
+      },
+      "description": {
+        "en": "Out of every 100 km of river with a known ecological status, how many are in good status or better. Higher is better: EU law (Directive 2000/60/EC) asks for good status.",
+        "ro": "Din fiecare 100 km de râu cu stare ecologică cunoscută, câți sunt în stare bună sau foarte bună. Mai mult înseamnă mai bine: legislația UE (Directiva 2000/60/CE) cere starea bună."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "formula": {
+        "en": "km of river in good status or better ÷ km of river with a known status × 100",
+        "ro": "km de râu în stare bună sau foarte bună ÷ km de râu cu stare cunoscută × 100"
+      },
+      "numerator": { "dataset": "ro-river-status-km", "indicator": "river_km_good" },
+      "denominator": { "dataset": "ro-river-status-km", "indicator": "river_km_assessed" },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both lengths are from the same report, whose statuses rest mostly on the years 2018 to 2020.",
+        "ro": "Ambele lungimi sunt din același raport, ale cărui stări se bazează mai ales pe anii 2018–2020."
+      }
+    }
+  ],
+  "checks": {
+    "range": [{ "indicators": ["river_good_status_pct"], "min": 0, "max": 100 }],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
+}

@@ -92,6 +92,8 @@ export interface MapFeatureLayer {
   readonly attribution?: string;
   /** Tooltip lines below the feature name. */
   readonly describe: (properties: Readonly<Record<string, OverlayValue>>) => readonly string[];
+  /** The name a feature is shown by; without it, its property `name` ({@link nameIn}). */
+  readonly nameOf?: (properties: Readonly<Record<string, OverlayValue>>) => string;
   /** Lines drawn dashed: the scheduled way of a vehicle, not one measured (ADR-0051). */
   readonly dashed?: boolean;
   /** Its features show a tooltip but open no card (ADR-0051: the page lists them in its own table). */
@@ -162,4 +164,12 @@ export interface FitPadding {
   readonly right: number;
   readonly bottom: number;
   readonly left: number;
+}
+
+/** The name of a layer's feature, for a tooltip or a screen reader. */
+export function nameIn(
+  layer: Pick<MapFeatureLayer, 'nameOf'>,
+  properties: Readonly<Record<string, OverlayValue>>,
+): string {
+  return layer.nameOf?.(properties) ?? String(properties['name'] ?? '');
 }

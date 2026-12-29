@@ -52,6 +52,8 @@ Leftovers from the waves:
 
 Next datasets ([Research 16](../Research/16-next-sources.md) is built except what its sources block; no limit on the number, owner 2026-12-26):
 1. Its reserve (§2), the labour bulletin's other county tables (heating aid, benefits; open licence) and EEA's deaths linked to PM2.5 per county (the site was down).
+2. From the INSPIRE geoportal ([Research 17](../Research/17-inspire-geoportal.md) §3; everything worth building is built). ANAR's newer flood zones are a second
+   layer (ADR-0143). **For the owner:** what to do with IGSU's when they expire on 2027-02-24.
 
 Other candidates (each needs its licence checked by the agent):
 - **Data:** CORINE land cover shares (ADR-0069 proposed; EEA services answered 503, retry; CLMS login untried);

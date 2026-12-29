@@ -5,6 +5,7 @@ import {
   localisedUnitForms,
   localiseDetails,
   TextTable,
+  featureName,
   untranslatedUnit,
 } from './catalog-text';
 
@@ -100,6 +101,14 @@ describe('localiseCatalog (ADR-0029)', () => {
     expect(overlay?.properties[0].name).toBe('Temperatura medie');
     expect(overlay?.properties[0].bands?.map((b) => b.label)).toEqual(['Cool', 'Cald']);
     expect(overlay?.style.categories?.map((c) => c.label)).toEqual(['Sinoptică', 'Climate']);
+  });
+
+  it('names a feature after its class in the language, and leaves a name of its own', () => {
+    const overlay = localiseCatalog(bilingualCatalog(), RO).overlays![0];
+    const colorBy = overlay.style.colorBy!;
+    expect(featureName(overlay, { name: 'Synoptic', [colorBy]: 'synoptic' })).toBe('Sinoptică');
+    expect(featureName(overlay, { name: 'Cluj', [colorBy]: 'synoptic' })).toBe('Cluj');
+    expect(featureName(overlay, { name: 'Synoptic', [colorBy]: null })).toBe('Synoptic');
   });
 
   it('translates units except the codes the app words itself', () => {

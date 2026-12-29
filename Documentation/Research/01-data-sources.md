@@ -379,7 +379,12 @@ Checked 2026-12-04, CC BY 4.0 ("LICENȚĂ: Creative Commons Attribution 4.0" on 
 ### L (ANAR)
 - **Water cadastre** (`anar-hydrography`): https://data.gov.ro/dataset/hidrografie, **CC BY 4.0** (2026-12-04). Zipped
   shapefiles, Stereo70 (EPSG:3844) → WGS 84 via EPSG:15995 (~3 m). Used: rivers (4,917 polylines), natural lakes (387),
-  reservoirs (1,933), dams (2,203). Dam holder never published.
+  reservoirs (1,933), dams (2,203), dykes (3,063, since 2026-12-29). Holders of dams and dykes never published.
+- **Status of waters, Directive 2000/60/EC** (`anar-water-status`): packages `directiva-cadru-apa-2000-60-ce` (CSV: 3,026 surface and 143 groundwater
+  bodies), `zone-de-administrare-restrictie-reglementare-si-unitati-de-raportare` and `geologie` (shapes), **CC BY 4.0** (2026-12-29). Codes by CIS
+  Guidance Document No. 35. Evidence: [17-inspire-geoportal.md](17-inspire-geoportal.md).
+- **Strategic noise maps** (`mmap-noise-maps`, CC BY 4.0) and **mining perimeters** (`anrmpsg-mining-perimeters`, CC BY 4.0 on the ArcGIS item), 2026-12-29:
+  same note, §2.
 - **Urban wastewater, Directive 91/271/EEC** (`anar-uwwtd`): package `raportare-directiva-91-271-ec`, CC BY 4.0
   (2026-12-06); treatment plants (1,622 rows) as `ro-wastewater-plants`. `uwwState`, `ISCON`/`NOTCON` not published
   (meaning not verified). Module [Anar](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anar/README.md).

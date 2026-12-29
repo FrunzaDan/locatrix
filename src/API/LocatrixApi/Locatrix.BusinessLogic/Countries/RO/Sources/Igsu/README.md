@@ -22,4 +22,4 @@ Overlay `ro-flood-zones` (tiles) and `ro-flood-zone-share` (UAT shares).
 
 ## Adding to it
 
-Another flood product reads the `FloodZoneAnalysis` result; never open the geodatabase twice.
+ANAR's newer flood zones are a layer of their own ([Anar](../Anar/README.md), ADR-0143). Another product of this file reads the `FloodZoneAnalysis` result; never open the geodatabase twice.

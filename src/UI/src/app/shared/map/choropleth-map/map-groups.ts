@@ -4,7 +4,7 @@ import { OverlayValue } from '../../../interfaces/catalog';
 import { groupCount } from './feature-groups';
 import { sourceId } from './feature-drawing';
 import { drawnPosition, FeatureHit } from './feature-layers';
-import { MapFeatureLayer, MapFeaturePick } from './map-types';
+import { MapFeatureLayer, MapFeaturePick, nameIn } from './map-types';
 
 /**
  * Opening a group of points drawn as one: the map zooms to where it splits; points too near for that (at one address, or
@@ -129,7 +129,7 @@ export function groupList(
     const properties = (point.properties ?? {}) as Record<string, OverlayValue>;
     const button = document.createElement('button');
     button.type = 'button';
-    button.append(String(properties['name'] ?? ''));
+    button.append(nameIn(layer, properties));
     const [line] = layer.describe(properties);
     if (line) {
       const more = button.appendChild(document.createElement('small'));

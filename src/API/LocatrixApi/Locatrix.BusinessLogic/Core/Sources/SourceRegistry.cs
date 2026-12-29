@@ -36,6 +36,7 @@ public static class SourceRegistry
     public static SourceInfo AepPrezenta => ById("aep-prezenta");
     public static SourceInfo AnarHydrography => ById("anar-hydrography");
     public static SourceInfo AnarUwwtd => ById("anar-uwwtd");
+    public static SourceInfo AnarWaterStatus => ById("anar-water-status");
     public static SourceInfo AncpiCadastre => ById("ancpi-cadastre");
     public static SourceInfo AncpiCadastreOgl => ById("ancpi-cadastre-ogl");
     public static SourceInfo AncpiUat => ById("ancpi-uat");
@@ -51,6 +52,9 @@ public static class SourceRegistry
     public static SourceInfo AfirProjects => ById("afir-pndr-projects");
     public static SourceInfo AnpmCombustionPlants => ById("anpm-large-combustion-plants");
     public static SourceInfo AnpmEtsEmissions => ById("anpm-ets-emissions");
+    public static SourceInfo AnpmLandfills => ById("anpm-landfills");
+    public static SourceInfo AnpmPolluters => ById("anpm-polluters");
+    public static SourceInfo AnpmSeveso => ById("anpm-seveso");
     public static SourceInfo CdepDeputies => ById("cdep-deputies");
     public static SourceInfo CnasDoctors => ById("cnas-doctors");
     public static SourceInfo CnasProviders => ById("cnas-providers");
@@ -84,6 +88,7 @@ public static class SourceRegistry
     public static SourceInfo MjNgoRegister => ById("mj-ngo-register");
     public static SourceInfo MmunciiBulletin => ById("mmuncii-bulletin");
     public static SourceInfo MmunciiSocialServices => ById("mmuncii-social-services");
+    public static SourceInfo MmapNoiseMaps => ById("mmap-noise-maps");
     public static SourceInfo NasaFirms => ById("nasa-firms");
     public static SourceInfo OpenStreetMap => ById("osm");
     public static SourceInfo PnrrChargers => ById("pnrr-ev-chargers");

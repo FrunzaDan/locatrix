@@ -4,6 +4,7 @@ import { MapKeyBinding, mapKeyAction } from '../map-keys';
 import { placeSummary, stepPlace } from '../map-places';
 import { choose, MapSelection } from './map-pointer';
 import { MapSpots } from './map-spots';
+import { nameIn } from './map-types';
 import { PlaceText } from './place-text';
 
 /**
@@ -211,7 +212,7 @@ export class MapKeyboard {
       return;
     }
     if (hit) {
-      const name = String(hit.properties['name'] ?? '');
+      const name = nameIn(hit.layer, hit.properties);
       choose(this.host.selected, hit);
       this.host.announcement.set(
         $localize`:Said by a screen reader when a place is selected; the place is its name, value and rank@@maps.choroplethMap.selected:Selected ${placeSummary(name, hit.layer.describe(hit.properties), null)}:place:`,

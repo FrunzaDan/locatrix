@@ -1,0 +1,108 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "point-count",
+  "id": "ro-water-intakes-count",
+  "title": {
+    "en": "Drinking water sources per municipality (UAT)",
+    "ro": "Surse de apă potabilă, pe localități (UAT)"
+  },
+  "description": {
+    "en": "How many places where water is taken to be made into drinking water there are in every municipality, county and in the country, from the ground and from rivers and lakes, counted by Clar from the water authority's list (ANAR).",
+    "ro": "Câte locuri de unde se ia apă pentru a deveni potabilă sunt în fiecare localitate, județ și în toată țara, din subteran și din râuri și lacuri, numărate de Clar din lista Apelor Române (ANAR)."
+  },
+  "category": "environment",
+  "tags": [
+    "drinking water",
+    "water",
+    "wells",
+    "uat",
+    "county"
+  ],
+  "overlay": "ro-water-intakes",
+  "snapshotPeriod": "2022",
+  "zero": "none-recorded",
+  "indicators": [
+    {
+      "id": "water_intakes",
+      "name": {
+        "en": "Drinking water sources",
+        "ro": "Surse de apă potabilă"
+      },
+      "description": {
+        "en": "How many intakes of water for drinking on the water authority's list lie in the place. A line of wells of one supplier is one intake. More or fewer is neither better nor worse.",
+        "ro": "Câte captări de apă pentru băut din lista Apelor Române se află în localitate sau în județ. Un șir de puțuri al aceluiași furnizor este o singură captare. Nici mai mult, nici mai puțin nu înseamnă mai bine."
+      },
+      "unit": {
+        "en": "intakes",
+        "ro": "captări"
+      },
+      "counted": {
+        "one": "intake",
+        "other": "intakes"
+      }
+    },
+    {
+      "id": "water_intakes_groundwater",
+      "name": {
+        "en": "Drinking water sources: groundwater",
+        "ro": "Surse de apă potabilă: din subteran"
+      },
+      "description": {
+        "en": "How many of the place's intakes of water for drinking take groundwater, through wells or springs.",
+        "ro": "Câte dintre captările de apă pentru băut din localitate sau din județ iau apa din subteran, prin puțuri sau izvoare."
+      },
+      "unit": {
+        "en": "intakes",
+        "ro": "captări"
+      },
+      "counted": {
+        "one": "intake",
+        "other": "intakes"
+      },
+      "filters": [
+        {
+          "property": "from",
+          "equals": "groundwater"
+        }
+      ]
+    },
+    {
+      "id": "water_intakes_surface",
+      "name": {
+        "en": "Drinking water sources: rivers and lakes",
+        "ro": "Surse de apă potabilă: râuri și lacuri"
+      },
+      "description": {
+        "en": "How many of the place's intakes of water for drinking take it from a river, a lake or a reservoir.",
+        "ro": "Câte dintre captările de apă pentru băut din localitate sau din județ iau apa dintr-un râu, un lac sau o acumulare."
+      },
+      "unit": {
+        "en": "intakes",
+        "ro": "captări"
+      },
+      "counted": {
+        "one": "intake",
+        "other": "intakes"
+      },
+      "filters": [
+        {
+          "property": "from",
+          "in": [
+            "river",
+            "lake"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "0 means that no intake of the list lies in the place. Its water can come from another municipality, from people's own wells or from a source too small for the list.",
+      "ro": "0 înseamnă că nicio captare de pe listă nu se află în localitate. Apa poate veni din altă localitate, din fântânile oamenilor sau dintr-o sursă prea mică pentru listă."
+    },
+    {
+      "en": "Few or many intakes say nothing about how much water there is: one lake can supply a whole city.",
+      "ro": "Numărul captărilor nu spune nimic despre cantitatea de apă: un singur lac poate alimenta un oraș întreg."
+    }
+  ]
+}
