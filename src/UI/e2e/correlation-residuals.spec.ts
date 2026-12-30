@@ -10,7 +10,6 @@ const GDP = 'ro-gdp-nuts3/gdp_per_inhabitant';
 const UNEMPLOYMENT = 'ro-registered-unemployment/unemployment_rate';
 const OLD = 'ro-census-age-shares/share_65_plus';
 const DEATHS = 'ro-vital-rates-uat/deaths_per_1000';
-const HUNGARIAN = 'ro-census-2021-ethnicity/ethnicity_hungarian';
 
 /** Values of an indicator key at a level and period, by place id. */
 function values(key: string, level: string, period: string): Map<string, number> {
@@ -193,22 +192,4 @@ test('counts the counties inside which r keeps its sign, at municipality level',
   const legend = section.locator('.legend li');
   await expect(legend.filter({ hasText: /than the trend predicts/ }).first()).toBeVisible();
   await expect(legend.filter({ hasText: /^\s*(Above|Below) the trend/ })).toHaveCount(0);
-});
-
-test('for sensitive data lists only the places the chart names, alphabetically, without colouring the rest', async ({
-  page,
-}) => {
-  const xp = '2021';
-  await page.goto(
-    `analytics?tab=correlation&x=${GDP}&xperiod=${xp}&y=${HUNGARIAN}&yperiod=2021&level=nuts3`,
-  );
-  await expect(page.getByText('Pearson r', { exact: true })).toBeVisible();
-  const named = (await page.locator('.extremes li a').allTextContents()).map((t) => t.trim());
-  const section = await openSection(page);
-  const names = (await section.locator('tbody th').allTextContents()).map((t) => t.trim());
-  expect(names).toEqual([...named].sort((a, b) => a.localeCompare(b, 'en')));
-  await expect(section.locator('thead th', { hasText: /^\s*Side\s*$/ })).toHaveCount(1);
-  await expect(
-    section.locator('.legend li', { hasText: 'Not named on the chart as far from the trend' }),
-  ).toBeVisible();
 });

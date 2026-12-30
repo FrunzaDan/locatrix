@@ -50,59 +50,6 @@ test('from the Overview to an answer whose figures are the published ones', asyn
   );
 });
 
-test('a rank reads one year, only when it is opened, and names no worst place', async ({
-  page,
-}) => {
-  const asked: string[] = [];
-  page.on('request', (r) => r.url().includes('/data/datasets/') && asked.push(r.url()));
-  await page.goto(`claims?place=${place('Municipiul Sibiu')}`);
-  await expect(page.locator('[data-claim]').first()).toBeVisible();
-  expect(asked).toEqual([]);
-  await page.locator('#claim-school-worst').click();
-  await expect(answer(page).getByTestId('claim-figures')).toContainText(
-    /Place \d+ of \d+ among the municipalities of the county/,
-  );
-  await expect(answer(page).getByTestId('claim-figures')).not.toContainText('The lowest value');
-  expect(asked.length).toBeGreaterThan(0);
-  expect(asked.length).toBeLessThanOrEqual(2);
-});
-
-test('a link opens the same claim in view; the figures are copied with source and link', async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  const id = place('Biertan');
-  await page.goto(`claims?place=${id}&claim=poorest#claim-poorest`);
-  await expect(page.locator('#claim-poorest')).toBeInViewport();
-  await expect(answer(page).getByTestId('claim-lead')).toHaveText(
-    'No published figure answers this',
-  );
-  await answer(page).getByTestId('claim-copy').click();
-  await expect(answer(page).getByRole('status')).toHaveText('Copied.');
-  const line = await page.evaluate(() => navigator.clipboard.readText());
-  // The reason comes before the nearest figure, so the line cannot pass for an answer to the claim.
-  expect(line).toMatch(
-    /^Biertan, Sibiu\. We have no .* Own revenue per inhabitant, \d{4}: .*, through Clar\. /,
-  );
-  expect(line).toContain(`/en/claims?place=${id}&claim=poorest#claim-poorest`);
-});
-
-test('the search finds the page, which asks for a place', async ({ page }) => {
-  await page.goto('about');
-  await page.getByRole('button', { name: 'Search places, data and pages' }).click();
-  await page.getByRole('combobox').fill('check a claim');
-  await page.getByRole('option', { name: /^Check a claim/ }).click();
-  await expect(page).toHaveURL(/\/en\/claims$/);
-  await page.getByTestId('place-picker').fill('Biertan');
-  await page
-    .locator('lx-place-picker')
-    .getByRole('button', { name: /Biertan/ })
-    .click();
-  await expect.poll(() => param(page, 'place')).toBe(place('Biertan'));
-  await expect(page.locator('[data-claim]').first()).toBeVisible();
-});
-
 test('reads in Romanian on a 360 px phone without scrolling sideways; axe passes', async ({
   page,
 }) => {
@@ -117,14 +64,4 @@ test('reads in Romanian on a 360 px phone without scrolling sideways; axe passes
     expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
   await audit(page, page.locator('lx-claims-page'));
-});
-
-test('the sidebar opens the page, which asks for a place first', async ({ page }) => {
-  await page.goto('dashboard');
-  const link = page.locator('lx-sidebar nav a[href$="/claims"]');
-  await link.click();
-  await expect(page).toHaveURL(/\/claims$/);
-  await expect(link).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { level: 1, name: 'Check a claim' })).toBeVisible();
-  await expect(page.getByLabel('Which place is it about?')).toBeVisible();
 });

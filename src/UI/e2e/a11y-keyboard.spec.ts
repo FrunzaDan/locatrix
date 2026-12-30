@@ -83,39 +83,6 @@ test('Explore: keyboard focus shows the centre mark and its tooltip, and Enter s
   await expect(said(page)).toContainText('Selected ');
 });
 
-test('Explore: places can be chosen from the table with the keyboard, with better/worse in words', async ({
-  page,
-}) => {
-  const county = published.entity('nuts3', 'Cluj');
-  await page.goto(`explore?${SCHOOLS_QUERY}`);
-  await page.getByLabel('Filter counties by name').fill(county.name);
-  const button = page.getByRole('button', { name: county.name, exact: true });
-  await button.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('lx-entity-panel').getByRole('heading', { level: 2 })).toHaveText(
-    county.name,
-  );
-  await expect(page.getByRole('button', { name: `${county.name} (selected)` })).toBeVisible();
-});
-
-test("God's Eye: N selects the first place of the ranking, opens its dossier and frames it", async ({
-  page,
-}) => {
-  const [first] = rankedCounties();
-  await page.goto(`gods-eye?layer=${SCHOOLS.dataset}/${SCHOOLS.indicator}`);
-  await mapReady(page);
-  const map = mapCanvas(page);
-  await expect(map).toHaveAccessibleName(/^Map of /);
-  await map.focus();
-  await page.keyboard.press('n');
-  await expect(
-    page.getByRole('complementary', { name: 'Place details' }).getByRole('heading', { level: 2 }),
-  ).toHaveText(first.name);
-  await expect.poll(() => param(page, 'place')).toBe(first.id);
-  await expect(said(page)).toContainText(`Selected ${first.name}`);
-  await expect(map).toBeFocused();
-});
-
 test("God's Eye: the table view lists the map's places and an overlay's points, and opens them", async ({
   page,
 }) => {

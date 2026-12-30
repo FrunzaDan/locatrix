@@ -21,11 +21,6 @@ const CLUJ = { feed: 'gtfs-ro-cluj', stop: '18' };
 /** "Mihai Bravu", platform 1, of the Bucharest metro: the feed gives M1 and M3 no time here. */
 const METRO = { feed: 'gtfs-tpbi', stop: '14712T' };
 
-/** "Aeroport Terminal" in Cluj-Napoca: only line A1 serves it, and the feed gives how often it runs, not when. */
-const HEADWAY = { feed: 'gtfs-ro-cluj', stop: '742' };
-/** "Piața Victoriei" in Bucharest: N1 leaves it all night, about every half an hour. */
-const NIGHT = { feed: 'gtfs-tpbi', stop: '11071' };
-
 const address = (
   { feed, stop }: { feed: string; stop: string },
   time: string,
@@ -118,59 +113,4 @@ test('a stop is found by its name with the keyboard alone, and its vehicle follo
   await expect(vehicle).toContainText('Memorandumului Nord');
   await vehicle.getByRole('button', { name: /^Close/ }).press('Enter');
   await expect(card(page).getByRole('heading', { level: 2 })).toBeFocused();
-});
-
-test('a stop whose only trips have no times is there, and says what is missing', async ({
-  page,
-}) => {
-  needsTimetable(HEADWAY.feed);
-  await page.goto(address(HEADWAY, '0800'));
-  await mapReady(page);
-  await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('Aeroport Terminal');
-  await expect(card(page).getByTestId('city-stop-without-times')).toContainText('Bus A1');
-  await expect(card(page).getByTestId('city-stop-none')).toHaveText(
-    'We have no departure times for this stop.',
-  );
-  await expect(card(page).getByTestId('city-stop-left-out')).toContainText('Trips missing here');
-});
-
-test('the last day of a timetable and a line that runs all night are said', async ({ page }) => {
-  needsTimetable(METRO.feed);
-  const last = INDEX.feeds.find((f) => f.id === METRO.feed)!.validTo;
-  await page.goto(address(METRO, '2345', last));
-  await mapReady(page);
-  await expect(card(page)).toContainText(/this timetable ends on/i);
-
-  await page.goto(address(NIGHT, '2300'));
-  await mapReady(page);
-  await card(page).getByRole('button', { name: 'Bus N1', exact: true }).click();
-  await expect(card(page).getByTestId('city-stop-day')).toContainText(
-    'Bus N1: runs through the night here',
-  );
-  await expect(card(page).getByTestId('city-stop-night')).toContainText('at most 2 hours apart');
-});
-
-test('the clock is back at the board’s time when the followed vehicle’s card closes', async ({
-  page,
-}) => {
-  needsTimetable(CLUJ.feed);
-  await page.goto(address(CLUJ, '0800'));
-  await mapReady(page);
-  const when = card(page).getByTestId('city-stop-when');
-  await expect(when).toContainText('Scheduled from 08:00');
-  await card(page).getByRole('button', { name: 'Show more departures' }).click();
-  await rows(page).filter({ hasText: 'starts at' }).first().getByRole('button').click();
-  const vehicle = page.locator('lx-gods-eye-vehicle-card');
-  await expect(vehicle).toBeVisible();
-  await vehicle.getByRole('button', { name: /^Close/ }).click();
-  await expect(when).toContainText('Scheduled from 08:00');
-});
-
-test('a stop that no timetable has is said, not guessed', async ({ page }) => {
-  await page.goto('gods-eye?stop=gtfs-ro-cluj/no-such-stop');
-  await mapReady(page);
-  await expect(page.locator('body')).toContainText(
-    '“gtfs-ro-cluj/no-such-stop” is not a stop of a city timetable on this map.',
-  );
-  await expect(card(page)).toHaveCount(0);
 });

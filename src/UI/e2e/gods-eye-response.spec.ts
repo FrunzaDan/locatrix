@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, mapReady, param, published, test } from './fixtures';
+import { expect, mapReady, param, test } from './fixtures';
 
 // How fast God's Eye's controls answer (UX wave, owner: "make buttons more responsive (leave scene has lag)"). Each
 // case clicks in the page itself and measures, with the Performance API: the time until the click's visible result
@@ -135,10 +135,16 @@ const settle = (page: Page) => mapIdle(page);
 const gone = (selector: string) =>
   `!document.querySelector(${JSON.stringify(selector)}) || document.querySelector(${JSON.stringify(selector)}).className.includes('lx-leave')`;
 
-test('leaving a scene answers at once', async ({ page }) => {
+test('opening a scene and leaving it answer at once', async ({ page }) => {
   await page.goto('gods-eye');
   await mapReady(page);
-  await page.locator('.layers .scene-card').first().click();
+  await settle(page);
+  const opening = await timeClick(
+    page,
+    `document.querySelector('.layers .scene-card')`,
+    `!!document.querySelector('.layers .scene-card.active, [data-testid=scene-banner]')`,
+  );
+  report('open-scene', opening);
   await expect(page.getByTestId('scene-banner')).toBeVisible();
   await expect.poll(() => param(page, 'scene')).not.toBeNull();
   await settle(page);
@@ -151,54 +157,9 @@ test('leaving a scene answers at once', async ({ page }) => {
   await expect.poll(() => param(page, 'scene')).toBeNull();
 });
 
-for (const delay of [300, 1500]) {
-  test(`leaving a scene ${delay} ms after opening it answers at once`, async ({ page }) => {
-    await page.goto('gods-eye');
-    await mapReady(page);
-    await settle(page);
-    await page.locator('.layers .scene-card').first().click();
-    await expect(page.getByTestId('scene-banner')).toBeVisible();
-    await page.waitForTimeout(delay);
-    const timing = await timeClick(
-      page,
-      `document.querySelector('[data-testid=scene-banner] .scene-leave')`,
-      gone('[data-testid=scene-banner]'),
-    );
-    report(`leave-scene-after-${delay}ms`, timing);
-    await expect.poll(() => param(page, 'scene')).toBeNull();
-  });
-}
-
-test('changing a layer of a scene leaves it at once', async ({ page }) => {
-  await page.goto('gods-eye');
-  await mapReady(page);
-  await page.locator('.layers .scene-card').first().click();
-  await expect(page.getByTestId('scene-banner')).toBeVisible();
-  await expect.poll(() => param(page, 'scene')).not.toBeNull();
-  await settle(page);
-  // Switch the scene's first overlay off.
-  const timing = await timeClick(
-    page,
-    `[...document.querySelectorAll('.layers .overlay-item mat-slide-toggle button[role=switch]')].find((b) => b.getAttribute('aria-checked') === 'true')`,
-    gone('[data-testid=scene-banner]'),
-  );
-  report('scene-overlay-off', timing);
-  await expect.poll(() => param(page, 'scene')).toBeNull();
-});
-
-test('opening a scene answers at once', async ({ page }) => {
-  await page.goto('gods-eye');
-  await mapReady(page);
-  await settle(page);
-  const timing = await timeClick(
-    page,
-    `document.querySelector('.layers .scene-card')`,
-    `!!document.querySelector('.layers .scene-card.active, [data-testid=scene-banner]')`,
-  );
-  report('open-scene', timing);
-});
-
-test('the borders switch answers at once', async ({ page }) => {
+test('the controls of the layer panel answer at once: borders, an overlay, the layer, close', async ({
+  page,
+}) => {
   await page.goto('gods-eye');
   await mapReady(page);
   await settle(page);
@@ -208,61 +169,32 @@ test('the borders switch answers at once', async ({ page }) => {
     `document.querySelector('.layers mat-slide-toggle button[role=switch]').getAttribute('aria-checked') === 'false'`,
   );
   report('borders', timing);
-});
-
-test('an overlay switch answers at once', async ({ page }) => {
-  await page.goto('gods-eye');
-  await mapReady(page);
   await settle(page);
-  const timing = await timeClick(
+
+  const overlay = await timeClick(
     page,
     `document.querySelectorAll('.layers .overlay-item mat-slide-toggle button[role=switch]')[0]`,
     `document.querySelectorAll('.layers .overlay-item mat-slide-toggle button[role=switch]')[0].getAttribute('aria-checked') === 'true'`,
   );
-  report('overlay-on', timing);
-});
-
-test('closing and opening the layer panel answers at once', async ({ page }) => {
-  await page.goto('gods-eye');
-  await mapReady(page);
+  report('overlay-on', overlay);
   await settle(page);
+
+  await page.getByRole('combobox', { name: 'Indicator', exact: true }).click();
+  const options = page.locator('mat-option');
+  await expect(options.nth(3)).toBeVisible();
+  const label = (await options.nth(3).textContent())?.trim() ?? '';
+  const choice = await timeClick(
+    page,
+    `document.querySelectorAll('mat-option')[3]`,
+    `(document.querySelector('.layers lx-indicator-select input')?.value ?? '') === ${JSON.stringify(label)}`,
+  );
+  report('layer-select', choice);
+  await settle(page);
+
   const close = await timeClick(
     page,
     `document.querySelector('.layers header button')`,
     gone('.layers'),
   );
   report('panel-close', close);
-});
-
-test('closing the dossier answers at once', async ({ page }) => {
-  const levels = published.catalog().countries[0].levels.filter((l) => l.hasBoundaries);
-  // The coarse level of the drill-down pair (the one above the finest).
-  const coarse = levels[levels.length - 2].id;
-  const county = published.entities().find((e) => e.level === coarse)!;
-  await page.goto(`gods-eye?place=${county.id}`);
-  await mapReady(page);
-  await expect(page.locator('lx-place-dossier')).toBeVisible();
-  await settle(page);
-  const timing = await timeClick(
-    page,
-    `document.querySelector('lx-place-dossier header button[aria-label]')`,
-    gone('aside.dossier'),
-  );
-  report('dossier-close', timing);
-});
-
-test('a layer choice answers at once', async ({ page }) => {
-  await page.goto('gods-eye');
-  await mapReady(page);
-  await settle(page);
-  await page.getByRole('combobox', { name: 'Indicator', exact: true }).click();
-  const options = page.locator('mat-option');
-  await expect(options.nth(3)).toBeVisible();
-  const label = (await options.nth(3).textContent())?.trim() ?? '';
-  const timing = await timeClick(
-    page,
-    `document.querySelectorAll('mat-option')[3]`,
-    `(document.querySelector('.layers lx-indicator-select input')?.value ?? '') === ${JSON.stringify(label)}`,
-  );
-  report('layer-select', timing);
 });

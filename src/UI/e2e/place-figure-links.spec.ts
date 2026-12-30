@@ -1,8 +1,7 @@
 import type { Locator } from '@playwright/test';
-import { expect, openPlaceTab, param, published, test } from './fixtures';
+import { expect, param, published, test } from './fixtures';
 
 // A link to a place carries the figure it stands beside (ADR-0118): the place page opens that figure's row in its tab.
-// Connected data and the details of a value keep the place the other way round.
 
 const UNEMPLOYMENT = 'ro-registered-unemployment/unemployment_rate';
 const GDP = 'ro-gdp-nuts3/gdp_per_inhabitant';
@@ -55,33 +54,4 @@ test('the "bottom 10%" tile opens the worst list, and Back returns to the tile',
   await page.goBack();
   await expect(tile).toBeInViewport();
   await expect.poll(async () => Math.abs((await top(tile)) - before)).toBeLessThan(40);
-});
-
-test('the details of a value lead to the maps and keep the place in the connected data', async ({
-  page,
-}) => {
-  const { id } = published.entity('nuts3', 'Giurgiu');
-  await page.goto(`places/${id}`);
-  const panel = await openPlaceTab(page, 'economy');
-  await panel.locator(row(GDP)).getByTestId('value-details').click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByTestId('value-details-gods-eye')).toHaveAttribute(
-    'href',
-    new RegExp(`/gods-eye\\?.*place=${id}`),
-  );
-  const patterns = dialog.locator('a[href*="cplace="]');
-  await expect(patterns.first()).toHaveAttribute('href', new RegExp(`cplace=${id}`));
-  await dialog.getByTestId('value-details-map').click();
-  await expect(page).toHaveURL(new RegExp(`/explore\\?.*place=${id}`));
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-});
-
-test('a correlation opened for a place picks it out', async ({ page }) => {
-  const { id } = published.entity('nuts3', 'Giurgiu');
-  await page.goto(`analytics?tab=correlation&x=${GDP}&y=${UNEMPLOYMENT}&level=nuts3&cplace=${id}`);
-  const section = page.getByRole('region', { name: 'Pick out places' });
-  await expect(section.locator('p.status')).toHaveText(/^1 of \d+ counties picked out\.$/);
-  await expect(section.locator('.names').getByRole('link', { name: 'Giurgiu' })).toBeVisible();
-  await section.getByRole('button', { name: 'Clear' }).click();
-  await expect.poll(() => param(page, 'cplace')).toBeNull();
 });

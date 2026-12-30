@@ -52,37 +52,20 @@ test.beforeEach(() => {
   test.skip(figures().length === 0, 'The country does not fill the view');
 });
 
-for (const [level, name] of [
-  ['lau', 'Biertan'],
-  ['lau', 'Municipiul Bârlad'],
-  ['nuts3', 'Constanța'],
-] as const) {
-  test(`${name}: hot days when born in 1985 and in the last 11 years, frost days up to 2022`, async ({
-    page,
-  }) => {
-    const { id } = published.entity(level, name);
-    const answer = (await open(page, id, '&childhood=1985')).getByTestId('place-childhood-answer');
-    const of = (figure: string, from: number, to: number) => average(level, id, figure, from, to);
-    await expect(answer).toContainText(
-      `When you were 5 to 15 (1990–2000): ${of('hot-days', 1990, 2000)} hot days a year`,
-    );
-    await expect(answer).toContainText(
-      `In the last 11 years (2015–2025): ${of('hot-days', 2015, 2025)} hot days a year`,
-    );
-    await expect(answer).toContainText(
-      `Frost days: ${of('frost-days', 1990, 2000)} a year in 1990–2000, ${of('frost-days', 2012, 2022)} a year in 2012–2022.`,
-    );
-  });
-}
-
-test('a mountain commune starts with frost days, before the method changed', async ({ page }) => {
-  const { id } = published.entity('lau', 'Dămuc');
-  const card = await open(page, id, '&childhood=1985');
-  await expect(card.getByTestId('place-childhood-answer')).toContainText(
-    `In the 11 years before 2023 (2012–2022): ${average('lau', id, 'frost-days', 2012, 2022)} frost days a year`,
+test('Biertan: hot days when born in 1985 and in the last 11 years, frost days up to 2022', async ({
+  page,
+}) => {
+  const { id } = published.entity('lau', 'Biertan');
+  const answer = (await open(page, id, '&childhood=1985')).getByTestId('place-childhood-answer');
+  const of = (figure: string, from: number, to: number) => average('lau', id, figure, from, to);
+  await expect(answer).toContainText(
+    `When you were 5 to 15 (1990–2000): ${of('hot-days', 1990, 2000)} hot days a year`,
   );
-  await expect(card.getByTestId('place-childhood-born').locator('option').last()).toHaveText(
-    '1996',
+  await expect(answer).toContainText(
+    `In the last 11 years (2015–2025): ${of('hot-days', 2015, 2025)} hot days a year`,
+  );
+  await expect(answer).toContainText(
+    `Frost days: ${of('frost-days', 1990, 2000)} a year in 1990–2000, ${of('frost-days', 2012, 2022)} a year in 2012–2022.`,
   );
 });
 

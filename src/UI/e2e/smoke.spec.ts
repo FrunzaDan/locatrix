@@ -53,9 +53,9 @@ function embedChartAddress(): string {
   return 'embed/chart';
 }
 
-test('the route table has the pages', () => {
-  expect(routes.length).toBeGreaterThanOrEqual(8);
-});
+if (routes.length < 8) {
+  throw new Error('smoke.spec.ts found too few pages in app.routes.ts');
+}
 
 for (const route of routes) {
   test(`${route} opens with its heading`, { tag: '@smoke' }, async ({ page }) => {

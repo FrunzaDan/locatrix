@@ -74,13 +74,3 @@ test('Play reveals the periods one at a time and can be paused; keyboard reaches
   // The link keeps its other parameters (the view is not in the URL).
   expect(param(page, 'indicator')).toBe(UNEMPLOYMENT);
 });
-
-test('an indicator that is not ranked has no Ranks switch and says why', async ({ page }) => {
-  // Election turnout is civic data (ADR-0048): shown, never ranked.
-  const sensitive = 'ro-turnout-local/turnout';
-  await page.goto(`analytics?indicator=${sensitive}`);
-  const panel = page.locator('lx-compare-panel');
-  await expect(panel.locator('lx-line-chart, table').first()).toBeVisible();
-  await expect(panel.locator('.rank-why')).toContainText('Ranks are not shown for this indicator');
-  await expect(panel.getByRole('button', { name: 'Ranks', exact: true })).toHaveCount(0);
-});

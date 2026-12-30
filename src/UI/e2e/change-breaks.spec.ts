@@ -21,14 +21,6 @@ const FROST: Case = {
   before: '2022',
   latest: '2025',
 };
-/** The dwelling stock was counted anew at the 2021 census. A % change is offered for it, not for an estimate. */
-const HOMES: Case = {
-  dataset: 'ro-dwelling-stock',
-  indicator: 'dwellings_stock',
-  start: '2021',
-  before: '2020',
-  latest: '2024',
-};
 const LEVEL = 'nuts3';
 
 const value = ({ dataset, indicator }: Case, place: string, period: string) =>
@@ -52,52 +44,33 @@ const row = async (page: Page, name: string) => {
   return table(page).locator('tr', { hasText: name }).first();
 };
 
-for (const [values, c] of [
-  ['diff', FROST],
-  ['change', HOMES],
-] as const) {
-  test(`Explore gives no ${values} of ${c.indicator} from ${c.before} to ${c.latest}, says why, and compares from ${c.start}`, async ({
-    page,
-  }) => {
-    const [before, start, latest] = [c.before, c.start, c.latest].map((p) => value(c, 'Cluj', p));
-    await page.goto(address(c, values, c.before));
-    await mapReady(page);
-    const control = page.locator('lx-value-view-control');
-    await expect(control).toContainText(`No change from ${c.before} to ${c.latest} is given`);
-    await expect(control).toContainText(`the method changed in ${c.start}`);
-    // The published value, never the change across the break.
-    const own = await row(page, 'Cluj');
-    await expect(own).toContainText(formatted(latest, decimals(c)));
-    await expect(own).not.toContainText(
-      formatted(
-        values === 'diff' ? Math.abs(latest - before) : Math.abs((latest / before - 1) * 100),
-        1,
-      ),
-    );
-    await expect(page.locator('lx-map-legend')).not.toContainText('computed');
-    await audit(page);
-
-    await control.getByRole('button', { name: `Compare from ${c.start}` }).click();
-    await expect.poll(() => param(page, 'from')).toBe(c.start);
-    await expect(control).not.toContainText('the method changed');
-    await expect(page.locator('lx-map-legend')).toContainText(`${c.start}–${c.latest} (computed)`);
-    await expect(await row(page, 'Cluj')).toContainText(
-      formatted(
-        values === 'diff' ? Math.abs(latest - start) : Math.abs((latest / start - 1) * 100),
-        1,
-      ),
-    );
-  });
-}
-
-test('the CSV across the break holds the published values and says why', async ({ page }) => {
-  await page.goto(address(FROST, 'diff', FROST.before));
+test('Explore gives no change across the break, nor does its CSV, says why, and compares from the new method', async ({
+  page,
+}) => {
+  const c = FROST;
+  const [before, start, latest] = [c.before, c.start, c.latest].map((p) => value(c, 'Cluj', p));
+  await page.goto(address(c, 'diff', c.before));
   await mapReady(page);
+  const control = page.locator('lx-value-view-control');
+  await expect(control).toContainText(`No change from ${c.before} to ${c.latest} is given`);
+  await expect(control).toContainText(`the method changed in ${c.start}`);
+  // The published value, never the change across the break.
+  const own = await row(page, 'Cluj');
+  await expect(own).toContainText(formatted(latest, decimals(c)));
+  await expect(own).not.toContainText(formatted(Math.abs(latest - before), 1));
+  await expect(page.locator('lx-map-legend')).not.toContainText('computed');
+  await audit(page);
   const download = page.waitForEvent('download');
   await table(page).getByRole('button', { name: 'CSV' }).click();
   const csv = await text(await download);
   expect(csv).not.toContain('(computed)');
-  expect(csv).toContain(`the method changed in ${FROST.start}`);
+  expect(csv).toContain(`the method changed in ${c.start}`);
+
+  await control.getByRole('button', { name: `Compare from ${c.start}` }).click();
+  await expect.poll(() => param(page, 'from')).toBe(c.start);
+  await expect(control).not.toContainText('the method changed');
+  await expect(page.locator('lx-map-legend')).toContainText(`${c.start}–${c.latest} (computed)`);
+  await expect(await row(page, 'Cluj')).toContainText(formatted(Math.abs(latest - start), 1));
 });
 
 test('the embedded map and God’s Eye follow the same rule', async ({ page }) => {
@@ -129,18 +102,4 @@ test('on a narrow phone, in Romanian, the reason and the button fit', async ({ p
   ).toBe(0);
   await button.click();
   await expect(control).not.toContainText('metoda s-a schimbat');
-});
-
-test('a correlation leaves the change out of its axis and says why under the axis', async ({
-  page,
-}) => {
-  const axes = (from: string) =>
-    `analytics?tab=correlation&x=${FROST.dataset}/${FROST.indicator}&xperiod=${FROST.latest}&xfrom=${from}` +
-    `&y=${FROST.dataset}/precipitation_total&yperiod=${FROST.latest}&level=${LEVEL}`;
-  await page.goto(axes(FROST.before));
-  const panel = page.locator('lx-correlation-panel');
-  await expect(panel).toContainText(`the method changed in ${FROST.start}`);
-  await panel.getByRole('button', { name: `Compare from ${FROST.start}` }).click();
-  await expect(panel).not.toContainText(`the method changed in ${FROST.start}`);
-  await expect(panel.locator('table tbody tr').first()).toBeVisible();
 });

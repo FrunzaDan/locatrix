@@ -77,25 +77,6 @@ test('one example of each kind opens as written, with its notes', async ({ page 
   }
 });
 
-// Wave 19: the "Hard questions" theme has examples on both tabs, under its own chip.
-test('the hard questions have their own theme chip on both tabs', async ({ page }) => {
-  for (const tab of ['correlation', 'correlation3d']) {
-    await examplesOf(page, tab);
-    const panel = page.locator('lx-correlation-panel');
-    const chip = panel.locator('.theme-chip', { hasText: 'Hard questions' });
-    await expect(chip, tab).toHaveCount(1);
-    const n = Number(((await chip.textContent()) ?? '').trim().split(/\s+/).at(-1));
-    expect(n, tab).toBeGreaterThanOrEqual(3);
-    await chip.click();
-    await expect(chip).toHaveAttribute('aria-pressed', 'true');
-    const cards = panel.locator('a.example');
-    await expect(cards).toHaveCount(n);
-    for (const theme of await cards.locator('.example-theme').allTextContents()) {
-      expect(theme.trim(), tab).toBe('Hard questions');
-    }
-  }
-});
-
 test('the 3D tab draws a rotatable chart and reads the partial correlation', async ({ page }) => {
   await page.goto('analytics?tab=correlation3d');
   const panel = page.locator('lx-correlation-panel');

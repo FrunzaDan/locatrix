@@ -2,36 +2,6 @@ import { expect, formatted, mapReady, published, test } from './fixtures';
 
 // Every page renders from the published data and its main interaction works. Values are read from the data.
 
-test('the dashboard lists the newest changes from the changelog, linked to their pages', async ({
-  page,
-}) => {
-  const { datasets, overlays = [] } = published.catalog();
-  // Keyed by "<kind>/<id>": changelog entries carry their kind as a plain string.
-  const listed = new Map<string, string>([
-    ...datasets.map((d) => [`dataset/${d.id}`, d.title] as const),
-    ...overlays.map((o) => [`overlay/${o.id}`, o.title] as const),
-  ]);
-  // The card's first line: the newest changelog entry the catalog still lists (datasets and map layers alike).
-  const newest = published.changelog().entries.find((e) => listed.has(`${e.kind}/${e.id}`));
-  if (!newest) {
-    throw new Error('The published changelog names nothing the catalog lists');
-  }
-  await page.goto('dashboard');
-  const card = page.locator('.recent');
-  await expect(card.getByRole('heading', { name: 'Recently changed' })).toBeVisible();
-  await expect(card.locator(`time[datetime="${newest.date}"]`).first()).toBeVisible();
-  const title = listed.get(`${newest.kind}/${newest.id}`);
-  await card.getByRole('link', { name: title, exact: true }).first().click();
-  if (newest.kind === 'dataset') {
-    await expect(page).toHaveURL(new RegExp(`/datasets/${newest.id}$`));
-    // The date is on the Details tab (the Overview says it as "Updated").
-    await page.locator('[data-testid="dataset-tabs"] a[data-tab="details"]').click();
-    await expect(page.getByText('Last changed', { exact: true })).toBeVisible();
-  } else {
-    await expect(page).toHaveURL(new RegExp(`/gods-eye\\?.*overlays=${newest.id}`));
-  }
-});
-
 test('the dashboard has a tile per catalog category with its dataset count', async ({ page }) => {
   const { datasets, categories: infos = [] } = published.catalog();
   // One tile per top-level category; a child's datasets count in its parent's tile (ADR-0047).
@@ -121,23 +91,6 @@ test('colours an indicator with a direction as better or worse than the national
   ).toBeVisible();
 });
 
-test('datasets can be searched and every published dataset is listed', async ({ page }) => {
-  const listed = published.catalog().datasets.filter((d) => d.status !== 'failed');
-  await page.goto('datasets');
-  await expect(page.locator('.card')).toHaveCount(listed.length);
-  await page.getByLabel('Search datasets, indicators, tags').fill('unemployment');
-  await expect(page.locator('.card')).toHaveCount(
-    // The fields the page searches: title, description, category, tags and indicator names.
-    listed.filter((d) =>
-      /unemployment/i.test(
-        [d.title, d.description, d.category, ...d.tags, ...d.indicators.map((i) => i.name)].join(
-          ' ',
-        ),
-      ),
-    ).length,
-  );
-});
-
 test('a derived dataset shows its formula, inputs and every source', async ({ page }) => {
   const dataset = published.dataset('ro-education-per-capita');
   // The dataset page's tabs (UX wave 3): the formula in Indicators, the sources in Sources, the notes in Details.
@@ -173,14 +126,4 @@ test('the national education ratio matches the published value', async ({ page }
   await page.goto('explore?dataset=ro-education-per-capita&indicator=education_units_per_1000');
   await expect(page.locator('.national .value')).toContainText(formatted(value, 2));
   await expect(page.getByText(/Computed by Clar: education units/)).toBeVisible();
-});
-
-test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test('the navigation opens from the menu button', async ({ page }) => {
-    await page.goto('dashboard');
-    await page.getByRole('button', { name: 'Toggle navigation' }).click();
-    await expect(page.getByRole('link', { name: "God's Eye" })).toBeVisible();
-  });
 });

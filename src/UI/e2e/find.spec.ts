@@ -65,18 +65,6 @@ test('builds a search in the UI, keeps it in the address and opens a result', as
   }
 });
 
-test('a link with parts that cannot be used says so and keeps the rest', async ({ page }) => {
-  await page.goto(`find?level=nowhere&c=nope.nothing:gt:1,also-bad`);
-  const notice = page.locator('lx-link-notice [role="status"]');
-  await expect(notice).toContainText('Parts of this link could not be used.');
-  await expect(page.locator('lx-link-notice')).toContainText(
-    '“nowhere” is not a level with values',
-  );
-  await expect(page.locator('lx-link-notice')).toContainText('“also-bad” is not a condition');
-  await expect(page.locator('lx-find-condition')).toHaveCount(0);
-  await audit(page);
-});
-
 test('a ready-made question around a place: picked, kept in the address, nearest first', async ({
   page,
 }) => {

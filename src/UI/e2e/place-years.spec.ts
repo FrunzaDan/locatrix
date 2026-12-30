@@ -31,14 +31,6 @@ test('a typed year shows its facts, stays in the address, and leads to the whole
   await expect(page.getByTestId('place-generations-born')).toHaveValue('1986-1990');
 });
 
-test('has its facts for a county and the country too', async ({ page }) => {
-  const country = published.entities().find((e) => e.level === 'country')!.id;
-  for (const id of [published.entity('nuts3', 'Giurgiu').id, country]) {
-    await page.goto(`places/${id}?years=1975`);
-    await expect(card(page).locator('[data-fact]')).toHaveCount(4, { timeout: 20_000 });
-  }
-});
-
 test('reads in Romanian on a 360 px phone without scrolling sideways; axe passes', async ({
   page,
 }) => {

@@ -26,7 +26,7 @@ Open only the docs that match the task. A row with several docs: pick by name, n
 | One Analytics tab | [correlation](web/web-correlation.md) · [evidence](web/evidence.md) · [relations](web/web-relations.md) · [groups](web/web-groups.md) · [gaps](web/web-gaps.md) · [clusters](web/web-clusters.md) · [stand-outs](web/web-standouts.md) | 54 · 52 · 56 · 37 · 46 · 30 · 33 |
 | God's Eye: start with the first | [overview](gods-eye/gods-eye.md) · [console](gods-eye/gods-eye-console.md) · [time](gods-eye/gods-eye-time.md) · [layers](gods-eye/gods-eye-layer-finder.md) · [analyst](gods-eye/gods-eye-analyst.md) | 65 · 33 · 69 · 32 · 39 |
 | God's Eye: trains and city transit | [stations](gods-eye/gods-eye-stations.md) · [trips](gods-eye/gods-eye-trips.md) · [city stops](gods-eye/gods-eye-city-stops.md) | 40 · 45 · 51 |
-| Browser tests | [running](testing/e2e-tests.md) · [what each covers](testing/e2e-specs.md) | 49 · 56 |
+| Browser tests | [running](testing/e2e-tests.md) · [what each covers](testing/e2e-specs.md) | 56 · 55 |
 | Scripts and options; several agents | [build](workflows/build-and-run.md) · [multi-agent](workflows/multi-agent.md) | 51 · 53 |
 | Known issues; continuing the last session | [status](workflows/status.md) · [handoff](workflows/handoff.md) | 80 · 41 |
 

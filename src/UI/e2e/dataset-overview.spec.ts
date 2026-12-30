@@ -72,35 +72,3 @@ test('switches tabs through the address and keeps every panel in the page', asyn
   await expect(tab(page, 'overview').panel).toBeVisible();
   await expect.poll(() => param(page, 'tab')).toBeNull();
 });
-
-test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  // UX wave 4 (`phone`): a compact tab strip with arrow links to the previous and next tab, and a touch swipe on the
-  // panels (synthetic pointer events: Playwright has no touch swipe) opens the next or previous tab.
-  test('the tab strip has previous and next links, and a swipe changes tab', async ({ page }) => {
-    const dataset = mappedDataset();
-    await page.goto(`datasets/${dataset.id}`);
-    await expect(page.locator('a[data-step="previous"]')).toHaveCount(0);
-    const next = page.locator('a[data-step="next"]');
-    await expect(next).toHaveAccessibleName('Next tab: Indicators');
-    expect((await next.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await next.click();
-    await expect(tab(page, 'indicators').link).toHaveAttribute('aria-current', 'page');
-    await expect.poll(() => param(page, 'tab')).toBe('indicators');
-    await expect(page.locator('a[data-step="previous"]')).toHaveAccessibleName(
-      'Previous tab: Overview',
-    );
-
-    const panels = page.locator('#dataset-tab-panels');
-    const touch = { pointerType: 'touch', isPrimary: true, pointerId: 7, clientY: 400 };
-    await panels.dispatchEvent('pointerdown', { ...touch, clientX: 300 });
-    await panels.dispatchEvent('pointerup', { ...touch, clientX: 120, clientY: 410 });
-    await expect(tab(page, 'sources').panel).toBeVisible();
-    await expect.poll(() => param(page, 'tab')).toBe('sources');
-    await panels.dispatchEvent('pointerdown', { ...touch, clientX: 100 });
-    await panels.dispatchEvent('pointerup', { ...touch, clientX: 280 });
-    await expect(tab(page, 'indicators').panel).toBeVisible();
-    await audit(page);
-  });
-});

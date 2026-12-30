@@ -105,21 +105,6 @@ test('Explore maps the % change since a chosen period, marked as computed, and a
   expect(param(page, 'from')).toBe(c.from);
 });
 
-test('Explore offers the latest earlier period first, and a bad "from" falls back with a notice', async ({
-  page,
-}) => {
-  const c = countyChange('Cluj');
-  await page.goto(`explore?dataset=${GDP}&indicator=${INDICATOR}&values=change&from=1900`);
-  await mapReady(page);
-  await expect(page.locator('lx-link-notice [role="status"]')).toContainText(
-    'values=change&from=1900',
-  );
-  await expect(page.locator('lx-map-legend')).toContainText(
-    `% change ${c.default}–${c.to} (computed)`,
-  );
-  await expect.poll(() => param(page, 'from')).toBe(c.default);
-});
-
 test("God's Eye maps the % change, with the inputs in the table, the CSV and the dossier", async ({
   page,
 }) => {

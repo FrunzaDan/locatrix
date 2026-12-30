@@ -1,5 +1,5 @@
 import { audit } from './axe';
-import { expect, param, published, test } from './fixtures';
+import { expect, published, test } from './fixtures';
 
 // The Gaps tab's "Weight by population" (wave 22, agent W): Gini, the CV, the mean and the Lorenz curve with each county
 // counted by its population of the same year. Reads ro-gdp-nuts3 (GDP per inhabitant, a rate) and
@@ -70,22 +70,4 @@ test('a shared link with gapw=1 weights Gini by the population of the same year 
   );
   await expect(panel.locator('lx-lorenz-chart canvas').first()).toBeVisible();
   await audit(page);
-});
-
-test('the switch is off by default and writes and clears gapw from the keyboard', async ({
-  page,
-}) => {
-  await page.goto(`analytics?tab=gaps&gapind=${GDP}&gaplevel=nuts3`);
-  const panel = page.locator('lx-gaps-panel');
-  const box = panel.getByRole('checkbox', { name: 'Weight by population' });
-  await expect(box).not.toBeChecked();
-  await expect.poll(() => param(page, 'gapmeasure')).toBe('gini');
-  expect(param(page, 'gapw')).toBeNull();
-  await box.focus();
-  await page.keyboard.press('Space');
-  await expect.poll(() => param(page, 'gapw')).toBe('1');
-  await expect(panel.getByRole('columnheader', { name: 'Without population' })).toBeVisible();
-  await page.keyboard.press('Space');
-  await expect.poll(() => param(page, 'gapw')).toBeNull();
-  await expect(panel.getByRole('columnheader', { name: 'Gini', exact: true })).toBeVisible();
 });

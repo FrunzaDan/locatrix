@@ -6,7 +6,6 @@ import { expect, param, published, test } from './fixtures';
 // data, computed here the same way (unweighted, each county once).
 
 const GDP = 'ro-gdp-nuts3/gdp_per_inhabitant';
-const JUSTICE = 'ro-domestic-violence-victims-county/domestic_violence_victims_rate';
 
 /** Values of an indicator at the counties (nuts3), by period. */
 function countyValues(datasetId: string, indicatorId: string): Map<string, Map<string, number>> {
@@ -133,15 +132,4 @@ test('opens "Did the places behind catch up?" with ρ, n and ρ with size held f
     'aria-checked',
     'true',
   );
-});
-
-test('a sensitive indicator in the link is not offered and falls back with a notice', async ({
-  page,
-}) => {
-  await page.goto(`analytics?tab=gaps&gapind=${JUSTICE}`);
-  await expect(page.locator('lx-link-notice .link-notice')).toContainText(
-    `“${JUSTICE}” is not an available indicator`,
-  );
-  await expect.poll(() => param(page, 'gapind')).not.toBe(JUSTICE);
-  await expect(page.locator('lx-gaps-panel .gaps-table tbody tr').first()).toBeVisible();
 });

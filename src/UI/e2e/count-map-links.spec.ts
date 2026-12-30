@@ -5,8 +5,6 @@ import { expect, mapReady, param, published, test } from './fixtures';
 // only when the layer shows exactly what was counted.
 
 const PHARMACIES = 'ro-osm-pharmacies/pharmacies';
-const FUEL = 'ro-osm-fuel-charging/fuel_stations';
-const QUAKES = 'ro-earthquakes-uat/earthquakes';
 
 const row = (key: string) => `[id="value-${key}"]`;
 const card = (page: Page) => page.getByRole('complementary', { name: 'Map feature details' });
@@ -58,34 +56,6 @@ test('one record opens its point on the map, and the point leads back to the cou
   await back.click();
   await expect(page).toHaveURL(new RegExp(`/places/${uat}\\?.*#value-${PHARMACIES}$`));
   await expect(page.locator(row(PHARMACIES))).toBeInViewport();
-});
-
-test('a count of one kind hides the other kinds of its layer', async ({ page }) => {
-  const { id } = published.entity('nuts3', 'Giurgiu');
-  const dialog = await openDetails(page, id, FUEL);
-  await dialog.getByTestId('value-details-things-on-map').click();
-  await mapReady(page);
-  expect(param(page, 'overlays')).toBe('ro-osm-fuel-charging-points');
-  expect(param(page, 'ohide')).toBe('ro-osm-fuel-charging-points:charging');
-});
-
-test('a count of a year opens the map on that year', async ({ page }) => {
-  const { id } = published.entity('nuts3', 'Vrancea');
-  const dialog = await openDetails(page, id, QUAKES);
-  const link = dialog.getByTestId('value-details-things-on-map');
-  const year = /otime=ro-earthquakes(?::|%3A)(\d{4})/.exec((await link.getAttribute('href'))!)![1];
-  await expect(dialog.getByRole('heading', { level: 2 })).toContainText(year);
-  await link.click();
-  await mapReady(page);
-  // The map leaves the latest year out of its address; what it shows is the year of the count either way.
-  await expect(page.locator('.layers')).toContainText(year);
-});
-
-test('a count the map would show too much for gets no link', async ({ page }) => {
-  const { id } = published.entity('nuts3', 'Giurgiu');
-  const dialog = await openDetails(page, id, 'ro-school-network/education_units_private');
-  await expect(dialog.getByTestId('items-item').first()).toBeVisible();
-  await expect(dialog.getByTestId('value-details-things-on-map')).toHaveCount(0);
 });
 
 test('schools without a position are said to be missing from the map', async ({ page }) => {

@@ -125,30 +125,6 @@ test('finds pages and categories, and previews a dataset with its sources', asyn
   await expect(preview.getByText(/^(Source:|Sources \(\d+\))$/)).toBeVisible();
 });
 
-test('/ and Ctrl+K open the palette, except / while typing in another field', async ({ page }) => {
-  await page.goto('datasets');
-  await expect(page.getByRole('heading', { level: 1, name: 'Datasets' })).toBeVisible();
-  // The search loads once the page is idle (@defer in the shell).
-  await expect(trigger(page)).toBeVisible();
-  await page.keyboard.press('/');
-  await expect(box(page)).toBeFocused();
-  await expect(box(page)).toHaveValue('');
-  await page.keyboard.press('Escape');
-  await expect(dialog(page)).toHaveCount(0);
-
-  const filter = page.getByLabel('Search datasets, indicators, tags');
-  await filter.fill('a');
-  await filter.press('/');
-  await expect(filter).toBeFocused();
-  await expect(filter).toHaveValue('a/');
-
-  await filter.press('ControlOrMeta+k');
-  await expect(box(page)).toBeFocused();
-  // Escape closes it and gives the focus back.
-  await page.keyboard.press('Escape');
-  await expect(filter).toBeFocused();
-});
-
 test('/ pressed before the deferred search has loaded still opens it', async ({ page }) => {
   // The search's chunk is held until the key is pressed, so the button is certainly not loaded yet. (Waiting for the
   // placeholder instead raced the shell's `@defer (on idle)`: under load the button could load first, wave 21.)

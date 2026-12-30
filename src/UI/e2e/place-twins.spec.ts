@@ -20,12 +20,6 @@ interface TwinsFile {
 
 const path = (level: string) => join(DATA_DIR, 'twins', 'RO', `${level}.json`);
 const twins = (level: string) => JSON.parse(readFileSync(path(level), 'utf8')) as TwinsFile;
-/** The level's file, or for a level split per parent the part of `parentId`. */
-const twinsUnder = (level: string, parentId: string) => {
-  const file = twins(level);
-  const part = file.parts?.find((p) => p.parentId === parentId);
-  return part ? (JSON.parse(readFileSync(join(DATA_DIR, part.path), 'utf8')) as TwinsFile) : file;
-};
 const nameOf = (id: string) => published.entities().find((e) => e.id === id)!.name;
 
 test.beforeEach(() => {
@@ -83,41 +77,6 @@ test('a county page lists its twins nearest first with their distance and links;
   await expect(first).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(`/places/${own.twins[0].id}$`));
-});
-
-test('a municipality page reads the paths of a large dataset from the places’ files', async ({
-  page,
-}) => {
-  test.skip(!existsSync(path('lau')), 'No municipality twins');
-  const county = published.entity('nuts3', 'Cluj');
-  const place = twinsUnder('lau', county.id).places.find(
-    (p) => published.entities().find((e) => e.id === p.id)?.parentId === county.id,
-  )!;
-  const placeFiles: string[] = [];
-  const twinFiles: string[] = [];
-  page.on('request', (r) => {
-    if (/\/places\/RO\/lau\//.test(r.url())) {
-      placeFiles.push(r.url());
-    }
-    if (/\/twins\/RO\/lau\//.test(r.url())) {
-      twinFiles.push(r.url());
-    }
-  });
-  await page.goto(`places/${place.id}?tab=around`);
-  await page.locator('lx-place-twins').scrollIntoViewIfNeeded();
-  const section = page.getByTestId('place-twins');
-  await expect(section.locator('.twins-table tbody tr')).toHaveCount(place.twins.length + 1);
-  await expect(section.locator('lx-line-chart')).toBeVisible();
-  // Population by domicile (the first basis indicator) has more observations than the limit: the twins' files are read.
-  for (const twin of place.twins) {
-    expect(placeFiles.some((u) => u.endsWith(`/${twin.id}.json`))).toBe(true);
-  }
-  // A level split per parent: only the county's part is read (wave F2).
-  if (twins('lau').parts) {
-    expect(twinFiles.map((u) => new URL(u).pathname.split('/').at(-1))).toEqual([
-      `${county.id}.json`,
-    ]);
-  }
 });
 
 test('Analytics links the first compared place to its twins, which open at once', async ({

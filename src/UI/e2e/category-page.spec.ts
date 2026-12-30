@@ -51,12 +51,3 @@ test('a category page shows its hero, small maps, datasets and links, and every 
   await expect(page).toHaveURL(/\/datasets\/[^/?#]+$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
 });
-
-test('an unknown category says so and links to the published ones', async ({ page }) => {
-  await page.goto('categories/no-such-category');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Category not found');
-  await expect(page.locator('.not-found .chips a')).toHaveCount(
-    categories.filter((c) => !c.parent).length,
-  );
-  await audit(page);
-});

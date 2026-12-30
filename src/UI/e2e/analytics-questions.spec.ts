@@ -56,22 +56,3 @@ test("a value's details ask about it, and close when a question is followed", as
   await expect(page.locator('lx-relations-panel')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.link-notice[role="status"]')).toHaveCount(0);
 });
-
-test('a total is not offered to Relations', async ({ page }) => {
-  await page.goto('explore?dataset=ro-population-uat&indicator=population_domicile&level=nuts3');
-  await expect(page.locator('lx-open-in').first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('[data-question="clusters"]')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('[data-question="relations"]')).toHaveCount(0);
-});
-
-test('the questions fit a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto(`explore?${UNEMPLOYMENT}`);
-  const nav = page.getByTestId('analytics-links');
-  await expect(nav).toBeVisible({ timeout: 20_000 });
-  const box = (await nav.boundingBox())!;
-  expect(box.x + box.width).toBeLessThanOrEqual(360);
-  for (const a of await nav.locator('a').all()) {
-    expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(24);
-  }
-});

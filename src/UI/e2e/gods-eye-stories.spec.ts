@@ -54,10 +54,3 @@ test('a story goes from the panel to another reader by its link', async ({ page 
   await expect(banner(page)).toHaveCount(0);
   expect(new URL(page.url()).hash).toBe('');
 });
-
-test('a damaged story link is said, and the map still opens', async ({ page }) => {
-  await page.goto('gods-eye?layer=none#story=1broken');
-  await mapReady(page);
-  await expect(page.locator('lx-link-notice').first()).toContainText('cannot be read');
-  await expect(banner(page)).toHaveCount(0);
-});

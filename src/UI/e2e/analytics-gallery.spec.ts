@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { audit } from './axe';
 import { expect, param, test } from './fixtures';
 
-// The correlation tab's examples gallery (analytics wave): search, theme chips, stepping through the cases with the
-// buttons and the keys, the case's box sliding, the chart kept while the next case loads (its dots then move), and the
-// places furthest above and below the trend. Texts come from the build's templates, values from the published data.
+// The correlation tab's examples gallery (analytics wave): stepping through the cases with the buttons and the keys, the
+// case's box sliding, the chart kept while the next case loads (its dots then move), and the list folding. Search, theme
+// chips and the places furthest from the trend: features/analytics/analytics.gallery.spec.ts. Texts come from the build's templates, values from the published data.
 
 async function openGallery(page: Page): Promise<void> {
   await page.goto('analytics?tab=correlation');
@@ -53,52 +53,6 @@ async function clickToFrame(
     [clickSelector, doneScript] as const,
   );
 }
-
-test('searches the examples as you type, with marks, a live count, Escape and an empty state', async ({
-  page,
-}) => {
-  await openGallery(page);
-  const panel = page.locator('lx-correlation-panel');
-  const cards = panel.locator('a.example');
-  const total = await cards.count();
-  const count = panel.locator('.gallery-status [aria-live]');
-  await expect(count).toHaveText(`${total} examples`);
-  // Every theme chip counts its examples; "All" is pressed and counts them all.
-  await expect(panel.locator('.theme-chip[aria-pressed="true"]')).toHaveText(`All ${total}`);
-
-  const word = ((await cards.first().locator('.example-title').textContent()) ?? '')
-    .trim()
-    .split(/\s+/)
-    .find((w) => w.length >= 5)!;
-  const search = panel.getByRole('searchbox', { name: 'Search the examples' });
-  await search.fill(word.toLowerCase());
-  const found = await cards.count();
-  expect(found).toBeGreaterThan(0);
-  expect(found).toBeLessThanOrEqual(total);
-  await expect(cards.first().locator('mark').first()).toBeVisible();
-  await expect(count).toHaveText(found === 1 ? '1 example' : `${found} examples`);
-
-  await search.press('Escape');
-  await expect(search).toHaveValue('');
-  await expect(cards).toHaveCount(total);
-
-  await search.fill('zzqqxx');
-  await expect(cards).toHaveCount(0);
-  await expect(panel.locator('.no-match')).toContainText('No example matches “zzqqxx”.');
-  await panel.getByRole('button', { name: 'Clear search' }).last().click();
-  await expect(cards).toHaveCount(total);
-  await expect(search).toBeFocused();
-
-  // A theme chip filters the cards and is pressed; pressing it again shows all.
-  const chip = panel.locator('.theme-chip').nth(1);
-  const label = ((await chip.textContent()) ?? '').trim();
-  const n = Number(label.split(/\s+/).at(-1));
-  await chip.click();
-  await expect(chip).toHaveAttribute('aria-pressed', 'true');
-  await expect(cards).toHaveCount(n);
-  await chip.click();
-  await expect(cards).toHaveCount(total);
-});
 
 test('steps through the cases: Previous and Next, the position said, ↑/↓ on a card, the case box sliding', async ({
   page,
@@ -188,35 +142,6 @@ test('keeps the chart while the next case loads, then moves the dots (none under
   const still = await box.screenshot();
   await page.waitForTimeout(1_200);
   expect(still.equals(await box.screenshot()), 'no motion under reduced motion').toBe(true);
-});
-
-test('names the places furthest above and below the trend, each linked to its page', async ({
-  page,
-}) => {
-  await openGallery(page);
-  const panel = page.locator('lx-correlation-panel');
-  const cards = panel.locator('a.example');
-  // The first example without badges: no sensitive data, no two-source line.
-  const plain = cards.filter({ hasNot: page.locator('.badge') }).first();
-  const title = ((await plain.locator('.example-title').textContent()) ?? '').trim();
-  const before = page.url();
-  await plain.click();
-  // The link is applied after the paint: until then the previous view's places are still shown.
-  await expect.poll(() => page.url()).not.toBe(before);
-  // The case shows at once; the places come with its data (the previous view's are gone while it loads).
-  await expect(panel.locator('.look-for:not(.case-leave) h3')).toHaveText(`Example: ${title}`);
-  await expect(panel.locator('.result:not(.busy) .stat').first()).toBeVisible();
-  const extremes = panel.locator('.extremes');
-  await expect(extremes).toBeVisible();
-  await expect(extremes.locator('h4').first()).toHaveText(/Furthest (above|below) the trend/);
-  const link = extremes.locator('ol li a').first();
-  const name = ((await link.textContent()) ?? '').trim();
-  expect(name.length).toBeGreaterThan(0);
-  // Each place shows its published values on both axes.
-  await expect(extremes.locator('ol li').first()).toContainText(/X .+ · Y .+/);
-  await link.click();
-  await expect(page).toHaveURL(/\/places\//);
-  await expect(page.locator('h1')).toContainText(name);
 });
 
 test('a picked example shows its case at once (time from the click to its box)', async ({
@@ -320,63 +245,61 @@ async function foldFrames(
   );
 }
 
-for (const tab of ['correlation', 'correlation3d'] as const) {
-  test(`the examples unfold down and fold up smoothly, the chevron turning with them (${tab})`, async ({
-    page,
-  }) => {
-    await page.goto(`analytics?tab=${tab}`);
-    const panel = page.locator('lx-correlation-panel');
-    const details = panel.locator('details.examples');
-    // On a settled page: the chart drawn.
-    await expect(panel.locator('.chart-block canvas').first()).toBeVisible();
-    await expect(details).not.toHaveAttribute('open');
-    const chevron = details.locator('summary .chevron');
+test('the examples unfold down and fold up smoothly, the chevron turning with them', async ({
+  page,
+}) => {
+  await page.goto('analytics?tab=correlation');
+  const panel = page.locator('lx-correlation-panel');
+  const details = panel.locator('details.examples');
+  // On a settled page: the chart drawn.
+  await expect(panel.locator('.chart-block canvas').first()).toBeVisible();
+  await expect(details).not.toHaveAttribute('open');
+  const chevron = details.locator('summary .chevron');
 
-    // Open: the body grows from nothing to its full height over a few frames (no jump to full height).
-    const opening = await foldFrames(page);
-    const full = opening.heights.at(-1)!;
-    expect(full).toBeGreaterThan(100);
-    // The row grew over the fold's time (240 ms), from a start well below the full height.
-    const grew = opening.transitions.find((t) => t.type === 'transitionstart');
-    expect(grew, 'the unfold ran').toBeDefined();
-    expect(grew!.height).toBeLessThan(full * 0.5);
-    const grown = opening.transitions.find((t) => t.type === 'transitionend');
-    expect(grown?.elapsed ?? 0).toBeGreaterThan(0.2);
-    await expect(panel.locator('a.example').first()).toBeVisible();
-    await expect(details).toHaveAttribute('open');
-    // The chevron points up while open: rotate(180deg) is matrix(-1, 0, 0, -1, 0, 0).
-    await expect
-      .poll(() => chevron.evaluate((c) => getComputedStyle(c).transform))
-      .toMatch(/^matrix\(-1, 0, 0, -1/);
+  // Open: the body grows from nothing to its full height over a few frames (no jump to full height).
+  const opening = await foldFrames(page);
+  const full = opening.heights.at(-1)!;
+  expect(full).toBeGreaterThan(100);
+  // The row grew over the fold's time (240 ms), from a start well below the full height.
+  const grew = opening.transitions.find((t) => t.type === 'transitionstart');
+  expect(grew, 'the unfold ran').toBeDefined();
+  expect(grew!.height).toBeLessThan(full * 0.5);
+  const grown = opening.transitions.find((t) => t.type === 'transitionend');
+  expect(grown?.elapsed ?? 0).toBeGreaterThan(0.2);
+  await expect(panel.locator('a.example').first()).toBeVisible();
+  await expect(details).toHaveAttribute('open');
+  // The chevron points up while open: rotate(180deg) is matrix(-1, 0, 0, -1, 0, 0).
+  await expect
+    .poll(() => chevron.evaluate((c) => getComputedStyle(c).transform))
+    .toMatch(/^matrix\(-1, 0, 0, -1/);
 
-    // Close: the body stays drawn and shrinks while the <details> stays open, then goes and the <details> closes.
-    const closing = await foldFrames(page);
-    const shrank = closing.transitions.find((t) => t.type === 'transitionstart');
-    expect(shrank, 'the fold ran').toBeDefined();
-    expect(shrank!.height, 'the body is kept when the fold starts').toBeGreaterThan(full * 0.5);
-    expect(shrank!.open).toBe(true);
-    const shrunk = closing.transitions.find((t) => t.type === 'transitionend');
-    expect(shrunk?.elapsed ?? 0, 'the body folded over its time').toBeGreaterThan(0.2);
-    expect(shrunk!.open, 'the <details> is open until the fold ends').toBe(true);
-    // Then the body goes and the <details> closes (in the render after the fold's end).
-    await expect(panel.locator('details.examples .fold')).toHaveCount(0);
-    await expect(details).not.toHaveAttribute('open');
-    await expect(panel.locator('a.example')).toHaveCount(0);
-    await expect
-      .poll(() => chevron.evaluate((c) => getComputedStyle(c).transform))
-      .toMatch(/^(none|matrix\(1, 0, 0, 1)/);
+  // Close: the body stays drawn and shrinks while the <details> stays open, then goes and the <details> closes.
+  const closing = await foldFrames(page);
+  const shrank = closing.transitions.find((t) => t.type === 'transitionstart');
+  expect(shrank, 'the fold ran').toBeDefined();
+  expect(shrank!.height, 'the body is kept when the fold starts').toBeGreaterThan(full * 0.5);
+  expect(shrank!.open).toBe(true);
+  const shrunk = closing.transitions.find((t) => t.type === 'transitionend');
+  expect(shrunk?.elapsed ?? 0, 'the body folded over its time').toBeGreaterThan(0.2);
+  expect(shrunk!.open, 'the <details> is open until the fold ends').toBe(true);
+  // Then the body goes and the <details> closes (in the render after the fold's end).
+  await expect(panel.locator('details.examples .fold')).toHaveCount(0);
+  await expect(details).not.toHaveAttribute('open');
+  await expect(panel.locator('a.example')).toHaveCount(0);
+  await expect
+    .poll(() => chevron.evaluate((c) => getComputedStyle(c).transform))
+    .toMatch(/^(none|matrix\(1, 0, 0, 1)/);
 
-    // Keyboard: Enter on the summary opens it, Space closes it (the fold is the same).
-    await details.locator('summary').focus();
-    await page.keyboard.press('Enter');
-    await expect(panel.locator('details.examples .fold.unfolded')).toHaveCount(1);
-    await expect(details).toHaveAttribute('open');
-    await page.keyboard.press('Space');
-    await expect(panel.locator('details.examples .fold')).toHaveCount(0);
-    await expect(details).not.toHaveAttribute('open');
-    await expect(details.locator('summary')).toBeFocused();
-  });
-}
+  // Keyboard: Enter on the summary opens it, Space closes it (the fold is the same).
+  await details.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(panel.locator('details.examples .fold.unfolded')).toHaveCount(1);
+  await expect(details).toHaveAttribute('open');
+  await page.keyboard.press('Space');
+  await expect(panel.locator('details.examples .fold')).toHaveCount(0);
+  await expect(details).not.toHaveAttribute('open');
+  await expect(details.locator('summary')).toBeFocused();
+});
 
 test('the examples open and close at once under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -390,30 +313,6 @@ test('the examples open and close at once under reduced motion', async ({ page }
   const closing = await foldFrames(page);
   // Gone within two frames.
   expect(closing.heights.slice(2).every((h) => h === -1)).toBe(true);
-});
-
-test('switching between 2D and 3D keeps the examples open, without unfolding again', async ({
-  page,
-}) => {
-  await openGallery(page);
-  const panel = page.locator('lx-correlation-panel');
-  await page.getByRole('tab', { name: /Correlation \(3D\)/ }).click();
-  await expect(page.getByRole('tab', { name: /Correlation \(3D\)/ })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  // Drawn open at once: the body is at its full height from its first frame.
-  const frames = await foldFrames(page, 'none');
-  const drawn = frames.heights.filter((h) => h >= 0);
-  expect(drawn.length).toBeGreaterThan(0);
-  expect(drawn[0]).toBeCloseTo(drawn.at(-1)!, 0);
-  await expect(panel.locator('details.examples')).toHaveAttribute('open');
-  await expect(panel.locator('details.examples .fold.instant')).toHaveCount(1);
-  await expect(panel.locator('a.example').first()).toBeVisible();
-  // And back: still open.
-  await page.getByRole('tab', { name: /Correlation \(2D\)/ }).click();
-  await expect(panel.locator('a.example').first()).toBeVisible();
-  await expect(panel.locator('details.examples')).toHaveAttribute('open');
 });
 
 test('works as a dropdown: a choice or Escape closes it, the focus on its summary in view', async ({
@@ -439,37 +338,6 @@ test('works as a dropdown: a choice or Escape closes it, the focus on its summar
   await panel.getByRole('searchbox', { name: 'Search the examples' }).press('Escape');
   await expect(details).not.toHaveAttribute('open');
   await expect(summary).toBeFocused();
-});
-
-test('theme chips, cards and the case carry icons next to their words; stats are chips', async ({
-  page,
-}) => {
-  await openGallery(page);
-  const panel = page.locator('lx-correlation-panel');
-  const chips = panel.locator('.theme-chip');
-  const n = await chips.count();
-  // Every theme chip but "All" has its icon, hidden from screen readers (the words name it).
-  for (let i = 1; i < n; i++) {
-    await expect(chips.nth(i).locator('lx-icon')).toHaveAttribute('aria-hidden', 'true');
-  }
-  const card = panel.locator('a.example').first();
-  await expect(card.locator('.example-theme lx-icon')).toHaveCount(1);
-  expect(await card.locator('.axis lx-icon').count()).toBeGreaterThanOrEqual(2);
-  await card.click();
-  await expect(panel.locator('.look-for:not(.case-leave) h3 lx-icon')).toHaveCount(1);
-  await expect(panel.locator('.result:not(.busy) .stat').first()).toBeVisible();
-  // Each stat chip: an icon and its words; Pearson r with its place on the scale from −1 to +1.
-  // Wait (retrying) for the case's own chips: the previous case may still show, or "Loading", for a moment.
-  const stats = panel.locator('.result:not(.busy) .stat-chips .stat');
-  await expect(stats.nth(1)).toBeVisible();
-  await expect(stats.first().locator('.label lx-icon')).toHaveAttribute('aria-hidden', 'true');
-  await expect(stats.first().locator('.coefficient-scale')).toHaveAttribute('aria-hidden', 'true');
-  const r = Number((await stats.first().locator('.value').textContent())?.replace('−', '-'));
-  const dot = await stats
-    .first()
-    .locator('.scale-dot')
-    .evaluate((d) => Number(getComputedStyle(d).getPropertyValue('--at')));
-  expect(dot).toBeCloseTo((r + 1) * 50, 0);
 });
 
 test('the 3D chart turns a quarter on first draw and stops on a press', async ({ page }) => {

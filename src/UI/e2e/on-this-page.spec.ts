@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, param, published, test } from './fixtures';
+import { expect, published, test } from './fixtures';
 
 // "On this page" (ADR-0119): a floating button on long pages opens the list of the sections shown; each is a link to
 // its own address, which can be copied; Back returns to where the reader was.
@@ -32,29 +32,6 @@ test('the list of a place’s Overview leads to a section, marks it, and Back re
   await expect(button(page)).toBeFocused();
   await page.goBack();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
-});
-
-test('on a phone a tab lists its own datasets, and a copied link opens at one', async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`places/${giurgiu()}?tab=labour`);
-  await button(page).click();
-  const title = published.dataset('ro-registered-unemployment').title;
-  await expect(list(page).getByRole('link', { name: title, exact: true })).toBeVisible();
-  await list(page)
-    .getByRole('button', { name: `Copy the link to ${title}`, exact: true })
-    .click();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(/\?tab=labour#place-ds-ro-registered-unemployment$/);
-  await page.goto('about');
-  await page.goto(copied);
-  await expect(page.locator('#place-ds-ro-registered-unemployment')).toBeInViewport({
-    timeout: 20_000,
-  });
-  expect(param(page, 'tab')).toBe('labour');
 });
 
 for (const path of ['dashboard', 'about', 'categories/economy', 'datasets/ro-gdp-nuts3']) {

@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { audit } from './axe';
 import { expect, mapReady, param, test, zoomOf } from './fixtures';
 
-// God's Eye scenes (ADR-0043): every published scene is on published layers; one scene of each kind opens with its
+// God's Eye scenes (ADR-0043): one scene of each kind opens with its
 // layers and banner; leaving it clears it; its scatter opens Analytics → Correlation with the same x
 // and y.
 
@@ -48,51 +48,10 @@ const banner = (page: Page) => page.getByTestId('scene-banner');
 const card = (page: Page, scene: Scene) => panel(page).getByRole('button', { name: scene.title });
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-test('the catalog publishes scenes, each on published layers', () => {
-  expect(scenes.length).toBeGreaterThan(0);
-  const catalog = JSON.parse(
-    readFileSync(
-      join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data', 'catalog.json'),
-      'utf8',
-    ),
-  ) as {
-    datasets: {
-      id: string;
-      periods: string[];
-      geoLevels: string[];
-      indicators: { id: string }[];
-    }[];
-    overlays?: { id: string }[];
-  };
-  for (const scene of scenes) {
-    for (const i of [scene.view.fill, ...(scene.view.compare ? [scene.view.compare] : [])]) {
-      const dataset = catalog.datasets.find((d) => d.id === i.datasetId);
-      expect(dataset, `${scene.id}: ${key(i)}`).toBeDefined();
-      expect(
-        dataset!.indicators.map((x) => x.id),
-        scene.id,
-      ).toContain(i.indicatorId);
-      expect(dataset!.geoLevels, scene.id).toContain(scene.view.level);
-      if (i.period) {
-        expect(dataset!.periods, scene.id).toContain(i.period);
-      }
-    }
-    for (const id of [
-      ...(scene.view.overlays ?? []),
-      ...(scene.view.measures ?? []).map((m) => m.overlayId),
-    ]) {
-      expect(
-        catalog.overlays?.map((o) => o.id),
-        scene.id,
-      ).toContain(id);
-    }
-  }
-});
-
 /**
  * The scenes opened one by one in the browser: the fewest that together have every kind of layer the published scenes
- * use (compared layer, overlays, measures, a scatter, a fill alone). Every scene's layers are checked above against
- * the catalog (ADR-0072: exhaustive loops leave the browser).
+ * use (compared layer, overlays, measures, a scatter, a fill alone). The pipeline checks every scene's layers against
+ * the catalog (CatalogScenesTests; ADR-0072: exhaustive loops leave the browser).
  */
 function representatives(all: Scene[]): Scene[] {
   const kinds = (s: Scene) =>

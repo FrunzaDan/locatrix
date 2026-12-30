@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { expect } from './fixtures';
+import { expect, showEveryPlaceTab } from './fixtures';
 
 /** The WCAG 2.0–2.2 A/AA rule sets of axe-core (dev-only, MPL-2.0; owner 2026-12-03). */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -72,4 +72,15 @@ export async function audit(page: Page, ...within: Locator[]): Promise<void> {
         .join('\n'),
   );
   expect(summary, summary.join('\n')).toEqual([]);
+}
+
+/**
+ * axe over the whole place page: every tab's panel shown at once (axe skips hidden ones). Open the Data tab before:
+ * the file of "Two sources" loads only then.
+ */
+export async function auditWholePlacePage(page: Page): Promise<void> {
+  const hide = await showEveryPlaceTab(page);
+  await expect(page.locator('#place-tab-panels > div.tab-panel[hidden]')).toHaveCount(0);
+  await audit(page);
+  await hide();
 }

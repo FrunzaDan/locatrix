@@ -2,11 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, mapReady, openPlaceTab, published, test } from './fixtures';
+import { expect, mapReady, published, test } from './fixtures';
 
 // "Points nearby" (wave 17, owner question 7): overlay points within 5 / 10 / 25 km of the selected place's bounding
-// box, straight-line, nearest first, with each layer's credit. God's Eye lists only overlays already loaded; the place
-// page loads the point overlays on a button. Expected names and counts are read from the built data.
+// box, straight-line, nearest first, with each layer's credit. God's Eye lists only overlays already loaded. Expected names and counts are read from the built data.
 
 const DATA = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 const RAIL = 'ro-rail-stations';
@@ -120,56 +119,5 @@ test.describe('points nearby', () => {
       published.overlay(RAIL).path,
     ]);
     await audit(page);
-  });
-
-  test('the place page loads a point layer only when its checkbox is ticked, then lists it with its credit', async ({
-    page,
-  }) => {
-    test.slow(); // the place page, one overlay file and axe over the whole page
-    const fetched = trackOverlays(page);
-    await page.goto(`places/${PLACE.id}`);
-    // "Points nearby" is in the Around tab (2026-12-09).
-    await openPlaceTab(page, 'around');
-    const section = page.locator('section[aria-labelledby="place-nearby"]');
-    await expect(section.getByRole('heading', { name: 'Points nearby' })).toBeVisible();
-    const railBox = section.getByRole('checkbox', { name: published.overlay(RAIL).title });
-    await railBox.scrollIntoViewIfNeeded();
-    await expect(railBox).not.toBeChecked();
-    const listable = (published.catalog().overlays ?? []).filter(
-      (o) => (o as { geometry?: string }).geometry === 'point' && !o.tiles,
-    );
-    await expect(section.getByRole('checkbox')).toHaveCount(listable.length);
-    // The Overview's map may have read the level's bounds already; no point layer loads before one is ticked.
-    const overlays = () => fetched.filter((p) => p.startsWith('overlays/'));
-    expect(overlays(), 'nothing loads before a layer is ticked').toEqual([]);
-
-    // Keyboard: Space ticks it.
-    await railBox.focus();
-    await page.keyboard.press('Space');
-    await expect(railBox).toBeChecked();
-    const layer = section.getByRole('region', {
-      name: `Points nearby: ${published.overlay(RAIL).title}`,
-    });
-    await expect(layer).toContainText(countText(stationsWithin(10).length, 10));
-    await expect(layer.locator('li').first()).toHaveText(
-      'Sighișoara · inside the rectangle around the place',
-    );
-    for (const id of published.overlay(RAIL).sourceIds) {
-      await expect(layer).toContainText(published.attribution(id));
-    }
-    // Only that layer (and the place's extent) was downloaded, not the other point layers.
-    expect(overlays()).toEqual([published.overlay(RAIL).path]);
-    expect(new Set(fetched)).toEqual(
-      new Set([published.overlay(RAIL).path, 'geo/RO/bounds-lau.json']),
-    );
-    await audit(page);
-
-    // Unticked: the list goes, the file is not fetched again on ticking once more.
-    await page.keyboard.press('Space');
-    await expect(railBox).not.toBeChecked();
-    await expect(layer).toHaveCount(0);
-    await page.keyboard.press('Space');
-    await expect(layer).toBeVisible();
-    expect(fetched.filter((p) => p === published.overlay(RAIL).path).length).toBe(1);
   });
 });

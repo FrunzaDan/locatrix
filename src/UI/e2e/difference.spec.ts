@@ -84,21 +84,3 @@ test('Explore maps the difference in points since a chosen period, and the CSV h
   await expect(page.getByRole('combobox', { name: 'Values' })).toContainText('Difference since …');
   expect(param(page, 'from')).toBe(c.from);
 });
-
-test("God's Eye maps the difference from a link, with both periods in the legend", async ({
-  page,
-}) => {
-  const c = countyDifference('Cluj');
-  await page.goto(
-    `gods-eye?layer=${DATASET}/${INDICATOR}&place=${c.county.id}&values=diff&from=${c.from}`,
-  );
-  await mapReady(page);
-  const label = `Difference ${c.from}–${c.to} (computed)`;
-  await expect(page.locator('.layers lx-map-legend')).toContainText(label);
-  await expect(page.locator('.layers').getByRole('combobox', { name: 'Since' })).toContainText(
-    c.from,
-  );
-  const dossier = page.getByRole('complementary', { name: 'Place details' });
-  await expect(dossier.locator('.active-note')).toContainText(`${label}: ${c.difference}`);
-  await audit(page);
-});

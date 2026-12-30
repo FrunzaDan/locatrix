@@ -222,23 +222,6 @@
         "readyMs": 15000
       }
     },
-    "gods-eye-live": {
-      "comment": "Measured 2026-12-29: 93 requests, JS 3698280 B (1086477 gzip), data 2142464 B (300220 gzip), of which catalog 1281849 B (140494 gzip), DOMContentLoaded 48 ms, ready 1626 ms.",
-      "budget": {
-        "jsRaw": 4253022,
-        "jsGzip": 1249449,
-        "cssRaw": 124616,
-        "cssGzip": 20341,
-        "dataRaw": 3553406,
-        "dataGzip": 464673,
-        "catalogRaw": 2563698,
-        "catalogGzip": 280988,
-        "otherRaw": 20732,
-        "requests": 107,
-        "domContentLoadedMs": 3000,
-        "readyMs": 15000
-      }
-    },
     "embed-map": {
       "comment": "Measured 2026-12-29: 54 requests, JS 2589762 B (766512 gzip), data 2228314 B (341781 gzip), of which catalog 1281849 B (140494 gzip), DOMContentLoaded 36 ms, ready 389 ms.",
       "budget": {

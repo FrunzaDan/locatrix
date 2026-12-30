@@ -35,28 +35,31 @@ test('on a phone the legend is a button until asked for, and opens clear of the 
   await expect(legend).toHaveCount(0);
 });
 
-for (const width of [1024, 1280]) {
-  test(`at ${width} px the details open under the table and leave the map its own column`, async ({
-    page,
-  }) => {
+test('on a laptop the details open under the table and leave the map its own column', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 768 });
+  await page.goto(`gods-eye?layer=${GDP}&table=1&place=RO113`);
+  const dossier = page.getByRole('complementary', { name: 'Place details' });
+  await expect(dossier).toContainText('Cluj');
+  for (const width of [1280, 1024]) {
     await page.setViewportSize({ width, height: 768 });
-    await page.goto(`gods-eye?layer=${GDP}&table=1&place=RO113`);
-    const dossier = page.getByRole('complementary', { name: 'Place details' });
-    await expect(dossier).toContainText('Cluj');
     await settled(page);
-    const table = await box(page.locator('.table-panel'));
-    const details = await box(dossier);
-    const map = await box(page.locator('lx-choropleth-map'));
-    expect(details.y).toBeGreaterThanOrEqual(table.y + table.height);
-    expect(details.x).toBeCloseTo(table.x, 0);
-    expect(map.x + map.width - (table.x + table.width)).toBeGreaterThan(340);
-    // Both can be closed, and the table then has the height to itself.
-    await page.getByRole('button', { name: 'Close details' }).click();
-    await page.getByRole('button', { name: 'In view' }).or(page.locator('#view-summary')).waitFor();
-    await page.getByRole('button', { name: 'Close the table' }).click();
-    await expect(page.locator('.table-panel')).toHaveCount(0);
-  });
-}
+    await expect(async () => {
+      const table = await box(page.locator('.table-panel'));
+      const details = await box(dossier);
+      const map = await box(page.locator('lx-choropleth-map'));
+      expect(details.y).toBeGreaterThanOrEqual(table.y + table.height);
+      expect(details.x).toBeCloseTo(table.x, 0);
+      expect(map.x + map.width - (table.x + table.width)).toBeGreaterThan(340);
+    }, `at ${width} px`).toPass({ timeout: 10_000 });
+  }
+  // Both can be closed, and the table then has the height to itself.
+  await page.getByRole('button', { name: 'Close details' }).click();
+  await page.getByRole('button', { name: 'In view' }).or(page.locator('#view-summary')).waitFor();
+  await page.getByRole('button', { name: 'Close the table' }).click();
+  await expect(page.locator('.table-panel')).toHaveCount(0);
+});
 
 test('on a phone a value table shows its values and breaks no flag inside a word', async ({
   page,

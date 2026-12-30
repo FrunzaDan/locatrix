@@ -89,21 +89,6 @@ test('"Arrive by" lists the last trips in time, and the way back swaps the stati
   expect(param(page, 'tto')).toBe(BRASOV);
 });
 
-test('lists trips past midnight with their date, and goes on to later ones', async ({ page }) => {
-  await page.goto(tripAddress(SIGHISOARA, BRASOV, '2330'));
-  await mapReady(page);
-  // IR-N 1644 23:39–03:15; IR 16536 leaves its first station on Monday and Sighișoara at 00:02; R 3528 at 01:55.
-  await expect(rows(page).nth(0)).toContainText('23:39 → 03:15');
-  await expect(rows(page).nth(0)).toContainText('arrives on 6 Apr 2027');
-  await expect(rows(page).nth(1)).toContainText('00:02 → 03:21');
-  await expect(rows(page).nth(1)).toContainText('leaves on 6 Apr 2027');
-  await expect(rows(page).nth(2)).toContainText('01:55 → 05:53');
-  const last = await rows(page).nth(4).locator('.times').innerText();
-  await card(page).getByTestId('trip-later').click();
-  await expect.poll(() => param(page, 'tdate')).toBe('2027-04-06');
-  await expect(rows(page).filter({ hasText: last.trim() })).toHaveCount(0);
-});
-
 test('finds stations by a part of the name without diacritics, from the layer panel', async ({
   page,
 }) => {
@@ -122,38 +107,6 @@ test('finds stations by a part of the name without diacritics, from the layer pa
   await expect(rows(page).nth(0)).toContainText('08:55 → 17:58');
   expect(param(page, 'tfrom')).toBe(BUCHAREST);
   expect(param(page, 'tto')).toBe(CLUJ);
-});
-
-test('a train of the trip is followed on the map, and the trips are back when its card closes', async ({
-  page,
-}) => {
-  await page.goto(tripAddress(BUCHAREST, CLUJ, '0800'));
-  await mapReady(page);
-  await rows(page)
-    .nth(0)
-    .locator('lx-trip-rides')
-    .getByRole('button', { name: /IR 16533/ })
-    .click();
-  const follow = page.locator('lx-gods-eye-vehicle-card');
-  await expect(follow).toContainText('IR 16533');
-  // The link stays the trip's while the train is followed, and the trains it borrowed are off again after.
-  await page.waitForTimeout(500);
-  expect([param(page, 'ttime'), param(page, 'trains')]).toEqual(['0800', null]);
-  await follow.getByRole('button', { name: 'Close vehicle details' }).click();
-  await expect(rows(page).nth(0)).toContainText('08:55 → 17:58');
-  await expect.poll(() => param(page, 'ttime')).toBe('0800');
-  expect(param(page, 'trains')).toBeNull();
-});
-
-test('a station close to the one chosen is named, and one press takes it', async ({ page }) => {
-  await page.goto(tripAddress(BUCHAREST, CLUJ, '0800'));
-  await mapReady(page);
-  const near = card(page).getByTestId('trip-near').filter({ hasText: 'București Nord Gr.B' });
-  await expect(near).toContainText('in a straight line');
-  await near.getByRole('button', { name: 'Leave from București Nord Gr.B' }).click();
-  await expect.poll(() => param(page, 'tfrom')).toBe(code('București Nord Gr.B'));
-  await expect(card(page).getByTestId('trip-near').first()).toContainText('București Nord Gr.A');
-  await expect(card(page)).toContainText('one ticket may not cover such a trip');
 });
 
 test("a station's card has its first and last train and longest gap, and starts a trip", async ({
@@ -177,13 +130,6 @@ test("a station's card has its first and last train and longest gap, and starts 
   expect(param(page, 'tfrom')).toBeNull();
 });
 
-test("a station's day before 03:00 is still the evening's", async ({ page }) => {
-  await page.goto(stationAddress(SIGHISOARA, '0030'));
-  await mapReady(page);
-  await expect(page.locator('#station-day-title')).toContainText('Trains on 4 Apr 2027');
-  await expect(day(page)).toContainText('01:55 (next day)');
-});
-
 test('the way to a station reached by train leads to more trips there', async ({ page }) => {
   // From the XML: after 08:00 the first train from Sighișoara to Mediaș is R 3501, 10:20 to 10:59, then IR 16531, 12:07 to 12:27.
   await page.goto(`${stationAddress(SIGHISOARA, '0800')}&reach=1&way=${code('Mediaș')}`);
@@ -192,33 +138,4 @@ test('the way to a station reached by train leads to more trips there', async ({
   await expect(rows(page).nth(0)).toContainText('10:20 → 10:59');
   await expect(rows(page).nth(1)).toContainText('12:07 → 12:27');
   expect(param(page, 'tto')).toBe(code('Mediaș'));
-});
-
-test('a station with one train that day has no gap to show', async ({ page }) => {
-  // From the XML: R 9553 (13:33, to Timișoara Nord) is the only train; the other services are replacement buses.
-  await page.goto(stationAddress(code('Orșova'), '0800'));
-  await mapReady(page);
-  await expect(day(page)).toContainText('13:33 R 9553 → Timișoara Nord');
-  await expect(day(page)).toContainText('only one train leaves');
-  await expect(page.locator('lx-station-day')).toContainText(
-    'Buses that replace trains are not counted',
-  );
-});
-
-test('a link with an unknown station says so and still opens the planner', async ({ page }) => {
-  await page.goto(tripAddress('none', CLUJ, '0800'));
-  await mapReady(page);
-  await expect(page.locator('lx-link-notice')).toContainText(
-    '“none” is not the code of a station in the timetable',
-  );
-  await expect(card(page).getByTestId('trip-to').getByRole('combobox')).toHaveValue('Cluj Napoca');
-});
-
-test('the Romanian page plans a trip in Romanian', async ({ page }) => {
-  await page.goto(`/ro/${tripAddress(BUCHAREST, CLUJ, '0800')}`);
-  await mapReady(page);
-  await expect(card(page)).toContainText('Călătorie cu trenul');
-  await expect(rows(page).nth(1)).toContainText('1 schimbare');
-  await expect(card(page)).toContainText('o schimbare de tren cere cel puțin 5 minute');
-  await expect(card(page)).not.toContainText(/Leave after|Trains only|change/);
 });

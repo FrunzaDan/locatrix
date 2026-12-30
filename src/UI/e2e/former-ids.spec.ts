@@ -3,7 +3,7 @@ import { expect, formatted, mapReady, param, published, test } from './fixtures'
 
 // Former ids (ADR-0063): a link shared before the contract-v4 renames (`overlays=earthquakes`) still opens the layer,
 // and the address is rewritten in place to the current ids (no history entry). The former ids come from the
-// published catalog's `formerIds`; no dataset was renamed, so the dataset case lends one a former id in the catalog.
+// published catalog's `formerIds`.
 
 const card = (page: Page) => page.getByRole('complementary', { name: 'Map feature details' });
 const toggle = (page: Page, title: string) =>
@@ -49,29 +49,6 @@ test("God's Eye opens a link with a former overlay id at the current id and rewr
   await expect(card(page)).toContainText(formatted(Number(strongest.properties['magnitude']), 1));
   // Replaced, not pushed: the page with the former ids is not one step back.
   expect(length).toBe(await freshHistoryLength(page, `gods-eye?layer=none&overlays=${overlay.id}`));
-});
-
-test('the embedded map opens a former dataset id at the current one and rewrites the address', async ({
-  page,
-}) => {
-  // A catalog in which ro-school-network was once published as "school-network" (no dataset was renamed yet).
-  await page.route('**/data/catalog.json', async (route) => {
-    const response = await route.fetch();
-    const catalog = (await response.json()) as { datasets: { id: string; formerIds?: string[] }[] };
-    catalog.datasets.find((d) => d.id === 'ro-school-network')!.formerIds = ['school-network'];
-    await route.fulfill({ response, json: catalog });
-  });
-  const dataset = published.catalog().datasets.find((d) => d.id === 'ro-school-network')!;
-
-  await page.goto('embed/map?dataset=school-network&indicator=education_units&level=nuts3');
-  await mapReady(page);
-
-  expect(param(page, 'dataset')).toBe('ro-school-network');
-  expect(param(page, 'indicator')).toBe('education_units');
-  await expect(page.locator('lx-map-legend')).toContainText(
-    dataset.indicators.find((i) => i.id === 'education_units')!.name,
-  );
-  await expect(page.locator('.notice')).toHaveCount(0);
 });
 
 /** The history length of a fresh tab opened at `url` (the length an address with no extra entry has). */

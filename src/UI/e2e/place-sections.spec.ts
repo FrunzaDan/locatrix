@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { audit } from './axe';
+import { auditWholePlacePage } from './axe';
 import {
   buildEveryPlaceTab,
   expect,
@@ -113,15 +113,6 @@ function municipality() {
     .find((e) => e.level === 'lau' && e.parentId && placeFile('nuts3', e.parentId));
 }
 
-/** A county a two-source check lists, else Cluj. */
-function county() {
-  const listed = listedAt('nuts3').flatMap((f) => f.tests.flatMap((t) => t.places));
-  return (
-    published.entities().find((e) => e.level === 'nuts3' && listed.some((p) => p.geoId === e.id)) ??
-    published.entity('nuts3', 'Cluj')
-  );
-}
-
 const exactly = (text: string) =>
   new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
 
@@ -163,20 +154,9 @@ async function expectNoChecksYet(page: Page): Promise<void> {
   expect(loaded, 'checks.json not loaded before the Data tab opens').toBe(false);
 }
 
-/**
- * Opens the Data tab and checks Two sources. `built`: other tabs were built before (`buildEveryPlaceTab`), and the test
- * checked that checks.json was not loaded before that (`expectNoChecksYet`).
- */
-async function checkTwoSources(
-  page: Page,
-  level: string,
-  id: string,
-  { built = false }: { built?: boolean } = {},
-): Promise<void> {
+/** Opens the Data tab and checks Two sources; that checks.json was not loaded before is `expectNoChecksYet`. */
+async function checkTwoSources(page: Page, level: string, id: string): Promise<void> {
   const findings = listedAt(level).filter((f) => lists(f, id));
-  if (!built) {
-    await expectNoChecksYet(page);
-  }
   await openPlaceTab(page, 'data');
   await expect
     .poll(() =>
@@ -214,7 +194,7 @@ async function checkTwoSources(
 
 test.describe('place-page sections', () => {
   // Big pages (tens of thousands of elements) with axe and keyboard walks: ~20-25 s alone, over 60 s under the full suite.
-  test.slow();
+  test.setTimeout(360_000);
   test.skip(() => places() === null, 'The built catalog lists no place files (ADR-0037).');
 
   test("a municipality's page: sections, the county's values labelled with their source, keyboard, axe", async ({
@@ -252,7 +232,6 @@ test.describe('place-page sections', () => {
       .locator('tbody tr')
       .filter({ has: page.locator('th .indicator-name', { hasText: exactly(indicator.name) }) });
     await expect(row).toHaveCount(1);
-    const section = page.locator(CATEGORY).filter({ has: table });
     await openPlaceTabOf(page, table);
     await expect(row).toBeVisible();
     await expect(row.locator('.from')).toHaveText(`${parent.name}’s value`);
@@ -264,15 +243,9 @@ test.describe('place-page sections', () => {
     );
     await expect(row.locator('td').nth(3)).toHaveText('–');
 
-    // The section with the county's value, then (in its tab) Two sources; the whole page: place-page.spec.ts (dark:
-    // dark-mode.spec.ts).
-    await audit(page, section);
-    await checkTwoSources(page, 'lau', uat.id, { built: true });
-    await audit(
-      page,
-      page.locator('section[aria-labelledby="place-two-sources"]'),
-      page.locator('section[aria-labelledby="place-gaps"]'),
-    );
+    // Two sources, then the whole page of a municipality (a county's: place-page.spec.ts; dark: dark-mode.spec.ts).
+    await checkTwoSources(page, 'lau', uat.id);
+    await auditWholePlacePage(page);
 
     // Keyboard: from the dataset's link, Tab reaches the county's link and Enter opens the county's page.
     await page.goBack();
@@ -286,32 +259,5 @@ test.describe('place-page sections', () => {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`/places/${parent.id}$`));
     await expect(page.locator('h1')).toHaveText(parent.name);
-  });
-
-  test("a county's page: its own values by section with their sources, two sources, axe", async ({
-    page,
-  }) => {
-    const place = county();
-    const file = placeFile('nuts3', place.id);
-    test.skip(!file, 'No place file for the county.');
-    await page.goto(`places/${place.id}`);
-    await expect(page.locator('h1')).toHaveText(place.name);
-    await expectNoChecksYet(page);
-    await buildEveryPlaceTab(page);
-    await expect(page.locator(CATEGORY).first()).toBeAttached();
-    expect(await sectionHeadings(page)).toEqual(topCategories(datasetsIn(file)));
-    // The country is the reference, not an ancestor whose values are shown.
-    await expect(page.locator('.values-table .from')).toHaveCount(0);
-    // The first section in its tab, then Two sources in theirs; the whole page: place-page.spec.ts (dark:
-    // dark-mode.spec.ts).
-    const first = page.locator(CATEGORY).first();
-    await openPlaceTabOf(page, first);
-    await audit(page, first);
-    await checkTwoSources(page, 'nuts3', place.id, { built: true });
-    await audit(
-      page,
-      page.locator('section[aria-labelledby="place-two-sources"]'),
-      page.locator('section[aria-labelledby="place-gaps"]'),
-    );
   });
 });

@@ -58,10 +58,18 @@ test('says how many places have no pharmacy, and how many people are registered 
   const none = [...pharmacies].filter(([, v]) => v === 0).map(([id]) => id);
   const there = sum(none.map((id) => people.get(id) ?? 0));
 
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    const file = new RegExp(`${PEOPLE.dataset}/years/\\d{4}\\.json`).exec(r.url())?.[0];
+    if (file) {
+      asked.push(file);
+    }
+  });
   await page.goto(
     `explore?dataset=${dataset}&indicator=pharmacies&level=${LEVEL}&period=${period}`,
   );
   await mapReady(page);
+  expect(asked, 'nothing before the bars are on screen').toHaveLength(0);
   const part = await shownBars(page);
   await expect(part.locator('.name').nth(1)).toHaveText(`People registered, ${period}`);
   await expect(part.locator('.summary')).toContainText(
@@ -83,53 +91,16 @@ test('says how many places have no pharmacy, and how many people are registered 
   expect(total).toContain(formatted(published.count(LEVEL), 0));
   expect(total).toContain(formatted(sum(people.values()), 0));
   await audit(page, part);
-});
+  expect(asked, 'one year of people, once').toHaveLength(1);
 
-test('counts each category of a map of categories, and the people where there is none', async ({
-  page,
-}) => {
-  const dataset = published.dataset('ro-mayor-party');
-  const period = dataset.periods.at(-1)!;
-  const parties = valuesAt(dataset.id, 'mayor_party', period);
-  const used = new Set(parties.values()).size;
-  const missing = published.count(LEVEL) - parties.size;
+  // The open figures fit a phone.
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect
+    .poll(() => part.evaluate((el) => el.scrollWidth - el.clientWidth))
+    .toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
 
-  await page.goto(`explore?dataset=${dataset.id}&indicator=mayor_party&level=${LEVEL}`);
-  await mapReady(page);
-  const part = await shownBars(page);
-  await part.getByRole('button', { name: 'Show the figures' }).click();
-  await expect(part.locator('tbody tr')).toHaveCount(used + (missing > 0 ? 1 : 0));
-  await filled(part, 'people');
-});
-
-test('is left out while two maps are compared, and loads one year of people, once', async ({
-  page,
-}) => {
-  const asked: string[] = [];
-  page.on('request', (r) => {
-    const file = new RegExp(`${PEOPLE.dataset}/years/\\d{4}\\.json`).exec(r.url())?.[0];
-    if (file) {
-      asked.push(file);
-    }
-  });
-  await page.goto(`explore?dataset=ro-health-units-uat&indicator=pharmacies&level=${LEVEL}`);
-  await mapReady(page);
-  expect(asked, 'nothing before the bars are on screen').toHaveLength(0);
-  await shownBars(page);
-  expect(asked).toHaveLength(1);
+  // Left out while two maps are compared.
   await page.locator('.map-card').getByRole('button', { name: 'Split map' }).click();
   await expect(bars(page)).toHaveCount(0);
-});
-
-test('fits a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto(`explore?dataset=ro-health-units-uat&indicator=pharmacies&level=${LEVEL}`);
-  await mapReady(page);
-  const part = await shownBars(page);
-  const button = part.getByRole('button', { name: 'Show the figures' });
-  expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await button.click();
-  await expect(part.getByRole('table')).toBeVisible();
-  const over = await part.evaluate((el) => el.scrollWidth - el.clientWidth);
-  expect(over).toBeLessThanOrEqual(0);
 });

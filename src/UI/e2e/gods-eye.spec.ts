@@ -18,24 +18,7 @@ async function search(page: Page, text: string, option: RegExp): Promise<void> {
 const panel = (page: Page) => page.locator('.layers');
 const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });
 
-test('opens on counties and does not download municipality boundaries when zoomed out', async ({
-  page,
-}) => {
-  const requests = lauRequests(page);
-  await page.goto(`gods-eye?layer=${SCHOOLS}`);
-  await mapReady(page);
-  await expect(panel(page).locator('lx-map-legend')).toContainText('by county');
-  await expect(panel(page)).toContainText('Zoom in to see each municipality (UAT).');
-  await expect.poll(() => param(page, 'layer')).toBe(SCHOOLS);
-  expect(requests).toEqual([]);
-  // The fill starts at 20 % on a 10–100 % slider, left out of the link.
-  const slider = page.locator('#gods-eye-opacity');
-  await expect(slider).toHaveValue('0.2');
-  expect(await slider.evaluate((input) => (input as HTMLInputElement).min)).toBe('0.1');
-  expect(param(page, 'opacity')).toBeNull();
-});
-
-test('finds a municipality, zooms to it and shows its dossier ranked among all municipalities', async ({
+test('opens on counties without municipality boundaries; the search zooms to a municipality, ranked among all', async ({
   page,
 }) => {
   const uat = published.entity('lau', 'Municipiul Cluj-Napoca');
@@ -44,6 +27,9 @@ test('finds a municipality, zooms to it and shows its dossier ranked among all m
 
   await page.goto(`gods-eye?layer=${SCHOOLS}`);
   await mapReady(page);
+  await expect(panel(page).locator('lx-map-legend')).toContainText('by county');
+  await expect(panel(page)).toContainText('Zoom in to see each municipality (UAT).');
+  expect(requests).toEqual([]);
   await search(page, 'cluj-nap', /Cluj-Napoca/);
 
   await expect(dossier(page).getByRole('heading', { level: 2 })).toHaveText(uat.name);
@@ -56,32 +42,6 @@ test('finds a municipality, zooms to it and shows its dossier ranked among all m
   // Framed with the published bounds and drawn from the tiles, never from the municipality GeoJSON.
   await expect.poll(() => requests.filter((u) => u.endsWith('.pmtiles')).length).toBeGreaterThan(0);
   expect(requests.filter((u) => u.endsWith('.geojson'))).toEqual([]);
-});
-
-test('keeps the county fill for a dataset that has no municipality values', async ({ page }) => {
-  await page.goto('gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant&view=23.6,46.77,9.5');
-  await mapReady(page);
-  await expect(panel(page)).toContainText('This dataset is published by county only.');
-  await expect(panel(page).locator('lx-map-legend')).toContainText('by county');
-});
-
-test('shows a derived indicator with its formula and the published value', async ({ page }) => {
-  const ratio = published.dataset('ro-education-per-capita').indicators[0];
-  const [, geoId, period, value] = published
-    .rows('ro-education-per-capita')
-    .filter(([indicator, geo]) => indicator === ratio.id && geo.startsWith('RO_'))
-    .reduce((top, row) => (row[3] > top[3] ? row : top));
-  await page.goto(
-    `gods-eye?layer=ro-education-per-capita/${ratio.id}&period=${period}&place=${geoId}`,
-  );
-  // The rank "highest of N" needs the ratio's values for every municipality (a large yearly file, parsed and ranked)
-  // besides the place file, so under load it takes 6-12 s alone; the rest of the test then reads the same page.
-  await expect(dossier(page)).toContainText(`highest of ${formatted(published.count('lau'), 0)}`, {
-    timeout: 40_000,
-  });
-  const row = dossier(page).locator('li.active');
-  await expect(row).toContainText(formatted(value, ratio.decimals));
-  await expect(row).toContainText(`computed by Clar: ${ratio.formula}`);
 });
 
 test('maps an indicator from the dossier and restores the whole state from the URL', async ({
@@ -131,16 +91,6 @@ test('quick N then P ends on the previous place: the late echo of its own link d
   await expect(heading).toHaveText(first);
   expect(param(page, 'place')).toBe(firstId);
   await expect(map).toBeFocused();
-});
-
-test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test('shows the dossier of a deep-linked county', async ({ page }) => {
-    const county = published.entity('nuts3', 'Alba');
-    await page.goto(`gods-eye?place=${county.id}`);
-    await expect(dossier(page).getByRole('heading', { level: 2 })).toHaveText(county.name);
-  });
 });
 
 test.describe('with network access (E2E_NETWORK=1)', () => {

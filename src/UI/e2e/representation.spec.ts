@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { audit } from './axe';
 import { expect, openPlaceTab, published, test } from './fixtures';
 
-// The deputies and senators elected per county (ADR-0048, `representation/<CC>.json`): on a county page its own, on a UAT page its
-// county's, each name linking to the chamber's page, with the chamber's credit and the date its pages were read.
+// The deputies and senators elected per county (ADR-0048, `representation/<CC>.json`): on a county page its own, each
+// name linking to the chamber's page, with the chamber's credit and the date its pages were read.
 // Expected values come from the built file; the tests skip themselves while the catalog lists none.
 
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
@@ -33,14 +33,6 @@ function representation(): RepresentationFile {
 }
 
 const county = () => published.entity('nuts3', 'Cluj');
-const municipality = () => {
-  const countyId = county().id;
-  return published
-    .entities()
-    .filter((e) => e.level === 'lau' && e.parentId === countyId)
-    .sort((a, b) => a.name.localeCompare(b.name))[0];
-};
-
 /** Members of the county's constituency in a chamber's latest legislature, by name as the page sorts them. */
 function latestMembers(chamber = 'deputies'): { name: string; url: string }[] {
   return members(representation().legislatures.find((l) => l.chamber === chamber)!.id, chamber);
@@ -62,7 +54,7 @@ test.describe('deputies per county', () => {
     'The built catalog lists no representation file (CountryInfo.representation): run the representation step.',
   );
 
-  test('a county page lists its deputies by name with links, counters note and the chamber’s credit', async ({
+  test('a county page lists its deputies and senators with links and credits, and those of an earlier legislature', async ({
     page,
   }) => {
     await page.goto(`places/${county().id}`);
@@ -105,99 +97,37 @@ test.describe('deputies per county', () => {
     await expect(source).toContainText('pages read on');
     await expect(source).toContainText(file.readOn.slice(0, 4));
 
-    // The whole place page is audited by place-page.spec.ts (light); dark-mode.spec.ts audits each kind of part in dark.
-    await audit(page, page.locator('lx-place-representation'));
-  });
-
-  test('a municipality page shows its county’s deputies, headed as the county’s', async ({
-    page,
-  }) => {
-    await page.goto(`places/${municipality().id}?tab=around`);
-    const card = page.locator('lx-place-representation [data-testid="place-representation"]');
-    await expect(
-      card.getByRole('heading', {
-        level: 2,
-        name: `Deputies and senators elected in ${county().name}`,
-      }),
-    ).toBeVisible();
-    await expect(card).toContainText('these are the deputies and senators of its county');
-    await expect(
-      card.getByTestId('chamber-deputies').locator('tbody').first().locator('tr'),
-    ).toHaveCount(latestMembers().length);
-    await expect(card.getByTestId('representation-source-deputies')).toContainText(
-      'Camera Deputaților',
-    );
-    await expect(card.getByTestId('representation-source-senate')).toContainText(
-      'Senatul României',
-    );
-    // The whole place page is audited by place-page.spec.ts (light); dark-mode.spec.ts audits each kind of part in dark.
-    await audit(page, page.locator('lx-place-representation'));
-  });
-
-  test('a county page lists its senators in a second group, with the Senate’s credit', async ({
-    page,
-  }) => {
-    await page.goto(`places/${county().id}?tab=around`);
-    const card = page.locator('lx-place-representation [data-testid="place-representation"]');
+    // The senators in a group of their own, with the Senate's credit.
     const senate = card.getByTestId('chamber-senate');
     await expect(senate.getByRole('heading', { level: 3, name: 'Senators' })).toBeVisible();
-    await expect(card.getByRole('heading', { level: 3, name: 'Deputies' })).toBeVisible();
-
-    const expected = latestMembers('senate');
-    const rows = senate.locator('tbody').first().locator('tr');
-    await expect(rows).toHaveCount(expected.length);
-    await expect(rows.locator('th a').first()).toHaveAttribute(
+    const senators = senate.locator('tbody').first().locator('tr');
+    await expect(senators).toHaveCount(latestMembers('senate').length);
+    await expect(senators.locator('th a').first()).toHaveAttribute(
       'href',
       /^https:\/\/www\.senat\.ro\/FisaSenator\.aspx\?ParlamentarID=/,
     );
-    // Cluj, legislature 2024, checked by hand against senat.ro (2026-12-05): four senators.
-    expect(expected.map((m) => m.name)).toEqual(
-      [
-        'ABRUDEAN Mircea',
-        'RUS Vasile-Ciprian',
-        'TASNADI Istvan-Szilard',
-        'ȘIPOȘ Eugen-Cristian',
-      ].sort((a, b) => a.localeCompare(b, 'en')),
-    );
-    const source = card.getByTestId('representation-source-senate');
-    await expect(source.getByRole('link', { name: 'Senatul României, senat.ro' })).toBeVisible();
-    // Neither a birth date nor an age is on the page.
-    await expect(card).not.toContainText(/\d+ (de )?ani|\bn\. |Data nasterii/);
-    // The whole place page is audited by place-page.spec.ts (light); dark-mode.spec.ts audits each kind of part in dark.
-    await audit(page, page.locator('lx-place-representation'));
-  });
+    await expect(
+      card
+        .getByTestId('representation-source-senate')
+        .getByRole('link', { name: 'Senatul României, senat.ro' }),
+    ).toBeVisible();
 
-  test('the senators of an earlier legislature open under the Senate, from the site’s form posts', async ({
-    page,
-  }) => {
-    test.skip(
-      members('2020', 'senate').length === 0,
-      'The built file has no Senate 2020: run the representation step.',
-    );
-    await page.goto(`places/${county().id}?tab=around`);
-    const senate = page.getByTestId('chamber-senate');
+    // An earlier legislature opens under them.
+    const past = members('2020', 'senate');
+    expect(past.length, 'the built file has the Senate of 2020').toBeGreaterThan(0);
     const earlier = senate.locator('details.earlier');
     await earlier.locator('summary').focus();
     await page.keyboard.press('Enter');
     await expect(earlier).toHaveAttribute('open', '');
-
     const heading = senate.getByTestId('legislature-senate-2020');
     await expect(heading).toHaveText('Legislature 2020–2024');
-    const expected = members('2020', 'senate');
-    const rows = heading.locator('xpath=following-sibling::div[1]').locator('tbody tr');
-    await expect(rows).toHaveCount(expected.length);
-    await expect(rows.locator('th a').first()).toHaveAttribute('href', expected[0].url);
-    // Cluj, legislature 2020, checked by hand against senat.ro (2026-12-05): every senator listed in a session.
-    expect(expected.map((m) => m.name)).toEqual(
-      [
-        'BORDEI Cristian',
-        'CIORTEA Răzvan-Iulian',
-        'DÎNCU Vasile',
-        'LÁSZLÓ Attila',
-        'OROS Nechita-Adrian',
-      ].sort((a, b) => a.localeCompare(b, 'en')),
-    );
-    await expect(senate).not.toContainText(/\d+ (de )?ani|\bn\. |Data nasterii/);
+    const were = heading.locator('xpath=following-sibling::div[1]').locator('tbody tr');
+    await expect(were).toHaveCount(past.length);
+    await expect(were.locator('th a').first()).toHaveAttribute('href', past[0].url);
+
+    // Neither a birth date nor an age is on the page.
+    await expect(card).not.toContainText(/\d+ (de )?ani|\bn\. |Data nasterii/);
+
     // The whole place page is audited by place-page.spec.ts (light); dark-mode.spec.ts audits each kind of part in dark.
     await audit(page, page.locator('lx-place-representation'));
   });

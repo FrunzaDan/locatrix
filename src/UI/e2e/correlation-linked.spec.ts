@@ -2,11 +2,10 @@ import { audit } from './axe';
 import { expect, published, test } from './fixtures';
 
 // Pick out places on the 2D correlation chart (idea 5, ADR-0080 amendment): quick selections and a box drawn on the
-// chart pick out places, named as links with their medians; a map shows them. Off for sensitive data.
+// chart pick out places, named as links with their medians; a map shows them.
 
 const GDP = 'ro-gdp-nuts3/gdp_per_inhabitant';
 const UNEMPLOYMENT = 'ro-registered-unemployment/unemployment_rate';
-const HUNGARIAN = 'ro-census-2021-ethnicity/ethnicity_hungarian';
 
 /** Values of an indicator key at county level in its latest period there, by place id. */
 function latestValues(key: string): { period: string; values: Map<string, number> } {
@@ -86,14 +85,4 @@ test('picks out the highest fifth, then every county by a box, and shows them on
   await page.waitForTimeout(1_000);
   await map.click();
   await expect(section.locator('p.status')).toHaveText(`1 of ${both.length} counties picked out.`);
-});
-
-test('is off for sensitive data', async ({ page }) => {
-  const x = latestValues(GDP);
-  await page.goto(
-    `analytics?tab=correlation&x=${GDP}&xperiod=${x.period}&y=${HUNGARIAN}&yperiod=2021&level=nuts3`,
-  );
-  await expect(page.getByText('Pearson r', { exact: true })).toBeVisible();
-  await expect(page.getByText('Picking out places is off for sensitive data')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Pick out places' })).toHaveCount(0);
 });

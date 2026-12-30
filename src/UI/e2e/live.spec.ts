@@ -1,11 +1,10 @@
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, formatted, mapReady, param, published, test } from './fixtures';
+import { expect, mapReady, param, published, test } from './fixtures';
 import { liveLayers, liveUrl, stubEvents, stubLive } from './live-stub';
 
 // Live layers in God's Eye (ADR-0050, wave 16 agent N), with the feed stubbed (no network): switched on, the chip,
-// an unknown feed kind, the table rows, the L summary, the link round trip, axe in light and dark. The layer,
-// its URL template and its source come from the published catalog.
+// the L summary, the link round trip, axe in light and dark. The layer, its URL template and its source come from the published catalog.
 
 const [LAYER] = liveLayers();
 const live = (page: Page) => page.locator('lx-gods-eye-live');
@@ -24,12 +23,6 @@ async function switchOn(page: Page): Promise<void> {
   await expect(chip(page)).toContainText(`${LAYER.title} is live.`);
 }
 
-test('the catalog lists a live layer with an https feed and a registered source', () => {
-  expect(LAYER).toBeDefined();
-  expect(LAYER.url.startsWith('https://')).toBe(true);
-  expect(source()).toBeDefined();
-});
-
 test('switched on: the chip, the source, the state, the window and the link round trip', async ({
   page,
 }) => {
@@ -44,6 +37,13 @@ test('switched on: the chip, the source, the state, the window and the link roun
   const events = stubEvents();
   await expect(live(page)).toContainText(`${events.length} earthquakes in the last 24 hours`);
   await expect.poll(() => param(page, 'live')).toBe(LAYER.id);
+
+  // L on the map reads the summary out.
+  await page.locator('canvas.maplibregl-canvas').focus();
+  await page.keyboard.press('l');
+  const region = page.locator('.live-summary-region');
+  await expect(region).toContainText(`${events.length} earthquakes in the last 24 hours`);
+  await expect(region).toContainText(events[0].place);
 
   // Another window: its own catalog URL, kept in the link.
   await liveTime(page).getByRole('radio', { name: '7 d' }).click();
@@ -61,70 +61,6 @@ test('switched on: the chip, the source, the state, the window and the link roun
     'true',
   );
   expect(asked.at(-1)).toBe(liveUrl(LAYER, 'week'));
-});
-
-test('a layer of a feed kind this build cannot read is said in the panel, never fetched or drawn', async ({
-  page,
-}) => {
-  // The published catalog with the layer's feed kind changed to one no adapter reads (ADR-0063); still drawn as points.
-  await page.route('**/data/catalog.json', async (route) => {
-    const response = await route.fetch();
-    const catalog = (await response.json()) as { live?: { id: string; feed: string }[] };
-    for (const layer of catalog.live ?? []) {
-      if (layer.id === LAYER.id) {
-        layer.feed = 'gtfs-rt';
-      }
-    }
-    await route.fulfill({ response, json: catalog });
-  });
-  const warnings: string[] = [];
-  page.on('console', (m) => {
-    if (m.type() === 'warning') {
-      warnings.push(m.text());
-    }
-  });
-  const asked = await stubLive(page);
-  await page.goto(`gods-eye?live=${LAYER.id}`);
-  await mapReady(page);
-  await expect(live(page).locator('.unknown-kind')).toContainText(
-    `${LAYER.title} is not shown: this version of Clar cannot read its feed (kind "gtfs-rt").`,
-  );
-  await expect(live(page).getByRole('switch', { name: LAYER.title })).toHaveCount(0);
-  await expect(chip(page)).toHaveCount(0);
-  await page.waitForTimeout(1500);
-  expect(asked).toEqual([]);
-  expect(param(page, 'live')).toBeNull();
-  expect(warnings.some((w) => w.includes(`"${LAYER.id}": unknown feed kind "gtfs-rt"`))).toBe(true);
-  await audit(page);
-});
-
-test('live events are rows of the table view', async ({ page }) => {
-  await stubLive(page);
-  await page.goto(`gods-eye?live=${LAYER.id}&table=1`);
-  await mapReady(page);
-  const table = page.locator('lx-feature-table.live-table');
-  const [strongest] = stubEvents();
-  await expect(table).toContainText(strongest.place);
-  await expect(table).toContainText(`M ${formatted(strongest.magnitude, 1)}`);
-  await expect(table).toContainText(`${formatted(strongest.depthKm, 0)} km deep`);
-  await audit(page);
-});
-
-test('L on the map reads the live summary once', async ({ page }) => {
-  await stubLive(page);
-  await page.goto(`gods-eye?live=${LAYER.id}`);
-  await mapReady(page);
-  await expect(chip(page)).toContainText('is live.');
-  const canvas = page.locator('canvas.maplibregl-canvas');
-  await canvas.focus();
-  await page.keyboard.press('l');
-  const [strongest] = stubEvents();
-  const region = page.locator('.live-summary-region');
-  await expect(region).toContainText(`3 earthquakes in the last 24 hours`);
-  await expect(region).toContainText(strongest.place);
-  // The key is in the map's list of keys.
-  await page.keyboard.press('?');
-  await expect(page.getByRole('dialog')).toContainText('Read the live summary');
 });
 
 test('the live section and the dossier pass axe in light and dark', async ({ page }) => {

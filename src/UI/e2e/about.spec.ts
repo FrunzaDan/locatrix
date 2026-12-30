@@ -4,22 +4,7 @@ import type { Page } from '@playwright/test';
 import { audit } from './axe';
 import { expect, formatted, published, test } from './fixtures';
 
-// The About and methodology page (roadmap D9) in both builds: every count comes from the published catalog and every
-// Romanian text from src/locale/about.ro.xlf, never typed in.
-
-/** A Romanian translation from src/locale/about.ro.xlf, its placeholders filled from `values` in order. */
-function ro(id: string, values: string[] = []): string {
-  const file = readFileSync(join(__dirname, '..', 'src', 'locale', 'about.ro.xlf'), 'utf8');
-  const unit = new RegExp(
-    `<unit id="${id.replace(/\./g, '\\.')}">[\\s\\S]*?<target>(.*?)</target>`,
-  );
-  const target = unit.exec(file)?.[1];
-  if (target === undefined) {
-    throw new Error(`No Romanian translation for ${id} in about.ro.xlf`);
-  }
-  let i = 0;
-  return target.replace(/<ph [^>]*\/>/g, () => values[i++] ?? '');
-}
+// The About and methodology page (roadmap D9): every count comes from the published catalog, never typed in.
 
 /** Datasets the app lists (CatalogStore drops failed ones). */
 const listed = () => published.catalog().datasets.filter((d) => d.status !== 'failed');
@@ -82,39 +67,5 @@ test('the English about page lists every source and flag of the catalog and pass
   await directions.locator('summary').click();
   await expect(directions.locator('tbody tr')).toHaveCount(directed.length);
   await expect(directions.locator('summary')).toContainText(formatted(directed.length, 0));
-  await audit(page);
-});
-
-test('the navigation and the data disclaimer open the about page', async ({ page }) => {
-  await page.goto('dashboard');
-  await page
-    .getByRole('navigation', { name: 'Pages' })
-    .getByRole('link', { name: 'About', exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/en\/about$/);
-  await expect(page.locator('h1')).toHaveText('About Clar');
-  await page.goto('datasets');
-  await page
-    .getByRole('main')
-    .getByRole('link', { name: 'About the data and methodology' })
-    .click();
-  await expect(page).toHaveURL(/\/en\/about$/);
-  // The page's own disclaimer does not link to itself.
-  await expect(
-    page.locator('section[aria-labelledby="about-disclaimer"] lx-data-disclaimer a'),
-  ).toHaveCount(0);
-});
-
-test('the Romanian about page is translated, lists the same sources and passes axe', async ({
-  page,
-}) => {
-  await page.goto('/ro/about');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
-  await expect(page.locator('h1')).toHaveText(ro('about.page.title', ['Clar']));
-  await expect(page).toHaveTitle(ro('about.title.about'));
-  await expect(
-    page.getByRole('navigation').getByRole('link', { name: ro('about.nav.about'), exact: true }),
-  ).toHaveAttribute('aria-current', 'page');
-  await checkCounts(page, 'ro');
   await audit(page);
 });

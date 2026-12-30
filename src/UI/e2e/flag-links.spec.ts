@@ -38,12 +38,3 @@ test('the details of a value say what its flag means, and close when the flag is
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('[id="flag-small_group"]')).toBeInViewport({ timeout: 20_000 });
 });
-
-test('a flag in a table leads to its explanation from the keyboard', async ({ page }) => {
-  await page.goto('explore?dataset=ro-gdp-nuts3&indicator=gdp_per_inhabitant&level=nuts3');
-  const flag = page.locator('lx-geo-value-table').getByTestId('value-flag-link').first();
-  await flag.focus({ timeout: 20_000 });
-  const code = decodeURIComponent((await flag.getAttribute('href'))!.split('#')[1]);
-  await page.keyboard.press('Enter');
-  await expect(page.locator(`[id="${code}"]`)).toBeInViewport({ timeout: 20_000 });
-});

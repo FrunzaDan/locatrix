@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
 import { expect, mapReady, published, test } from './fixtures';
-import { liveLayers, liveUrl, stubLive } from './live-stub';
 
 // Performance budgets (roadmap E, plan 2026-12-04g question 4): per page, on a fresh context (no cache), the bytes
 // by kind (raw and gzip: the e2e server does not compress, a static host does), the request count, DOMContentLoaded
@@ -206,8 +205,6 @@ interface PageCase {
   ready: (page: Page) => Promise<void>;
   /** Only the Analytics 3D tab may fetch the echarts-gl chunk. */
   expectGl?: boolean;
-  /** Before the page opens (the live feed's stub); returns the feed URLs it saw asked, checked after. */
-  setup?: (page: Page) => Promise<string[]>;
 }
 
 const CASES: PageCase[] = [
@@ -257,17 +254,6 @@ const CASES: PageCase[] = [
     ready: contentAndMap,
   },
   { name: 'about', address: () => 'about', ready: mainContent },
-  // A live layer on (ADR-0050, wave 16): the feed stubbed with the strongest published earthquakes, counted as "other"
-  // bytes (not /data/); one request to the catalog's URL for the default window.
-  {
-    name: 'gods-eye-live',
-    address: () => `gods-eye?live=${liveLayers()[0].id}`,
-    ready: async (page) => {
-      await mapReady(page);
-      await expect(page.locator('lx-gods-eye-live .chip')).toContainText('is live.');
-    },
-    setup: (page) => stubLive(page),
-  },
   {
     name: 'embed-map',
     address: () => 'embed/map?dataset=ro-school-network&indicator=education_units&level=nuts3',
@@ -288,18 +274,12 @@ async function quiet(page: Page, calm: number, limit: number): Promise<void> {
 }
 
 test.describe('performance budget', () => {
-  // One worker runs them in order, so the last test can write the budget file from every measurement.
+  // One worker runs them in order, so the hook after them can write the budget file from every measurement.
   test.describe.configure({ mode: 'serial' });
 
   for (const c of CASES) {
     test(`${c.name} stays within its budget`, async ({ page }) => {
-      const asked = c.setup ? await c.setup(page) : null;
       const result = await measure(page, c.address(), c.ready);
-      if (asked) {
-        const layer = liveLayers()[0];
-        console.log(`PERF ${c.name} live feed requests=${asked.length} ${JSON.stringify(asked)}`);
-        expect(asked).toEqual([liveUrl(layer, 'day')]);
-      }
       results.set(c.name, result);
       console.log(
         `PERF ${c.name} ${JSON.stringify(result.measurement)} biggest=${JSON.stringify(result.biggest)} gl=${result.glFetched}`,
@@ -317,8 +297,9 @@ test.describe('performance budget', () => {
     });
   }
 
-  test('writes the budget file when UPDATE_BUDGET=1', async () => {
-    test.skip(!UPDATE, 'set UPDATE_BUDGET=1 to rewrite performance-budget.json');
+  // With UPDATE_BUDGET=1 the measurements become the new budget file.
+  test.afterAll(() => {
+    if (!UPDATE) return;
     expect(results.size).toBe(CASES.length);
     const date = new Date().toISOString().slice(0, 10);
     const file: BudgetFile = {

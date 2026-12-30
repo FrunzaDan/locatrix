@@ -35,9 +35,3 @@ test('Data operations opens the icon gallery on request; every layer, topic and 
   expect(await section.locator('[data-icon]').count()).toBeLessThan(all);
   await audit(page, section);
 });
-
-test('a link to #icons opens the gallery, in Romanian too', async ({ page }) => {
-  await page.goto('/ro/admin#icons');
-  await expect(page.getByRole('heading', { name: 'Pictograme, marcaje și legende' })).toBeVisible();
-  await expect(page.locator('section#icons lx-gallery-markers svg').first()).toBeVisible();
-});

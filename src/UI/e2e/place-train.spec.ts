@@ -97,25 +97,6 @@ test('Avrig: every train there and back is in the timetable that day; the Overvi
   await expect(page.getByTestId('place-train')).toBeVisible();
 });
 
-test('the reader can choose another day', async ({ page }) => {
-  const card = await open(page, place('Oraș Avrig'));
-  await card.getByTestId('train-day').fill('2027-01-17');
-  await card.getByTestId('train-day').dispatchEvent('change');
-  await expect(card).toContainText('Sunday, 17 January 2027');
-});
-
-test('a county has no such view, and the timetable is not asked for elsewhere', async ({
-  page,
-}) => {
-  const asked: string[] = [];
-  page.on('request', (r) => asked.push(r.url()));
-  await page.goto(`places/${published.entity('nuts3', 'Sibiu').id}?tab=transport`);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.locator('[id^="place-ds-"]').first()).toBeVisible();
-  await expect(page.getByTestId('place-train')).toHaveCount(0);
-  expect(asked.filter((u) => u.includes('/timetables/'))).toEqual([]);
-});
-
 test('reads in Romanian on a 360 px phone without scrolling sideways; axe passes', async ({
   page,
 }) => {

@@ -64,22 +64,6 @@ test('a filter of the datasets on a phone does not move the page', async ({ page
   await stays(page, chip);
 });
 
-test('a tab of a place is read from its start, just under the bars', async ({ page }) => {
-  await page.goto(`places/${published.entity('nuts3', 'Cluj').id}`);
-  await page.locator('[data-testid="place-tabs"]').waitFor();
-  await scrollTo(page, page.locator('lx-place-fingerprint'));
-  await openPlaceTab(page, 'health');
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const bar = document.querySelector('lx-tab-bar')!.getBoundingClientRect();
-        const panels = document.querySelector('#place-tab-panels')!.getBoundingClientRect();
-        return Math.abs(panels.top - bar.bottom);
-      }),
-    )
-    .toBeLessThan(40);
-});
-
 test('Back and Forward between two tabs of a place return to where each was read', async ({
   page,
 }) => {
@@ -90,6 +74,16 @@ test('Back and Forward between two tabs of a place return to where each was read
   const left = await scrollY(page);
   // On a wide window the tab stands under its theme, whose name opens the theme's first tab: two steps, so two Backs.
   await showPlaceTab(page, 'health');
+  // A tab is read from its start, just under the bars.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const bar = document.querySelector('lx-tab-bar')!.getBoundingClientRect();
+        const panels = document.querySelector('#place-tab-panels')!.getBoundingClientRect();
+        return Math.abs(panels.top - bar.bottom);
+      }),
+    )
+    .toBeLessThan(40);
   await expect.poll(() => param(page, 'tab')).not.toBeNull();
   const theme = param(page, 'tab');
   expect(theme).not.toBe('health');
@@ -149,15 +143,6 @@ test('a link far down one Analytics tab shows the tab it opens from its start', 
     .click();
   await expect(page).toHaveURL(/tab=correlation&/);
   await expect(page.getByRole('tab', { name: /Correlation \(2D\)/ })).toBeInViewport();
-});
-
-test('another page starts at its top', async ({ page }) => {
-  await page.goto('datasets');
-  const card = page.locator('main a[href*="/datasets/"]').nth(20);
-  await scrollTo(page, card);
-  await card.click();
-  await expect(page).toHaveURL(/\/datasets\/[a-z]/);
-  await expect.poll(() => scrollY(page)).toBe(0);
 });
 
 test('Back returns to the reader’s place in a list, Forward to theirs on the page it opened', async ({

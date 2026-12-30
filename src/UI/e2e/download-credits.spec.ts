@@ -46,34 +46,26 @@ async function json(download: Download): Promise<Credited & { datasetId?: string
   return JSON.parse(text) as Credited & { datasetId?: string };
 }
 
-// The smallest dataset with each source's licence, and the smallest with its own licence (ODbL), each in one file.
-const cases = [
-  datasets.find((d) => !d.licence && !observationsFile(d).parts),
-  datasets.find((d) => d.licence && !observationsFile(d).parts),
-].filter((d): d is Entry => !!d);
+test("the /en/ JSON download of a dataset with its own licence keeps the published file's credits", async ({
+  page,
+}) => {
+  // The smallest with its own licence (ODbL), in one file.
+  const dataset = datasets.find((d) => d.licence && !observationsFile(d).parts)!;
+  expect(dataset, 'a published dataset has its own licence').toBeDefined();
+  const file = observationsFile(dataset);
+  expect(file.licence).toBeDefined();
+  expect(typeof file.attribution).toBe('string');
+  expect(file.sources?.length).toBeGreaterThan(0);
 
-test('has published datasets to download, with and without their own licence', () => {
-  expect(cases).toHaveLength(2);
+  await page.goto(`datasets/${dataset.id}`);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'JSON', exact: true }).click();
+  const downloaded = await json(await download);
+
+  expect(downloaded.datasetId).toBe(dataset.id);
+  expect(downloaded.attribution).toBe(file.attribution);
+  expect(downloaded.sources).toEqual(file.sources);
+  expect(downloaded.disclaimer).toBe(file.disclaimer);
+  expect(downloaded.contents).toEqual(file.contents);
+  expect(downloaded.licence).toEqual(file.licence);
 });
-
-for (const dataset of cases) {
-  test(`the /en/ JSON download of ${dataset.id} keeps the published file's credits`, async ({
-    page,
-  }) => {
-    const file = observationsFile(dataset);
-    expect(typeof file.attribution).toBe('string');
-    expect(file.sources?.length).toBeGreaterThan(0);
-
-    await page.goto(`datasets/${dataset.id}`);
-    const download = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'JSON', exact: true }).click();
-    const downloaded = await json(await download);
-
-    expect(downloaded.datasetId).toBe(dataset.id);
-    expect(downloaded.attribution).toBe(file.attribution);
-    expect(downloaded.sources).toEqual(file.sources);
-    expect(downloaded.disclaimer).toBe(file.disclaimer);
-    expect(downloaded.contents).toEqual(file.contents);
-    expect(downloaded.licence).toEqual(file.licence);
-  });
-}

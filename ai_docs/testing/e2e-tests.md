@@ -1,7 +1,7 @@
 # End-to-end suite (Playwright)
 
 Read when: you run, add or fix a browser test. What each spec covers: [e2e-specs](e2e-specs.md).
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-30, 715ef310
 
 ## What it is
 
@@ -26,7 +26,9 @@ The Playwright suite in `src/UI/e2e`: how it runs, its tiers and conventions. Wh
 - Tiers (ADR-0072): `./build-test.sh` runs `@smoke` (every route, shell keys, search, `/ro/`, axe on three pages)
   plus affected specs: code changed since `--base` → importers → pages → specs; data changed since the last passing
   run → specs naming the id or pages reading the file. `--full` runs all. `node e2e/affected.mjs --explain` says why.
-- Accessibility: `a11y-axe.spec.ts` (WCAG 2.0–2.2 A/AA on every page; Data operations in `checks.spec.ts`) and `dark-mode.spec.ts`;
+- Accessibility: `a11y-axe.spec.ts` (WCAG 2.0–2.2 A/AA on the dashboard, Explore, God's Eye, datasets, Analytics) and `dark-mode.spec.ts`. The
+  other pages have their only light axe run in their own spec (`about`, `checks` for Data operations, `category-page`, `find`, `compare-maps`,
+  `place-claims`, `place-page`, `embed-map`, `share`): keep it there.
   `@axe-core/playwright` is MPL-2.0, dev-only, owner-approved.
 - Performance: `performance.spec.ts` against the budget (bytes +15 %, times and the catalog ×2); after an intended change
   `UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`.
@@ -34,11 +36,16 @@ The Playwright suite in `src/UI/e2e`: how it runs, its tiers and conventions. Wh
 
 ## Gotchas / conventions
 
+- A browser test is for what only a browser shows: a journey over pages, Back, focus, scroll, layout, WebGL, requests, print, downloads. Wording,
+  fallbacks of a bad link, options offered and number formats go in a unit spec. Before adding a test, look for one that already opens the
+  same page in the same state and add the step there.
+- Do not delete a test because another covers it without opening the other: two specs can each look covered by the other.
+- `layout-overflow` stops at 390 px, in English; `documentElement.scrollWidth` hardly fails (`.content` clips), so measure the part itself.
 - Expected values are read from the built data, never typed in; a console error fails the test; no network.
 - Tag `@smoke` only page-opens/shell checks (smoke ≤ 2 min). Name the dataset/overlay ids a spec depends on literally,
   so a data change selects it. Exhaustive loops belong in unit tests over `public/data`.
 - `audit(page, part…)` audits parts: a spec about one part of a big page (place page, ~100k elements with every tab
-  shown) audits that part; `place-page.spec.ts` audits the whole page (a county and a municipality).
+  shown) audits that part; `place-page.spec.ts` (a county) and `place-sections.spec.ts` (a municipality) audit the whole page.
 - Wait for animations by `playState`, never by `finished`: Chromium leaves that promise open now and then for one that has ended, and
   the audit of a county's page hung on it until its 6-minute limit (2026-12-24).
 - `audit` runs axe in the page (`setLegacyMode()`) keeping only violation nodes (`resultTypes`, set before

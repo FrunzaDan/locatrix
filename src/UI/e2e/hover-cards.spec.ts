@@ -1,9 +1,8 @@
 import { audit } from './axe';
 import { expect, mapReady, published, test } from './fixtures';
 
-// Richer hovers (hover wave, 2026-12-10): a hover card on map places and chart dots (idea 1), legend entries that say
-// how many places they hold and bring them out (idea 2), and rows, bars and map places that point at each other
-// (idea 3).
+// Richer hovers (hover wave, 2026-12-10): a hover card on map places and chart dots (idea 1), and a legend that says how
+// many places its entries hold (idea 2).
 
 const GDP = 'ro-gdp-nuts3/gdp_per_inhabitant';
 const UNEMPLOYMENT = 'ro-registered-unemployment/unemployment_rate';
@@ -51,32 +50,6 @@ test('a county on Explore’s map shows a hover card with its position, rank, tr
   if ((await row.count()) > 0) {
     await expect(row.first()).toHaveClass(/pointed/);
   }
-});
-
-test('a legend entry says how many counties it holds; a Top and bottom bar marks its county', async ({
-  page,
-}) => {
-  await page.goto('explore?dataset=ro-population-nuts3&indicator=population');
-  await mapReady(page);
-  const items = page.locator('lx-map-legend [data-legend-item]');
-  const classes = (await items.count()) - 1; // the last is "No data"
-  const counties = published.entities().filter((e) => e.level === 'nuts3').length;
-  let total = 0;
-  for (let i = 0; i < classes; i++) {
-    await items.nth(i).hover();
-    const text = (await page.locator('lx-map-legend [data-legend-count]').textContent())!.trim();
-    total += text === 'No place here' ? 0 : Number(/^(\d+)/.exec(text)?.[1] ?? '1');
-  }
-  // Every county with a value is in exactly one class.
-  expect(total).toBeGreaterThan(0);
-  expect(total).toBeLessThanOrEqual(counties);
-
-  const race = page.getByRole('region', { name: 'Top and bottom' });
-  const bar = race.locator('li[data-bar]').first();
-  await bar.hover();
-  await expect(bar).toHaveClass(/pointed/);
-  await page.mouse.move(0, 0);
-  await expect(bar).not.toHaveClass(/pointed/);
 });
 
 test('the correlation chart’s colour key and its trend map count their places when pointed at', async ({

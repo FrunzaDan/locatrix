@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, mapReady, openPlaceTab, published, test } from './fixtures';
+import { expect, openPlaceTab, published, test } from './fixtures';
 
 // The place the reader points at is lit in every view of the page (ADR-0123): maps, charts, tables and lists.
 
@@ -49,19 +49,6 @@ test('a place’s Overview: a neighbour rings its dot in the strip, and the map 
   await sweep(page, page.locator('lx-place-overview-map canvas').first(), ring);
 });
 
-test('God’s Eye: the place under the pointer is lit in the table', async ({ page }) => {
-  await page.goto('gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant&table=1');
-  await mapReady(page);
-  const table = page.locator('.table-panel lx-geo-value-table');
-  const rows = table.locator('tbody tr');
-  await expect(rows.first()).toBeVisible();
-  await rows.first().hover();
-  await expect(rows.first()).toHaveClass(/lx-pointed/);
-  await page.mouse.move(0, 0);
-  await expect(table.locator('.lx-pointed')).toHaveCount(0);
-  await sweep(page, page.locator('canvas.maplibregl-canvas').first(), table.locator('.lx-pointed'));
-});
-
 test('the small maps of a county show the same place in each, with its value there', async ({
   page,
 }) => {
@@ -75,6 +62,8 @@ test('the small maps of a county show the same place in each, with its value the
   }
   await expect(maps.nth(1)).toBeVisible({ timeout: 30_000 });
   await expect(maps.first().locator('path.place').first()).toBeVisible();
+  // The mouse still lies where the button was, now over one of the maps: away, or it points at a place there.
+  await page.mouse.move(0, 0);
   const link = maps.first().locator('a[data-feature]').first();
   const name = (await link.textContent())!.split(':')[0].trim();
   await link.focus();

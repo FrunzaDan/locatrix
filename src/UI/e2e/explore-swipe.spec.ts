@@ -82,26 +82,16 @@ test('compares the earliest period beside the latest, moves the divider by keybo
 
   await audit(page, card);
 
+  // Another indicator instead of another period: each map then has its own legend.
+  await card.getByRole('radio', { name: 'Two indicators' }).click();
+  await expect.poll(() => param(page, 'swipe')).toMatch(/^[\w-]+\.\w+$/);
+  await expect(card.locator('lx-explore-swipe-bar lx-map-legend')).toHaveCount(2);
+
   // Stopping removes the second map and the comparison from the address.
   await card.getByRole('button', { name: 'Close split map' }).click();
   await expect(card.locator('canvas.maplibregl-canvas')).toHaveCount(1);
   await expect.poll(() => param(page, 'swipe')).toBeNull();
   expect(param(page, 'split')).toBeNull();
-});
-
-test('compares two indicators of the same period, each with its own legend and sources', async ({
-  page,
-}) => {
-  await page.goto(`explore?dataset=${DATASET}&indicator=${INDICATOR}`);
-  await mapReady(page);
-  const card = page.locator('.map-card');
-  await card.getByRole('button', { name: 'Split map', exact: true }).click();
-  await card.getByRole('radio', { name: 'Two indicators' }).click();
-  await expect.poll(() => param(page, 'swipe')).toMatch(/^[\w-]+\.\w+$/);
-  const legends = card.locator('lx-explore-swipe-bar lx-map-legend');
-  await expect(legends).toHaveCount(2);
-  await expect(card.locator('.pill.left')).not.toBeEmpty();
-  await audit(page, card);
 });
 
 test('the hover card of either map shows whole over the divider, wherever it stands', async ({

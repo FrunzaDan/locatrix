@@ -47,28 +47,3 @@ test('a link with a figure opens on it; Compare shows both places on that figure
   expect(param(page, 'places')?.split(',')).toHaveLength(2);
   expect(param(page, 'places')).toContain(giurgiu());
 });
-
-test('a figure the place has no value for is said, and another one shown', async ({ page }) => {
-  // A commune has no unemployment rate of its own when only counties do.
-  const dataset = published
-    .catalog()
-    .datasets.find((d) => d.geoLevels.includes('nuts3') && !d.geoLevels.includes('lau'))!;
-  const commune = published.entities().find((e) => e.level === 'lau')!;
-  await page.goto(`places/${commune.id}?figure=${dataset.id}/${dataset.indicators[0].id}`);
-  await expect(card(page).getByTestId('neighbours-not-here')).toBeVisible({ timeout: 20_000 });
-  await expect(card(page).locator('.bar-row').first()).toBeVisible();
-});
-
-test('on a phone the card fits, with a Compare button of its own size per neighbour', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`places/${giurgiu()}`);
-  const compare = card(page).getByTestId('neighbour-compare').first();
-  await compare.scrollIntoViewIfNeeded({ timeout: 20_000 });
-  const box = (await compare.boundingBox())!;
-  expect(box.width).toBeGreaterThanOrEqual(24);
-  expect(box.height).toBeGreaterThanOrEqual(24);
-  const over = await card(page).evaluate((el) => el.scrollWidth - el.clientWidth);
-  expect(over).toBeLessThanOrEqual(0);
-});

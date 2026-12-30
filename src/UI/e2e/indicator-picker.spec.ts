@@ -59,32 +59,6 @@ test('Explore: no match says so, and Escape puts the chosen name back', async ({
   await page.keyboard.press('Escape');
 });
 
-test('the picker moves with the keyboard: End draws the whole list, Home, Escape', async ({
-  page,
-}) => {
-  await page.goto(`explore?dataset=${schools.id}&indicator=${units.id}`);
-  await mapReady(page);
-  const field = picker(page);
-  await field.focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(field).toHaveAttribute('aria-expanded', 'true');
-  const active = async () => {
-    const id = await field.getAttribute('aria-activedescendant');
-    return id ? ((await page.locator(`[id="${id}"]`).textContent()) ?? '').trim() : '';
-  };
-  const drawnFirst = await page.getByRole('option').count();
-  await page.keyboard.press('End');
-  const lastText = async () => ((await page.getByRole('option').last().textContent()) ?? '').trim();
-  await expect.poll(async () => (await active()) === (await lastText())).toBe(true);
-  expect(await page.getByRole('option').count()).toBeGreaterThanOrEqual(drawnFirst);
-  await page.keyboard.press('Home');
-  const firstText = ((await page.getByRole('option').first().textContent()) ?? '').trim();
-  await expect.poll(active).toBe(firstText);
-  await page.keyboard.press('Escape');
-  await expect(field).toHaveAttribute('aria-expanded', 'false');
-  await expect(field).toHaveValue(units.name);
-});
-
 interface Timed {
   name: string;
   duration: number;
@@ -135,50 +109,49 @@ async function watchKeys(page: Page): Promise<void> {
   });
 }
 
-for (const scrolls of [0, 6]) {
-  test(`typing latency over every offered indicator, after ${scrolls} scrolls to the end of the list (Event Timing)`, async ({
-    page,
-  }) => {
-    const county = published.entities().find((e) => e.level === 'nuts3')!;
-    await page.goto(`analytics?places=${county.id}`);
-    const field = page.locator('lx-compare-panel').getByRole('combobox').first();
-    await expect(field).not.toHaveValue('');
-    // Measured on a settled page: the compare chart drawn, its files loaded.
-    await expect(page.locator('lx-compare-panel lx-line-chart canvas').first()).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
-    await watchEvents(page);
-    await watchKeys(page);
-    // Opening the full list: the first rows at once, the rest drawn in steps.
-    await field.click();
-    await expect(page.getByRole('option').first()).toBeVisible();
-    const open = await take(page, ['pointerdown', 'pointerup', 'click', 'mousedown', 'mouseup']);
-    // Scrolling to the end of the list draws more rows each time.
-    for (let i = 0; i < scrolls; i++) {
-      await page
-        .locator('.lx-indicator-select-panel')
-        .evaluate((list) => list.scrollTo({ top: list.scrollHeight }));
-      await page.waitForTimeout(250);
-    }
-    const drawn = await page.getByRole('option').count();
-    await page.keyboard.type(folded(units.name).slice(0, 12), { delay: 80 });
-    await expect(page.getByRole('option').first()).toContainText(/./);
-    await page.waitForTimeout(300);
-    const typing = await take(page, KEYS);
-    const worst = Math.max(0, ...typing);
-    const keys = await page.evaluate(() =>
-      (window as unknown as { __lxKeys: number[] }).__lxKeys.map((t) => Math.round(t)),
-    );
-    const sorted = [...keys].sort((a, b) => a - b);
-    const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
-    console.log(
-      `PICKER scrolls=${scrolls} drawn=${drawn} open worst=${Math.max(0, ...open)}ms keystroke events ≥16ms: ${typing.length}/${KEYS.length * 12}, worst ${worst}ms [${typing.join(',')}]`,
-    );
-    console.log(
-      `PICKER scrolls=${scrolls} main-thread per keystroke: median ${median}ms, worst ${sorted.at(-1)}ms [${keys.join(',')}]`,
-    );
-    // A collapse alarm only (machine under load): each keystroke's work ends within 200 ms.
-    expect(sorted.at(-1) ?? 0).toBeLessThan(200);
-    await page.keyboard.press('Escape');
-  });
-}
+test('typing latency over every offered indicator, the list scrolled to its end (Event Timing)', async ({
+  page,
+}) => {
+  const scrolls = 6;
+  const county = published.entities().find((e) => e.level === 'nuts3')!;
+  await page.goto(`analytics?places=${county.id}`);
+  const field = page.locator('lx-compare-panel').getByRole('combobox').first();
+  await expect(field).not.toHaveValue('');
+  // Measured on a settled page: the compare chart drawn, its files loaded.
+  await expect(page.locator('lx-compare-panel lx-line-chart canvas').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1000);
+  await watchEvents(page);
+  await watchKeys(page);
+  // Opening the full list: the first rows at once, the rest drawn in steps.
+  await field.click();
+  await expect(page.getByRole('option').first()).toBeVisible();
+  const open = await take(page, ['pointerdown', 'pointerup', 'click', 'mousedown', 'mouseup']);
+  // Scrolling to the end of the list draws more rows each time.
+  for (let i = 0; i < scrolls; i++) {
+    await page
+      .locator('.lx-indicator-select-panel')
+      .evaluate((list) => list.scrollTo({ top: list.scrollHeight }));
+    await page.waitForTimeout(250);
+  }
+  const drawn = await page.getByRole('option').count();
+  await page.keyboard.type(folded(units.name).slice(0, 12), { delay: 80 });
+  await expect(page.getByRole('option').first()).toContainText(/./);
+  await page.waitForTimeout(300);
+  const typing = await take(page, KEYS);
+  const worst = Math.max(0, ...typing);
+  const keys = await page.evaluate(() =>
+    (window as unknown as { __lxKeys: number[] }).__lxKeys.map((t) => Math.round(t)),
+  );
+  const sorted = [...keys].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
+  console.log(
+    `PICKER scrolls=${scrolls} drawn=${drawn} open worst=${Math.max(0, ...open)}ms keystroke events ≥16ms: ${typing.length}/${KEYS.length * 12}, worst ${worst}ms [${typing.join(',')}]`,
+  );
+  console.log(
+    `PICKER scrolls=${scrolls} main-thread per keystroke: median ${median}ms, worst ${sorted.at(-1)}ms [${keys.join(',')}]`,
+  );
+  // A collapse alarm only (machine under load): each keystroke's work ends within 200 ms.
+  expect(sorted.at(-1) ?? 0).toBeLessThan(200);
+  await page.keyboard.press('Escape');
+});

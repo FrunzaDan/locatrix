@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, param, published, test } from './fixtures';
+import { expect, published, test } from './fixtures';
 
 // The Compare page's maps: one per place, side by side, loaded only when the section comes into view, the same
 // indicator and period on all, and the choice kept in the link.
@@ -43,21 +43,12 @@ test('one map per place, moving together, with one legend', async ({ page }) => 
   await together.click();
   await expect(together).not.toBeChecked();
   await audit(page);
-});
-
-test('a link names what the maps show; what they cannot show is said', async ({ page }) => {
-  await openMaps(page, '&map=no-such-dataset/x');
-  await expect(page.locator('lx-compare-maps lx-link-notice')).toContainText('no-such-dataset/x');
-  expect(param(page, 'places')).not.toBeNull();
-});
-
-test('on a phone the maps stand one under the other', async ({ page }) => {
+  // On a phone they stand one under the other.
   await page.setViewportSize({ width: 360, height: 740 });
-  await openMaps(page);
-  const [first, second] = [
-    await cards(page).nth(0).boundingBox(),
-    await cards(page).nth(1).boundingBox(),
-  ];
-  expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
-  expect(second!.x).toBe(first!.x);
+  await expect(async () => {
+    const first = (await cards(page).nth(0).boundingBox())!;
+    const second = (await cards(page).nth(1).boundingBox())!;
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+    expect(second.x).toBe(first.x);
+  }).toPass({ timeout: 10_000 });
 });

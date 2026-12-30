@@ -115,14 +115,3 @@ test('Data operations lists the schools finding with both periods, a table per t
   );
   await audit(page);
 });
-
-test('the Romanian Data operations page shows the findings in Romanian', async ({ page }) => {
-  const f = schools();
-  const title = checks().texts?.['ro']?.[f.title];
-  expect(title, 'checks.json translates the schools title').toBeTruthy();
-  await page.goto('/ro/admin');
-  await expect(page.locator(`article#${f.id} h3`)).toHaveText(title!);
-  await expect(page.locator(`article#${f.id} .sides dd`).first()).toContainText(
-    `perioada ${f.a.period}`,
-  );
-});

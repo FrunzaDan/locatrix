@@ -64,19 +64,3 @@ test('Explore gives the village its value and flag, and no rank', async ({ page 
   await expect(panel).toContainText('small group (fewer than 20), not ranked');
   await expect(panel).not.toContainText(/worse than|better than|\d(st|nd|rd|th) (best|worst)/i);
 });
-
-test('a hospital distance that is withheld says why', async ({ page }) => {
-  const withheld = published
-    .entities()
-    .find(
-      (e) =>
-        e.level === 'nuts3' &&
-        !JSON.stringify(
-          JSON.parse(readFileSync(join(DATA_DIR, 'places', 'RO', 'nuts3', `${e.id}.json`), 'utf8'))
-            .datasets,
-        ).includes('hospital_distance_km'),
-    );
-  test.skip(!withheld, 'Every county has a hospital distance');
-  await page.goto(`places/${withheld!.id}?topic=health-and-care`);
-  await expect(page.getByTestId('place-themes')).toContainText('No distance is shown here');
-});

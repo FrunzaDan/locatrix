@@ -8,7 +8,7 @@ import { expect, mapReady, test } from './fixtures';
 const keysButton = (page: Page) => page.getByRole('button', { name: 'Keyboard' });
 const help = (page: Page) => page.getByRole('dialog', { name: 'Map keys' });
 
-test('Explore: the Keyboard control opens the list of keys; Escape closes it and returns focus', async ({
+test('Explore: the Keyboard control and ? open the list of keys; Escape closes it and returns focus', async ({
   page,
 }) => {
   await page.goto('explore');
@@ -34,20 +34,13 @@ test('Explore: the Keyboard control opens the list of keys; Escape closes it and
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(button).toBeFocused();
-});
 
-test('Explore: ? on the focused map opens the list; Escape returns to the map', async ({
-  page,
-}) => {
-  await page.goto('explore');
-  await mapReady(page);
   const map = page.getByRole('application');
-  await expect(map).toHaveAccessibleDescription(/Question mark lists all the keys\./);
   await map.focus();
   await page.keyboard.press('?');
-  await expect(help(page)).toBeFocused();
+  await expect(dialog).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(help(page)).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
   await expect(map).toBeFocused();
 });
 

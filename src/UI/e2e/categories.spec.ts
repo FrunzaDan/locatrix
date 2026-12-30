@@ -1,26 +1,11 @@
 import { audit } from './axe';
 import { expect, published, test } from './fixtures';
 
-// ADR-0047: category aliases and parents. Everything is read from the published catalog; a catalog without an alias
-// or a parent (built before the category moves) skips the test that needs one.
+// ADR-0047: category parents. Everything is read from the published catalog; a catalog without a parent skips the test.
 
 const { categories = [], datasets } = published.catalog();
 const nameOf = (id: string) => categories.find((c) => c.id === id)?.name ?? id;
-const aliased = categories.find((c) => (c.aliases ?? []).length > 0);
 const parent = categories.find((c) => categories.some((k) => k.parent === c.id));
-
-test('an old category link opens the category that took its place', async ({ page }) => {
-  test.skip(!aliased, 'the published catalog has no category alias');
-  const alias = aliased?.aliases?.[0] ?? '';
-  await page.goto(`datasets?category=${alias}`);
-  await expect(page.getByRole('combobox', { name: 'Category' })).toContainText(
-    nameOf(aliased?.id ?? ''),
-  );
-  const scope = new Set([aliased?.id]);
-  const count = datasets.filter((d) => scope.has(d.category)).length;
-  await expect(page.locator('lx-dataset-list-page .card')).toHaveCount(count);
-  await audit(page);
-});
 
 test('a parent category lists its children datasets, in the filter and from its dashboard tile', async ({
   page,

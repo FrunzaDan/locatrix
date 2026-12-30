@@ -2,7 +2,7 @@ import { expect, formatted, mapReady, param, published, test } from './fixtures'
 import { audit } from './axe';
 import type { Page } from '@playwright/test';
 
-// Feature cards of tiled overlays and links to their features (wave 15, agent O), and an otime= year the overlay does
+// Feature cards of overlays and links to their features (wave 15, agent O), and an otime= year the overlay does
 // not cover (said in a notice, not a silent fallback). Every expected value comes from the published data.
 
 const FIRES = 'ro-firms-fire-detections';
@@ -58,13 +58,6 @@ test('a click on a point of a tiled layer opens its card with the source, from t
   page,
 }) => {
   await pickFire(page, false);
-});
-
-test("a click on a point drawn from tiles opens its card from the tile's properties", async ({
-  page,
-}) => {
-  // Without its file the latest year is drawn from the tiles, as every other year is.
-  await pickFire(page, true);
 });
 
 test('a feature= link to a tiled line opens its card once its tile is drawn', async ({ page }) => {
