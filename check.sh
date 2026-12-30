@@ -39,7 +39,7 @@ changed_files() {
       echo "$rel"
     done
   elif [[ -n "$SINCE" ]]; then
-    rsync -rcni --exclude=/src/UI/public/data/ --exclude=/data/ --exclude=node_modules/ --exclude='node_modules.stale-*/' \
+    rsync -rcni --exclude=/src/UI/public/data/ --exclude=/data/ --exclude=/output/ --exclude=node_modules/ --exclude='node_modules.stale-*/' \
       --exclude=bin/ --exclude=obj/ --exclude=/src/UI/dist/ --exclude=.angular/ --exclude=/src/UI/test-results/ \
       --exclude=/src/UI/playwright-report/ --exclude=/src/UI/coverage/ --exclude=/src/UI/tmp/ --exclude=TestResults/ \
       --exclude=.DS_Store --exclude=/.git/ "$ROOT/" "${SINCE%/}/" |

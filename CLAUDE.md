@@ -11,7 +11,9 @@ Before non-trivial work, read `ai_docs/index.md`, then open only the docs that m
 |---|---|
 | Check only what you changed | `./check.sh [web\|dotnet] [paths]` |
 | Build and run every check | `./build-test.sh` (`--full`, `--base <ref>`, `--skip-tests`, `--skip-e2e`) |
+| Every check without the full build | `./test.sh` (same options) |
 | Build only | `./build.sh` |
+| Finished web app in `output/site/`, deploys nothing | `./publish.sh` (builds first; no checks or tests) |
 | Web checks (in `src/UI/`) | `npm run lint`, `npm run format:check`, `npm test -- --watch=false`, `npm run i18n:missing` |
 | One browser test (in `src/UI/`) | `npm run build`, then `npm run e2e -- e2e/<spec>.ts` |
 | .NET tests | `dotnet test --solution src/API/LocatrixApi/Locatrix.slnx` |

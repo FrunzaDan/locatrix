@@ -26,6 +26,21 @@
       "problemMatcher": []
     },
     {
+      "label": "test.sh",
+      "detail": "Check and test everything, e2e included, compiling only what changed; starts nothing",
+      "type": "shell",
+      "command": "./test.sh",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "publish.sh",
+      "detail": "Build, then the finished web app in output/site; no checks or tests, deploys nothing",
+      "type": "shell",
+      "command": "./publish.sh",
+      "problemMatcher": []
+    },
+    {
       // Run from the repo root so global.json selects Microsoft Testing Platform, as the build script does.
       "label": "dotnet test",
       "detail": "API tests only",

@@ -76,6 +76,9 @@ appsettings.*.local.json
 # Self-hosted basemap (Locatrix.Cli basemap, ADR-0019): about 0.9 GB, re-creatable, served next to the app.
 /data/basemap/
 
+# --- locatrix: publish.sh output ---
+/output/
+
 # --- locatrix: end-to-end test output (npm run e2e, Playwright) ---
 /src/UI/test-results/
 /src/UI/playwright-report/

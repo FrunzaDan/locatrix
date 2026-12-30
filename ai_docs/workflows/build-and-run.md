@@ -5,8 +5,9 @@ Last verified: 2026-12-25, 1c49b69d
 
 ## What it is
 
-Root scripts: `build.sh` builds everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts the
-app, `check.sh` checks only changed files. Neither build script runs the pipeline.
+Root scripts: `build.sh` builds everything, `test.sh` checks/tests everything, `build-test.sh` does both,
+`publish.sh` puts the finished web app in `output/site/`, `run.sh` starts the
+app, `check.sh` checks only changed files. None of the build and test scripts runs the pipeline.
 
 ## Scripts
 
@@ -14,8 +15,13 @@ app, `check.sh` checks only changed files. Neither build script runs the pipelin
 - `build-test.sh [--full | --base <ref>] [--skip-tests] [--skip-e2e]`: build, .NET format and tests, web format,
   lint, e2e type check, web tests, e2e. Browser tiers (ADR-0072, [e2e-tests](../testing/e2e-tests.md)): default smoke + affected
   since `--base` (default `HEAD`); `--full` before a data release or deploy.
+- `test.sh`: `build-test.sh` without `build.sh` (which is `test.sh --build`), same options. Compiles what changed in .NET, and makes
+  the web production build only when the browser tests run.
+- `publish.sh`: `build.sh`, then a copy of the web build and its data in `output/site/` (git-ignored; a clone on macOS, so no extra
+  space). Without the basemap. Deploying stays with `tools/host/`.
 - `run.sh [--lang ro|en|all] [--rebuild-data|--refresh-data] [--fetch-basemap]`: basemap server on 4211, app on 4212
   (`/ro/`, the default), 4210 (`/en/`).
+- `scripts/common.sh`: what the root scripts (not `check.sh`) share: steps, failure messages, tool checks. Same file in the sibling repos.
 - `check.sh [web|dotnet] [--since <base>] [paths…]`: prettier, eslint, tsc and matching specs, or build, format and
   the matching test folder. Skips `[Trait("Category", "PublishedData")]` tests (they read every published file).
 

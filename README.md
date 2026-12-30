@@ -39,7 +39,7 @@ Documentation/              ADR/, Research/, Roadmap/, Hosting.md
 ai_docs/                    short working notes (start at ai_docs/index.md)
 tools/                      agents/ (wave scripts), data/ (data bundle), host/ (host checker, Cloudflare Worker, deploy scripts)
 data/raw/                   download cache of raw source files (git-ignored)
-build.sh, build-test.sh, run.sh, global.json
+build.sh, test.sh, build-test.sh, publish.sh, run.sh, global.json
 ```
 
 ## Build and run
@@ -51,6 +51,8 @@ keys: every source is public. Internet access is needed for the pipeline and, op
 ./run.sh                    # dev server at http://localhost:4212/ro/ (--lang en|all, --rebuild-data, --refresh-data, --fetch-basemap)
 ./build.sh                  # .NET solution (warnings are errors) and the web app's production build
 ./build-test.sh             # build, then every check and test; --skip-e2e, --skip-tests, --full (every browser test)
+./test.sh                   # the same checks and tests, compiling only what changed
+./publish.sh                # build, then the finished web app in output/site/ (deploys nothing)
 dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>]   # the data pipeline
 ```
 

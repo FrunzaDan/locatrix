@@ -10,9 +10,15 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$ROOT_DIR/scripts/common.sh"
 SLN="$ROOT_DIR/src/API/LocatrixApi/Locatrix.slnx"
 UI_DIR="$ROOT_DIR/src/UI"
 
+if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then
+  echo "Usage: $0   (checks and tests: ./build-test.sh)"
+  exit 0
+fi
 if [[ $# -gt 0 ]]; then
   echo "Unknown option: $1" >&2
   echo "Usage: $0   (checks and tests: ./build-test.sh)" >&2
@@ -33,26 +39,20 @@ remove_old_node_modules() {
   echo "    Warning: could not fully delete src/UI/$stale; delete it by hand." >&2
 }
 
-echo "==> [1/5] Checking prerequisites"
-missing=()
-for cmd in dotnet node npm; do
-  command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
-done
-if [[ ${#missing[@]} -gt 0 ]]; then
-  echo "Missing required tool(s): ${missing[*]}" >&2
-  echo "  - .NET 10 SDK: https://dotnet.microsoft.com/download" >&2
-  echo "  - Node.js (includes npm): https://nodejs.org/" >&2
-  exit 1
-fi
+step "[1/5] Checking prerequisites"
+need_dotnet_sdk
+need_node_for_angular
 
-echo "==> [2/5] Restoring .NET solution"
+step "[2/5] Restoring .NET solution" \
+  "usually this is the internet connection: check it."
 dotnet restore "$SLN"
 
-echo "==> [3/5] Building .NET solution"
+step "[3/5] Building .NET solution" \
+  "correct the errors listed above; warnings count as errors."
 # Warnings fail the build (TreatWarningsAsErrors in src/API/LocatrixApi/Directory.Build.props).
 dotnet build "$SLN" --no-restore --configuration Debug -warnaserror
 
-echo "==> [4/5] Published data (ADR-0039) and place files (ADR-0037)"
+step "[4/5] Published data (ADR-0039) and place files (ADR-0037)"
 # The web build below copies public/data into dist, so it must be here first: fetched from the data bundle
 # when missing (the pointer data-bundle.json pins its version and SHA-256). The place files are in the
 # bundle; only if their folder is missing (deleted by hand) are they rebuilt here.
@@ -76,7 +76,8 @@ else
   (cd "$ROOT_DIR" && dotnet run --project src/API/LocatrixApi/Locatrix.Cli --no-build -- build --only places)
 fi
 
-echo "==> [5/5] Installing dependencies and building the Angular app"
+step "[5/5] Installing dependencies and building the Angular app" \
+  "for a network error check the internet connection; otherwise correct the errors listed above."
 (
   cd "$UI_DIR"
   remove_old_node_modules
@@ -84,4 +85,4 @@ echo "==> [5/5] Installing dependencies and building the Angular app"
   npm run build
 )
 
-echo "==> Build complete."
+finish "everything is built." "./run.sh starts the app, ./test.sh checks and tests it"

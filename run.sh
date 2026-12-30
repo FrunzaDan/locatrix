@@ -18,6 +18,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$ROOT_DIR/scripts/common.sh"
 CLI_PROJ="$ROOT_DIR/src/API/LocatrixApi/Locatrix.Cli"
 UI_DIR="$ROOT_DIR/src/UI"
 CATALOG="$UI_DIR/public/data/catalog.json"
@@ -38,6 +40,10 @@ while [[ $# -gt 0 ]]; do
     --lang)
       UI_LANG="${2:-}"
       shift
+      ;;
+    -h | --help)
+      usage
+      exit 0
       ;;
     --lang=*) UI_LANG="${1#--lang=}" ;;
     *)
@@ -74,21 +80,17 @@ if [[ -z "$DATA_MODE" && ! -f "$CATALOG" ]]; then
   DATA_MODE="rebuild"
 fi
 
-echo "==> [1/4] Checking prerequisites"
+step "[1/4] Checking prerequisites"
 required=(node npm)
 [[ -n "$DATA_MODE" || -n "$FETCH_BASEMAP" ]] && required+=(dotnet)
-missing=()
-for cmd in "${required[@]}"; do
-  command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
-done
-if [[ ${#missing[@]} -gt 0 ]]; then
-  echo "Missing required tool(s): ${missing[*]}" >&2
-  echo "  - Node.js (includes npm): https://nodejs.org/" >&2
-  echo "  - .NET 10 SDK (only to build the data): https://dotnet.microsoft.com/download" >&2
-  exit 1
-fi
+need_tools "${required[@]}"
+need_node_for_angular
+# Checked before the data is prepared, which can take a while.
+need_free_port "$BASEMAP_PORT" "the app (it is the map server)"
+[[ "$UI_LANG" == en ]] || need_free_port 4212 "http://localhost:4212/ro/"
+[[ "$UI_LANG" == ro ]] || need_free_port 4210 "http://localhost:4210/en/"
 
-echo "==> [2/4] Preparing data"
+step "[2/4] Preparing data"
 if [[ -z "$DATA_MODE" ]]; then
   echo "    Using the published data in src/UI/public/data (--rebuild-data to update it)."
 else
@@ -114,7 +116,7 @@ if [[ -f "$CATALOG" && ! -d "$UI_DIR/public/data/places" ]]; then
   fi
 fi
 
-echo "==> [3/4] Basemap"
+step "[3/4] Basemap"
 if [[ -n "$FETCH_BASEMAP" ]]; then
   echo "    Extracting the basemap (resumes a partial download)"
   (cd "$ROOT_DIR" && dotnet run --project "$CLI_PROJ" -- basemap)
@@ -126,14 +128,11 @@ else
 fi
 node "$UI_DIR/scripts/basemap-server.mjs" "$BASEMAP_DIR" "$BASEMAP_PORT" &
 BACKGROUND_PIDS=("$!")
-trap 'kill "${BACKGROUND_PIDS[@]}" 2>/dev/null || true' EXIT
+cleanup() { kill "${BACKGROUND_PIDS[@]}" 2>/dev/null || true; }
 
-echo "==> [4/4] Starting Angular dev server and opening the browser (Ctrl+C stops it)..."
+step "[4/4] Starting Angular dev server and opening the browser (Ctrl+C stops it)..."
 cd "$UI_DIR"
-if [[ ! -d node_modules ]]; then
-  echo "    node_modules not found, installing dependencies..."
-  npm ci
-fi
+npm_packages
 case "$UI_LANG" in
   en)
     echo "    English: http://localhost:4210/en/"
