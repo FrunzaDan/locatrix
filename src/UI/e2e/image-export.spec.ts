@@ -69,6 +69,7 @@ test('downloads a chart of the correlation tab as a PNG with its footer', async 
 });
 
 test('downloads a place page category card as a PNG', async ({ page }) => {
+  test.slow(); // opens every tab of a county's page: 37–46 s alone (2026-12-30), so 60 s fails under load
   const county = published.entity('nuts3', 'Cluj');
   await page.goto(`places/${county.id}`);
   // The first category's card, in its tab (2026-12-09).

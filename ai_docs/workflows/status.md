@@ -21,7 +21,7 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
   Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
-- The data of 2026-12-29 passed the .NET and Angular tests and every browser spec (three only on a rerun: `image-export.spec.ts:71` takes 46 s of its 60 s alone).
+- The data of 2026-12-29 passed the .NET and Angular tests and every browser spec (three only on a rerun).
 
 ## Known issues
 
