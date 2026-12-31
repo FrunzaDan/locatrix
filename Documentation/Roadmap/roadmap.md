@@ -97,7 +97,7 @@ Other candidates (each needs its licence checked by the agent):
 | # | Decision | Work |
 |---|---|---|
 | Getting there (2026-12-23) | The download limit of God's Eye with the trains on is raised for the railway tracks. Kept as built: marked doubtful train times stay in ranks; the capital's stations are those inside its boundary; replacement buses not counted; time to the capital not in Links found; city trips with over 3 hours between two stops listed and marked; the "Water and floods" set with its size shown | None |
-| Relations | At most 20 links per dataset per level (built 2026-12-22, ADR-0101; the owner raised it from ~10); a `match` flag on Groups examples; the referendum-by-mayor's-party and `civic-ballot-refusal-2019` titles stay as they are | Flag to build |
+| Relations | At most 20 links per dataset per level (built 2026-12-22, ADR-0101; the owner raised it from ~10); a `match` flag on Groups examples; the referendum-by-mayor's-party title stays as it is (`civic-ballot-refusal-2019` was removed on 2026-12-31, ADR-0144) | Flag to build |
 | F3 | MF 2025: keep the strict CAEN rule (a code counts only where both readings agree); withhold local-budget totals printed smaller than their parts (reported, not published); the plain build stays offline (`--changed` finds new ONRC packages); keep the 10 short-form budget aliases | None |
 | Places | Payment and budget names that cannot be placed stay unplaced (kept in totals, `geo.unmatched`) | None |
 | O1 | The owner reviews the Romanian before release | Owner |

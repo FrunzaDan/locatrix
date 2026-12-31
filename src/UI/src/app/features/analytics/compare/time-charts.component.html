@@ -1,0 +1,50 @@
+@if (cards().length > 0 && view(); as v) {
+  <details
+    class="examples"
+    lxExamplesFold
+    (foldClose)="open.set(false)"
+    [open]="open()"
+    (toggle)="onToggle($event)"
+  >
+    <summary>
+      <lx-icon name="show_chart" [size]="18" />
+      <span class="summary-title">{{ v.text('title') }}</span>
+      <span class="summary-count lx-num">{{ cards().length }}</span>
+      <span class="lx-muted summary-hint">{{ v.text('hint') }}</span>
+      <lx-icon name="expand_more" class="chevron" [size]="18" />
+    </summary>
+    <!-- Drawn only while open, as in the other lists of examples. -->
+    @if (open()) {
+      <p class="note lx-muted">{{ v.text('note') }}</p>
+      <ul class="example-list">
+        @for (c of cards(); track c.id) {
+          <li>
+            <a
+              class="example lx-hover-lift"
+              [class.active]="c.id === activeId()"
+              [attr.aria-current]="c.id === activeId() ? 'true' : null"
+              [attr.data-example]="c.id"
+              routerLink="."
+              [queryParams]="c.params"
+              queryParamsHandling="merge"
+              [replaceUrl]="true"
+            >
+              <span class="example-top">
+                <span class="example-theme"
+                  ><lx-icon [name]="c.icon" [size]="14" />{{ c.theme }}</span
+                >
+              </span>
+              <span class="example-title">{{ c.title }}</span>
+              <span class="example-question">{{ c.about }}</span>
+              <span class="example-meta lx-muted">
+                <span class="meta"
+                  ><lx-icon name="show_chart" [size]="14" /><span>{{ c.name }}</span></span
+                >
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </details>
+}

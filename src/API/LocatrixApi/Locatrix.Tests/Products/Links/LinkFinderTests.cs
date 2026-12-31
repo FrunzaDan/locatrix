@@ -264,4 +264,64 @@ public class LinkFinderTests
             uncapped.Level.Links.Where(l => l.X == hub.Side || l.Y == hub.Side).Take(4).Select(l => (l.X, l.Y)),
             result.Level.Links.Where(l => l.X == hub.Side || l.Y == hub.Side).Select(l => (l.X, l.Y)));
     }
+
+    /// <summary>ADR-0144: of the links between two groups of near-copies only the strongest is kept, and the others are counted.</summary>
+    [Fact]
+    public void One_link_is_kept_between_two_groups_of_near_copies()
+    {
+        var men = Candidate("pay", "men", Series(p => p + Noise(1, p) * 4)) with { NearCopyOf = "earnings" };
+        var women = Candidate("wages", "women", Series(p => p + Noise(2, p) * 12)) with { NearCopyOf = "earnings", Category = "pay" };
+        var resident = Candidate("cars", "resident", Series(p => p + Noise(3, p) * 4)) with { NearCopyOf = "cars" };
+        var domicile = Candidate("fleet", "domicile", Series(p => p + Noise(4, p) * 12)) with { NearCopyOf = "cars", Category = "cars" };
+        var schools = Candidate("schools", "marks", Series(p => p + Noise(5, p) * 6));
+
+        var result = Scan([men, women, resident, domicile, schools], KeepIdentical);
+
+        Assert.Equal(["cars-pay", "cars-schools", "pay-schools"],
+            result.Level.Links.Select(l => string.Join("-", new[] { l.X, l.Y }.Select(s => s.DatasetId switch { "wages" => "pay", "fleet" => "cars", var d => d }).Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal));
+        // The kept one is the strongest of its four.
+        var apart = Scan([men with { NearCopyOf = null }, women with { NearCopyOf = null }, resident with { NearCopyOf = null }, domicile with { NearCopyOf = null }]).Level.Links;
+        Assert.Equal(4, apart.Count);
+        Assert.Contains(result.Level.Links, l => (l.X, l.Y) == (apart[0].X, apart[0].Y));
+        Assert.Equal(5, result.NearCopies);
+    }
+
+    /// <summary>
+    /// ADR-0144: a link is left out when one control takes away more than half of ρ, and leaves its place to the next; a control of a side's own family explains nothing.
+    /// </summary>
+    [Fact]
+    public void A_link_one_control_explains_is_left_out_unless_the_control_is_of_a_sides_family()
+    {
+        var a = Candidate("a", "x", Series(p => p + Noise(1, p) * 12));
+        var b = Candidate("b", "x", Series(p => p + Noise(2, p) * 12));
+        IReadOnlySet<string> age = new HashSet<string> { "age" };
+        LinkControlValues[] Size(IReadOnlySet<string>? families) =>
+            [new("size", new LinkCandidate(new LinkSide("size", "people", "2025"), "", null, RatioInputs.None, Series(p => p), families))];
+
+        var kept = Scan([a, b], KeepIdentical, Size(null));
+        var left = Scan([a, b], KeepIdentical with { MaxControlLoss = 0.5 }, Size(null));
+        var related = Scan([a with { Families = age }, b], KeepIdentical with { MaxControlLoss = 0.5 }, Size(age));
+
+        var link = Assert.Single(kept.Level.Links);
+        Assert.True(Math.Abs(Assert.Single(link.Controls).PartialRho) < link.SpearmanRho / 2);
+        Assert.Empty(left.Level.Links);
+        Assert.Equal((1, 1), (left.Explained, left.Level.PairsStrong));
+        Assert.Single(related.Level.Links);
+        Assert.Equal(0, related.Explained);
+    }
+
+    /// <summary>ADR-0144: an indicator with topics is tested only against datasets of those categories.</summary>
+    [Fact]
+    public void An_indicator_with_topics_meets_only_their_categories()
+    {
+        var faith = Candidate("census", "faith", Series(p => p + Noise(1, p))) with { Topics = ["education"] };
+        var marks = Candidate("marks", "mean", Series(p => p + Noise(2, p)), category: "education");
+        var rents = Candidate("rents", "mean", Series(p => p + Noise(3, p)), category: "housing");
+
+        var result = Scan([faith, marks, rents]);
+
+        Assert.Equal(PairVerdict.NotPartners, IndicatorPairs.Verdict(rents, faith));
+        Assert.Equal(["census-marks", "marks-rents"], result.Level.Links.Select(l => $"{l.X.DatasetId}-{l.Y.DatasetId}").Order(StringComparer.Ordinal));
+        Assert.Equal(1, result.NotPartners);
+    }
 }

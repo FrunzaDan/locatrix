@@ -28,6 +28,21 @@ public sealed record LinkPairRules
     /// </summary>
     public IReadOnlyList<LinkPairing> Pairings { get; init; } = [];
 
+    /// <summary>
+    /// Indicators of one kind that are never set against each other (two features of nature), though each is tested against
+    /// everything else (ADR-0144). As <see cref="ICountryPack.LinkFamilies"/>, but read by the links step only.
+    /// </summary>
+    public IReadOnlyList<LinkFamily> NotTogether { get; init; } = [];
+
+    /// <summary>
+    /// Near-copies (ADR-0144): one measure for two populations, sexes, age bands or units. Of the links between one group and
+    /// another group or indicator only the strongest is kept. The first group that names an indicator holds it.
+    /// </summary>
+    public IReadOnlyList<LinkFamily> NearCopies { get; init; } = [];
+
+    /// <summary>Which topics an indicator of a sensitivity is tested against (ADR-0144), beside its pairings.</summary>
+    public IReadOnlyList<LinkTopics> Topics { get; init; } = [];
+
     /// <summary>The most years between the two sides' periods, at the closest years they have (ADR-0101); null: no limit.</summary>
     public int? MaxYearsApart { get; init; }
 }
@@ -35,6 +50,10 @@ public sealed record LinkPairRules
 /// <summary>Indicators whose national value must reach a bound to be tested (a census group's share of the residents, a party's share of the vote).</summary>
 /// <param name="AtLeast">The bound, in the indicators' own unit (per cent).</param>
 public sealed record LinkMinimumShare(IReadOnlyList<LinkFamilyMember> Members, double AtLeast);
+
+/// <summary>Indicators of one sensitivity are tested only against datasets of these catalog categories (and their partners in a <see cref="LinkPairing"/>).</summary>
+/// <param name="Sensitivity">A catalog sensitivity (<c>identity</c>): the indicator's own, whatever its dataset's category.</param>
+public sealed record LinkTopics(string Sensitivity, IReadOnlyList<string> Categories);
 
 /// <summary>Indicators tested only when their latest period is close to the newest one of their dataset at the level.</summary>
 /// <param name="YearsBehind">The most years an indicator's latest period may lie before the dataset's newest.</param>

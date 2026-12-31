@@ -87,4 +87,27 @@ public class LocalBudgetChecksTests
         Assert.Equal(totals.Count, issues.Issues.Count);
         Assert.Contains(published, o => o.GeoId == "RO_1017");
     }
+
+    /// <summary>The county council's fund leaves own revenue only from 2023: 2019 and 2023 start another series of that one line (Research 18).</summary>
+    [Theory]
+    [InlineData("2018", LocalBudgetView.Headline, null)]
+    [InlineData("2019", LocalBudgetView.Headline, "county_fund_not_apart")]
+    [InlineData("2022", LocalBudgetView.Headline, null)]
+    [InlineData("2023", LocalBudgetView.Headline, "county_fund_apart")]
+    [InlineData("2023", LocalBudgetView.Revenue, null)]
+    public void Own_revenue_without_income_tax_breaks_when_the_county_fund_moves(string year, LocalBudgetView view, string? flag)
+    {
+        var layout = LocalBudgetLayouts.ForYear(year);
+        var values = new double[layout.Columns.Count];
+        values[layout.IndexOf("own_revenue")] = values[layout.IndexOf("revenue")] = 300;
+        var edition = new LocalBudgetEdition(year, LocalBudgetSource.SiteSource, "f.xlsx", "test://f", DateTimeOffset.UnixEpoch, layout, 1,
+            new Dictionary<string, IReadOnlyList<double>> { ["RO_1017"] = values },
+            new Dictionary<string, IReadOnlyList<double>>(), new Dictionary<string, IReadOnlyList<double>>(), null, [], [], []);
+        using var source = new LocalBudgetSource();
+
+        var published = Builder(source, view).Observations(edition, TestGeography.Create());
+
+        Assert.NotEmpty(published);
+        Assert.All(published, o => Assert.Equal(o.IndicatorId == "local_budget_own_revenue_excl_income_tax" ? flag : null, o.Flag));
+    }
 }

@@ -29,6 +29,7 @@
         >
         <ng-template matTabContent
           ><h2 class="lx-visually-hidden">{{ tabLabel('compare') }}</h2>
+          <lx-time-charts [indicator]="indicator()" [places]="places()" />
           <lx-compare-panel
             [class]="enterClass()"
             [indicator]="indicator()"

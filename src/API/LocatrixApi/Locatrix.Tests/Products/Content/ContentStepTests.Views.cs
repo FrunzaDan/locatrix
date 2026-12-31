@@ -105,6 +105,27 @@ public partial class ContentStepTests
         Assert.NotEqual(step.Fingerprint([], []).Geography, step.Fingerprint([], [Overlay("xf-stations")]).Geography);
     }
 
+    /// <summary>
+    /// The ready-made charts over time: each one national figure known from 2007 or before to 2023 or later (the rule their note
+    /// states), and no number or percentage in a text.
+    /// </summary>
+    [Fact]
+    public void Romanias_charts_over_time_follow_the_rule_their_note_states()
+    {
+        var file = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]).Single(f => ContentFiles.ViewIdOf(f) == "over-time");
+        var figures = ContentFiles.Read<ViewContentFile>(file).Figures;
+
+        Assert.Equal(12, figures.Count);
+        Assert.All(figures, figure =>
+        {
+            var dataset = RepoPaths.Catalog.Datasets.Single(d => d.Id == Assert.Single(figure.Refs).DatasetId);
+            Assert.Contains("country", dataset.GeoLevels);
+            Assert.True(string.CompareOrdinal(dataset.Periods[0], "2008") < 0, figure.Id);
+            Assert.True(string.CompareOrdinal(dataset.Periods[^1], "2023") >= 0, figure.Id);
+            Assert.All(figure.Texts!["about"].Values.Concat(figure.Label!.Values), t => Assert.DoesNotMatch(@"\d\s*%", t));
+        });
+    }
+
     /// <summary>Romania's views name only layers the published catalog has.</summary>
     [Fact]
     public void Romanias_views_name_published_layers()

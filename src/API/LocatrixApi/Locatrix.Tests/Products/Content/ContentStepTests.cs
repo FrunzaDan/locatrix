@@ -50,7 +50,7 @@ public partial class ContentStepTests
             Assert.Equal($"{(view ? "../" : "")}../../../Products/Content/{name}", document.RootElement.GetProperty("$schema").GetString());
         }
 
-        Assert.Equal(236, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
+        Assert.Equal(91, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
         Assert.Equal(38, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
         Assert.Equal(21, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
     }

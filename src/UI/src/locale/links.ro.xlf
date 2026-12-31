@@ -438,6 +438,15 @@
         <target>Fiecare pereche este comparată în anii cei mai apropiați în care există ambele cifre, iar dintre aceștia, în cei mai recenți. Cifrele despre alegeri sunt mereu cele de la ultimele alegeri.</target>
       </segment>
     </unit>
+    <unit id="links.panel.selectionRule">
+      <notes>
+        <note category="description">Under the caveat of the links list and in its download, which links the list leaves out</note>
+      </notes>
+      <segment>
+        <source>Two links that say the same thing are listed once, and a link is left out when size, wealth or age alone explains more than half of it.</source>
+        <target>Două legături care spun același lucru apar o singură dată, iar o legătură lipsește din listă când numai mărimea, numai nivelul economic sau numai vârsta explică mai mult de jumătate din ea.</target>
+      </segment>
+    </unit>
     <unit id="links.panel.csv.change">
       <notes>
         <note category="description">CSV note, how the change test is computed and read (ADR-0088)</note>

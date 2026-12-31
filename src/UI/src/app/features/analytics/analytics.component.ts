@@ -33,6 +33,7 @@ import { leavingPage } from '../../shared/url/leaving-page';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { ComparePanelComponent } from './compare/compare-panel.component';
+import { TimeChartsComponent } from './compare/time-charts.component';
 import { CorrelationPanelComponent } from './correlation/correlation-panel.component';
 import { GroupsPanelComponent } from './groups/groups-panel.component';
 import { LinksPanelComponent } from './links/links-panel.component';
@@ -104,6 +105,7 @@ function tabNotice(requested: string, shown: string): string {
     LinkNoticeComponent,
     PageHeaderComponent,
     ComparePanelComponent,
+    TimeChartsComponent,
     CorrelationPanelComponent,
     GroupsPanelComponent,
     LinksPanelComponent,

@@ -1,6 +1,7 @@
 # ADR-0096: What Links found leaves out, and who voted for whom
 
 **Status:** Accepted (owner, 2026-12-21). Amends ADR-0048 (who may be named) and ADR-0058 (which pairs are tested).
+Amended by ADR-0144 (what religion, ethnicity and mother tongue are tested against, a census group now needs 1 % everywhere; near-copies; links a control explains).
 
 ## Context
 Links found ranks pairs by strength alone. The owner went through 57 of its 368 links and kept 43. All six that set

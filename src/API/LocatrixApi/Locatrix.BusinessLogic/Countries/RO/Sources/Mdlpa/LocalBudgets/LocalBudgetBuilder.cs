@@ -103,6 +103,23 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         Lei, Aggregation.Sum, 0, DerivedOf(level),
         "own revenue − the income-tax lines within it: 04.02.01, 04.02.04, 04.02.05, 04.02.06, 04.02.07 where listed (2006 on); 31.02.01, 31.02.03 and 32.02 (2004–2005)");
 
+    /// <summary>
+    /// The two breaks of <see cref="OwnRevenueExclIncomeTax"/> of the municipalities (ADR-0009, ADR-0106; Research 18): the county
+    /// council's fund (04.02.05) is almost empty in the tables of 2019–2022 and full from 2023, so what is subtracted is not the
+    /// same. The councils give that money and do not receive it: their own line carries no flag.
+    /// </summary>
+    public static IReadOnlyList<SeriesBreak> CountyFundBreaks { get; } =
+    [
+        new(2019, "county_fund_not_apart", "break in series: in 2019–2022 the Ministry's table shows almost nothing on the line of the county council's fund (04.02.05), so that money most likely stays in this amount"),
+        new(2023, "county_fund_apart", "break in series: from 2023 the Ministry's table lists the county council's fund (04.02.05) on its own line, and it is taken out of this amount"),
+    ];
+
+    /// <summary>The flag of a value of the year (<see cref="CountyFundBreaks"/>); null for almost every value.</summary>
+    private string? FlagOf(string indicator, string year) =>
+        spec is { Level: LocalBudgetLevel.Uat, View: LocalBudgetView.Headline } && indicator == "local_budget_own_revenue_excl_income_tax"
+            ? CountyFundBreaks.FirstOrDefault(b => Periods.Annual(b.Year) == year)?.Code
+            : null;
+
     public static IndicatorDefinition Expenditure(LocalBudgetLevel level) => new(
         "local_budget_expenditure", NameOf(level, "Local budget expenditure"),
         "Expenditure paid from the budget in the year (execution on 31 December), \"Cheltuieli totale\", net of payments of earlier years recovered in the year. 1999–2025.",
@@ -233,6 +250,13 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         var indicators = Candidates(spec).Where(i => published.Contains(i.Id)).ToList();
         var sources = editions.Select(e => e.Source).DistinctBy(s => s.Id).ToList();
         var origins = sources.Select(s => Origin(s.Id)).ToList();
+        var flagged = observations.Select(o => o.Flag).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var breaks = CountyFundBreaks.Where(b => flagged.Contains(b.Code)).ToList();
+        foreach (var b in breaks)
+        {
+            context.Issues.Info("value.series_break", $"{observations.Count(o => o.Flag == b.Code)} values of {b.Year} carry the flag '{b.Code}' ({b.Label}).", spec.Id);
+        }
+
         var draft = new DatasetDraft(
             spec.Id, spec.Title, spec.Description, spec.Category, spec.Tags,
             [.. sources.Select(s => s.Id), .. spec.Level == LocalBudgetLevel.Uat ? new[] { SirutaRegister.Source.Id } : []],
@@ -241,7 +265,9 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
             [.. origins.Select(o => o.Url), .. editions.Select(e => e.Url)],
             editions.Max(e => e.RetrievedAt),
             origins.Select(o => snapshot.PackagesModified.GetValueOrDefault(o.Key)).Where(m => m is not null).Max(),
-            Notes(editions));
+            Notes(editions),
+            FlagLabels: breaks.Count == 0 ? null : breaks.ToDictionary(b => b.Code, b => b.Label, StringComparer.Ordinal),
+            SeriesBreakFlags: breaks.Count == 0 ? null : [.. breaks.Select(b => b.Code)]);
         return new DatasetBuildOutput(draft, observations);
     }
 
@@ -272,7 +298,7 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
             {
                 if (!impossible.Contains(indicator))
                 {
-                    yield return new Observation(indicator, geo, edition.Year, Math.Round(value, 2));
+                    yield return new Observation(indicator, geo, edition.Year, Math.Round(value, 2), FlagOf(indicator, edition.Year));
                     continue;
                 }
 
@@ -382,6 +408,11 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         {
             notes.Add("Own revenue includes the shares of personal income tax passed to the budget (cote defalcate) and amounts allocated from them, as the Ministry reports it (Law 273/2006 art. 5(1)(a)). \"Own revenue without the income-tax shares\" is computed by Clar: own revenue minus the lines of budget chapter 04.02 the table lists within it (04.02.01 and 04.02.04; in 2024–2025 also 04.02.05, 04.02.06 and 04.02.07); in 2004–2005 minus 31.02.01 (income-tax shares), 31.02.03 (county council amounts for equalisation) and 32.02 (wage-tax shares), the lines those tables list \"din care\" (of which) within own revenue (checked on every row: own revenue = the sum of its \"of which\" lines in 2004).");
             notes.Add("The 1999–2003 tables count own revenue without the shares of wage and income tax (they are separate lines added to total revenue), so own revenue is published for 2004 on only; the 1999–2003 amount is in the 1999–2005 dataset. EU-funded projects have their own titles from 2009 and PNRR projects from 2022.");
+        }
+
+        if (spec is { Level: LocalBudgetLevel.Uat, View: LocalBudgetView.Headline })
+        {
+            notes.Add("\"Own revenue without the income-tax shares\" is not comparable between 2019–2022 and the years around them. In 2019–2022 the line of the county council's fund for communes and towns (04.02.05) is almost empty (2019: 89 places have an amount; 2022: none), and in 2023 it holds money for nearly every place, while the amount without the income-tax shares falls. The fund was most likely counted with the other own revenue in those years; the tables do not say so. The values are published as computed, and 2019 and 2023 are marked as breaks in the series.");
         }
 
         if (spec.Level == LocalBudgetLevel.Uat)

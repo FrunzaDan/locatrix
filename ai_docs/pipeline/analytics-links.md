@@ -1,7 +1,7 @@
-# Links found by the build (ADR-0058, ADR-0101)
+# Links found by the build (ADR-0058, ADR-0101, ADR-0144)
 
 Read when: you change the `links` step or its rules.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-31, 6a4b0e72 and the uncommitted work
 
 ## What it is
 
@@ -11,7 +11,7 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
 
 ## Key files / paths
 
-- `Products/Links/`: `LinksStep`, `LinkFinder` (pair loop, years, caps, controls), `LinkScan` (its inputs and result), `LinkStatistics`, `IndicatorPairs`
+- `Products/Links/`: `LinksStep`, `LinkFinder` (pair loop, years, caps; `LinkFinder.Selection`: mirrors, near-copies, controls), `LinkScan` (its inputs and result), `LinkStatistics`, `IndicatorPairs`
   (C# `isForbiddenPair`), `RatioInputMap`, `LatestValues`, `LinkFamily`. Contract `Locatrix.Domain/Build/Links.cs`.
 - `ICountryPack.LinkPairRules` (ADR-0096, `Core/Countries/LinkPairRules.cs`): what the pack leaves out of this step only.
 - `ICountryPack.LinkControls` (RO: `size` = population density, `wealth` = GDP per inhabitant at nuts3 / own revenue
@@ -29,7 +29,7 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
 - Pair left out (first reason counted): same dataset, same category, same id, one family, forbidden (justice × civic
   or identity), shared ratio input (dividing by population or km² does not count).
 - Pack rules (RO): never tested `ro-turnout-*`, voters' age and sex at local elections and referendums, the Senate's and councils' votes and the mayor's majority (ADR-0131), vote lines "other"
-  and "independents"; census groups under 0.1 % (under 1 % against votes, `PartnersAtLeast`) and vote shares under 3 % of
+  and "independents"; census groups under 1 % (ADR-0144) and vote shares under 3 % of
   the national value; votes older than one year before their dataset's newest, each election in that window tested on its
   own (`LinkRecency.EveryPeriod`); periods over 10 years apart. Pairings (tested only with their partners):
   `ro-vote-*` with voters' age and sex (same election, round, year; also inside one category), education shares,
@@ -37,6 +37,10 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
 - Kept: n ≥ 30, 0.5 ≤ |ρ| < 0.95; ≤ 25 per category pair, ≤ 4 per indicator, ≤ 20 per dataset, cap 300. Pairings count per
   pairing, stand outside the 300 and the 20, and are over the 4 only when both sides are. Mirrored links (a run-off's two shares)
   are dropped (`LinkFinder.IsMirror`).
+- ADR-0144, in `LinkPairRules`: `Topics` (identity only against education, health, infrastructure and public money, beside its vote pairing; by the
+  indicator's sensitivity), `NotTogether` (nature × nature), `NearCopies` (one link per pair of groups, the strongest; voters' age and sex are no
+  group), and more in `NotTested` (supermarkets, fuel stations, noise, crops). `LinkScanOptions.MaxControlLoss` 0.5: a link one control takes more than
+  half of is left out before it uses a quota, unless that control is of a side's own `LinkFamilies` family. The tab says so (`linksSelection`).
 - Controls: one partial ρ per control (size, wealth, age), each over places with x, y and that control (n ≥ 30); a
   control that is a side is skipped for that link. Within: r inside each parent with ≥ 8 places (RO lau →
   nuts3; nuts3 has none).

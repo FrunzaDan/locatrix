@@ -1,7 +1,7 @@
 # Web: correlation (2D/3D), examples, gallery, residuals
 
 Read when: you change the 2D or 3D correlation, its examples or residuals.
-Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
+Last verified: 2026-12-31, 6a4b0e72 and the uncommitted work
 
 ## What it is
 
@@ -16,7 +16,8 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
   (`CORRELATION_THEMES`); a `z` example shows on 3D only. `ContentStepTests` checks ≥ 2 per theme, no repeated view,
   no coefficient in a text. Texts ask and point, never state a result; sensitive ones carry caveats ("places, not
   people"); turnover or employees examples say seat ≠ activity. Check a new example on published data first
-  (n ≥ 20 UATs or 30 counties).
+  (n ≥ 20 UATs or 30 counties), and against ADR-0144: not true by definition, no copy of another example, not gone in other years, inside counties or
+  with density, wealth and age held; how the present ones were chosen is in `Documentation/Research/18-correlation-review.md`.
 - `line: 'identity'` = "same thing, two sources": 45° line, no trend, R² or "association" (ADR-0042).
 - Reading (`correlation-reading.ts`): trend, R², ρ vs r, influential place, outliers; 3D: partial r, R² with Z.
   3D chart: echarts-gl in a lazy chunk (`charts/echarts-gl-setup.ts`); no WebGL → message.

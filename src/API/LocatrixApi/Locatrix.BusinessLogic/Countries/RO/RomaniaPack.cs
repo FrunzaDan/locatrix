@@ -266,9 +266,9 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// same election and round, the level of
     /// education, income and jobs, and religion, ethnicity and mother tongue; and only the latest elections, each on its
     /// own (the annulled first round of 2024 beside 2025, so a candidate of both is tested on both results). "Other" and
-    /// "independent" vote lines are remainders, not a choice. A census group needs 0.1 % of the residents (about 19,000
-    /// people), 1 % to be set against the vote (smaller ones mark kinds of places), and a party or candidate 3 % of the
-    /// national vote. Periods at most 15 years apart: the municipalities' level of education is of the 2011 census.
+    /// "independent" vote lines are remainders, not a choice. A census group needs 1 % of the residents (about 190,000
+    /// people; smaller ones mark kinds of places, as atheists mark cities: owner, 2026-12-31, ADR-0144), and a party or
+    /// candidate 3 % of the national vote. Periods at most 15 years apart: the municipalities' level of education is of the 2011 census.
     /// </summary>
     public LinkPairRules LinkPairRules { get; } = new()
     {
@@ -286,10 +286,120 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("ro-mayor-council-majority", "*"),
             // How far a place is from Bucharest: whatever differs between the regions goes with it, inside a county nothing does (ADR-0114).
             new("ro-rail-travel-time", "train_minutes_to_capital"),
+            // ADR-0144: counts from a map volunteers draw, noise mapped only along some roads and in some cities, and yields that
+            // follow the weather of one year: strong links that taught nothing.
+            new("ro-osm-supermarkets-per-10k", "*"),
+            new("ro-osm-fuel-charging-per-10k", "fuel_stations_per_10000"),
+            new("ro-noise-area-share", "*"),
+            new("ro-crops-county", "*"),
         ],
+        // ADR-0144: mountains are cold, forested, protected and have clean rivers; two of these say it once.
+        NotTogether =
+        [
+            new("nature",
+            [
+                new("ro-climate-uat", "*"),
+                new("ro-heating-need-nuts3", "*"),
+                new("ro-roadapt-*", "*"),
+                new("ro-land-use-shares", "arable_land_share"),
+                new("ro-land-use-shares", "forest_land_share"),
+                new("ro-apia-agricultural-share", "*"),
+                new("ro-protected-area-share", "*"),
+                new("ro-river-status-share", "*"),
+                new("ro-timber-per-forest-area", "*"),
+                new("ro-flood-zone-share", "*"),
+                new("ro-fire-detections-per-100km2", "*"),
+            ]),
+        ],
+        // ADR-0144: one measure for two populations, sexes, age bands or units, or the same count from two sources. The voters'
+        // age and sex are left out on purpose: who voted is the question there.
+        NearCopies =
+        [
+            new("age",
+            [
+                new("ro-population-structure-nuts3", "share_aged_*"),
+                new("ro-population-structure-nuts3", "*dependency_ratio_1"),
+                new("ro-population-structure-nuts3", "*dependency_ratio_2"),
+                new("ro-population-structure-nuts3", "*dependency_ratio_3"),
+                new("ro-population-structure-nuts3", "*dependency_ratio_4"),
+                new("ro-population-structure-nuts3", "median_age*"),
+                new("ro-population-age-structure", "share_*"),
+                new("ro-population-age-structure", "old_age_dependency_ratio"),
+                new("ro-ageing-index", "ageing_index"),
+                new("ro-census-age-shares", "share_*"),
+            ]),
+            new("age-at-childbirth", [new("ro-fertility-nuts3", "*_age_at_childbirth")]),
+            new("deaths",
+            [
+                new("ro-population-change-nuts3", "crude_death_rate"),
+                new("ro-vital-rates-uat", "deaths_per_1000"),
+                new("ro-deaths-by-cause-per-100k", "deaths_all_causes_per_100k"),
+            ]),
+            new("births", [new("ro-population-change-nuts3", "crude_birth_rate"), new("ro-vital-rates-uat", "live_births_per_1000")]),
+            new("natural-change", [new("ro-population-change-nuts3", "natural_change_rate"), new("ro-population-change-rates", "natural_change_per_1000")]),
+            new("net-migration", [new("ro-population-change-rates", "net_*"), new("ro-population-change-nuts3", "net_migration_rate")]),
+            new("arrivals", [new("ro-domicile-migration-rates", "domicile_arrivals_per_1000"), new("ro-residence-migration-rates", "residence_arrivals_per_1000")]),
+            new("departures", [new("ro-domicile-migration-rates", "domicile_departures_per_1000"), new("ro-residence-migration-rates", "residence_departures_per_1000")]),
+            new("density",
+            [
+                new("ro-population-density", "population_density"),
+                new("ro-population-grid-uat", "population_weighted_density"),
+                new("ro-population-grid-uat", "residents_in_cells_*"),
+            ]),
+            new("small-villages", [new("ro-census-2021-villages-uat", "residents_in_localities_under_*")]),
+            new("life-expectancy", [new("ro-life-expectancy-county", "*")]),
+            new("productivity", [new("ro-labour-productivity-nuts3", "*")]),
+            new("earnings", [new("ro-net-earnings-county", "*")]),
+            new("unemployment", [new("ro-registered-unemployment", "*"), new("ro-registered-unemployed-share-uat", "*"), new("ro-registered-unemployed-per-1000", "*")]),
+            new("employees",
+            [
+                new("ro-employees-per-capita", "employees_per_1000"),
+                new("ro-ins-business-per-1000", "staff_per_1000"),
+                new("ro-mf-statements-ratios", "mf_employees_per_1000"),
+            ]),
+            new("firms", [new("ro-ins-business-per-1000", "*"), new("ro-onrc-firms-per-1000", "firms_operating_per_1000")]),
+            new("farm-work", [new("ro-agriculture-shares-nuts3", "agriculture_employment_share"), new("ro-census-2021-activity-rates", "works_in_farming_share")]),
+            new("council-own-revenue", [new("ro-local-budget-county-council-per-capita", "council_own_revenue_per_*")]),
+            new("council-transfers", [new("ro-local-budget-county-council-ratios", "council_transfers_per_*")]),
+            new("dental-care", [new("ro-cnas-contracted-providers-per-100k", "providers_dental_*")]),
+            new("family-doctors",
+            [
+                new("ro-cnas-contracted-providers-per-100k", "providers_primary_care_*"),
+                new("ro-cnas-family-doctors-per-10k", "*"),
+                new("ro-health-units-per-capita", "family_doctor_practices_per_10000"),
+                new("ro-medical-staff-per-capita", "family_doctors_per_1000"),
+            ]),
+            new("outpatient-doctors", [new("ro-cnas-contracted-providers-per-100k", "providers_clinical_outpatient_*"), new("ro-cnas-outpatient-doctors-per-10k", "*")]),
+            new("hospital-beds",
+            [
+                new("ro-hospital-beds-per-capita", "hospital_beds_per_1000"),
+                new("ro-health-units-history", "hospital_beds_per_1000_published"),
+                new("ro-ms-hospital-beds-per-1000", "*"),
+            ]),
+            new("pharmacies", [new("ro-health-units-per-capita", "pharmacies_per_10000"), new("ro-osm-pharmacies-per-10k", "*")]),
+            new("pupils-per-class", [new("ro-school-classes-uat", "pupils_per_class_*")]),
+            new("dropout", [new("ro-school-dropout-county", "*")]),
+            new("hungarian", [new("ro-census-2021-identity-shares", "ethnicity_hungarian_share"), new("ro-census-2021-identity-shares", "mother_tongue_hungarian_share")]),
+            new("romanian", [new("ro-census-2021-identity-shares", "ethnicity_romanian_share"), new("ro-census-2021-identity-shares", "mother_tongue_romanian_share")]),
+            // The census has no answer on all three for much the same people.
+            new("census-no-answer", [new("ro-census-2021-identity-shares", "*_unknown_share")]),
+            new("dwellings", [new("ro-census-housing-ratios", "dwellings_per_1000_residents"), new("ro-dwelling-stock-per-capita", "dwellings_stock_per_1000")]),
+            new("living-space", [new("ro-census-housing-ratios", "living_area_per_resident"), new("ro-housing-space-ratios", "living_floor_area_m2_per_inhabitant")]),
+            new("water-supplied", [new("ro-drinking-water-per-capita", "*")]),
+            new("gas-supplied", [new("ro-natural-gas-per-capita", "gas_supplied_*")]),
+            new("car-age", [new("ro-passenger-cars-age-shares", "cars_over_*")]),
+            new("cars", [new("ro-registered-vehicles-ratios", "passenger_cars_per_1000*")]),
+            new("motorways", [new("ro-road-programme-density", "motorway_expressway_km_per_1000km2"), new("ro-road-rail-ratios", "motorways_km_per_1000km2")]),
+            new("fires-seen", [new("ro-fire-detections-per-100km2", "*")]),
+            new("farmland", [new("ro-apia-agricultural-share", "*")]),
+            new("protected-land", [new("ro-protected-area-share", "*")]),
+        ],
+        // ADR-0144 (amends ADR-0096): religion, ethnicity and mother tongue against the vote (a pairing), schools, health care,
+        // utilities and public money: what a place receives. Not against who moves, marries, works or rents.
+        Topics = [new(IndicatorSensitivity.Identity, ["education", "health", "infrastructure", "public-money"])],
         MinimumShares =
         [
-            new([new("ro-census-2021-identity-shares", "*_share")], 0.1),
+            new([new("ro-census-2021-identity-shares", "*_share")], 1),
             new([new("ro-vote-*", "*_share")], 3),
         ],
         Recent = [new([new("ro-vote-*", "*_share"), new("ro-voters-age-sex-presidential", "*")], 1, EveryPeriod: true)],
@@ -300,7 +410,7 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("voters-parliamentary", [new("ro-voters-age-sex-parliamentary", "*")], [new("ro-vote-parliamentary", "*")], SamePeriod: true),
             new("voters-european", [new("ro-voters-age-sex-european", "*")], [new("ro-vote-european", "*")], SamePeriod: true),
             new("vote-education", [new("ro-vote-*", "*_share")], [new("ro-census-education-shares", "*_share")]),
-            new("vote-identity", [new("ro-vote-*", "*_share")], [new("ro-census-2021-identity-shares", "*_share")], PartnersAtLeast: 1),
+            new("vote-identity", [new("ro-vote-*", "*_share")], [new("ro-census-2021-identity-shares", "*_share")]),
             new("vote-income-and-jobs", [new("ro-vote-*", "*_share")],
             [
                 new("ro-census-2021-activity-rates", "employed_share"),

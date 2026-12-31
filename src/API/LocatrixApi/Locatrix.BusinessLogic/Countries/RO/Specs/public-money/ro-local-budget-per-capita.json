@@ -129,8 +129,8 @@
         "ro": "Venituri proprii fără cotele defalcate din impozitul pe venit, pe locuitor"
       },
       "description": {
-        "en": "Own revenue of the local budget minus the shares and amounts of personal income tax within it (budget chapter 04.02), per inhabitant by domicile: mainly the taxes, fees and other revenue the UAT collects itself. County values cover the UATs of the county, not the county council.",
-        "ro": "Câți lei din venituri proprii are bugetul local pe locuitor (după domiciliul din acte), fără cotele și sumele din impozitul pe venit cuprinse în ele (capitolul bugetar 04.02). Rămân în principal impozitele, taxele și alte venituri pe care localitatea le încasează singură. Valorile județene cuprind UAT-urile din județ, nu și consiliul județean."
+        "en": "Own revenue of the local budget minus the shares and amounts of personal income tax within it (budget chapter 04.02), per inhabitant by domicile: mainly the taxes, fees and other revenue the UAT collects itself. Do not compare 2019–2022 with other years: in those years the county council's fund is almost missing from its own line, so it most likely stays in this amount. County values cover the UATs of the county, not the county council.",
+        "ro": "Câți lei din venituri proprii are bugetul local pe locuitor (după domiciliul din acte), fără cotele și sumele din impozitul pe venit cuprinse în ele (capitolul bugetar 04.02). Rămân în principal impozitele, taxele și alte venituri pe care localitatea le încasează singură. Nu comparați anii 2019–2022 cu ceilalți: în acei ani, fondul consiliului județean lipsește aproape cu totul de pe linia lui, așa că, cel mai probabil, a rămas în această sumă. Valorile județene cuprind UAT-urile din județ, nu și consiliul județean."
       },
       "unit": {
         "en": "lei per inhabitant",

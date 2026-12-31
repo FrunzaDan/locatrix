@@ -7,7 +7,7 @@
     </ng-container>
   </h3>
   <p class="lx-muted caveat">{{ caveat() }}</p>
-  <p class="lx-muted caveat">{{ yearsRule() }}</p>
+  <p class="lx-muted caveat">{{ yearsRule() }} {{ selectionRule() }}</p>
   @if (failed()) {
     <lx-view-state
       kind="error"

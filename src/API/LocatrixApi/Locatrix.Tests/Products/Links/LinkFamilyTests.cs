@@ -2,6 +2,7 @@ using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.Domain.Build;
+using Locatrix.Tests.Schema;
 
 namespace Locatrix.Tests.Products.Links;
 
@@ -88,7 +89,7 @@ public class LinkFamilyTests
     [InlineData("ro-mayor-council-majority", "mayor_party_seats_percent", "never", "")]
     [InlineData("ro-voters-age-sex-presidential", "r2_men_18_24_share", "", "only:voters-presidential-second-round")]
     [InlineData("ro-voters-age-sex-parliamentary", "women_65_plus_share", "", "only:voters-parliamentary")]
-    [InlineData("ro-census-2021-identity-shares", "mother_tongue_yiddish_share", "0.1", "partner:vote-identity")]
+    [InlineData("ro-census-2021-identity-shares", "mother_tongue_yiddish_share", "1", "partner:vote-identity")]
     [InlineData("ro-census-2021-activity-rates", "employed_share", "", "partner:vote-income-and-jobs")]
     [InlineData("ro-census-education-shares", "higher_education_share", "", "partner:vote-education")]
     [InlineData("ro-public-money-per-inhabitant", "saligny_allocated_per_inhabitant", "", "")]
@@ -104,6 +105,27 @@ public class LinkFamilyTests
             p.Restricted.Any(m => m.Matches(dataset, indicator)) ? $"only:{p.Id}" : null,
             p.Partners.Any(m => m.Matches(dataset, indicator)) ? $"partner:{p.Id}" : null,
         }).OfType<string>().Order(StringComparer.Ordinal)));
+    }
+
+    /// <summary>
+    /// ADR-0144: what Romania never tests, never sets together and counts as near-copies names indicators of the catalog,
+    /// and identity has its four topics.
+    /// </summary>
+    [Fact]
+    public void Romanias_rules_against_odd_and_repeated_links_name_published_indicators()
+    {
+        var rules = new RomaniaPack(null!, null!, null!).LinkPairRules;
+        var published = RepoPaths.Catalog.Datasets.SelectMany(d => d.Indicators.Select(i => (Dataset: d.Id, Indicator: i.Id))).ToList();
+        string? NearCopyOf(string dataset, string indicator) => rules.NearCopies.FirstOrDefault(f => f.Members.Any(m => m.Matches(dataset, indicator)))?.Id;
+
+        Assert.All(rules.NearCopies.Concat(rules.NotTogether).SelectMany(f => f.Members).Concat(rules.NotTested),
+            m => Assert.True(published.Any(p => m.Matches(p.Dataset, p.Indicator)), $"{m.DatasetId}/{m.IndicatorId}"));
+        Assert.All(rules.NearCopies, f => Assert.True(published.Count(p => NearCopyOf(p.Dataset, p.Indicator) == f.Id) >= 2, f.Id));
+        Assert.Equal(NearCopyOf("ro-net-earnings-county", "net_earnings_men"), NearCopyOf("ro-net-earnings-county", "net_earnings_women"));
+        Assert.Null(NearCopyOf("ro-voters-age-sex-presidential", "r1_men_18_24_share"));
+        Assert.Contains(rules.NotTested, m => m.Matches("ro-crops-county", "crop_yield_maize"));
+        Assert.DoesNotContain(rules.NotTested, m => m.Matches("ro-osm-fuel-charging-per-10k", "ev_charging_stations_per_10000"));
+        Assert.Equal(["education", "health", "infrastructure", "public-money"], Assert.Single(rules.Topics, t => t.Sensitivity == "identity").Categories);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 # Status and known issues
 
 Read when: you want the current state, or something looks broken and may be known.
-Last verified: 2026-12-29, 20869cc8 and the uncommitted work
+Last verified: 2026-12-31, 6a4b0e72 and the uncommitted work
 
 Current state only. Next work and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running. Test results of finished work are in git, not here.
 
@@ -14,7 +14,7 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
   catalog texts always run).
 - Data (`src/UI/public/data`, 1.6 GB in 11,599 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the second release of 2026-12-29, ADRs 0140-0143): 330 datasets,
   2,941 indicators, 40 overlays, 120 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
-  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 178 concepts, 1,889 relations, 5 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
+  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 188 concepts, 1,719 relations, 5 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
   Compare places (up to three), Analytics (Over time, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
@@ -35,8 +35,7 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
   timetable's last day (2027-12-11) following a later city departure stops the clock at that day. Bucharest's feed is named in English on Romanian pages.
 - 139 of 1,788 train times rest on a station whose position is doubtful (flag `station_place_doubtful`); a municipality that may have lost its
   station to a neighbour has no mark.
-- Relations: the Relations tab loads `relations/RO/lau.json`, 8.0 MB raw / 2.5 MB gzip (3,181 places; nuts3 0.37 MB); the 2D correlation reads its small context file instead; identity shares in links: 76 of the 300 county links outside the vote pairings involve one (small groups marking
-  cities, e.g. no religion × electric cars), pushing others out (owner chose a ~10-per-dataset cap on 2026-12-17; not built); the evidence ladder
+- Relations: the Relations tab loads `relations/RO/lau.json`, 8.0 MB raw / 2.5 MB gzip (3,181 places; nuts3 0.37 MB); the 2D correlation reads its small context file instead; identity shares in links: 18 of the 300 county links outside the vote pairings, none of municipalities (ADR-0144); the evidence ladder
   is not on 3D; per-inhabitant shuffle uses population by domicile even where a ratio divides by residents; Groups
   examples cannot open the matched view (`gmatch`) yet (flag decided, not built); register ÷ census not published (a rank copy of the absent
   share).

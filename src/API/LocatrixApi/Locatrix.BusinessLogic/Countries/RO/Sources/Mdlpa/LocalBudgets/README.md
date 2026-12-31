@@ -44,6 +44,10 @@ They mean "local-budget spending only": what the money pays for is not verified.
   reported once). No column changed meaning, so no series break flag.
 - 2025 column 12 (11.02.07) is "X" (not applicable) on every row: no value is published for that line in 2025, while sums and identity checks read it as 0 (reported).
 - 2025 rows give the town hall's fiscal code ("4562923 - MUNICIPIUL ALBA IULIA"), not SIRUTA: matched by name.
+- The county council's fund (04.02.05) has a line from 2019, but it is almost empty until 2022 (89 UATs in 2019, none in 2022) and
+  full from 2023 (3,106 UATs), when own revenue without the income-tax lines falls: the median UAT has 279 lei per inhabitant in 2018, 393 in
+  2019, 571 in 2022, 460 in 2023. The fund most likely stayed in own revenue. Flagged as breaks in 2019 and 2023 (`CountyFundBreaks`), UAT headline
+  dataset only; the per-inhabitant ratio inherits them. A comparison of 2018 with 2024 is refused too, though the two may be alike.
 - A year whose workbook cannot be read (damaged, not a workbook, cut-off) is warned (`source.missing_resource`) and
   left out; the other years are built.
 - A year with no layout is `source.edition_not_read`; a month other than

@@ -48,6 +48,7 @@ import {
   sortLinks,
   linksCaveat,
   linksMethodNotes,
+  linksSelection,
   linksYears,
 } from './links';
 import { changeVerdictLabel, controlName, verdictLabel } from './links-texts';
@@ -146,6 +147,7 @@ export class LinksPanelComponent {
   protected readonly links = rxResource({ stream: () => this.dataSource.links() });
   protected readonly caveat = linksCaveat;
   protected readonly yearsRule = linksYears;
+  protected readonly selectionRule = linksSelection;
   /** The file is there but did not load; one the build did not publish has its own words. */
   protected readonly failed = computed(
     () => !this.links.isLoading() && didNotLoad(this.links.error()),

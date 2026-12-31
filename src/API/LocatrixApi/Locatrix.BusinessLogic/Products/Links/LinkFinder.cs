@@ -9,10 +9,10 @@ namespace Locatrix.BusinessLogic.Products.Links;
 /// Tests every allowed pair of a level's indicators (ADR-0058) at the closest years its two sides have, the newest such
 /// years (<see cref="ClosestYears"/>, ADR-0101): n, Pearson's r and Spearman's ρ over the places with
 /// both values; keeps the threshold ≤ |ρ| &lt; the near-identical bound with n ≥ the minimum, strongest first (ties: more
-/// places, then ids), at most so many per pair of categories, per indicator and per dataset, up to the cap; a pack's pairings counted apart; then each kept link's
-/// partial ρ given each control and its r inside each parent place. Ranks are re-taken over each pair's common places (from each indicator's sorted order, in linear time), so ρ is exact for every pair.
+/// places, then ids), at most so many per pair of categories, per indicator and per dataset, up to the cap; a pack's pairings counted apart; one link per pair of near-copy groups, and none that a
+/// control explains away (ADR-0144); each with its partial ρ given each control and its r inside each parent place. Ranks are re-taken over each pair's common places (from each indicator's sorted order, in linear time), so ρ is exact for every pair.
 /// </summary>
-public static class LinkFinder
+public static partial class LinkFinder
 {
     public static LinkScanResult Scan(
         string countryCode, string level, int placeCount, IReadOnlyList<LinkCandidate> candidates, IReadOnlyList<LinkControlValues> controls,
@@ -122,7 +122,13 @@ public static class LinkFinder
             .ThenBy(s => sorted[s.I].Side.DatasetId, StringComparer.Ordinal).ThenBy(s => sorted[s.I].Side.IndicatorId, StringComparer.Ordinal)
             .ThenBy(s => sorted[s.J].Side.DatasetId, StringComparer.Ordinal).ThenBy(s => sorted[s.J].Side.IndicatorId, StringComparer.Ordinal)
             .ThenBy(s => s.I).ThenBy(s => s.J);
+        var preparedControls = controls.Select(c => (c.Id, Periods: Prepared.Of(c.Indicator, placeCount))).ToList();
+        var scratchKept = new Scratch(placeCount, words);
         var kept = new List<Strong>();
+        var controlsOf = new Dictionary<Strong, List<LinkControlResult>>(ReferenceEqualityComparer.Instance);
+        var groups = new HashSet<Joined>();
+        var nearCopies = 0;
+        var explained = 0;
         var perCategoryPair = new Dictionary<(string? Pairing, (string, string) Categories), int>();
         var perIndicator = new Dictionary<(string? Pairing, int Indicator), int>();
         var perDataset = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -171,6 +177,29 @@ public static class LinkFinder
                 continue;
             }
 
+            // One link per pair of near-copy groups (ADR-0144): the strongest came first.
+            var joined = s.A.Candidate.NearCopyOf is null && s.B.Candidate.NearCopyOf is null ? null : (Joined?)JoinedBy(pairing, s);
+            if (joined is { } j && groups.Contains(j))
+            {
+                nearCopies++;
+                continue;
+            }
+
+            ct.ThrowIfCancellationRequested();
+            var given = Controls(s, preparedControls, options.MinPlaces, words, scratchKept);
+            if (options.MaxControlLoss is { } loss && given.Any(c => !c.Related && TakesAway(s.Rho, c.Result.PartialRho) > loss))
+            {
+                explained++;
+                continue;
+            }
+
+            if (joined is { } mine)
+            {
+                groups.Add(mine);
+            }
+
+            controlsOf[s] = [.. given.Select(c => c.Result)];
+
             perCategoryPair[key] = count + 1;
             perIndicator[(pairing, s.I)] = perIndicator.GetValueOrDefault((pairing, s.I)) + 1;
             perIndicator[(pairing, s.J)] = perIndicator.GetValueOrDefault((pairing, s.J)) + 1;
@@ -184,53 +213,24 @@ public static class LinkFinder
             kept.Add(s);
         }
 
-        var preparedControls = controls.Select(c => (c.Id, Periods: Prepared.Of(c.Indicator, placeCount))).ToList();
-        var scratchKept = new Scratch(placeCount, words);
         var links = new List<IndicatorLink>(kept.Count);
         foreach (var s in kept)
         {
             ct.ThrowIfCancellationRequested();
             var (a, b) = (s.A, s.B);
-            var newest = Math.Max(a.Year, b.Year);
-            var results = new List<LinkControlResult>();
-            foreach (var (id, periods) in preparedControls)
-            {
-                // The control's year closest to the pair's (its newer side), the newer of two equally close.
-                var control = periods.MinBy(p => Math.Abs(p.Year - newest))!;
-                if (control.Candidate.Side.DatasetId == a.Candidate.Side.DatasetId && control.Candidate.Side.IndicatorId == a.Candidate.Side.IndicatorId
-                    || control.Candidate.Side.DatasetId == b.Candidate.Side.DatasetId && control.Candidate.Side.IndicatorId == b.Candidate.Side.IndicatorId)
-                {
-                    continue;
-                }
-
-                var common = new ulong[words];
-                And(a.Mask, b.Mask, common);
-                var n3 = And(common, control.Mask, common);
-                if (n3 < options.MinPlaces)
-                {
-                    continue;
-                }
-
-                var partial = PartialRho(a, b, control, common, n3, scratchKept);
-                if (!double.IsNaN(partial))
-                {
-                    results.Add(new LinkControlResult(id, n3, Round(partial), control == periods[0] ? null : control.Candidate.Side.Period));
-                }
-            }
-
             var within = groupLevel is not null && groupOf is not null
                 ? Within(a, b, s.R, groupLevel, groupOf, options.MinGroupPlaces, words)
                 : null;
             var both = new ulong[words];
             And(a.Mask, b.Mask, both);
-            links.Add(new IndicatorLink(a.Candidate.Side, b.Candidate.Side, s.N, s.R, s.Rho, results, within,
+            links.Add(new IndicatorLink(a.Candidate.Side, b.Candidate.Side, s.N, s.R, s.Rho, controlsOf[s], within,
                 MiddleX: Middle(a, both), MiddleY: Middle(b, both)));
         }
 
         var levelEntry = new LinkLevel(countryCode, level, prepared.Length, tested, strong.Count,
             [.. controls.Select(c => new LinkControl(c.Id, c.Indicator.Side))], groupLevel, links);
         return new LinkScanResult(levelEntry, sameDataset, forbidden, sharedInput, tooFew, budgetReached, timer.Elapsed,
-            sameCategory, sameIndicator, nearIdentical, categoryPairCapped, sameFamily, indicatorCapped, notPartners, yearsApart, mirrored, datasetCapped);
+            sameCategory, sameIndicator, nearIdentical, categoryPairCapped, sameFamily, indicatorCapped, notPartners, yearsApart, mirrored, datasetCapped, nearCopies, explained);
     }
 
     /// <summary>
@@ -275,38 +275,8 @@ public static class LinkFinder
         }
     }
 
-    /// <summary>
-    /// True when two pairs share one side, their other sides are of one dataset and period, and both coefficients are
-    /// equal with the sign turned: two shares that add up to 100 (a run-off's two candidates) say one thing twice.
-    /// </summary>
-    private static bool IsMirror(Strong a, Strong b)
-    {
-        const double Tolerance = 0.0005;
-        if (a.N != b.N || Math.Abs(a.Rho + b.Rho) > Tolerance || Math.Abs(a.R + b.R) > Tolerance)
-        {
-            return false;
-        }
-
-        var (ax, ay, bx, by) = (a.A.Candidate.Side, a.B.Candidate.Side, b.A.Candidate.Side, b.B.Candidate.Side);
-        return (ax == bx && Siblings(ay, by)) || (ay == by && Siblings(ax, bx)) || (ax == by && Siblings(ay, bx)) || (ay == bx && Siblings(ax, by));
-
-        static bool Siblings(LinkSide x, LinkSide y) => x != y && x.DatasetId == y.DatasetId && x.Period == y.Period;
-    }
-
     /// <summary>An unordered pair of categories, the smaller id first.</summary>
     public static (string, string) CategoryPair(string a, string b) => string.CompareOrdinal(a, b) <= 0 ? (a, b) : (b, a);
-
-    /// <summary>Spearman's ρ of X and Y with Z's ranks partialled out, all three ranked over the places in <paramref name="mask"/>.</summary>
-    private static double PartialRho(Prepared x, Prepared y, Prepared z, ulong[] mask, int n, Scratch scratch)
-    {
-        var rx = new double[scratch.RanksA.Length];
-        var ry = new double[scratch.RanksA.Length];
-        var rz = new double[scratch.RanksA.Length];
-        RanksOver(x, mask, n, rx, scratch.Order);
-        RanksOver(y, mask, n, ry, scratch.Order);
-        RanksOver(z, mask, n, rz, scratch.Order);
-        return LinkStatistics.Partial(Pearson(rx, ry, mask), Pearson(rx, rz, mask), Pearson(ry, rz, mask));
-    }
 
     /// <summary>
     /// The sign of r inside each parent place with at least <paramref name="minPlaces"/> places having both values,

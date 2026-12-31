@@ -233,7 +233,7 @@ public class LinksStepTests
             level.Links.Select(l => $"{l.X.DatasetId}-{l.Y.DatasetId}/{l.Y.IndicatorId}").Order(StringComparer.Ordinal));
         var counts = Assert.Single(result.Issues, i => i.Code == LinksStep.LevelCode && i.Message.StartsWith("XF lau", StringComparison.Ordinal)).Message;
         Assert.Contains("1 never tested, 1 shares of a group too small nationally, 0 whose latest values are older", counts, StringComparison.Ordinal);
-        Assert.Contains("2 of an indicator tested only against its partners, 3 more than 12 years apart", counts, StringComparison.Ordinal);
+        Assert.Contains("2 of an indicator tested only against its partners or topics, 3 more than 12 years apart", counts, StringComparison.Ordinal);
         Assert.Contains("unstated_share (2024)", Assert.Single(result.Issues, i => i.Code == PackLinkRules.NationalMissingCode).Message, StringComparison.Ordinal);
     }
 
@@ -347,7 +347,7 @@ public class LinksStepTests
         var store = new MemoryStore();
         var rules = new LinkPairRules { Recent = [new([new("vote", "*")], 1, EveryPeriod: true)], MaxYearsApart = 10 };
         ICountryPack[] packs = [new Pack(rules)];
-        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default with { MaxControlLoss = null });
         var all = Enumerable.Range(0, Uats).ToList();
         IEnumerable<(string, int, string, double)> Rows(string id, int seed, params string[] periods) =>
             periods.SelectMany((period, k) => all.Select(p => (id, p, period, p + Noise(seed + k, p) * 20)));
@@ -427,7 +427,7 @@ public class LinksStepTests
     {
         var store = new MemoryStore();
         ICountryPack[] packs = [new Pack()];
-        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default with { MaxControlLoss = null });
         var all = Enumerable.Range(0, Uats).ToList();
         var datasets = new List<DatasetInfo>
         {

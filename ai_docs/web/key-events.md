@@ -1,7 +1,7 @@
 # Key events on time charts (ADR-0093)
 
 Read when: you change events marked on time charts.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-31, 6a4b0e72 and the uncommitted work
 
 ## What it is
 
@@ -31,6 +31,7 @@ country content, never values.
 - `lx-sparkline`: a faint dotted tick, words in `<title>` and in the hidden summary; no icon (too small); follows
   the switch.
 
+- Ready-made charts around joining the EU: the `over-time` view ([web-analytics](web-analytics.md)).
 - Example: motorway km against NATO, the EU and Schengen: Analytics → Over time,
   `analytics?tab=compare&indicator=ro-motorways-country/motorways_eurostat_km&places=RO`; by county
   `ro-public-roads-county/motorways_km`.

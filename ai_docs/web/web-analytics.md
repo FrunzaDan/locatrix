@@ -1,7 +1,7 @@
 # Web: Analytics, Explore URL, links, downloads, About
 
 Read when: you change Explore or Analytics URLs, tabs, Links found, downloads or About.
-Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
+Last verified: 2026-12-31, 6a4b0e72 and the uncommitted work
 
 ## What it is
 
@@ -41,6 +41,10 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
 - Over time, `others=1`: the other places of the level as grey lines behind the compared ones (`compare/compare-context.ts`): levels of at most 60
   places, never sensitive, categorical or modelled figures; the whole dataset is read only then. A place's trend links there.
 - Over time names the chosen places that have no value.
+- Over time's ready-made charts ("What changed since joining the EU", `compare/time-charts.component.ts`): the country's written view
+  `over-time` (ADR-0104), one national figure per card, opened for the country alone. All its words are content. The figures follow the rule
+  its note states (known from 2007 or before to 2023 or later; also those that did not improve): a test holds the years, keep the mix.
+  On the page, not in the panel: `compare-panel.component.ts` is at the 600-line limit.
 - Copy link (`lx-copy-link`): copies `location.href`; falls back to a selected read-only field.
 - Downloads carry credits (`core/data/download-credits.ts`): own licence or each source's, attributions, computed
   notes, disclaimer. CSV: table first, then `#,<text>` note rows; split into parts past Excel's row limit

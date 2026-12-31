@@ -47,7 +47,7 @@ public static class IndicatorPairs
 
     /// <summary>
     /// Why a pair of tested indicators is left out, or <see cref="PairVerdict.Allowed"/>: both of one dataset, a side
-    /// that is tested only against its partners and the other is not one, both of one catalog category, one indicator id
+    /// that is tested only against its partners or topics and the other is not one, both of one catalog category, one indicator id
     /// on both sides, one same-measure family, a forbidden pair, a shared ratio input, or periods more than
     /// <paramref name="maxYearsApart"/> years apart (in that order). Partners are tested inside one category too (ADR-0096).
     /// </summary>
@@ -62,6 +62,11 @@ public static class IndicatorPairs
 
         var partners = PairingOf(a, b) is not null;
         if (!partners && (a.OnlyWith is not null || b.OnlyWith is not null))
+        {
+            return PairVerdict.NotPartners;
+        }
+
+        if (!partners && !(OnTopic(a, b) && OnTopic(b, a)))
         {
             return PairVerdict.NotPartners;
         }
@@ -96,6 +101,9 @@ public static class IndicatorPairs
 
         return maxYearsApart is { } max && YearsApart(a.Side.Period, b.Side.Period) > max ? PairVerdict.YearsApart : PairVerdict.Allowed;
     }
+
+    /// <summary>True when an indicator's topics (ADR-0144) allow the other side's category; without topics, always.</summary>
+    private static bool OnTopic(LinkCandidate restricted, LinkCandidate other) => restricted.Topics?.Contains(other.Category, StringComparer.Ordinal) != false;
 
     /// <summary>
     /// The pairing (ADR-0096) in which one side is restricted and the other its partner, at one period where it asks for
@@ -136,7 +144,7 @@ public enum PairVerdict
     Forbidden,
     SharedRatioInput,
 
-    /// <summary>A side is tested only against its partners, and the other is not one (ADR-0096).</summary>
+    /// <summary>A side is tested only against its partners or topics, and the other is not one (ADR-0096, ADR-0144).</summary>
     NotPartners,
 
     /// <summary>The two periods are further apart than the pack allows (ADR-0096).</summary>

@@ -116,7 +116,7 @@ public sealed class LinksStep : IPipelineStep
         ArgumentNullException.ThrowIfNull(datasets);
         var countries = _countries.Select(c => c.Code).Order(StringComparer.Ordinal);
         var spec = new StringBuilder()
-            .Append(CultureInfo.InvariantCulture, $"options {_options.MinPlaces} {_options.MinRho} {_options.MaxRho} {_options.Cap} {_options.PerCategoryPair} {_options.PerIndicator} {_options.PerDataset} {_options.MinGroupPlaces}\n")
+            .Append(CultureInfo.InvariantCulture, $"options {_options.MinPlaces} {_options.MinRho} {_options.MaxRho} {_options.Cap} {_options.PerCategoryPair} {_options.PerIndicator} {_options.PerDataset} {_options.MinGroupPlaces} {_options.MaxControlLoss}\n")
             .Append(CultureInfo.InvariantCulture, $"change {LinkChanges.MinSpan} {LinkChanges.MaxSpan} {LinkChanges.Percent}\n");
         foreach (var pack in _countries)
         {
@@ -220,6 +220,7 @@ public sealed class LinksStep : IPipelineStep
 
         // What each dataset is read for: its tested indicators and the controls it holds.
         var rules = pack.LinkPairRules;
+        IReadOnlyList<LinkFamily> families = [.. pack.LinkFamilies, .. rules.NotTogether];
         var wanted = TestedIndicators.Wanted(published, placeCounts.Keys.ToHashSet(StringComparer.Ordinal), controls.Select(c => c.Indicator));
 
         var series = new ConcurrentDictionary<string, LatestRead>(StringComparer.Ordinal);
@@ -299,10 +300,12 @@ public sealed class LinksStep : IPipelineStep
 
                     candidates.Add(new LinkCandidate(new LinkSide(dataset.Id, s.IndicatorId, s.Period), dataset.Category, indicator.Sensitivity,
                         ratioInputs.GetValueOrDefault((dataset.Id, s.IndicatorId)) ?? RatioInputs.None, s.Values,
-                        LinkFamily.Of(pack.LinkFamilies, dataset.Id, s.IndicatorId),
+                        LinkFamily.Of(families, dataset.Id, s.IndicatorId),
                         PackLinkRules.PairingsOf(rules, p => p.Restricted, dataset.Id, s.IndicatorId),
                         PackLinkRules.PartnerIn(rules, dataset.Id, s.IndicatorId, share),
-                        earlier.GetValueOrDefault((dataset.Id, s.IndicatorId, level))));
+                        earlier.GetValueOrDefault((dataset.Id, s.IndicatorId, level)),
+                        rules.NearCopies.FirstOrDefault(f => f.Members.Any(m => m.Matches(dataset.Id, s.IndicatorId)))?.Id,
+                        rules.Topics.FirstOrDefault(t => t.Sensitivity == indicator.Sensitivity)?.Categories));
                 }
             }
 
@@ -327,6 +330,7 @@ public sealed class LinksStep : IPipelineStep
 
                 levelControls.Add(new LinkControlValues(control.Id,
                     new LinkCandidate(new LinkSide(control.Indicator.DatasetId, control.Indicator.IndicatorId, found.Period), "", null, RatioInputs.None, found.Values,
+                        LinkFamily.Of(pack.LinkFamilies, control.Indicator.DatasetId, control.Indicator.IndicatorId),
                         Earlier: earlier.GetValueOrDefault((control.Indicator.DatasetId, control.Indicator.IndicatorId, level)))));
             }
 
@@ -337,10 +341,11 @@ public sealed class LinksStep : IPipelineStep
             issues.Info(LevelCode, string.Create(CultureInfo.InvariantCulture,
                 $"{pack.Code} {level}: {l.IndicatorsTested} indicators, {l.PairsTested} pairs tested ({scan.TooFewPlaces} with fewer than {minPlaces} places in common; " +
                 $"left out: {scan.SameDataset} of one dataset, {scan.SameCategory} of one category, {scan.SameIndicatorId} with one indicator id, {scan.SameFamily} of one same-measure family, " +
-                $"{scan.SharedInput} sharing a ratio input, {scan.Forbidden} forbidden, {scan.NotPartners} of an indicator tested only against its partners, " +
+                $"{scan.SharedInput} sharing a ratio input, {scan.Forbidden} forbidden, {scan.NotPartners} of an indicator tested only against its partners or topics, " +
                 $"{scan.YearsApart} more than {rules.MaxYearsApart ?? 0} years apart; indicators the pack's rules leave out: {ruledOut} never tested, {smallShares} shares of a group too small nationally, {old} whose latest values are older than their dataset's; {scan.NearIdentical} tested with |ρ| ≥ {_options.MaxRho}, one measure twice), " +
                 $"{l.PairsStrong} with {_options.MinRho} ≤ |ρ| < {_options.MaxRho}, {l.Links.Count} kept (at most {_options.PerCategoryPair} per pair of categories: {scan.CategoryPairCapped} strong pairs over it; " +
-                $"at most {_options.PerIndicator} per indicator: {scan.IndicatorCapped} over it; at most {_options.PerDataset} per dataset: {scan.DatasetCapped} over it; cap {_options.Cap}; the pack's pairings counted apart from all four; {scan.Mirrored} repeat a kept link with the sign turned); " +
+                $"at most {_options.PerIndicator} per indicator: {scan.IndicatorCapped} over it; at most {_options.PerDataset} per dataset: {scan.DatasetCapped} over it; cap {_options.Cap}; the pack's pairings counted apart from all four; {scan.Mirrored} repeat a kept link with the sign turned; " +
+                $"{scan.NearCopies} join two groups of near-copies a kept link already joins; {scan.Explained} lose more than {_options.MaxControlLoss * 100 ?? 100:0} % of ρ to one control); " +
                 $"years between the two sides, each pair at its closest years: {YearsApart(l.Links)}; " +
                 $"controls {(l.Controls.Count == 0 ? "none" : string.Join(", ", l.Controls.Select(c => c.Id)))}; " +
                 $"within {groupLevel ?? "none"}; {scan.Elapsed.TotalSeconds:0.0} s."), $"{pack.Code}/{level}");

@@ -32,6 +32,16 @@ public static class PackLinkRules
             spec.Append(CultureInfo.InvariantCulture, $"pairing {pack.Code} {pairing.Id} {pairing.SamePeriod} {pairing.PartnersAtLeast} {List(pairing.Restricted)} with {List(pairing.Partners)}\n");
         }
 
+        foreach (var (kind, family) in rules.NotTogether.Select(f => ("not-together", f)).Concat(rules.NearCopies.Select(f => ("near-copies", f))))
+        {
+            spec.Append(CultureInfo.InvariantCulture, $"{kind} {pack.Code} {family.Id} {List(family.Members)}\n");
+        }
+
+        foreach (var topics in rules.Topics)
+        {
+            spec.Append(CultureInfo.InvariantCulture, $"topics {pack.Code} {topics.Sensitivity} {string.Join(",", topics.Categories)}\n");
+        }
+
         foreach (var recent in rules.Recent)
         {
             spec.Append(CultureInfo.InvariantCulture, $"recent {pack.Code} {recent.YearsBehind} {recent.EveryPeriod} {List(recent.Members)}\n");

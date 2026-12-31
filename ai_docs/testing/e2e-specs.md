@@ -1,7 +1,7 @@
 # End-to-end specs
 
 Read when: you look for the browser test of a behaviour, or one of them fails.
-Last verified: 2026-12-30, 715ef310
+Last verified: 2026-12-31, 6a4b0e72 and the uncommitted work
 
 ## What it is
 
@@ -48,6 +48,7 @@ What the less obvious specs in `src/UI/e2e/` cover (names not listed here say wh
 - `pointed-place`: a place pointed at in a map, chart or row is marked in the others: place Overview, small maps, correlation (ADR-0123).
 - `scroll-position` "still glides": Back pressed during a smooth scroll; the time to Back is measured in the page, not by the test runner.
 - `source-lines`: "Sources (16)" opens in place, print has the names (ADR-0124).
+- `analytics-time-charts`: every ready-made chart of Over time opens for the whole country on the published data.
 - `analytics-questions`: every question under a figure opens its Analytics tab on that figure, without a notice (ADR-0125).
 - `place-stand-outs`: the Stands out tab by category: no row links twice to one page, "Show all", Back to a value it added (ADR-0126).
 - `change-breaks`: no change across a break (Explore, CSV, embed, God's Eye, 360 px in Romanian).

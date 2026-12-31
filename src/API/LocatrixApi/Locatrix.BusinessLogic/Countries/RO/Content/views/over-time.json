@@ -1,0 +1,247 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "texts": {
+    "title": {
+      "en": "What changed since joining the EU",
+      "ro": "Ce s-a schimbat de la aderarea la UE"
+    },
+    "hint": {
+      "en": "Ready-made charts for the whole country",
+      "ro": "Grafice gata făcute, pentru toată țara"
+    },
+    "note": {
+      "en": "Twelve national figures on incomes, health, transport and the environment, known from about 2007 or earlier to 2023 or later. Some improved and some did not. A chart shows what changed and when, not why: some were already changing before 2007, and joining the EU is only one of the things that happened.",
+      "ro": "Douăsprezece cifre naționale despre venituri, sănătate, transport și mediu, cunoscute din jurul anului 2007 sau mai devreme până cel puțin în 2023. Unele s-au îmbunătățit, altele nu. Un grafic arată ce s-a schimbat și când, nu de ce: unele se schimbau deja înainte de 2007, iar aderarea la UE este doar unul dintre lucrurile care s-au întâmplat."
+    }
+  },
+  "figures": [
+    {
+      "id": "productivity",
+      "refs": [
+        {
+          "datasetId": "ro-labour-productivity-nuts3",
+          "indicatorId": "labour_productivity_eu_share"
+        }
+      ],
+      "label": {
+        "en": "How close is productivity to the EU average?",
+        "ro": "Cât de aproape este productivitatea de media UE?"
+      },
+      "texts": {
+        "about": {
+          "en": "How much value a working person adds, with the EU average as 100. It is in euro, so rising prices count too.",
+          "ro": "Câtă valoare adaugă un om care lucrează, față de media UE, luată drept 100. Este în euro, deci contează și creșterea prețurilor."
+        }
+      }
+    },
+    {
+      "id": "household-income",
+      "refs": [
+        {
+          "datasetId": "ro-household-income-nuts2",
+          "indicatorId": "household_disposable_income_pps_per_inhabitant"
+        }
+      ],
+      "label": {
+        "en": "How much do households have left to spend?",
+        "ro": "Cât le rămâne gospodăriilor de cheltuit?"
+      },
+      "texts": {
+        "about": {
+          "en": "Income per inhabitant after taxes, in a unit that evens out prices between countries. It is not corrected for inflation over the years.",
+          "ro": "Venitul pe locuitor după impozite, într-o unitate care ține cont de prețurile diferite dintre țări. Nu este corectat cu inflația de-a lungul anilor."
+        }
+      }
+    },
+    {
+      "id": "poverty-risk",
+      "refs": [
+        {
+          "datasetId": "ro-poverty-risk-nuts2",
+          "indicatorId": "at_risk_of_poverty_rate"
+        }
+      ],
+      "label": {
+        "en": "How many people are at risk of poverty?",
+        "ro": "Câți oameni sunt expuși riscului de sărăcie?"
+      },
+      "texts": {
+        "about": {
+          "en": "The share of people whose income is far below the middle income of the country. The series starts in the year of joining.",
+          "ro": "Ponderea celor cu venituri mult sub venitul de mijloc al țării. Seria începe chiar în anul aderării."
+        }
+      }
+    },
+    {
+      "id": "life-expectancy",
+      "refs": [
+        {
+          "datasetId": "ro-life-expectancy-county",
+          "indicatorId": "life_expectancy_birth"
+        }
+      ],
+      "label": {
+        "en": "How long do people live?",
+        "ro": "Cât trăiesc oamenii?"
+      },
+      "texts": {
+        "about": {
+          "en": "Life expectancy at birth since 1990. Look at the years before joining too, and at the pandemic.",
+          "ro": "Speranța de viață la naștere, din 1990. Priviți și anii dinainte de aderare, și pandemia."
+        }
+      }
+    },
+    {
+      "id": "infant-deaths",
+      "refs": [
+        {
+          "datasetId": "ro-infant-mortality-nuts2",
+          "indicatorId": "infant_mortality_rate"
+        }
+      ],
+      "label": {
+        "en": "How many babies die in their first year?",
+        "ro": "Câți copii mor în primul an de viață?"
+      },
+      "texts": {
+        "about": {
+          "en": "Deaths under one year per 1,000 live births, since 1990. Look at the years before joining too.",
+          "ro": "Decese sub un an la 1.000 de născuți vii, din 1990. Priviți și anii dinainte de aderare."
+        }
+      }
+    },
+    {
+      "id": "wastewater",
+      "refs": [
+        {
+          "datasetId": "ro-water-sewer-people-county",
+          "indicatorId": "people_sewers_treatment"
+        }
+      ],
+      "label": {
+        "en": "How many people have their wastewater treated?",
+        "ro": "Pentru câți oameni este epurată apa uzată?"
+      },
+      "texts": {
+        "about": {
+          "en": "People connected to sewers that lead to a treatment plant. EU law asks for this in towns and larger villages.",
+          "ro": "Oameni racordați la o canalizare care duce la o stație de epurare. Legislația UE o cere în orașe și în satele mai mari."
+        }
+      }
+    },
+    {
+      "id": "motorways",
+      "refs": [
+        {
+          "datasetId": "ro-motorways-country",
+          "indicatorId": "motorways_eurostat_km"
+        }
+      ],
+      "label": {
+        "en": "How many kilometres of motorway are there?",
+        "ro": "Câți kilometri de autostradă sunt?"
+      },
+      "texts": {
+        "about": {
+          "en": "Motorways in use at the end of each year, since 1970.",
+          "ro": "Autostrăzi în folosință la sfârșitul fiecărui an, din 1970."
+        }
+      }
+    },
+    {
+      "id": "air-passengers",
+      "refs": [
+        {
+          "datasetId": "ro-airport-traffic",
+          "indicatorId": "airport_passengers"
+        }
+      ],
+      "label": {
+        "en": "How many passengers use the airports?",
+        "ro": "Câți pasageri trec prin aeroporturi?"
+      },
+      "texts": {
+        "about": {
+          "en": "Passengers at all airports. The marks also show the pandemic and Schengen, for air travel since March 2024.",
+          "ro": "Pasageri în toate aeroporturile. Sunt marcate și pandemia, și intrarea în Schengen, pentru zboruri din martie 2024."
+        }
+      }
+    },
+    {
+      "id": "large-emitters",
+      "refs": [
+        {
+          "datasetId": "ro-ets-emissions",
+          "indicatorId": "co2_ets"
+        }
+      ],
+      "label": {
+        "en": "How much do power plants and large factories emit?",
+        "ro": "Cât emit centralele și fabricile mari?"
+      },
+      "texts": {
+        "about": {
+          "en": "Greenhouse gases from the sites in the EU emissions trading system, which Romania entered on joining. Closed factories lower the figure too.",
+          "ro": "Gaze cu efect de seră de la instalațiile din sistemul european de certificate, în care România a intrat la aderare. Cifra scade și când se închid fabrici."
+        }
+      }
+    },
+    {
+      "id": "research",
+      "refs": [
+        {
+          "datasetId": "ro-rd-expenditure-nuts2",
+          "indicatorId": "rd_total_share_of_gdp"
+        }
+      ],
+      "label": {
+        "en": "How much goes to research?",
+        "ro": "Cât se cheltuiește pentru cercetare?"
+      },
+      "texts": {
+        "about": {
+          "en": "Spending on research and development as a share of GDP, public and private together.",
+          "ro": "Cheltuielile pentru cercetare și dezvoltare ca pondere în PIB, publice și private la un loc."
+        }
+      }
+    },
+    {
+      "id": "emigrants",
+      "refs": [
+        {
+          "datasetId": "ro-domicile-migration-uat",
+          "indicatorId": "emigrants"
+        }
+      ],
+      "label": {
+        "en": "How many people settle abroad for good?",
+        "ro": "Câți oameni se stabilesc definitiv în străinătate?"
+      },
+      "texts": {
+        "about": {
+          "en": "Only those who officially moved their domicile abroad. Most people who left to work did not, so the real number is much higher.",
+          "ro": "Doar cei care și-au mutat oficial domiciliul în străinătate. Cei mai mulți dintre cei plecați la muncă nu au făcut-o, deci numărul real este mult mai mare."
+        }
+      }
+    },
+    {
+      "id": "rail-passengers",
+      "refs": [
+        {
+          "datasetId": "ro-passengers-by-mode",
+          "indicatorId": "passengers_rail"
+        }
+      ],
+      "label": {
+        "en": "How many people take the train?",
+        "ro": "Câți oameni merg cu trenul?"
+      },
+      "texts": {
+        "about": {
+          "en": "Rail passengers in a year, since 1990. Look at the years before joining too.",
+          "ro": "Pasageri pe calea ferată într-un an, din 1990. Priviți și anii dinainte de aderare."
+        }
+      }
+    }
+  ]
+}
