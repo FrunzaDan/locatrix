@@ -28,7 +28,7 @@ Open only the docs that match the task. A row with several docs: pick by name, n
 | God's Eye: trains and city transit | [stations](gods-eye/gods-eye-stations.md) · [trips](gods-eye/gods-eye-trips.md) · [city stops](gods-eye/gods-eye-city-stops.md) | 40 · 45 · 51 |
 | Browser tests | [running](testing/e2e-tests.md) · [what each covers](testing/e2e-specs.md) | 56 · 58 |
 | Scripts and options; several agents | [build](workflows/build-and-run.md) · [multi-agent](workflows/multi-agent.md) | 57 · 53 |
-| Known issues; continuing the last session | [status](workflows/status.md) · [handoff](workflows/handoff.md) | 86 · 41 |
+| Known issues; continuing the last session | [status](workflows/status.md) · [handoff](workflows/handoff.md) | 86 · 46 |
 
 ## Feature map
 

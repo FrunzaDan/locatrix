@@ -12,7 +12,7 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
 - Pipeline: .NET 10 modules ([modules](../pipeline/modules.md)), spec files ([spec-kinds](../pipeline/spec-kinds.md)), kept steps by
   fingerprint (370 steps now). Last measured full build (2026-12-29): 387 of 392 steps ran, 0 failed, 823 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.6 GB in 11,599 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the second release of 2026-12-29, ADRs 0140-0143; the local data is newer, ADRs 0144-0147): 332 datasets,
+- Data (`src/UI/public/data`, 1.7 GB in 11,596 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-31, ADRs 0144-0147; the local data is the same): 332 datasets,
   2,944 indicators, 40 overlays, 120 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 188 concepts, 1,554 relations, 5 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
@@ -28,7 +28,7 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
 - Browser tests that fail now and then, not because of your change: `place-sheet.spec.ts:65` (4 of 10), `place-stand-outs.spec.ts:46` (1 of 10); on a busy machine
   `timetable.spec.ts:165` (the map doesn't start in 15 s) and `evidence.spec.ts` "weighs 3,181 places in time" (limit 40 ms).
 - VS Code's Playwright server can hold `src/UI/dist`, so a build or e2e run refuses to start: build on a copy of `src/UI`, or close that server.
-- **Due in January 2027:** a new data package. City feeds that end 2026-12-30/31 leave the next build.
+- **Due in January 2027:** a new data package. Buzău, Odorheiu Secuiesc and Sinaia are left out since 2026-12-31 (calendar ended); others that end 2026-12-31 leave the next build.
 - Never tried: a screen reader, a real phone. Never seen in a browser: the "time may be wrong" sentence on a followed vehicle's card (unit-tested), the Relations tab and the
   2D ladder on UATs.
 - City stops: trips with a single stop (Zalău, Bistrița, Dej, Oradea) are left out; the build report says so, the card does not. After the railway
