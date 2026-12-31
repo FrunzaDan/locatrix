@@ -13,7 +13,7 @@ import {
   QuestionLevel,
   questionsFor,
 } from '../../analytics/analytics-questions';
-import { MIN_STANDOUT_PLACES, standoutControls, standoutsLink } from '../../analytics/standouts';
+import { MIN_STANDOUT_PLACES, standoutsLink } from '../../analytics/standouts';
 import { PlaceNames } from '../../geography/place-names';
 import { AppLink, clustersLink, gapsLink, groupsLink, relationsLink } from '../../url/app-links';
 import { IconComponent } from '../icon/icon.component';
@@ -40,7 +40,7 @@ const ICONS: Record<AnalyticsQuestion, IconName> = {
  * "Find out more in Analytics" (ADR-0125): what the Analytics tabs can answer about the figure on screen, each a link
  * that keeps the figure, the level and, where the tab has one, the period and the place. A link is there only when its
  * tab can show the figure ({@link questionsFor}); with none, nothing is drawn. The question about a place needs one,
- * and only then is the file of the stand-outs' controls (`links.json`) read.
+ * and only then is the level's stand-outs file read, for the controls the build fitted on.
  *
  * Exception to "shared components inject no services" (like `lx-connected-data`): the pages have only a reference to a
  * figure in hand.
@@ -77,14 +77,15 @@ export class AnalyticsLinksComponent {
   });
 
   /** A file that fails to load only leaves the question about the place out. */
-  private readonly links = rxResource({
+  private readonly standouts = rxResource({
     params: () => {
       const o = this.option();
-      return o && this.placeId() && inStandouts(o) && (this.values() ?? 0) >= MIN_STANDOUT_PLACES
-        ? true
+      const place = this.placeId();
+      return o && place && inStandouts(o) && (this.values() ?? 0) >= MIN_STANDOUT_PLACES
+        ? this.geography.entity(place)?.level
         : undefined;
     },
-    stream: () => this.dataSource.links(),
+    stream: ({ params }) => this.dataSource.standouts(this.geography.countryCode, params),
   });
 
   protected readonly rows = computed<readonly QuestionRow[]>(() => {
@@ -96,9 +97,7 @@ export class AnalyticsLinksComponent {
     const at: QuestionLevel = {
       values: this.values() ?? 0,
       drawn: this.catalog.boundaryLevels().some((l) => l === level),
-      controls: this.placeId()
-        ? standoutControls(valueOf(this.links), this.geography.countryCode, level)
-        : [],
+      controls: (this.placeId() && valueOf(this.standouts)?.controls) || [],
     };
     return questionsFor(option, at).map((question) => ({
       question,

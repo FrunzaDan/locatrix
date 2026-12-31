@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "texts": {
+    "title": {
+      "en": "What changes with the distance from a large city",
+      "ro": "Ce se schimbă odată cu distanța față de un oraș mare"
+    },
+    "what": {
+      "en": "Each commune is placed by how far it is from the nearest large city. The distance is a straight line between the points where people live, not the length of the road.",
+      "ro": "Comunele sunt grupate după distanța până la cel mai apropiat oraș mare. Distanța este în linie dreaptă, între locurile unde trăiesc oamenii, nu pe drum."
+    },
+    "rule": {
+      "en": "A large city here is one with at least 150,000 residents at the 2021 census.",
+      "ro": "Oraș mare înseamnă aici un oraș cu cel puțin 150.000 de locuitori la recensământul din 2021."
+    },
+    "medium": {
+      "en": "With all the cities together, the last band, over 60 km, holds more than half of the communes. Most communes around medium-sized cities are in it too: far from a large city does not mean far from any city.",
+      "ro": "Pentru toate orașele la un loc, ultimul interval, peste 60 km, cuprinde mai mult de jumătate dintre comune. Aici intră și cele mai multe comune din jurul orașelor mijlocii: departe de un oraș mare nu înseamnă departe de orice oraș."
+    },
+    "places": {
+      "en": "We compare places, not people: a commune's value says nothing about any one resident. For a single city, some bands hold only a few communes, so one commune can move the line a lot.",
+      "ro": "Comparăm localități, nu oameni: valoarea unei comune nu spune nimic despre un locuitor anume. Pentru un singur oraș, unele intervale au doar câteva comune, așa că o singură comună poate muta mult linia."
+    }
+  },
+  "figures": [
+    {
+      "id": "distance",
+      "refs": [
+        {
+          "datasetId": "ro-large-city-distance",
+          "indicatorId": "large_city_distance_km"
+        },
+        {
+          "datasetId": "ro-large-city-distance",
+          "indicatorId": "nearest_large_city"
+        }
+      ],
+      "label": {
+        "en": "Distance from the nearest large city",
+        "ro": "Distanța până la cel mai apropiat oraș mare"
+      }
+    }
+  ]
+}

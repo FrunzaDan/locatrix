@@ -13,7 +13,7 @@ read from the place files ([place-files](../pipeline/place-files.md)). Not Analy
 - `src/UI/src/app/features/compare/` (README there): `compare-places.ts` (address), `compare-rows.ts` (tables),
   `lx-place-picker` (`shared/geography/place-picker/`), the page. Messages: `src/locale/comparePage.ro.xlf`.
 - `maps/` (`lx-compare-maps`): the compared places side by side on the map.
-- `start/` (`lx-compare-start`): ready pairs while no place is chosen.
+- `start/`: ready pairs (`lx-compare-start`) and the way to one place's similar places (`lx-compare-similar`) while no place is chosen.
 - Nav item `/compare` (`core/config/nav-items.constants.ts`, shortcut `g c`); link helper `comparePlacesLink()`
   (`shared/url/app-links.ts`); the place page's side-by-side tab links in with both places.
 

@@ -68,7 +68,10 @@
       "periodRule": {
         "en": "Only 2021: the employees of 2021 are divided by the employed residents of the 2021 census; other years have no census to divide by.",
         "ro": "Doar pentru 2021: salariații din 2021 sunt împărțiți la persoanele ocupate rezidente de la recensământul din 2021. Pentru ceilalți ani nu există un recensământ la care să se împartă."
-      }
+      },
+      "carriedFlags": [
+        "employees_split_2020"
+      ]
     }
   ],
   "checks": {

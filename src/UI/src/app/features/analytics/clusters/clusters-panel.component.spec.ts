@@ -4,6 +4,9 @@ import { provideRouter } from '@angular/router';
 import { provideEchartsCore } from 'ngx-echarts';
 import { ABOVE_SAME, RATING, SEQUENTIAL_NEUTRAL } from '../../../core/theme/palette';
 import { ClustersArtifact } from '../../../interfaces/clusters';
+import { ClustersExample } from '../../../interfaces/content';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { TEST_EXAMPLES } from '../../../testing/fake-data-source';
 import { moransI } from '../../../shared/analytics/morans';
 import type { ScatterPoint } from '../../../shared/charts/scatter-chart/scatter-chart.component';
 import type { SwatchEntry } from '../../../shared/map/swatch-legend/swatch-legend.component';
@@ -12,6 +15,7 @@ import {
   CLUSTER_ISLAND,
   CLUSTER_NEIGHBOURS,
   CLUSTER_VALUES,
+  ClustersDataSource,
   provideClusters,
   TEST_CLUSTERS,
 } from '../../../testing/test-clusters';
@@ -51,6 +55,7 @@ function values(name: string): Map<string, number> {
 async function open(
   inputs: Record<string, string>,
   clusters: ClustersArtifact | null = TEST_CLUSTERS,
+  examples?: readonly ClustersExample[],
 ) {
   TestBed.configureTestingModule({
     providers: [
@@ -59,6 +64,8 @@ async function open(
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
     ],
   });
+  const source = TestBed.inject(LocatrixDataSource) as ClustersDataSource;
+  source.examplesValue = { ...TEST_EXAMPLES, clusters: examples };
   const fixture = TestBed.createComponent(ClustersPanelComponent);
   const reports: PanelUrlReport<ClustersUrlState>[] = [];
   fixture.componentInstance.stateChange.subscribe((r) => reports.push(r));
@@ -265,5 +272,52 @@ describe('ClustersPanelComponent (ADR-0086)', () => {
     const { reports, element } = await open({}, null);
     expect(element.textContent).toContain('No neighbours were published');
     expect(reports.at(-1)!.state.level).toBe('nuts3');
+  });
+
+  describe('examples (ADR-0145)', () => {
+    const example = (name: string, extra: Partial<ClustersExample> = {}): ClustersExample => ({
+      id: `${name}-neighbours`,
+      title: `Title of ${name}`,
+      question: `Question of ${name}?`,
+      indicator: { datasetId: `xx-${name}`, indicatorId: name },
+      level: 'nuts3',
+      lookFor: `Look at ${name}.`,
+      ...extra,
+    });
+    const EXAMPLES = [example('party'), example('income', { period: '2023' }), example('turnout')];
+    const cards = (element: HTMLElement) =>
+      [...element.querySelectorAll<HTMLElement>('lx-example-gallery a.example')].map(
+        (a) => a.dataset['example'],
+      );
+
+    it('opens a bare link on the first example it can open', async () => {
+      const { element, reports } = await open({}, TEST_CLUSTERS, EXAMPLES);
+      // A categorical indicator is never offered: its example is hidden.
+      expect(cards(element)).toEqual(['income-neighbours', 'turnout-neighbours']);
+      expect(new Set(reports.map((r) => r.state.indicator))).toEqual(new Set([INCOME]));
+      expect(reports.at(-1)?.state).toEqual({
+        indicator: INCOME,
+        level: 'nuts3',
+        period: '2023',
+        significance: null,
+      });
+      expect(element.querySelector('[aria-current="true"]')?.getAttribute('data-example')).toBe(
+        'income-neighbours',
+      );
+      expect(element.querySelector('lx-example-note')?.textContent).toContain('Look at income.');
+    });
+
+    it('leaves a link that asks for something as it was, and shows no note there', async () => {
+      const { element, reports } = await open({ clp: '0.01' }, TEST_CLUSTERS, EXAMPLES);
+      expect(reports.at(-1)?.state.indicator).toBe(UNEMPLOYMENT);
+      expect(element.querySelector('lx-example-note')).toBeNull();
+      expect(cards(element)).toHaveLength(2);
+    });
+
+    it('opens on the build’s top entry where no example is published', async () => {
+      const { element, reports } = await open({});
+      expect(reports.at(-1)?.state.indicator).toBe(UNEMPLOYMENT);
+      expect(element.querySelector('lx-example-gallery')).toBeNull();
+    });
   });
 });

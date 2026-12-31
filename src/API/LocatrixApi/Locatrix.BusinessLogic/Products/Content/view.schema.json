@@ -130,6 +130,17 @@
           "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
           "description": "Ids of the country's live layers."
         },
+        "places": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "type": "string", "pattern": "\\S" },
+          "description": "Geography ids of the places its chart opens with (ADR-0145); absent: the country."
+        },
+        "others": {
+          "const": true,
+          "description": "The other places of their level are drawn grey behind them; only with places."
+        },
         "texts": {
           "$ref": "#/$defs/texts"
         }

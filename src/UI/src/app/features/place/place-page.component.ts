@@ -17,7 +17,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { ContentStore } from '../../core/stores/content-store.service';
-import { placeLink } from '../../shared/url/app-links';
+import { placeLink, SIMILAR_TAB } from '../../shared/url/app-links';
 import { GeoEntity } from '../../interfaces/geography';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
@@ -56,6 +56,7 @@ import { TabBarComponent } from '../../shared/ui/tab-bar/tab-bar.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { PlacePrintComponent } from './sheet/place-print.component';
 import { PlaceRepresentationComponent } from './representation/place-representation.component';
+import { PlaceSimilarComponent } from './similar/place-similar.component';
 import { PlaceTwinsComponent } from './twins/place-twins.component';
 import { PlaceStandoutsComponent } from './standouts/place-standouts.component';
 import { PlaceTransportComponent, railwaySection } from './transport/place-transport.component';
@@ -74,6 +75,7 @@ import {
   placeTabs,
   STAND_OUT_TAB,
   tabQuery,
+  twinsTab,
   VERSUS_TAB,
 } from './place-tabs';
 import { VersusLinkComponent } from './versus/versus-link/versus-link.component';
@@ -98,10 +100,12 @@ import { PlaceJsonExportComponent } from './json-export/place-json-export.compon
 import { checkFound, checkSide } from './place-checks-view';
 import { datasetView, PlaceViewContext } from './place-row-view';
 import { CheckView, ChildGroup, SectionView, StandOutView } from './place-page.views';
+import { PlaceGapsComponent } from './place-gaps.component';
 import { PlaceDatasetComponent } from './place-dataset.component';
 import { ImageExportComponent } from '../../shared/export/image-export/image-export.component';
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
 import { closeInSize } from './close-in-size';
+import { injectPeersLevel } from '../../shared/analytics/peers-level';
 import { PlaceNames } from '../../shared/geography/place-names';
 import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
 
@@ -134,7 +138,9 @@ import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
     PlaceNearbyComponent,
     PlacePrintComponent,
     PlaceRepresentationComponent,
+    PlaceSimilarComponent,
     PlaceTwinsComponent,
+    PlaceGapsComponent,
     PlaceStandoutsComponent,
     PlaceTransportComponent,
     PlaceViewsComponent,
@@ -402,26 +408,30 @@ export class PlacePageComponent {
 
   /** What `?vs=` names (UX wave 4): the side-by-side tab is there while it is set. */
   protected readonly versus = pageVersus({ vs: this.vs, tab: this.tab, entity: this.entity });
-  /** The page's tabs (2026-12-09): Overview, Side by side, Stands out, each category, Around, Data and sources. */
+  /** The level has "Similar places" (ADR-0147). */
+  private readonly peersLevel = injectPeersLevel();
+  protected readonly hasSimilar = computed(
+    () => !!this.place() && this.level() === this.peersLevel(),
+  );
+  /** The page's tabs (2026-12-09), in the order of {@link placeTabs}. */
   protected readonly tabs = computed(() =>
     placeTabs({
       hasPlace: !!this.place(),
       isCountry: this.isCountry(),
       sections: this.sections(),
       versus: versusTabName(this.versus()),
+      similar: this.hasSimilar(),
     }),
   );
   private readonly linked = fragmentTarget(this.sections);
   /**
-   * The tab shown: the address's `tab` (a sub-category's opens its parent's), "Around" when the link asks for the
-   * places that started alike (`twins`), the one that holds what the fragment names, else the Overview.
+   * The tab shown: the address's `tab` (a sub-category's opens its parent's), the one with the places that started
+   * alike when the link asks for them (`twins`), the one that holds what the fragment names, else the Overview.
    */
   protected readonly active = computed(() => {
     const tabs = this.tabs();
-    const asked = this.tab() ?? this.linked.target()?.tab;
-    if (this.twins() !== undefined && !asked) {
-      return activeTab(tabs, AROUND_TAB);
-    }
+    const link = { twins: this.twins() !== undefined, fragment: this.linked.fragment() };
+    const asked = twinsTab(this.tab() ?? this.linked.target()?.tab, link, this.hasSimilar());
     const parent = this.catalog.catalog()?.categories?.find((c) => c.id === asked)?.parent;
     return activeTab(tabs, tabs.some((t) => t.id === asked) ? asked : parent);
   });
@@ -431,6 +441,7 @@ export class PlacePageComponent {
   protected readonly tabsLabel = $localize`:Accessible name of the tabs of a place's page@@placeTabs.nav.label:Parts of this place’s page`;
   protected readonly overviewTab = OVERVIEW_TAB;
   protected readonly standOutTab = STAND_OUT_TAB;
+  protected readonly similarTab = SIMILAR_TAB;
   protected readonly aroundTab = AROUND_TAB;
   protected readonly dataTab = DATA_TAB;
   protected readonly versusTab = VERSUS_TAB;

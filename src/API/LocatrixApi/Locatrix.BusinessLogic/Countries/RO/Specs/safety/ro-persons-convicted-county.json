@@ -17,6 +17,19 @@
     "convictions",
     "county"
   ],
+  "placeFlags": [
+    {
+      "places": ["RO321", "RO322"],
+      "years": [
+        { "from": 2024, "to": 2024 }
+      ],
+      "code": "convictions_ilfov_2024",
+      "label": {
+        "en": "about 500 convictions of Ilfov seem to be counted in Bucharest in 2024; the București-Ilfov region is not affected",
+        "ro": "în 2024, circa 500 de condamnări din Ilfov par să fie numărate la București; regiunea București-Ilfov nu este afectată"
+      }
+    }
+  ],
   "indicators": [
     {
       "matrix": "JUS104C",
@@ -89,6 +102,10 @@
     {
       "en": "Stages of justice are separate datasets and are never added up: offences solved by the police (INS's table or the Eurostat table by type), people convicted by the courts, victims of domestic violence reported to the police.",
       "ro": "Etapele justiției sunt seturi de date separate și nu se adună niciodată între ele: infracțiuni soluționate de poliție (tabelul INS sau tabelul Eurostat pe tipuri), persoane condamnate de instanțe, victime ale infracțiunilor de violență domestică sesizate poliției."
+    },
+    {
+      "en": "Ilfov and Bucharest, 2024: Ilfov has 67 people convicted, between 562 in 2023 and 551 in 2025, while Bucharest has 4,009, between 3,446 and 3,355. The sum of the two moves little, so compare the București-Ilfov region instead.",
+      "ro": "Ilfov și București, 2024: Ilfov are 67 de persoane condamnate, între 562 în 2023 și 551 în 2025, iar Bucureștiul are 4.009, între 3.446 și 3.355. Suma celor două se schimbă puțin, așa că folosiți mai bine regiunea București-Ilfov."
     }
   ],
   "places": [

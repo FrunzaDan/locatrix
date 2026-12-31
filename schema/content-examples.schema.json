@@ -35,6 +35,60 @@
         "share"
       ]
     },
+    "ClustersExample": {
+      "description": "A ready-made view of the Neighbours tab (ADR-0145): one indicator at a level, are neighbouring places alike? Opening it sets `clind`, `cllevel` and `clperiod`. Ask and point: the texts never state a result or a number.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable kebab-case id (keys and test names, never shown).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Short title of the card; may be pointed, never states a result.",
+          "type": "string"
+        },
+        "question": {
+          "description": "The question the view answers, one sentence.",
+          "type": "string"
+        },
+        "indicator": {
+          "description": "The indicator (never categorical).",
+          "$ref": "#/$defs/ContentIndicator"
+        },
+        "level": {
+          "description": "The level whose places are compared with their neighbours.",
+          "$ref": "#/$defs/GeoLevel"
+        },
+        "lookFor": {
+          "description": "What to look for on the map.",
+          "type": "string"
+        },
+        "theme": {
+          "description": "What it is about (one of CorrelationThemes); null: \"Other\".",
+          "$ref": "#/$defs/CorrelationTheme"
+        },
+        "period": {
+          "description": "One of the dataset's periods; null: the latest.",
+          "$ref": "#/$defs/Period"
+        },
+        "caveats": {
+          "description": "Caveats of this example (the tab adds the general ones); null: none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "question",
+        "indicator",
+        "level",
+        "lookFor"
+      ],
+      "additionalProperties": false
+    },
     "ContentAxis": {
       "description": "An indicator at one of its dataset's periods.",
       "type": "object",
@@ -57,7 +111,7 @@
       "additionalProperties": false
     },
     "ContentExamplesArtifact": {
-      "description": "`content/<CC>.examples.<language>.json`: the example questions of Analytics in one language (ADR-0065), loaded by the correlation, Groups and Gaps tabs only. Each is a starting view of published indicators; the texts ask and point, they never state a result or a number.",
+      "description": "`content/<CC>.examples.<language>.json`: the example questions of Analytics in one language (ADR-0065), loaded by the Analytics tabs with examples only. Each is a starting view of published indicators; the texts ask and point, they never state a result or a number.",
       "type": "object",
       "properties": {
         "schemaVersion": {
@@ -94,6 +148,34 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/GapsExample"
+          }
+        },
+        "clusters": {
+          "description": "The Neighbours tab's examples (ADR-0145), in order; optional as Gaps is.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClustersExample"
+          }
+        },
+        "standouts": {
+          "description": "The Stand-outs tab's examples (ADR-0145), in order; optional as Gaps is.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StandoutsExample"
+          }
+        },
+        "relations": {
+          "description": "The Relations tab's examples (ADR-0145), in order; optional as Gaps is.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationsExample"
+          }
+        },
+        "distances": {
+          "description": "The Distance tab's examples (ADR-0146), in order; optional as Gaps is.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DistancesExample"
           }
         }
       },
@@ -213,6 +295,70 @@
         "two-sources",
         "hard-questions"
       ]
+    },
+    "DistanceShow": {
+      "description": "What a DistancesExample draws (the web app's `dishow`). `values`: The values at each period. `change`: Each place's % change between the two periods.",
+      "enum": [
+        "values",
+        "change"
+      ]
+    },
+    "DistancesExample": {
+      "description": "A ready-made view of the Distance tab (ADR-0146): one indicator by distance from the nearest large city, at two periods or as the change between them. Opening it sets `diind`, `difrom`, `diperiod` and `dishow`. Ask and point: the texts never state a result or a number.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable kebab-case id (keys and test names, never shown).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Short title of the card; may be pointed, never states a result.",
+          "type": "string"
+        },
+        "question": {
+          "description": "The question the view answers, one sentence.",
+          "type": "string"
+        },
+        "indicator": {
+          "description": "The indicator (ranked: never sensitive or categorical, ADR-0048), at the level the distances have.",
+          "$ref": "#/$defs/ContentIndicator"
+        },
+        "lookFor": {
+          "description": "What to look for along the distance.",
+          "type": "string"
+        },
+        "theme": {
+          "description": "What it is about (one of CorrelationThemes); null: \"Other\".",
+          "$ref": "#/$defs/CorrelationTheme"
+        },
+        "period": {
+          "description": "The later period; null: the latest.",
+          "$ref": "#/$defs/Period"
+        },
+        "from": {
+          "description": "The earlier period drawn beside it, before DistancesExample.Period; null: one period only.",
+          "$ref": "#/$defs/Period"
+        },
+        "show": {
+          "description": "One of DistanceShows; `change` needs DistancesExample.From; null: the values.",
+          "$ref": "#/$defs/DistanceShow"
+        },
+        "caveats": {
+          "description": "Caveats of this example (the tab adds the general ones); null: none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "question",
+        "indicator",
+        "lookFor"
+      ],
+      "additionalProperties": false
     },
     "GapsChange": {
       "description": "How a GapsExample shows the change to the latest period (the web app's `gapchange`). `diff`: The difference. `pct`: The % change.",
@@ -382,6 +528,143 @@
       "description": "A period, starting with its four-digit year: `2024` (a year or a snapshot), `2024-Q2` (quarter), `2024-06` (month), `2025-2026` (a school year).",
       "type": "string",
       "pattern": "^[0-9]{4}(-(Q[1-4]|0[1-9]|1[0-2]|[0-9]{4}))?$"
+    },
+    "RelationsExample": {
+      "description": "A ready-made view of the Relations tab (ADR-0145): one indicator against every other (RelationsModes.With), or a main one against several at once (RelationsModes.Explain). Opening it sets `rmode`, `rlevel`, and `rind` with `rcat`, or `ry` with `rx`. Always the latest periods. Ask and point: the texts never state a result or a number.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable kebab-case id (keys and test names, never shown).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Short title of the card; may be pointed, never states a result.",
+          "type": "string"
+        },
+        "question": {
+          "description": "The question the view answers, one sentence.",
+          "type": "string"
+        },
+        "mode": {
+          "description": "One of RelationsModes.",
+          "$ref": "#/$defs/RelationsMode"
+        },
+        "level": {
+          "description": "The level whose places are compared.",
+          "$ref": "#/$defs/GeoLevel"
+        },
+        "indicator": {
+          "description": "The indicator picked, or the main one.",
+          "$ref": "#/$defs/ContentIndicator"
+        },
+        "lookFor": {
+          "description": "What to look for in the table.",
+          "type": "string"
+        },
+        "others": {
+          "description": "The indicators set against the main one, in order, one to six; exactly with RelationsModes.Explain.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContentIndicator"
+          }
+        },
+        "categories": {
+          "description": "The catalog categories the list keeps; only with RelationsModes.With; null: all.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "theme": {
+          "description": "What it is about (one of CorrelationThemes); null: \"Other\".",
+          "$ref": "#/$defs/CorrelationTheme"
+        },
+        "caveats": {
+          "description": "Caveats of this example (the tab adds the general ones); null: none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "question",
+        "mode",
+        "level",
+        "indicator",
+        "lookFor"
+      ],
+      "additionalProperties": false
+    },
+    "RelationsMode": {
+      "description": "The modes of a RelationsExample (the web app's `rmode`). `with`: One indicator against every other one. `explain`: A main indicator against several at once.",
+      "enum": [
+        "with",
+        "explain"
+      ]
+    },
+    "StandoutDirection": {
+      "description": "The sides of a StandoutsExample (the web app's `sodir`). `above`: Above what size and wealth suggest. `below`: Below it.",
+      "enum": [
+        "above",
+        "below"
+      ]
+    },
+    "StandoutsExample": {
+      "description": "A ready-made view of the Stand-outs tab (ADR-0145): which places sit far from what their size and wealth suggest on one ranked indicator. Opening it sets `soind`, `solevel` and `sodir`. No period (the tab's size and wealth are always the latest) and no place (none is singled out). Ask and point: the texts never state a result, a number or a place.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable kebab-case id (keys and test names, never shown).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Short title of the card; may be pointed, never states a result.",
+          "type": "string"
+        },
+        "question": {
+          "description": "The question the view answers, one sentence.",
+          "type": "string"
+        },
+        "indicator": {
+          "description": "The indicator (ranked: never sensitive or categorical, ADR-0048).",
+          "$ref": "#/$defs/ContentIndicator"
+        },
+        "level": {
+          "description": "The level whose places are fitted.",
+          "$ref": "#/$defs/GeoLevel"
+        },
+        "lookFor": {
+          "description": "What to look for in the lists and on the map.",
+          "type": "string"
+        },
+        "theme": {
+          "description": "What it is about (one of CorrelationThemes); null: \"Other\".",
+          "$ref": "#/$defs/CorrelationTheme"
+        },
+        "direction": {
+          "description": "Which side it opens on (one of StandoutDirections); null: both.",
+          "$ref": "#/$defs/StandoutDirection"
+        },
+        "caveats": {
+          "description": "Caveats of this example (the tab adds the general ones); null: none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "question",
+        "indicator",
+        "level",
+        "lookFor"
+      ],
+      "additionalProperties": false
     },
     "Version": {
       "description": "`yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>` (ADR-0009): unchanged content keeps its version.",

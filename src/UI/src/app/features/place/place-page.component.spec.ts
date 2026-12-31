@@ -7,7 +7,12 @@ import { Catalog } from '../../interfaces/catalog';
 import { GeoLevel, GeographyArtifact } from '../../interfaces/geography';
 import { PlaceArtifact } from '../../interfaces/place';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
-import { FakeDataSource, provideFakeData, testCatalog } from '../../testing/fake-data-source';
+import {
+  FakeDataSource,
+  provideFakeData,
+  testCatalog,
+  withContent,
+} from '../../testing/fake-data-source';
 import { placeCatalog, testPlaceFile } from '../../testing/place-fixture';
 import {
   lauEntity,
@@ -835,6 +840,62 @@ describe('PlacePageComponent', () => {
     it('has no Two sources section where no check lists the place', async () => {
       const { el } = await open('XX1', sectionsCatalog(), new SectionsSource());
       expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).toBeNull();
+    });
+  });
+
+  describe('Similar places (ADR-0147)', () => {
+    /** Northville’s level has the traits: the tab is there, whatever its file says. */
+    const withPeers = () =>
+      withContent(new SectionsSource(), {
+        views: [
+          {
+            id: 'similar-places',
+            figures: ['total', 'group_0'].map((indicatorId) => ({
+              id: indicatorId.replace('_', '-'),
+              group: 'trait',
+              refs: [{ datasetId: 'xx-identity', indicatorId }],
+            })),
+          },
+        ],
+      });
+    const tabs = (el: HTMLElement) =>
+      [...el.querySelectorAll('[data-testid="place-tabs"] a[data-tab]')].map((a) =>
+        a.getAttribute('data-tab'),
+      );
+
+    it('has its tab at the level of the peers file, with the places that started alike', async () => {
+      const source = withPeers();
+      const peers = vi.spyOn(source, 'peers');
+      const fixture = await openFixture(LAU_ID, sectionsCatalog(), source, undefined, {
+        everyTab: false,
+      });
+      const el = fixture.nativeElement as HTMLElement;
+      expect(tabs(el)).toContain('similar');
+      expect(el.querySelector('[data-tab-panel="around"] lx-place-twins')).toBeNull();
+      // The file loads when the tab opens.
+      expect(peers).not.toHaveBeenCalled();
+      fixture.componentRef.setInput('tab', 'similar');
+      await fixture.whenStable();
+      expect(peers).toHaveBeenCalledTimes(1);
+      expect(el.querySelector('[data-tab-panel="similar"] lx-place-twins')).not.toBeNull();
+    });
+
+    it('opens it from an old link to the places that started alike', async () => {
+      const fixture = await openFixture(LAU_ID, sectionsCatalog(), withPeers(), 'around', {
+        everyTab: false,
+      });
+      const el = fixture.nativeElement as HTMLElement;
+      const active = () => el.querySelector('#place-tab-panels')?.getAttribute('data-active-tab');
+      expect(active()).toBe('around');
+      fixture.componentRef.setInput('twins', '1');
+      await fixture.whenStable();
+      expect(active()).toBe('similar');
+    });
+
+    it('has none on a level without the file, where they stay on Around', async () => {
+      const { el } = await open('XX1', sectionsCatalog(), new SectionsSource());
+      expect(tabs(el)).not.toContain('similar');
+      expect(el.querySelector('[data-tab-panel="around"] lx-place-twins')).not.toBeNull();
     });
   });
 });

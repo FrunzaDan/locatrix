@@ -80,6 +80,47 @@ public static class LinkStatistics
     public static double Spearman(IReadOnlyList<double> x, IReadOnlyList<double> y) => Pearson(Ranks(x), Ranks(y));
 
     /// <summary>
+    /// The |ρ| a pair must reach so that, were no two of the <paramref name="pairsTested"/> pairs linked at all, one of them would
+    /// still reach it with a probability of at most <paramref name="level"/> (ADR-0145): the two-sided critical value for
+    /// p = level ÷ pairs tested (Bonferroni). Without a link, r of n places has a density in proportion to (1 − r²)^((n − 4) ÷ 2), Student's t with
+    /// n − 2 degrees of freedom written in r; with r = sin θ it is cos(θ)^(n − 3), summed here from θ = 90° down. For 42 places and
+    /// 53,160 pairs at 0.05: 0.675. An approximation for ranks, as is usual. 1 with fewer than 4 places.
+    /// </summary>
+    public static double ChanceBound(int n, int pairsTested, double level)
+    {
+        if (n < 4 || pairsTested < 1)
+        {
+            return 1;
+        }
+
+        const int Steps = 20_000;
+        const double Width = Math.PI / 2 / Steps;
+        var tail = new double[Steps + 1];
+        var density = 0.0; // at 90 degrees
+        for (var i = 1; i <= Steps; i++)
+        {
+            var next = Math.Pow(Math.Sin(i * Width), n - 3); // cos of (90 degrees - i widths)
+            tail[i] = tail[i - 1] + (density + next) / 2;
+            density = next;
+        }
+
+        var wanted = level / pairsTested * tail[Steps];
+        var at = Array.FindIndex(tail, t => t >= wanted);
+        var steps = at < 1 ? 0 : at - 1 + (wanted - tail[at - 1]) / (tail[at] - tail[at - 1]);
+        return Math.Cos(steps * Width);
+    }
+
+    /// <summary>
+    /// True when the most common value (exact equality) is held by more than half of <paramref name="values"/>: the
+    /// stand-outs' rule (<c>StandoutFit.MostlyOneValue</c>, owner, 2026-12-11), for the links since ADR-0145. Exactly half is not.
+    /// </summary>
+    public static bool MostlyOneValue(IReadOnlyCollection<double> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        return values.Count > 0 && values.CountBy(v => v).Max(c => c.Value) * 2 > values.Count;
+    }
+
+    /// <summary>
     /// The first-order partial correlation of X and Y given Z from the three pairwise coefficients:
     /// (rxy − rxz·ryz) ÷ √((1 − rxz²)(1 − ryz²)). NaN when Z explains X or Y entirely (a denominator of 0) or a
     /// coefficient is NaN.

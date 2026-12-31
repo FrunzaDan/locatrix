@@ -1,0 +1,168 @@
+{
+  "$schema": "../../../Products/Content/standouts.schema.json",
+  "standouts": [
+    {
+      "id": "life-expectancy-against-expectation",
+      "theme": "health",
+      "title": {
+        "en": "Where do people live longer than size and wealth suggest?",
+        "ro": "Unde trăiesc oamenii mai mult decât ne-am aștepta?"
+      },
+      "question": {
+        "en": "Which counties have a longer or a shorter life expectancy than is usual at their population density and GDP per inhabitant?",
+        "ro": "În ce județe este speranța de viață mai mare sau mai mică decât este de obicei la aceeași densitate a populației și același PIB pe locuitor?"
+      },
+      "indicator": {
+        "datasetId": "ro-life-expectancy-county",
+        "indicatorId": "life_expectancy_birth"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Compare the two lists: the counties furthest above what was expected and those furthest below. Then change the period: a county that stays on the same list year after year says more than one that appears once. Vâlcea has no value since 2011, because too few deaths seem to be recorded there.",
+        "ro": "Comparați listele „Peste” și „Sub”: sunt județele care diferă cel mai mult de ce era de așteptat. Apoi schimbați perioada: un județ care rămâne pe aceeași listă an de an spune mai mult decât unul care apare o singură dată. Vâlcea nu are valoare din 2011, fiindcă acolo par înregistrate prea puține decese."
+      },
+      "caveats": [
+        {
+          "en": "INS divides by the people registered in the county, those living abroad included. Where many are away, life expectancy can look longer than it is.",
+          "ro": "INS îi ia în calcul pe toți cei cu domiciliul în județ, inclusiv pe cei din străinătate. Acolo unde sunt mulți plecați, speranța de viață poate părea mai mare decât este."
+        },
+        {
+          "en": "Places, not people: a county's value says nothing about any one resident.",
+          "ro": "Comparăm județe, nu oameni: valoarea unui județ nu spune nimic despre un locuitor anume."
+        }
+      ]
+    },
+    {
+      "id": "exam-marks-against-expectation",
+      "theme": "education",
+      "title": {
+        "en": "Where are exam marks above or below what we would expect?",
+        "ro": "Unde sunt notele la examen peste sau sub ce ne-am aștepta?"
+      },
+      "question": {
+        "en": "In which counties is the average mark at the 8th-grade National Evaluation higher or lower than is usual at their population density and GDP per inhabitant?",
+        "ro": "În ce județe este media la Evaluarea Națională mai mare sau mai mică decât este de obicei la aceeași densitate a populației și același PIB pe locuitor?"
+      },
+      "indicator": {
+        "datasetId": "ro-national-evaluation",
+        "indicatorId": "en_mean_average"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "For each county on the “Above” list, ask how many of its 8th-grade pupils sat the exam: where many stay away, the average says less. Then try other years: are they the same counties?",
+        "ro": "La fiecare județ de pe lista „Peste”, întrebați-vă câți elevi de clasa a VIII-a au dat examenul: unde au lipsit mulți, media spune mai puțin. Apoi încercați alți ani: sunt aceleași județe?"
+      },
+      "caveats": [
+        {
+          "en": "The average is only of the pupils who sat the exam. Those who stayed away are not in it.",
+          "ro": "Media îi cuprinde doar pe elevii care au dat examenul. Cei care au lipsit nu apar în ea."
+        },
+        {
+          "en": "Marks are counted where the school is, not where the pupil lives.",
+          "ro": "Notele sunt numărate acolo unde este școala, nu unde locuiește elevul."
+        },
+        {
+          "en": "Places, not people: a county's average says nothing about any one pupil, teacher or school.",
+          "ro": "Comparăm județe, nu oameni: media unui județ nu spune nimic despre un elev, un profesor sau o școală anume."
+        }
+      ]
+    },
+    {
+      "id": "jobs-against-expectation",
+      "theme": "economy",
+      "title": {
+        "en": "Where are there more or fewer jobs than expected?",
+        "ro": "Unde sunt mai multe sau mai puține locuri de muncă decât ne-am aștepta?"
+      },
+      "question": {
+        "en": "Which counties have more or fewer employees per 1,000 inhabitants than is usual at their population density and GDP per inhabitant?",
+        "ro": "Ce județe au mai mulți sau mai puțini salariați la 1.000 de locuitori decât au de obicei județele cu aceeași densitate a populației și același PIB pe locuitor?"
+      },
+      "indicator": {
+        "datasetId": "ro-employees-per-capita",
+        "indicatorId": "employees_per_1000"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Look at the ends of the two lists rather than the middle, and see whether the same counties are there in earlier years. Green on the map means more employees than expected, yellow fewer.",
+        "ro": "Uitați-vă la capetele celor două liste, nu la mijloc, și vedeți dacă în anii dinainte găsiți aceleași județe. Pe hartă, verde înseamnă mai mulți salariați decât era de așteptat, iar galben, mai puțini."
+      },
+      "caveats": [
+        {
+          "en": "Employees are counted where they work and divided by the people registered in the county. Commuters from other counties raise the figure; registered people who live elsewhere lower it.",
+          "ro": "Salariații sunt numărați acolo unde lucrează și împărțiți la oamenii cu domiciliul în județ. Navetiștii din alte județe măresc cifra, iar cei cu domiciliul acolo, dar care locuiesc în altă parte, o micșorează."
+        },
+        {
+          "en": "Only employees count: people who work their own land or for themselves do not.",
+          "ro": "Se numără doar salariații, nu și cei care își lucrează pământul sau lucrează pe cont propriu."
+        },
+        {
+          "en": "Places, not people: a county's value says nothing about any one resident.",
+          "ro": "Comparăm județe, nu oameni: valoarea unui județ nu spune nimic despre un locuitor anume."
+        }
+      ]
+    },
+    {
+      "id": "sewers-against-expectation",
+      "theme": "housing-environment",
+      "title": {
+        "en": "Where are more or fewer people on sewers than expected?",
+        "ro": "Unde au canalizare mai mulți sau mai puțini oameni decât ne-am aștepta?"
+      },
+      "question": {
+        "en": "In which counties are more or fewer residents connected to sewers than is usual at their population density and GDP per inhabitant?",
+        "ro": "În ce județe sunt racordați la canalizare mai mulți sau mai puțini locuitori decât este obișnuit la aceeași densitate a populației și același PIB pe locuitor?"
+      },
+      "indicator": {
+        "datasetId": "ro-water-sewer-people-share",
+        "indicatorId": "sewer_share"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "The counties furthest below: are they the same if you go back several years? Then the ones furthest above: did the number of people connected grow there, or did residents leave?",
+        "ro": "Primele județe de pe lista „Sub”: sunt aceleași dacă mergeți câțiva ani înapoi? Apoi primele de pe lista „Peste”: a crescut acolo numărul celor racordați sau au plecat locuitori?"
+      },
+      "caveats": [
+        {
+          "en": "The share also rises where the number of residents falls, without a single new connection.",
+          "ro": "Ponderea crește și acolo unde scade numărul locuitorilor, fără nicio racordare nouă."
+        },
+        {
+          "en": "The number of people connected is reported by town halls. A county where more people are reported than live there is left out.",
+          "ro": "Numărul celor racordați este raportat de primării. Un județ în care sunt raportați mai mulți oameni decât locuiesc acolo este lăsat deoparte."
+        }
+      ]
+    },
+    {
+      "id": "doctors-against-expectation",
+      "theme": "health",
+      "title": {
+        "en": "Where are there more or fewer doctors than expected?",
+        "ro": "Unde sunt mai mulți sau mai puțini medici decât ne-am aștepta?"
+      },
+      "question": {
+        "en": "Which counties have more or fewer doctors per 1,000 inhabitants than is usual at their population density and GDP per inhabitant?",
+        "ro": "Ce județe au mai mulți sau mai puțini medici la 1.000 de locuitori decât au de obicei județele cu aceeași densitate a populației și același PIB pe locuitor?"
+      },
+      "indicator": {
+        "datasetId": "ro-medical-staff-per-capita",
+        "indicatorId": "doctors_per_1000"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Which counties on the “Above” list have a medical school or large hospitals, and which do not? Then the “Below” list: is a large medical centre close by, in another county?",
+        "ro": "Ce județe de pe lista „Peste” au o facultate de medicină sau spitale mari și care nu au? Apoi lista „Sub”: este un centru medical mare aproape, în alt județ?"
+      },
+      "caveats": [
+        {
+          "en": "Doctors are counted where they work, not where their patients live. A large hospital can also treat patients from other counties.",
+          "ro": "Medicii sunt numărați acolo unde lucrează, nu unde locuiesc pacienții. Un spital mare poate trata și pacienți din alte județe."
+        },
+        {
+          "en": "The INS notes on these figures do not mention doctors in training, so we do not know whether they are counted.",
+          "ro": "Notele INS despre aceste cifre nu pomenesc medicii rezidenți, așa că nu știm dacă sunt numărați."
+        }
+      ]
+    }
+  ]
+}

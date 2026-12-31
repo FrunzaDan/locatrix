@@ -246,6 +246,47 @@ public class AncpiCadastreTests
         Assert.Equal(["2024-03"], incomplete["RO121 (Alba)"]);
     }
 
+    [Theory]
+    [InlineData(509_825.62, 12_360.59, false, false)] // Pișchia, 2024-02: 41 times its own area
+    [InlineData(16_750.33, 8_243.27, false, false)] // Medgidia, 2024-02: 203.2 %
+    [InlineData(7_889.58, 4_500, true, true)] // I.C. Brătianu, 2024-02: 175.3 %, published as computed
+    public void An_area_above_twice_the_uats_own_is_withheld_with_the_sums_it_raises(double registered, double own, bool uatShown, bool countyShown)
+    {
+        AncpiCadastreUat Uat(double area, double uatArea) => new(100, 60, 40, area, uatArea, 5);
+        var uats = new Dictionary<string, AncpiCadastreUat>(StringComparer.Ordinal) { ["RO_1017"] = Uat(registered, own), ["RO_1213"] = Uat(5_000, 100_000), ["RO_26564"] = Uat(10, 100), ["RO_179132"] = Uat(10, 100) };
+        var withheld = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+
+        var rows = AncpiCadastreFile.Observations("2024-02", uats, Geography(), new(StringComparer.Ordinal), withheld).ToList();
+
+        bool Shown(string geo) => rows.Any(o => o.GeoId == geo && o.IndicatorId == "cadastre_registered_area_share") && rows.Any(o => o.GeoId == geo && o.IndicatorId == "cadastre_registered_area");
+        Assert.Equal((uatShown, countyShown, true), (Shown("RO_1017"), Shown("RO121"), Shown("RO_1213")));
+        Assert.Equal(200, rows.Single(o => o.GeoId == "RO121" && o.IndicatorId == "cadastre_land_properties").Value);
+        Assert.Equal(!uatShown, withheld.Keys.Any(k => k.StartsWith("RO_1017 (", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_county_keeps_its_share_when_such_a_uat_hardly_raises_it()
+    {
+        var uats = new Dictionary<string, AncpiCadastreUat>(StringComparer.Ordinal)
+        {
+            ["RO_1017"] = new(1, 1, 0, 210, 100, 0),
+            ["RO_1213"] = new(1, 1, 0, 5_000, 9_900, 0),
+            ["RO_26564"] = new(1, 1, 0, 10, 100, 0),
+            ["RO_179132"] = new(1, 1, 0, 10, 100, 0),
+        };
+        var issues = new IssueLog();
+        var withheld = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+
+        var rows = AncpiCadastreFile.Observations("2024-02", uats, Geography(), new(StringComparer.Ordinal), withheld).ToList();
+        AncpiCadastreBuilder.ReportWithheld(withheld, issues);
+
+        Assert.Equal(52.1, rows.Single(o => o.GeoId == "RO121" && o.IndicatorId == "cadastre_registered_area_share").Value);
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal((IssueSeverity.Warning, "source.value_withheld"), (issue.Severity, issue.Code));
+        Assert.Contains("RO_1017 (", issue.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("RO121", issue.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Leaves_out_a_month_that_repeats_an_earlier_one()
     {

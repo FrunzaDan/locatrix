@@ -1,0 +1,267 @@
+{
+  "$schema": "../../../Products/Content/distances.schema.json",
+  "distances": [
+    {
+      "id": "people-by-distance",
+      "theme": "people",
+      "title": {
+        "en": "Where did communes gain people, and where did they lose them?",
+        "ro": "Unde au câștigat comunele oameni și unde au pierdut?"
+      },
+      "question": {
+        "en": "How did the number of people registered in the communes change from 2011 to 2026, by distance from the nearest large city?",
+        "ro": "Cum s-a schimbat din 2011 până în 2026 numărul oamenilor cu domiciliul în comune, la fiecare distanță de cel mai apropiat oraș mare?"
+      },
+      "indicator": {
+        "datasetId": "ro-population-uat",
+        "indicatorId": "population_domicile"
+      },
+      "from": "2011",
+      "period": "2026",
+      "show": "change",
+      "lookFor": {
+        "en": "Follow the line outwards from the city: is it above or below zero in each band? Then pick one city at a time: does it look the same around each? Show the towns too and see whether they go the same way as the communes.",
+        "ro": "Urmăriți linia pornind de la oraș: este peste sau sub zero în fiecare interval? Apoi alegeți pe rând câte un oraș: este la fel în jurul fiecăruia? Arătați și orașele mai mici: se schimbă în același sens cu comunele?"
+      },
+      "caveats": [
+        {
+          "en": "People are counted by registered address: whoever moved without changing it is still counted in the old place, and those living abroad are included. In some communes near the border with Moldova the register also holds many people who do not live there.",
+          "ro": "Oamenii sunt numărați după domiciliu: cine s-a mutat fără să și-l schimbe este numărat tot în localitatea veche, iar cei care trăiesc în străinătate sunt și ei incluși. În unele comune de lângă granița cu Republica Moldova, în evidențe sunt și mulți oameni care nu locuiesc acolo."
+        },
+        {
+          "en": "Every commune counts the same, large or small. So the line shows how the middle commune changed, not how many people the whole band gained or lost.",
+          "ro": "Fiecare comună cântărește la fel, mare sau mică. Linia arată deci cum s-a schimbat comuna cu valoarea din mijloc, nu câți oameni a câștigat sau a pierdut tot intervalul."
+        }
+      ]
+    },
+    {
+      "id": "older-by-distance",
+      "theme": "people",
+      "title": {
+        "en": "How old are the communes near a large city, and those far from it?",
+        "ro": "Ce vârstă au oamenii din comunele de lângă un oraș mare și din cele de departe?"
+      },
+      "question": {
+        "en": "What share of the people registered in the communes were aged 65 and over in 1992 and in 2026, at each distance from the nearest large city?",
+        "ro": "Ce parte dintre oamenii cu domiciliul în comune avea cel puțin 65 de ani, în 1992 și în 2026, la fiecare distanță de cel mai apropiat oraș mare?"
+      },
+      "indicator": {
+        "datasetId": "ro-population-age-structure",
+        "indicatorId": "share_65_plus"
+      },
+      "from": "1992",
+      "period": "2026",
+      "lookFor": {
+        "en": "Compare the two lines: is the space between them the same near the city and far from it? Then pick one city, and after it another: do the lines have the same shape?",
+        "ro": "Comparați cele două linii: sunt la fel de depărtate una de alta lângă oraș și departe de el? Apoi alegeți un oraș, pe urmă altul: au liniile aceeași formă?"
+      },
+      "caveats": [
+        {
+          "en": "People are counted by registered address: whoever moved without changing it is still counted in the old place, and those living abroad are included. In some communes near the border with Moldova the register also holds many people who do not live there.",
+          "ro": "Oamenii sunt numărați după domiciliu: cine s-a mutat fără să și-l schimbe este numărat tot în localitatea veche, iar cei care trăiesc în străinătate sunt și ei incluși. În unele comune de lângă granița cu Republica Moldova, în evidențe sunt și mulți oameni care nu locuiesc acolo."
+        },
+        {
+          "en": "Communes created after 1992 have no value for that year, so the two lines are not made of exactly the same communes.",
+          "ro": "Comunele înființate după 1992 nu au valoare pentru acel an, deci cele două linii nu cuprind exact aceleași comune."
+        }
+      ]
+    },
+    {
+      "id": "jobs-by-distance",
+      "theme": "economy",
+      "title": {
+        "en": "Where are the jobs: near the city or far from it?",
+        "ro": "Unde sunt locurile de muncă: lângă oraș sau departe de el?"
+      },
+      "question": {
+        "en": "How many employees worked in the communes in 2024 per 1,000 registered people, at each distance from the nearest large city?",
+        "ro": "Câți salariați lucrau în comune în 2024 la 1.000 de oameni cu domiciliul acolo, la fiecare distanță de cel mai apropiat oraș mare?"
+      },
+      "indicator": {
+        "datasetId": "ro-employees-per-capita",
+        "indicatorId": "employees_per_1000"
+      },
+      "period": "2024",
+      "lookFor": {
+        "en": "Does the line change evenly along the distance, or mostly in one part of it? In the table, see how far apart the communes of one band are. Then pick one city at a time, and show the towns too.",
+        "ro": "Se schimbă linia treptat, pe măsură ce vă depărtați de oraș, sau mai ales pe o porțiune? Vedeți în tabel cât diferă între ele comunele din același interval. Apoi alegeți pe rând câte un oraș și arătați și orașele mai mici."
+      },
+      "caveats": [
+        {
+          "en": "Employees are counted where they work: people from a commune who work in the city count for the city. Their number is divided by the people registered in the commune, not by those who live there.",
+          "ro": "Salariații sunt numărați acolo unde lucrează: cei dintr-o comună care lucrează la oraș sunt numărați la oraș. Numărul lor se împarte la oamenii cu domiciliul în comună, nu la cei care locuiesc acolo."
+        },
+        {
+          "en": "Only employees count, not people who work their own land or for themselves.",
+          "ro": "Se numără doar salariații, nu și cei care își lucrează pământul sau lucrează pe cont propriu."
+        }
+      ]
+    },
+    {
+      "id": "unemployed-by-distance",
+      "theme": "economy",
+      "title": {
+        "en": "Are more people registered as unemployed far from the city?",
+        "ro": "Sunt mai mulți șomeri înregistrați departe de oraș?"
+      },
+      "question": {
+        "en": "In the communes, how many people were registered as unemployed per 100 people aged 18 to 62, at the end of 2010 and of 2025, at each distance from the nearest large city?",
+        "ro": "Câți șomeri înregistrați erau în comune la 100 de oameni de 18–62 de ani, la sfârșitul lui 2010 și al lui 2025, la fiecare distanță de cel mai apropiat oraș mare?"
+      },
+      "indicator": {
+        "datasetId": "ro-registered-unemployed-share-uat",
+        "indicatorId": "unemployed_share_working_age"
+      },
+      "from": "2010",
+      "period": "2025",
+      "lookFor": {
+        "en": "Compare the two lines: did they move by the same amount near the city and far from it? Then pick one city, and after it another: is the shape the same?",
+        "ro": "Comparați cele două linii: s-a schimbat cifra la fel de mult lângă oraș și departe de el? Apoi alegeți un oraș, pe urmă altul: au liniile aceeași formă?"
+      },
+      "caveats": [
+        {
+          "en": "It counts those who register with the employment agency, not everyone without a job. A low figure can mean that few people register.",
+          "ro": "Sunt numărați cei înscriși la agenția de ocupare, nu toți cei fără loc de muncă. O cifră mică poate însemna doar că se înscriu puțini."
+        },
+        {
+          "en": "It is not an unemployment rate: the registered are divided by everyone aged 18 to 62 with an address there, people working abroad included.",
+          "ro": "Nu este o rată a șomajului: numărul celor înscriși se împarte la toți cei de 18–62 de ani cu domiciliul acolo, inclusiv la cei care lucrează în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "money-by-distance",
+      "theme": "public-money",
+      "title": {
+        "en": "How much money of their own do town halls have, near the city and far from it?",
+        "ro": "Câți bani proprii au primăriile de lângă oraș și cele de departe?"
+      },
+      "question": {
+        "en": "How much did the communes' town halls raise themselves in 2025, without their share of the income tax, per registered person, at each distance from the nearest large city?",
+        "ro": "Câți bani au strâns singure primăriile din comune în 2025, fără cotele din impozitul pe venit, pentru fiecare om cu domiciliul acolo, la fiecare distanță de cel mai apropiat oraș mare?"
+      },
+      "indicator": {
+        "datasetId": "ro-local-budget-per-capita",
+        "indicatorId": "own_revenue_excl_income_tax_per_capita"
+      },
+      "period": "2025",
+      "lookFor": {
+        "en": "Does the line change evenly along the distance, or mostly in one part of it? Pick one city at a time, then show the towns too. In the table, see how far apart the communes of one band are.",
+        "ro": "Se schimbă linia treptat, pe măsură ce vă depărtați de oraș, sau mai ales pe o porțiune? Alegeți pe rând câte un oraș, apoi arătați și orașele mai mici. Vedeți în tabel cât diferă între ele comunele din același interval."
+      },
+      "caveats": [
+        {
+          "en": "The amounts are divided by the registered people. Those living abroad are among them; new residents who keep their old address are not, and the figure comes out higher where there are many of these.",
+          "ro": "Sumele se împart la oamenii cu domiciliul acolo. Cei care trăiesc în străinătate sunt printre ei; cei veniți de curând care și-au păstrat vechiul domiciliu nu sunt, iar unde aceștia sunt mulți, cifra iese mai mare."
+        },
+        {
+          "en": "If you add an earlier year, avoid 2019–2022: in those years money from the county council's fund most likely stays in this amount. The amounts are in lei of each year, inflation included.",
+          "ro": "Dacă adăugați un an mai vechi, evitați perioada 2019–2022: suma din acei ani cuprinde, cel mai probabil, și bani din fondul consiliului județean. Sumele sunt în lei din fiecare an, cu tot cu inflație."
+        }
+      ]
+    },
+    {
+      "id": "homes-by-distance",
+      "theme": "housing-environment",
+      "title": {
+        "en": "How far from the city are new homes built?",
+        "ro": "Cât de departe de oraș se construiesc locuințe noi?"
+      },
+      "question": {
+        "en": "How many new homes were completed in the communes per 1,000 registered people, in 2015 and in 2025, at each distance from the nearest large city?",
+        "ro": "Câte locuințe noi s-au terminat în comune la 1.000 de oameni cu domiciliul acolo, în 2015 și în 2025, la fiecare distanță de cel mai apropiat oraș mare?"
+      },
+      "indicator": {
+        "datasetId": "ro-dwellings-per-capita",
+        "indicatorId": "dwellings_completed_per_1000"
+      },
+      "from": "2015",
+      "period": "2025",
+      "lookFor": {
+        "en": "Look along the distance, then compare the two lines: did building move closer to the city, farther from it or neither? Pick one city at a time, and in the table see how far apart the communes of one band are.",
+        "ro": "Urmăriți liniile pornind de la oraș, apoi comparați-le: se construiește mai aproape de oraș decât înainte, mai departe sau cam la fel? Alegeți pe rând câte un oraș și vedeți în tabel cât diferă între ele comunele din același interval."
+      },
+      "caveats": [
+        {
+          "en": "In many communes no new home is completed in a given year, so the middle commune of a band can stand at zero while others build.",
+          "ro": "În multe comune nu se termină nicio locuință nouă într-un an, așa că valoarea din mijloc a unui interval poate fi zero, deși în alte comune se construiește."
+        },
+        {
+          "en": "The homes are divided by the people registered there. New residents who keep their old address are not among them, and the figure comes out higher.",
+          "ro": "Locuințele se împart la oamenii cu domiciliul acolo. Cei veniți de curând care și-au păstrat vechiul domiciliu nu sunt printre ei, așa că cifra iese mai mare."
+        }
+      ]
+    },
+    {
+      "id": "marks-by-distance",
+      "theme": "education",
+      "title": {
+        "en": "Do exam marks change with the distance from the city?",
+        "ro": "Se schimbă notele la examen odată cu distanța față de oraș?"
+      },
+      "question": {
+        "en": "What was the mean final average at the 8th-grade National Evaluation in the communes' schools in 2025, at each distance from the nearest large city?",
+        "ro": "Ce medie finală au avut la Evaluarea Națională de la finalul clasei a VIII-a școlile din comune în 2025, la fiecare distanță de cel mai apropiat oraș mare?"
+      },
+      "indicator": {
+        "datasetId": "ro-national-evaluation",
+        "indicatorId": "en_mean_average"
+      },
+      "period": "2025",
+      "lookFor": {
+        "en": "Does the line change evenly along the distance, or mostly in one part of it? In the table, see how far apart the communes of one band are. Then pick one city at a time, and show the towns too.",
+        "ro": "Se schimbă linia treptat, pe măsură ce vă depărtați de oraș, sau mai ales pe o porțiune? Vedeți în tabel cât diferă între ele comunele din același interval. Apoi alegeți pe rând câte un oraș și arătați și orașele mai mici."
+      },
+      "caveats": [
+        {
+          "en": "Marks are counted where the school is: pupils from a commune who go to school in the city count for the city.",
+          "ro": "Notele sunt numărate acolo unde este școala: elevii dintr-o comună care învață la oraș sunt numărați la oraș."
+        },
+        {
+          "en": "Communes where fewer than ten pupils sat every test have no result and are in no band.",
+          "ro": "Comunele în care mai puțin de zece elevi au dat toate probele nu au rezultat și nu apar în niciun interval."
+        },
+        {
+          "en": "The average is only of the pupils who sat every test.",
+          "ro": "Media îi cuprinde doar pe elevii care au dat toate probele."
+        }
+      ]
+    },
+    {
+      "id": "doctors-by-distance",
+      "theme": "health",
+      "title": {
+        "en": "Where are there more family doctors' practices: near the city or far from it?",
+        "ro": "Unde sunt mai multe cabinete de medicină de familie: lângă oraș sau departe de el?"
+      },
+      "question": {
+        "en": "How many family doctors' practices did the communes have per 10,000 registered people, in 2005 and in 2025, at each distance from the nearest large city?",
+        "ro": "Câte cabinete de medicină de familie aveau comunele la 10.000 de oameni cu domiciliul acolo, în 2005 și în 2025, la fiecare distanță de cel mai apropiat oraș mare?"
+      },
+      "indicator": {
+        "datasetId": "ro-health-units-per-capita",
+        "indicatorId": "family_doctor_practices_per_10000"
+      },
+      "from": "2005",
+      "period": "2025",
+      "lookFor": {
+        "en": "Compare the two lines at the end near the city and at the far end: did they move alike? Then open the example on the number of people and set the two pictures side by side.",
+        "ro": "Comparați cele două linii lângă oraș și departe de el: s-a schimbat cifra la fel? Apoi deschideți exemplul despre numărul oamenilor și comparați cele două grafice."
+      },
+      "caveats": [
+        {
+          "en": "Far from the city, about half of the communes have a single practice, so the figure there follows the size of the commune.",
+          "ro": "Departe de oraș, cam jumătate dintre comune au un singur cabinet, așa că acolo cifra depinde de mărimea comunei."
+        },
+        {
+          "en": "A practice can stay while the number of people around it multiplies: the figure then falls, though nothing has closed.",
+          "ro": "Un cabinet poate rămâne același în timp ce numărul oamenilor din jur crește de câteva ori: cifra scade atunci, deși nu s-a închis nimic."
+        },
+        {
+          "en": "It shows where the practices are, not where the people who live there have their family doctor. One practice can have several doctors.",
+          "ro": "Cifra arată unde sunt cabinetele, nu unde își au medicul de familie cei care locuiesc acolo. Un cabinet poate avea mai mulți medici."
+        }
+      ]
+    }
+  ]
+}

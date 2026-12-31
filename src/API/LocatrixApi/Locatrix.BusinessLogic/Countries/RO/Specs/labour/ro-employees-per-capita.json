@@ -57,7 +57,17 @@
       "periodRule": {
         "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
         "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
-      }
+      },
+      "carriedFlags": [
+        "employees_split_2020",
+        "employees_split_2023"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "In some counties and years INS moves every locality by the same percentage (all of Suceava's in 2017, 2018 and 2019, for example). The change of one locality from a year to the next is then the county's, not its own. In 2020 in Suceava county and in 2023 in Vâlcea county the split between localities changes at once, while the county total does not jump: the town of Suceava goes from 53,556 to 37,441 employees, and Vlădești (Vâlcea) from 180 to 1,114. These values are marked. Compare localities with each other in one year rather than one locality over time.",
+      "ro": "În unele județe și în unii ani, INS modifică toate localitățile cu același procent (de exemplu, pe toate cele din Suceava în 2017, 2018 și 2019). Schimbarea unei localități de la un an la altul este atunci a județului, nu a ei. În 2020 în județul Suceava și în 2023 în județul Vâlcea, împărțirea între localități se schimbă dintr-odată, fără ca totalul județului să facă un salt: municipiul Suceava trece de la 53.556 la 37.441 de salariați, iar comuna Vlădești (Vâlcea) de la 180 la 1.114. Aceste valori au un marcaj. Comparați mai degrabă localitățile între ele, în același an, decât o localitate de-a lungul timpului."
     }
   ],
   "checks": {

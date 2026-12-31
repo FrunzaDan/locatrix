@@ -52,6 +52,7 @@
       }
     }
   ],
+  "partsCanEnd": true,
   "indicators": [
     {
       "matrix": "LOC101B",

@@ -90,6 +90,7 @@ describe('LinksPanelComponent', () => {
     expect(counts).toContain('6 strong pairs');
     expect(counts).toContain('5 shown');
     expect(el.textContent).toContain('not causes');
+    expect(el.textContent).toContain('stronger than chance would be likely to give');
   });
 
   it('shows ρ, r, n, a chip per control and the within chip', async () => {

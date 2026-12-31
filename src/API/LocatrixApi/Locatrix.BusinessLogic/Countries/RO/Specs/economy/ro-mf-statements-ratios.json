@@ -132,6 +132,12 @@
       }
     }
   ],
+  "notes": [
+    {
+      "en": "By municipality and county, the years before 2021 cover mostly the firms that still exist: a firm struck off before June 2021 has no known seat and counts in the national value only. Compare places within one year.",
+      "ro": "Pe localități și județe, anii dinainte de 2021 cuprind mai ales firmele care există și azi: o firmă radiată înainte de iunie 2021 nu are un sediu cunoscut și intră doar în valoarea națională. Comparați locurile între ele, în același an."
+    }
+  ],
   "checks": {
     "range": [
       { "indicators": ["mf_loss_making_share"], "min": 0, "max": 100, "severity": "error" },

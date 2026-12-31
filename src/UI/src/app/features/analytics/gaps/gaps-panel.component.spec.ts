@@ -694,8 +694,10 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
     const cards = element.querySelectorAll<HTMLAnchorElement>('lx-gaps-gallery a.example');
     expect([...cards].map((c) => c.dataset['example'])).toEqual(['gdp-catch-up']);
     expect(cards[0].textContent).toContain('GDP per inhabitant');
-    // Catching up is closed: not the example yet.
-    expect(element.querySelector('.look-for')).toBeNull();
+    // Catching up is closed: about the example's indicator, not the example as written.
+    expect(element.querySelector('.look-for .changed a')?.getAttribute('href')).toContain(
+      'gapcatch=1',
+    );
     expect(element.querySelector('[aria-current]')).toBeNull();
   });
 

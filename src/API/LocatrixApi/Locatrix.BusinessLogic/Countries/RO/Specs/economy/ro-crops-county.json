@@ -440,6 +440,7 @@
       "matrix": "AGR110A",
       "option": "Cereale pentru boabe",
       "id": "crop_yield_cereals",
+      "perUnitOf": "crop_area_cereals",
       "name": {
         "en": "Average yield of cereals for grain",
         "ro": "Producția medie la hectar: cereale pentru boabe"
@@ -462,6 +463,7 @@
       "matrix": "AGR110A",
       "option": "Grau - total",
       "id": "crop_yield_wheat",
+      "perUnitOf": "crop_area_wheat",
       "name": {
         "en": "Average yield of wheat",
         "ro": "Producția medie la hectar: grâu"
@@ -484,6 +486,7 @@
       "matrix": "AGR110A",
       "option": "Orz si orzoaica",
       "id": "crop_yield_barley",
+      "perUnitOf": "crop_area_barley",
       "name": {
         "en": "Average yield of barley and two-row barley",
         "ro": "Producția medie la hectar: orz și orzoaică"
@@ -506,6 +509,7 @@
       "matrix": "AGR110A",
       "option": "Porumb boabe",
       "id": "crop_yield_maize",
+      "perUnitOf": "crop_area_maize",
       "name": {
         "en": "Average yield of grain maize",
         "ro": "Producția medie la hectar: porumb boabe"
@@ -528,6 +532,7 @@
       "matrix": "AGR110A",
       "option": "Floarea soarelui",
       "id": "crop_yield_sunflower",
+      "perUnitOf": "crop_area_sunflower",
       "name": {
         "en": "Average yield of sunflower",
         "ro": "Producția medie la hectar: floarea-soarelui"
@@ -550,6 +555,7 @@
       "matrix": "AGR110A",
       "option": "Rapita",
       "id": "crop_yield_rapeseed",
+      "perUnitOf": "crop_area_rapeseed",
       "name": {
         "en": "Average yield of rapeseed",
         "ro": "Producția medie la hectar: rapiță"
@@ -572,6 +578,7 @@
       "matrix": "AGR110A",
       "option": "Soia boabe",
       "id": "crop_yield_soybeans",
+      "perUnitOf": "crop_area_soybeans",
       "name": {
         "en": "Average yield of soybeans",
         "ro": "Producția medie la hectar: soia boabe"
@@ -594,6 +601,7 @@
       "matrix": "AGR110A",
       "option": "Cartofi - total",
       "id": "crop_yield_potatoes",
+      "perUnitOf": "crop_area_potatoes",
       "name": {
         "en": "Average yield of potatoes",
         "ro": "Producția medie la hectar: cartofi"
@@ -629,6 +637,10 @@
     {
       "en": "The yield is the one INS publishes. In a few counties and years, mostly for potatoes, it is not exactly the production divided by the area of the same tables; the values are shown as INS gives them.",
       "ro": "Producția la hectar este cea publicată de INS. În câteva județe și în unii ani, mai ales la cartofi, ea nu este exact producția împărțită la suprafața din aceleași tabele. Valorile sunt afișate așa cum le dă INS."
+    },
+    {
+      "en": "A yield has no value where nothing was sown: INS writes 0 there from 2023, for example for Bucharest.",
+      "ro": "Producția la hectar nu are valoare acolo unde nu s-a semănat nimic: din 2023, INS scrie 0 în aceste cazuri, de exemplu pentru București."
     }
   ],
   "checks": {

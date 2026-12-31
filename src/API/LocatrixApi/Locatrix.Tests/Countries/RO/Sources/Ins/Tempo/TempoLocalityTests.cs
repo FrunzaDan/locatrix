@@ -412,4 +412,42 @@ public class TempoLocalityTests
             Assert.All(spec.Indicators, i => Assert.Empty(i.Definition.DerivedLevels));
         }
     }
+
+    // GOS118A's real figures for Tulcea town (thousand m³), 2021–2022, on the test geography; the other town stands for the rest of the county.
+    private static TempoLocalityBuilder.CountyResult Gas(string total2022, string? total = "gas_supplied") => TempoLocalityBuilder.ReadCounty(
+        TempoTable.Parse(Header + $"""
+            Total, Alba, TOTAL, Anul 2021, Numar, 34182
+            Total, Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2021, Numar, 31463
+            Total, Alba, 1213 MUNICIPIUL AIUD, Anul 2021, Numar, 2719
+            din care: pentru uz casnic, Alba, TOTAL, Anul 2021, Numar, 10995
+            din care: pentru uz casnic, Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2021, Numar, 8855
+            din care: pentru uz casnic, Alba, 1213 MUNICIPIUL AIUD, Anul 2021, Numar, 2140
+            Total, Alba, TOTAL, Anul 2022, Numar, {total2022}
+            Total, Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2022, Numar, {total2022}
+            din care: pentru uz casnic, Alba, TOTAL, Anul 2022, Numar, 2842
+            din care: pentru uz casnic, Alba, 1213 MUNICIPIUL AIUD, Anul 2022, Numar, 2842
+            """, 6).Rows,
+        Listed, new Dictionary<string, string> { ["Total"] = "gas_supplied", ["din care: pentru uz casnic"] = "gas_supplied_household" },
+        TestGeography.Create(), "GOS118A Tulcea", totalIndicator: total);
+
+    [Fact]
+    public void A_large_part_that_vanishes_while_its_total_stays_gets_no_zero_and_is_named()
+    {
+        var result = Gas("25659");
+
+        Assert.DoesNotContain(result.Observations, o => o is { IndicatorId: "gas_supplied_household", GeoId: "RO_1017", Period: "2022" });
+        var problem = Assert.Single(result.Problems);
+        Assert.Equal(("value.zero_not_believed", true), (problem.Code, problem.Warning));
+        Assert.Contains("Municipiul Alba Iulia 2022 (gas_supplied_household, 8855 in 2021)", problem.Message, StringComparison.Ordinal);
+        // Aiud's total has no row in 2022: a total is no part of anything, so its 0 stands.
+        Assert.Contains(result.Observations, o => o is { IndicatorId: "gas_supplied", GeoId: "RO_1213", Period: "2022", Value: 0 });
+    }
+
+    [Fact]
+    public void A_part_that_falls_with_its_total_or_has_none_is_zero()
+    {
+        // Orbeni, 2009: the total fell with the household gas (1,552 to 47).
+        Assert.Contains(Gas("1500").Observations, o => o is { IndicatorId: "gas_supplied_household", GeoId: "RO_1017", Period: "2022", Value: 0 });
+        Assert.Contains(Gas("25659", total: null).Observations, o => o is { IndicatorId: "gas_supplied_household", GeoId: "RO_1017", Period: "2022", Value: 0 });
+    }
 }

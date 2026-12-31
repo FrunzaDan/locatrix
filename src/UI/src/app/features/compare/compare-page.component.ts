@@ -45,6 +45,7 @@ import {
   withPlace,
 } from './compare-places';
 import { compareCategories, CompareRow, RowNote } from './compare-rows';
+import { CompareSimilarComponent } from './start/compare-similar.component';
 import { CompareStartComponent } from './start/compare-start.component';
 import { CompareMapQuery, levelsInside } from './maps/compare-maps';
 import { CompareMapsComponent } from './maps/compare-maps.component';
@@ -80,6 +81,7 @@ interface PlaceHead {
   imports: [
     PointsAtDirective,
     CompareMapsComponent,
+    CompareSimilarComponent,
     CompareStartComponent,
     CopyLinkComponent,
     ScrollHintDirective,

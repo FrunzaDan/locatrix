@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Products.Links;
+using Locatrix.BusinessLogic.Products.Standouts;
 namespace Locatrix.Tests.Products.Links;
 
 /// <summary>The links step's coefficients (ADR-0058) against values computed by hand.</summary>
@@ -47,4 +48,30 @@ public class LinkStatisticsTests
     [Fact]
     public void Partial_is_undefined_when_the_control_is_one_of_the_sides() =>
         Assert.True(double.IsNaN(LinkStatistics.Partial(0.7, 1, 0.7)));
+
+    /// <summary>ADR-0145: the textbook critical values of r for one pair, and those of the published levels for all their pairs.</summary>
+    [Theory]
+    [InlineData(4, 1, 0.950)]
+    [InlineData(10, 1, 0.632)]
+    [InlineData(42, 1, 0.304)]
+    [InlineData(102, 1, 0.195)]
+    [InlineData(42, 53_160, 0.675)]
+    [InlineData(31, 53_160, 0.755)]
+    [InlineData(53, 13_224, 0.587)]
+    [InlineData(3_181, 13_224, 0.082)]
+    public void The_chance_bound_is_the_critical_r_shared_among_the_pairs_tested(int n, int pairs, double expected) =>
+        Assert.Equal(expected, LinkStatistics.ChanceBound(n, pairs, 0.05), 0.001);
+
+    /// <summary>ADR-0145: one rule with the stand-outs.</summary>
+    [Theory]
+    [InlineData(true, 0d, 0d, 0d, 1d, 2d)]
+    [InlineData(false, 0d, 0d, 1d, 2d)] // exactly half
+    [InlineData(false, 0d, 0d, 1d, 1d, 2d)]
+    [InlineData(true, 7.5, 7.5, 7.5, 0d, 0d)]
+    [InlineData(false, 1d, 1.0000001, 1.0000002)]
+    public void Mostly_one_value_is_over_half_as_for_the_stand_outs(bool expected, params double[] values)
+    {
+        Assert.Equal(expected, LinkStatistics.MostlyOneValue(values));
+        Assert.Equal(StandoutFit.MostlyOneValue(values), LinkStatistics.MostlyOneValue(values));
+    }
 }

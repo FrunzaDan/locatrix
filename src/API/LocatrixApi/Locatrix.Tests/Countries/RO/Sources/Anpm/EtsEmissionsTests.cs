@@ -40,12 +40,34 @@ public class EtsEmissionsTests
         // Before its first site a place has no value: the system may not have covered it.
         Assert.Null(Value("co2_ets", "RO_1213", "2007"));
         // An activity cell that repeats the operator's name takes the site's activity of the other years.
-        Assert.Equal((40d, 0d), (Value("co2_minerals", "RO_1213", "2008"), Value("co2_other", "RO_1213", "2008")));
+        Assert.Equal((40d, 0d), (Value("co2_minerals", "RO_1213", "2008"), Value("co2_burning_fuel", "RO_1213", "2008")));
         // A site that cannot be placed is in the country's value only, and is reported.
         Assert.Equal((100d, 105d), (Value("co2_ets", "RO121", "2007"), Value("co2_ets", "RO", "2007")));
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.GeoUnmatched && i.Message.Contains("1003", StringComparison.Ordinal));
         Assert.Equal(100, items.Single(i => i.Indicator == "co2_ets" && i.Place == "RO_1017").Items.Sum(i => i.Weight));
         Assert.DoesNotContain(context.Issues.Issues, i => i.Message.Contains("SECRET", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_group_the_file_does_not_name_yet_has_no_value_and_the_groups_it_leaves_break()
+    {
+        // Azomureș (site 50): "Combustion activities" until 2012, "Production of ammonia and nitric acid" from 2013; site and tonnes shortened.
+        var context = CountyFixtures.Context();
+        var years = new Dictionary<string, List<EtsSiteYear>>
+        {
+            ["2012"] = EtsEmissionsBuilder.ReadYear("2012", Sheet("1001|SC UNU SA|Combustion activities|1232\n1002|SC DOI SA|Production of pig iron or steel|7", "1239"), context.Issues),
+            ["2013"] = EtsEmissionsBuilder.ReadYear("2013", Sheet("1001|SC UNU SA|Production of ammonia and nitric acid|1854\n1002|SC DOI SA|Production of pig iron or steel|8", "1862"), context.Issues),
+        };
+        var places = EtsEmissionsBuilder.Places(EtsEmissionsBuilder.ReadRegistry(Encoding.UTF8.GetBytes(Registry)), new SeatPlacer(context.Geography, null), context.Geography);
+
+        var observations = EtsEmissionsBuilder.Observations(years, places, context);
+
+        Assert.DoesNotContain(observations, o => o.IndicatorId == "co2_chemicals" && o.Period == "2012");
+        Assert.Equal((1854d, 0d), (CountyFixtures.Value(observations, "co2_chemicals", "RO", "2013"), CountyFixtures.Value(observations, "co2_burning_fuel", "RO", "2013")));
+        Assert.Equal(1239, CountyFixtures.Value(observations, "co2_ets", "RO", "2012"));
+        Assert.Contains(context.Issues.Issues, i => i.Message.StartsWith("co2_chemicals: no site of the country is in this group before 2013", StringComparison.Ordinal));
+        Assert.Equal(["co2_burning_fuel", "co2_metals"], observations.Where(o => o.Flag == EtsEmissionsBuilder.Regrouped).Select(o => o.IndicatorId).Distinct().Order(StringComparer.Ordinal));
+        Assert.All(observations.Where(o => o.Flag is not null), o => Assert.Equal("2013", o.Period));
     }
 
     [Fact]

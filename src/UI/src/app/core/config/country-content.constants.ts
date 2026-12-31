@@ -101,6 +101,44 @@ export interface GapsTemplate {
   readonly caveats?: readonly string[];
 }
 
+/** What the ready-made views of the Neighbours, Stand-outs and Relations tabs have in common (ADR-0145). Ask and point. */
+interface TabTemplate {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  readonly title: string;
+  readonly question: string;
+  readonly indicator: IndicatorRef;
+  readonly level: GeoLevel;
+  readonly lookFor: string;
+  /** What it is about (the correlation examples' themes); absent: "Other". */
+  readonly theme?: CorrelationTheme;
+  readonly caveats?: readonly string[];
+}
+
+/** A ready-made view of the Neighbours tab; without a period the latest is shown. */
+export interface ClustersTemplate extends TabTemplate {
+  readonly period?: string;
+}
+
+/** A ready-made view of the Stand-outs tab: the latest period, no place singled out. */
+export interface StandoutsTemplate extends TabTemplate {
+  readonly direction?: 'above' | 'below';
+}
+
+/** A ready-made view of the Distance tab (ADR-0146), at the level the distances have. */
+export interface DistancesTemplate extends Omit<TabTemplate, 'level'> {
+  readonly period?: string;
+  readonly from?: string;
+  readonly show?: 'values' | 'change';
+}
+
+/** A ready-made view of the Relations tab: one indicator against every other, or a main one against `others`. */
+export interface RelationsTemplate extends TabTemplate {
+  readonly mode: 'with' | 'explain';
+  readonly others?: readonly IndicatorRef[];
+  readonly categories?: readonly string[];
+}
+
 // The themes of the correlation examples are part of the published contract (the build checks each example's theme).
 export { CORRELATION_THEMES } from '../../interfaces/content';
 export type { CorrelationTheme } from '../../interfaces/content';

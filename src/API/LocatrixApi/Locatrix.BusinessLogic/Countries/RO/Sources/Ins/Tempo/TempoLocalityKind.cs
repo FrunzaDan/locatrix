@@ -24,8 +24,8 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
         check.Common(file.Id, file.Category, file.Tags);
         check.That(file.Indicators.Count > 0, "'indicators' is empty.");
         check.Unique(file.Indicators.Select(i => i.Id), "indicator id");
-        check.That(file.Indicators.All(i => i.Fixed is null && i.UnitOption is null && i.ContinuedBy is null),
-            "an indicator's 'fixed', 'unitOption' and 'continuedBy' are read by tempo-county files only.");
+        check.That(file.Indicators.All(i => i.Fixed is null && i.UnitOption is null && i.ContinuedBy is null && i.PerUnitOf is null),
+            "an indicator's 'fixed', 'unitOption', 'continuedBy' and 'perUnitOf' are read by tempo-county files only.");
         foreach (var matrix in file.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
         {
             check.That(TempoMatrixRegex().IsMatch(matrix.Key), $"'{matrix.Key}' is not a TEMPO matrix code (such as LOC104B).");
@@ -51,7 +51,9 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
             file.FirstYear,
             Breaks(check, file.SeriesBreaks, ""),
             file.YearOption,
-            PlaceFlags.Read(check, file.PlaceFlags, BreakCodes(file.SeriesBreaks, file.Indicators), file.Indicators.Select(i => i.Id)));
+            PlaceFlags.Read(check, file.PlaceFlags, BreakCodes(file.SeriesBreaks, file.Indicators), file.Indicators.Select(i => i.Id)),
+            TempoCountyKind.ReadWithheld(check, file.Withheld, file.Indicators),
+            file.PartsCanEnd);
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
 
@@ -120,6 +122,8 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
 /// read, "Luna ianuarie 2015" is not; SOM101E's "Perioade"). Only for matrices whose notes say what the year's value is.
 /// </param>
 /// <param name="PlaceFlags">What is known about the values of some places in some years only; see <see cref="PlaceFlag"/>.</param>
+/// <param name="Withheld">As for <see cref="TempoCountySpecFile"/>.</param>
+/// <param name="PartsCanEnd">true: a part of a total can really end while the total stays, so its missing row is 0 like any other.</param>
 public sealed record TempoLocalitySpecFile(
     string Kind,
     string Id,
@@ -135,4 +139,6 @@ public sealed record TempoLocalitySpecFile(
     string? YearOption = null,
     IReadOnlyList<PlaceFlagSpecFile>? PlaceFlags = null,
     SpecChecksFile? Checks = null,
-    [property: JsonPropertyName("$schema")] string? Schema = null);
+    [property: JsonPropertyName("$schema")] string? Schema = null,
+    IReadOnlyList<TempoWithheldSpecFile>? Withheld = null,
+    bool PartsCanEnd = false);

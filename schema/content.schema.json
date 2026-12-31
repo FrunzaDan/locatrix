@@ -122,6 +122,17 @@
           "items": {
             "type": "string"
           }
+        },
+        "places": {
+          "description": "The places its chart opens with (ADR-0145): geography ids, at most six; null: the country.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "others": {
+          "description": "True: the other places of their level are drawn grey behind them (ADR-0145).",
+          "type": "boolean"
         }
       },
       "required": [

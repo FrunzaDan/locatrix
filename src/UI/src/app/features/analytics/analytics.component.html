@@ -29,7 +29,7 @@
         >
         <ng-template matTabContent
           ><h2 class="lx-visually-hidden">{{ tabLabel('compare') }}</h2>
-          <lx-time-charts [indicator]="indicator()" [places]="places()" />
+          <lx-time-charts [indicator]="indicator()" [places]="places()" [others]="others()" />
           <lx-compare-panel
             [class]="enterClass()"
             [indicator]="indicator()"
@@ -150,6 +150,35 @@
             (stateChange)="onGroups($event)"
         /></ng-template>
       </mat-tab>
+      <!-- Distance from a large city (ADR-0146): only where the country publishes the distances. -->
+      @if (hasDistance()) {
+        <mat-tab>
+          <ng-template mat-tab-label
+            ><lx-icon name="distance" class="tab-icon" /> {{ tabLabel('distance') }}</ng-template
+          >
+          <ng-template matTabContent
+            ><h2 class="lx-visually-hidden">{{ tabLabel('distance') }}</h2>
+            @defer {
+              <lx-distance-panel
+                [class]="enterClass()"
+                [diind]="diind()"
+                [diperiod]="diperiod()"
+                [difrom]="difrom()"
+                [dishow]="dishow()"
+                [dicity]="dicity()"
+                [ditowns]="ditowns()"
+                (stateChange)="onDistance($event)"
+              />
+            } @placeholder {
+              <lx-view-state kind="loading" />
+            } @loading {
+              <lx-view-state kind="loading" />
+            } @error {
+              <ng-container [ngTemplateOutlet]="notLoaded" />
+            }
+          </ng-template>
+        </mat-tab>
+      }
       <mat-tab>
         <ng-template mat-tab-label
           ><lx-icon name="polyline" class="tab-icon" /> {{ tabLabel('links') }}</ng-template

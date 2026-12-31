@@ -10,7 +10,7 @@ namespace Locatrix.BusinessLogic.Products.Content;
 
 // The shapes of a country's content files (ADR-0063), read strictly like the spec files (ADR-0031): an unknown member, a
 // missing required member or a null where none is allowed fails the file. dashboard.schema.json, correlations.schema.json,
-// groups.schema.json and gaps.schema.json (this folder) describe the same shapes for people and editors; ContentStepTests
+// groups.schema.json, gaps.schema.json, clusters.schema.json, standouts.schema.json and relations.schema.json (this folder) describe the same shapes for people and editors; ContentStepTests
 // keeps them in step. The dashboard's entries are the published records themselves; an example is kept with its texts in
 // every language ({en, ro}) and published once per language as Domain's CorrelationExample, GroupsExample and GapsExample
 // (ADR-0065; the Gaps list is an additive optional member of contract v4, ADR-0070).
@@ -106,6 +106,101 @@ public sealed record GapsEntry(
         Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
 }
 
+/// <summary><c>Countries/&lt;CC&gt;/Content/clusters.json</c>: the Neighbours tab's examples, in order (ADR-0145).</summary>
+public sealed record ClustersContentFile(
+    IReadOnlyList<ClustersEntry> Clusters,
+    [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <summary>A Neighbours example as editors keep it: <see cref="ClustersExample"/> with each text in every catalog language.</summary>
+public sealed record ClustersEntry(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    ContentIndicator Indicator,
+    string Level,
+    IReadOnlyDictionary<string, string> LookFor,
+    string? Theme = null,
+    string? Period = null,
+    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null)
+{
+    /// <summary>The published example in <paramref name="language"/>.</summary>
+    public ClustersExample In(string language) => new(
+        Id, Title[language], Question[language], Indicator, Level, LookFor[language], Theme, Period,
+        Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
+}
+
+/// <summary><c>Countries/&lt;CC&gt;/Content/standouts.json</c>: the Stand-outs tab's examples, in order (ADR-0145).</summary>
+public sealed record StandoutsContentFile(
+    IReadOnlyList<StandoutsEntry> Standouts,
+    [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <summary>A Stand-outs example as editors keep it: <see cref="StandoutsExample"/> with each text in every catalog language.</summary>
+public sealed record StandoutsEntry(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    ContentIndicator Indicator,
+    string Level,
+    IReadOnlyDictionary<string, string> LookFor,
+    string? Theme = null,
+    string? Direction = null,
+    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null)
+{
+    /// <summary>The published example in <paramref name="language"/>.</summary>
+    public StandoutsExample In(string language) => new(
+        Id, Title[language], Question[language], Indicator, Level, LookFor[language], Theme, Direction,
+        Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
+}
+
+/// <summary><c>Countries/&lt;CC&gt;/Content/relations.json</c>: the Relations tab's examples, in order (ADR-0145).</summary>
+public sealed record RelationsContentFile(
+    IReadOnlyList<RelationsEntry> Relations,
+    [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <summary>A Relations example as editors keep it: <see cref="RelationsExample"/> with each text in every catalog language.</summary>
+public sealed record RelationsEntry(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    string Mode,
+    string Level,
+    ContentIndicator Indicator,
+    IReadOnlyDictionary<string, string> LookFor,
+    IReadOnlyList<ContentIndicator>? Others = null,
+    IReadOnlyList<string>? Categories = null,
+    string? Theme = null,
+    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null)
+{
+    /// <summary>The published example in <paramref name="language"/>.</summary>
+    public RelationsExample In(string language) => new(
+        Id, Title[language], Question[language], Mode, Level, Indicator, LookFor[language], Others, Categories, Theme,
+        Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
+}
+
+/// <summary><c>Countries/&lt;CC&gt;/Content/distances.json</c>: the Distance tab's examples, in order (ADR-0146).</summary>
+public sealed record DistancesContentFile(
+    IReadOnlyList<DistancesEntry> Distances,
+    [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <summary>A Distance example as editors keep it: <see cref="DistancesExample"/> with each text in every catalog language.</summary>
+public sealed record DistancesEntry(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    ContentIndicator Indicator,
+    IReadOnlyDictionary<string, string> LookFor,
+    string? Theme = null,
+    string? Period = null,
+    string? From = null,
+    string? Show = null,
+    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null)
+{
+    /// <summary>The published example in <paramref name="language"/>.</summary>
+    public DistancesExample In(string language) => new(
+        Id, Title[language], Question[language], Indicator, LookFor[language], Theme, Period, From, Show,
+        Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
+}
+
 /// <summary><c>Countries/&lt;CC&gt;/Content/events.json</c>: the country's key events, marked on every time chart (ADR-0093).</summary>
 public sealed record EventsContentFile(
     IReadOnlyList<ContentEvent> Events,
@@ -138,6 +233,18 @@ public static class ContentFiles
     /// <summary>The Gaps examples file's name (wave 21).</summary>
     public const string Gaps = "gaps.json";
 
+    /// <summary>The Neighbours examples file's name (ADR-0145).</summary>
+    public const string Clusters = "clusters.json";
+
+    /// <summary>The Stand-outs examples file's name (ADR-0145).</summary>
+    public const string Standouts = "standouts.json";
+
+    /// <summary>The Relations examples file's name (ADR-0145).</summary>
+    public const string Relations = "relations.json";
+
+    /// <summary>The Distance examples file's name (ADR-0146).</summary>
+    public const string Distances = "distances.json";
+
     /// <summary>The key events file's name (ADR-0093).</summary>
     public const string Events = "events.json";
 
@@ -160,11 +267,11 @@ public static class ContentFiles
 
     /// <summary>
     /// The content files of every pack that has a content folder (<see cref="ICountryPack.ContentFolder"/>), as embedded
-    /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups, gaps, events; then every pack's views. A file a pack does not have
+    /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups, gaps, clusters, standouts, relations, distances, events; then every pack's views. A file a pack does not have
     /// is simply absent: that part of its content is not published.
     /// </summary>
     public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs) =>
-        [.. EmbeddedFiles(packs, [Dashboard, Correlations, Groups, Gaps, Events]), .. EmbeddedViews(packs)];
+        [.. EmbeddedFiles(packs, [Dashboard, Correlations, Groups, Gaps, Clusters, Standouts, Relations, Distances, Events]), .. EmbeddedViews(packs)];
 
     /// <summary>The named files of every pack's content folder, in pack order and then the names' order (the knowledge step reads its own).</summary>
     public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs, IReadOnlyList<string> names)

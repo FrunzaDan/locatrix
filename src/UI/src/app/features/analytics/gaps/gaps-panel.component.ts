@@ -47,14 +47,14 @@ import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.com
 import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
 import { GapsUrlState } from '../gaps-url-state';
 import { GapsCatchUp } from './gaps-catch-up.service';
+import { ExampleNoteComponent } from '../example-gallery/example-note.component';
 import { GapsGalleryComponent } from './gaps-gallery.component';
-import { cardTheme } from './gaps-templates';
 import { gapsLinkNotices } from './gaps-link-notices';
 import { gapUnitText, measureDecimals, measureUnit, measureValue } from './gaps-measures';
 import { gapsNotes, spreadCsv } from './gaps-report';
 import { sinceMethodText } from '../../../shared/analytics/series-breaks';
 import { GapsSelection } from './gaps-selection.service';
-import { availableGapsTemplates, gapsCards, matchingGapsTemplate } from './gaps-templates';
+import { availableGapsTemplates, cardTheme, gapsCards, shownGapsExample } from './gaps-templates';
 import {
   CATCH_TITLE,
   catchTitleImage,
@@ -81,11 +81,8 @@ import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
  * held fixed (the links' size control, population density) as chips. Gini, the Lorenz curve, the coefficient of
  * variation and the ratio only for totals and rates with every value ≥ 0 (`ratioBasis`), else the reason is said.
  * Sensitive and categorical indicators are never offered (ADR-0048). Ask and point: no verdict sentence, results only
- * as numbers. State in the URL (`features/analytics/gaps-url-state.ts`). Wave 21: the country's example questions
- * (`content/<CC>.examples.<language>.json` `gaps`, ADR-0070) as a gallery above the controls, and "What to look for"
- * while the view is one of them. Wave 22: "Weight by population" (`gapw=1`, rates only): Gini, the coefficient of
- * variation, the mean and the Lorenz curve with each place counted by its population of the same year
- * (`gaps-weights.ts`); the fifths, their ratio and gap still count places.
+ * as numbers. State in the URL (`gaps-url-state.ts`). The country's example questions (ADR-0070) stand above the
+ * controls. "Weight by population" (`gapw=1`, rates only): `gaps-weights.ts`.
  */
 @Component({
   selector: 'lx-gaps-panel',
@@ -93,6 +90,7 @@ import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
   imports: [
     OpenInComponent,
     ScrollHintDirective,
+    ExampleNoteComponent,
     GapsGalleryComponent,
     IconComponent,
     ImageExportComponent,
@@ -406,8 +404,6 @@ export class GapsPanelComponent {
     );
   }
 
-  // ---- Examples (wave 21, ADR-0070) ----
-
   /** The examples the catalog can open as they are (`gaps-templates.ts`); none where none are published. */
   protected readonly examples = computed(() =>
     availableGapsTemplates(
@@ -437,10 +433,8 @@ export class GapsPanelComponent {
     this.themeInput.set(id);
   }
 
-  /** The example the view is (also from a shared link); its question and what to look for show under the controls. */
-  protected readonly activeTemplate = computed(() =>
-    matchingGapsTemplate(this.examples(), this.state()),
-  );
+  /** The example the view is or was changed from (also from a shared link); its notes show under the controls. */
+  protected readonly shown = computed(() => shownGapsExample(this.examples(), this.state()));
 
   // ---- Controls ----
 

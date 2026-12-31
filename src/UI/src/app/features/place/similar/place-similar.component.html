@@ -1,0 +1,143 @@
+@if (loading()) {
+  <lx-view-state
+    kind="loading"
+    skeleton="cards"
+    message="Loading the similar places…"
+    i18n-message="While the values of the Similar places tab load@@similar.loading"
+  />
+} @else if (!ready()) {
+  <lx-view-state
+    kind="error"
+    message="The similar places could not be loaded."
+    i18n-message="The values of the Similar places tab failed to load@@similar.failed"
+  />
+} @else {
+  <section class="lx-card" aria-labelledby="place-similar-heading" data-testid="place-similar">
+    <h2 id="place-similar-heading">
+      <lx-icon class="lx-head-icon" name="scatter_plot" />{{ words('title') }}
+    </h2>
+    <p class="lx-card-subtitle">{{ words('alike') }}</p>
+    <div
+      class="traits"
+      role="group"
+      aria-label="What makes places alike"
+      i18n-aria-label="
+        Accessible name of the buttons that choose what makes places alike@@similar.traits.label"
+    >
+      @for (t of toggles(); track t.figure.id) {
+        <button
+          type="button"
+          class="trait"
+          [class.on]="t.on"
+          [attr.aria-pressed]="t.on"
+          [attr.aria-disabled]="t.on && fewest() ? 'true' : null"
+          [attr.aria-describedby]="t.on && fewest() ? 'place-similar-fewest' : null"
+          [attr.data-trait]="t.figure.id"
+          (click)="toggle(t.figure.id)"
+        >
+          <lx-icon [name]="t.on ? 'check' : 'close'" [size]="16" />
+          <span class="what">
+            <span class="name">{{ t.figure.label }}</span>&ngsp;
+            <span class="lx-num">{{ t.value }}</span>&ngsp;
+            <span class="period">{{ t.figure.period }}</span>
+          </span>
+        </button>
+      }
+    </div>
+    @if (fewest()) {
+      <p
+        class="small"
+        id="place-similar-fewest"
+        i18n="
+          Under the buttons that choose what makes places alike, when only two are
+          on@@similar.traits.fewest"
+      >
+        At least two must stay on.
+      </p>
+    }
+    <p class="status" aria-live="polite" data-testid="place-similar-status">{{ status() }}</p>
+    @if (nearest(); as n) {
+      @if (n.unlike) {
+        <p class="note" data-testid="place-similar-unlike">
+          <lx-icon name="info" [size]="18" /><span>{{ words('unlike') }}</span>
+        </p>
+      }
+      @for (text of outside(); track text) {
+        <p class="note" data-testid="place-similar-outside">
+          <lx-icon name="info" [size]="18" /><span>{{ text }}</span>
+        </p>
+      }
+    } @else {
+      <p class="note" role="status" data-testid="place-similar-missing">
+        <lx-icon name="info" [size]="18" />
+        @if (lacking()) {
+          <span
+            i18n="
+              Shown when the place has no value for a trait, so no similar places can be found;
+              TRAITS is a list of their names@@similar.missing"
+            >No similar places can be found, because this place has no value for:
+            {{
+              lacking()  // i18n(ph="traits")
+            }}.</span
+          >
+        } @else {
+          <span
+            i18n="
+              Shown when the place is not in the list the similar places are taken
+              from@@similar.notListed"
+            >This place is not among those compared.</span
+          >
+        }
+      </p>
+    }
+    <details class="lx-details about">
+      <summary>
+        <ng-container
+          i18n="
+            Opens the explanations of what makes places alike, on the Similar places
+            tab@@similar.traits.about"
+          >What each of these counts</ng-container
+        ><lx-icon class="lx-chevron" name="expand_more" [size]="18" />
+      </summary>
+      <dl>
+        @for (t of traits(); track t.id) {
+          <dt>{{ t.label }}</dt>
+          <dd>{{ t.about }}</dd>
+        }
+      </dl>
+    </details>
+    <lx-source-chip [sources]="traitSources()" />
+  </section>
+
+  @if (nearest()) {
+    <section class="lx-card" aria-labelledby="place-similar-measures">
+      <div class="head">
+        <h2 id="place-similar-measures">
+          <lx-icon class="lx-head-icon" name="bar_chart" /><ng-container
+            i18n="
+              Heading of the measures on which a place is set beside the places most like
+              it@@similar.measures.heading"
+          >
+            Compared with the places like it
+          </ng-container>
+        </h2>
+        <button class="no-print" matButton="outlined" type="button" (click)="exportCsv()">
+          <lx-icon name="download" matButtonIcon />
+          <ng-container
+            i18n="Button that downloads the similar places and their values as CSV@@similar.csv"
+            >Download CSV</ng-container
+          >
+        </button>
+      </div>
+      <p class="lx-card-subtitle">{{ words('note') }}</p>
+      @for (text of checkNotes(); track text) {
+        <p class="note" data-testid="place-similar-check">
+          <lx-icon name="info" [size]="18" /><span>{{ text }}</span>
+        </p>
+      }
+      <lx-peer-measures [placeId]="place().id" [rows]="rows()" />
+    </section>
+    <lx-peer-list [places]="places()" [traits]="traits()" [kept]="keptIds()" [alike]="alike()" />
+  }
+}
+<lx-place-twins [place]="place()" [file]="file()" [reveal]="twins()" />

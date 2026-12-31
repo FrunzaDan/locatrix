@@ -8,6 +8,7 @@ using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.BusinessLogic.Sources.Eurostat;
 using Locatrix.BusinessLogic.Sources.Tabular;
 using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
 
@@ -348,5 +349,33 @@ public class SpecChecksTests
         Assert.Equal(
             [EurostatRegionalKind.Name, "gtfs-static", RatioKind.Name, TableKind.Name, TempoCountyKind.Name, TempoLocalityKind.Name, TempoNationalKind.Name],
             files);
+    }
+
+    [Fact]
+    public void A_regions_rate_outside_its_counties_values_is_a_warning_on_any_dataset()
+    {
+        // TFT0522, 2025 and 2024: the Nord-Vest region and its six counties, shortened to two.
+        GeoEntity[] entities =
+        [
+            new("RO", "RO", GeoLevels.Country, "Romania", null, RomanianCodes.Of(nuts: "RO")),
+            new("RO11", "RO", GeoLevels.Nuts2, "Nord-Vest", "RO", RomanianCodes.Of(nuts: "RO11")),
+            new("RO111", "RO", GeoLevels.Nuts3, "Bihor", "RO", RomanianCodes.Of(nuts: "RO111")),
+            new("RO112", "RO", GeoLevels.Nuts3, "Bistrița-Năsăud", "RO", RomanianCodes.Of(nuts: "RO112")),
+        ];
+        var geography = new GeographyReference("RO", "TEST", "test://siruta", entities, new Dictionary<string, string>(), RomanianGeoAliases.Create(), codeSchemes: RomanianCodes.Schemes, localCodeScheme: RomanianCodes.Siruta);
+        IndicatorDefinition[] indicators = [new("rate", "Rate", "", "", Aggregation.None, 1, []), new("victims", "Victims", "", "", Aggregation.Sum, 0, [])];
+        var issues = new IssueLog();
+
+        SpecChecks.RegionsBetweenCounties(indicators,
+            [
+                new("rate", "RO11", "2025", 41.1), new("rate", "RO111", "2025", 90.3), new("rate", "RO112", "2025", 218.9),
+                new("rate", "RO11", "2024", 90.2), new("rate", "RO111", "2024", 90.3), new("rate", "RO112", "2024", 218.9), // the rounding
+                new("rate", "RO11", "2023", 5), new("rate", "RO111", "2023", 90.3), // a county without a value: not compared
+                new("victims", "RO11", "2025", 900), new("victims", "RO111", "2025", 400), new("victims", "RO112", "2025", 500),
+            ], geography, issues);
+
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal((IssueSeverity.Warning, SpecChecks.BetweenCode), (issue.Severity, issue.Code));
+        Assert.StartsWith("rate: 1 region values lie outside the values of their own counties: Nord-Vest RO11 2025 (41.1, its counties 90.3 to 218.9)", issue.Message, StringComparison.Ordinal);
     }
 }

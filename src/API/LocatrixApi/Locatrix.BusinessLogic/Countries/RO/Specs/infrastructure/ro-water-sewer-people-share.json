@@ -141,6 +141,10 @@
     {
       "en": "A share close to 100 % may also be too high for the same reason. A missing value does not mean that nobody is connected.",
       "ro": "Și o valoare apropiată de 100 % poate fi prea mare, din același motiv. Lipsa unei valori nu înseamnă că nimeni nu este racordat."
+    },
+    {
+      "en": "Values per resident divide by Eurostat's resident population, which follows the 2021 census from 2022 on: some counties jump between 2021 and 2022: Ilfov +8.3 %, Bistrița-Năsăud +6.9 %, Timiș and Caraș-Severin −7.5 % (Romania −0.8 %). Part of the change of a value between these two years comes from this.",
+      "ro": "Valorile pe rezident se împart la populația rezidentă Eurostat, care din 2022 urmează recensământul din 2021: unele județe fac un salt între 2021 și 2022: Ilfov +8,3 %, Bistrița-Năsăud +6,9 %, Timiș și Caraș-Severin −7,5 % (România −0,8 %). O parte din schimbarea unei valori între acești doi ani vine de aici."
     }
   ],
   "checks": {

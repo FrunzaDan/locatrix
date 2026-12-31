@@ -3,6 +3,12 @@ import { pluralCategory } from '../../core/i18n/locale';
 import { ON } from './analytics-url-state.constants';
 import { GapsQuery, GapsUrlState, gapsParams, parseGaps } from './gaps-url-state';
 import { GroupsQuery, GroupsUrlState, groupsParams } from './groups-url-state';
+import {
+  DistanceQuery,
+  distanceParams,
+  DistanceUrlState,
+  parseDistance,
+} from './distance-url-state';
 import { LinksQuery, LinksUrlState, linksParams } from './links-url-state';
 import {
   ClustersQuery,
@@ -58,6 +64,7 @@ export const ANALYTICS_TABS = [
   'correlation',
   'correlation3d',
   'groups',
+  'distance',
   'links',
   'gaps',
   'clusters',
@@ -136,6 +143,7 @@ export interface PanelUrlReport<T> {
 export interface AnalyticsQuery
   extends
     GroupsQuery,
+    DistanceQuery,
     LinksQuery,
     MatrixQuery,
     GapsQuery,
@@ -259,6 +267,7 @@ export function toQueryParams(
   clusters: ClustersUrlState = parseClusters({}),
   standouts: StandoutsUrlState = parseStandouts({}),
   relations: RelationsUrlState = parseRelations({}),
+  distance: DistanceUrlState = parseDistance({}),
 ): Record<keyof AnalyticsQuery, string | null> {
   return {
     ...relationsParams(relations),
@@ -266,6 +275,7 @@ export function toQueryParams(
     ...standoutsParams(standouts),
     ...matrixParams(matrix),
     ...groupsParams(groups),
+    ...distanceParams(distance),
     ...linksParams(links),
     ...gapsParams(gaps),
     tab,

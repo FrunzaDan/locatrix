@@ -1,6 +1,7 @@
 import { IconName } from '../../core/config/icons.constants';
 import { categoryIcon } from '../../shared/indicators/data-icons';
 import { TabBarTab, TabTheme } from '../../shared/ui/tab-bar/tab-bar';
+import { SIMILAR_TAB } from '../../shared/url/app-links';
 
 /**
  * The place page's tabs (2026-12-09, owner): the page is split into tabs named in the address (`?tab=economy`), the
@@ -73,7 +74,7 @@ export const VERSUS_TAB = 'versus';
 
 /**
  * The page's tabs, in order: Overview, the side-by-side tab while `versus` is given, Stands out (not on the country's
- * page), each category by theme, Around, Data. `versus` names the other place ("vs Cluj"); its name is null when the address
+ * page), Similar places where the level has them (`similar`, ADR-0147), each category by theme, Around, Data. `versus` names the other place ("vs Cluj"); its name is null when the address
  * names no place that can be compared (the tab then says why and offers a picker).
  */
 export function placeTabs(page: {
@@ -81,6 +82,7 @@ export function placeTabs(page: {
   readonly isCountry: boolean;
   readonly sections: readonly { readonly id: string; readonly name: string }[];
   readonly versus?: { readonly name: string | null } | null;
+  readonly similar?: boolean;
 }): PlaceTab[] {
   const tabs: PlaceTab[] = [
     {
@@ -106,6 +108,13 @@ export function placeTabs(page: {
       label: $localize`:Tab of a place's page, the values where it stands out among places of its level@@placeTabs.tab.standOut:Stands out`,
     });
   }
+  if (page.hasPlace && page.similar) {
+    tabs.push({
+      id: SIMILAR_TAB,
+      icon: 'scatter_plot',
+      label: $localize`:Tab of a place's page, the places most like it and where it stands among them@@similar.tab:Similar places`,
+    });
+  }
   tabs.push(...categoryTabs(page.sections));
   tabs.push({
     id: AROUND_TAB,
@@ -125,6 +134,26 @@ export function placeTabs(page: {
 /** The tab shown: the one the address names when the page has it, else the Overview. */
 export function activeTab(tabs: readonly PlaceTab[], asked: string | null | undefined): string {
   return asked && tabs.some((t) => t.id === asked) ? asked : OVERVIEW_TAB;
+}
+
+/** The heading of the places that started alike (ADR-0066). */
+export const TWINS_HEADING = 'place-twins-heading';
+
+/**
+ * The tab with the places that started alike: under the similar places, on Around where the level has none. A link from before
+ * they moved (`?tab=around` with `twins` or their heading) opens it too.
+ */
+export function twinsTab(
+  asked: string | null | undefined,
+  link: { readonly twins: boolean; readonly fragment: string | null | undefined },
+  hasSimilar: boolean,
+): string | null | undefined {
+  const wanted = link.twins || link.fragment === TWINS_HEADING;
+  return wanted && (!asked || asked === AROUND_TAB)
+    ? hasSimilar
+      ? SIMILAR_TAB
+      : AROUND_TAB
+    : asked;
 }
 
 /**
@@ -147,7 +176,7 @@ export function tabOfFragment(fragment: string | null | undefined): string | nul
     case 'place-neighbours':
     case 'place-children':
     case 'place-nearby':
-    case 'place-twins-heading':
+    case TWINS_HEADING:
       return AROUND_TAB;
     case 'place-two-sources':
     case 'place-gaps':

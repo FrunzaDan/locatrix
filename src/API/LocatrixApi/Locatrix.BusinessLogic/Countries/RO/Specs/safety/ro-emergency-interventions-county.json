@@ -28,6 +28,25 @@
       }
     }
   ],
+  "withheld": [
+    {
+      "places": ["RO122", "RO221", "RO12", "RO22"],
+      "year": 2024,
+      "note": {
+        "en": "Brașov and Brăila, 2024: the two counties look swapped in INS's table. Brașov goes from 16,769 interventions in 2023 to 5,390 and back to 18,804 in 2025, while Brăila goes from 5,774 to 18,702 and back to 5,765. INS does not mark it and Clar does not swap the values back: the two counties and their regions (Centru, Sud-Est) have no value for that year. The national total is not affected.",
+        "ro": "Brașov și Brăila, 2024: cele două județe par inversate în tabelul INS. Brașovul trece de la 16.769 de intervenții în 2023 la 5.390 și înapoi la 18.804 în 2025, iar Brăila de la 5.774 la 18.702 și înapoi la 5.765. INS nu semnalează acest lucru, iar Clar nu inversează valorile la loc: cele două județe și regiunile lor (Centru și Sud-Est) nu au valoare pentru acel an. Totalul pe țară nu este afectat."
+      }
+    },
+    {
+      "places": ["RO422", "RO312", "RO42", "RO31"],
+      "year": 2021,
+      "toYear": 2022,
+      "note": {
+        "en": "Caraș-Severin and Călărași, 2021 and 2022: the two counties look swapped in INS's table. SMURD interventions go from 3,622 (2020) to 7,684 and 7,609 and back to 3,351 (2023) in Caraș-Severin, and from 6,927 to 2,919 and 3,470 and back to 7,223 in Călărași. INS does not mark it and Clar does not swap the values back: the two counties and their regions (Vest, Sud-Muntenia) have no value for these years. The national total is not affected.",
+        "ro": "Caraș-Severin și Călărași, 2021 și 2022: cele două județe par inversate în tabelul INS. Intervențiile SMURD trec de la 3.622 (2020) la 7.684 și 7.609 și înapoi la 3.351 (2023) în Caraș-Severin, iar în Călărași de la 6.927 la 2.919 și 3.470 și înapoi la 7.223. INS nu semnalează acest lucru, iar Clar nu inversează valorile la loc: cele două județe și regiunile lor (Vest și Sud-Muntenia) nu au valoare pentru acești ani. Totalul pe țară nu este afectat."
+      }
+    }
+  ],
   "indicators": [
     {
       "matrix": "TAN0131",

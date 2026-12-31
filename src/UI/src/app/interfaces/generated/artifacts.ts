@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), PlaceCentresArtifact (centres.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), KnowledgeArtifact (knowledge.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableTracks (timetable-tracks.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), PlaceCentresArtifact (centres.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), KnowledgeArtifact (knowledge.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PeersArtifact (peers.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableTracks (timetable-tracks.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -514,6 +514,31 @@ export interface ClustersArtifact {
   readonly credits?: ArtifactCredits;
 }
 
+/**
+ * A ready-made view of the Neighbours tab (ADR-0145): one indicator at a level, are neighbouring places alike?
+ * Opening it sets `clind`, `cllevel` and `clperiod`. Ask and point: the texts never state a result or a number.
+ */
+export interface ClustersExample {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  /** Short title of the card; may be pointed, never states a result. */
+  readonly title: string;
+  /** The question the view answers, one sentence. */
+  readonly question: string;
+  /** The indicator (never categorical). */
+  readonly indicator: ContentIndicator;
+  /** The level whose places are compared with their neighbours. */
+  readonly level: GeoLevel;
+  /** What to look for on the map. */
+  readonly lookFor: string;
+  /** What it is about (one of CorrelationThemes); null: "Other". */
+  readonly theme?: CorrelationTheme;
+  /** One of the dataset's periods; null: the latest. */
+  readonly period?: Period;
+  /** Caveats of this example (the tab adds the general ones); null: none. */
+  readonly caveats?: readonly string[];
+}
+
 export type CommercialUse = 'allowed' | 'not-allowed' | 'unconfirmed';
 
 /** An electoral constituency of a legislature. */
@@ -561,8 +586,8 @@ export interface ContentEvent {
 
 /**
  * `content/<CC>.examples.<language>.json`: the example questions of Analytics in one language (ADR-0065), loaded by
- * the correlation, Groups and Gaps tabs only. Each is a starting view of published indicators; the texts ask and
- * point, they never state a result or a number.
+ * the Analytics tabs with examples only. Each is a starting view of published indicators; the texts ask and point,
+ * they never state a result or a number.
  */
 export interface ContentExamplesArtifact {
   readonly schemaVersion: number;
@@ -581,6 +606,14 @@ export interface ContentExamplesArtifact {
    * treats its absence as none; null (left out) when the country has no Gaps examples file.
    */
   readonly gaps?: readonly GapsExample[];
+  /** The Neighbours tab's examples (ADR-0145), in order; optional as Gaps is. */
+  readonly clusters?: readonly ClustersExample[];
+  /** The Stand-outs tab's examples (ADR-0145), in order; optional as Gaps is. */
+  readonly standouts?: readonly StandoutsExample[];
+  /** The Relations tab's examples (ADR-0145), in order; optional as Gaps is. */
+  readonly relations?: readonly RelationsExample[];
+  /** The Distance tab's examples (ADR-0146), in order; optional as Gaps is. */
+  readonly distances?: readonly DistancesExample[];
 }
 
 /** One figure of a ContentView. */
@@ -614,6 +647,10 @@ export interface ContentFigure {
   readonly scheduled?: readonly string[];
   /** Ids of the catalog's live layers it names (ADR-0050). */
   readonly live?: readonly string[];
+  /** The places its chart opens with (ADR-0145): geography ids, at most six; null: the country. */
+  readonly places?: readonly string[];
+  /** True: the other places of their level are drawn grey behind them (ADR-0145). */
+  readonly others?: boolean;
 }
 
 /** A published indicator of a published dataset. */
@@ -944,6 +981,40 @@ export interface DatasetItems {
  * the previously published version is still served.
  */
 export type DatasetStatus = 'published' | 'partial' | 'stale' | 'failed';
+
+/**
+ * A ready-made view of the Distance tab (ADR-0146): one indicator by distance from the nearest large city, at two
+ * periods or as the change between them. Opening it sets `diind`, `difrom`, `diperiod` and `dishow`. Ask and point:
+ * the texts never state a result or a number.
+ */
+export interface DistancesExample {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  /** Short title of the card; may be pointed, never states a result. */
+  readonly title: string;
+  /** The question the view answers, one sentence. */
+  readonly question: string;
+  /** The indicator (ranked: never sensitive or categorical, ADR-0048), at the level the distances have. */
+  readonly indicator: ContentIndicator;
+  /** What to look for along the distance. */
+  readonly lookFor: string;
+  /** What it is about (one of CorrelationThemes); null: "Other". */
+  readonly theme?: CorrelationTheme;
+  /** The later period; null: the latest. */
+  readonly period?: Period;
+  /** The earlier period drawn beside it, before DistancesExample.Period; null: one period only. */
+  readonly from?: Period;
+  /** One of DistanceShows; `change` needs DistancesExample.From; null: the values. */
+  readonly show?: DistanceShow;
+  /** Caveats of this example (the tab adds the general ones); null: none. */
+  readonly caveats?: readonly string[];
+}
+
+/**
+ * What a DistancesExample draws (the web app's `dishow`). `values`: The values at each period. `change`: Each place's
+ * % change between the two periods.
+ */
+export type DistanceShow = 'values' | 'change';
 
 /**
  * How a GapsExample shows the change to the latest period (the web app's `gapchange`). `diff`: The difference. `pct`:
@@ -2201,6 +2272,52 @@ export interface OverlayTime {
 export type OverlayTimeResolution = 'year';
 
 /**
+ * `peers/<CC>/<level>.json` (ADR-0147): what the page of a place needs to find the places most like it and to set it
+ * beside them. The traits say what "alike" means, the measures what is compared; the browser finds the nearest places
+ * itself, so a reader can leave a trait out. Which indicators they are is the country's written view `similar-places`
+ * (ADR-0104). A finding about places, never a verdict: no score, no rank, no place called good or bad.
+ */
+export interface PeersArtifact {
+  readonly schemaVersion: SchemaVersion;
+  readonly generatedAt: string;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** A level id of the country. */
+  readonly level: GeoLevel;
+  /** How many of the nearest places are compared. */
+  readonly count: number;
+  /** The level's place ids, ordinal order; every PeerSeries.Values follows it. */
+  readonly places: readonly string[];
+  /** What makes two places alike, in the view's order. */
+  readonly traits: readonly PeerSeries[];
+  /** What a place is compared on, in the view's order; never a trait. */
+  readonly measures: readonly PeerSeries[];
+  /**
+   * What the page warns about for some places before it compares them (many registered people live elsewhere), in the
+   * view's order; neither a trait nor a measure. The view has the limit and the words. Null: the view has none.
+   */
+  readonly checks?: readonly PeerSeries[];
+  /** The sources of all of them (ADR-0025). */
+  readonly credits?: ArtifactCredits;
+}
+
+/** One indicator's values over the places of a PeersArtifact. */
+export interface PeerSeries {
+  /** The figure's id in the view, which has its words. */
+  readonly id: string;
+  /** The published dataset. */
+  readonly datasetId: string;
+  /** One of its indicators. */
+  readonly indicatorId: string;
+  /** The period used, or the last one of a mean. */
+  readonly period: Period;
+  /** The first period of a mean over several (PeerSeries.Period included); null: one period. */
+  readonly fromPeriod?: Period;
+  /** A value per place, rounded to the indicator's decimals; null: none. */
+  readonly values: readonly (number | null)[];
+}
+
+/**
  * A period, starting with its four-digit year: `2024` (a year or a snapshot), `2024-Q2` (quarter), `2024-06` (month),
  * `2025-2026` (a school year).
  */
@@ -2699,6 +2816,42 @@ export interface RelationsEarlierFile {
 }
 
 /**
+ * A ready-made view of the Relations tab (ADR-0145): one indicator against every other (RelationsModes.With), or a
+ * main one against several at once (RelationsModes.Explain). Opening it sets `rmode`, `rlevel`, and `rind` with
+ * `rcat`, or `ry` with `rx`. Always the latest periods. Ask and point: the texts never state a result or a number.
+ */
+export interface RelationsExample {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  /** Short title of the card; may be pointed, never states a result. */
+  readonly title: string;
+  /** The question the view answers, one sentence. */
+  readonly question: string;
+  /** One of RelationsModes. */
+  readonly mode: RelationsMode;
+  /** The level whose places are compared. */
+  readonly level: GeoLevel;
+  /** The indicator picked, or the main one. */
+  readonly indicator: ContentIndicator;
+  /** What to look for in the table. */
+  readonly lookFor: string;
+  /** The indicators set against the main one, in order, one to six; exactly with RelationsModes.Explain. */
+  readonly others?: readonly ContentIndicator[];
+  /** The catalog categories the list keeps; only with RelationsModes.With; null: all. */
+  readonly categories?: readonly string[];
+  /** What it is about (one of CorrelationThemes); null: "Other". */
+  readonly theme?: CorrelationTheme;
+  /** Caveats of this example (the tab adds the general ones); null: none. */
+  readonly caveats?: readonly string[];
+}
+
+/**
+ * The modes of a RelationsExample (the web app's `rmode`). `with`: One indicator against every other one. `explain`:
+ * A main indicator against several at once.
+ */
+export type RelationsMode = 'with' | 'explain';
+
+/**
  * `representation/<CC>.json` (ADR-0048): the members of a country's chamber of deputies per legislature and
  * constituency, as the chamber's own site publishes them, with the official counters. Names are the members' official
  * names, nothing else about a person: no birth date or age, address, photo, CV, declaration or sanction, and no
@@ -2909,6 +3062,12 @@ export interface Standout {
   readonly z: number;
 }
 
+/**
+ * The sides of a StandoutsExample (the web app's `sodir`). `above`: Above what size and wealth suggest. `below`:
+ * Below it.
+ */
+export type StandoutDirection = 'above' | 'below';
+
 /** One indicator fitted on the controls. */
 export interface StandoutIndicator {
   readonly datasetId: string;
@@ -2952,6 +3111,33 @@ export interface StandoutsArtifact {
   readonly places: readonly StandoutPlace[];
   /** The sources of the controls and of every indicator listed (ADR-0025). */
   readonly credits?: ArtifactCredits;
+}
+
+/**
+ * A ready-made view of the Stand-outs tab (ADR-0145): which places sit far from what their size and wealth suggest on
+ * one ranked indicator. Opening it sets `soind`, `solevel` and `sodir`. No period (the tab's size and wealth are
+ * always the latest) and no place (none is singled out). Ask and point: the texts never state a result, a number or a
+ * place.
+ */
+export interface StandoutsExample {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  /** Short title of the card; may be pointed, never states a result. */
+  readonly title: string;
+  /** The question the view answers, one sentence. */
+  readonly question: string;
+  /** The indicator (ranked: never sensitive or categorical, ADR-0048). */
+  readonly indicator: ContentIndicator;
+  /** The level whose places are fitted. */
+  readonly level: GeoLevel;
+  /** What to look for in the lists and on the map. */
+  readonly lookFor: string;
+  /** What it is about (one of CorrelationThemes); null: "Other". */
+  readonly theme?: CorrelationTheme;
+  /** Which side it opens on (one of StandoutDirections); null: both. */
+  readonly direction?: StandoutDirection;
+  /** Caveats of this example (the tab adds the general ones); null: none. */
+  readonly caveats?: readonly string[];
 }
 
 export interface StepFreshness {

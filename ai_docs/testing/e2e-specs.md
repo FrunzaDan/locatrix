@@ -48,7 +48,9 @@ What the less obvious specs in `src/UI/e2e/` cover (names not listed here say wh
 - `pointed-place`: a place pointed at in a map, chart or row is marked in the others: place Overview, small maps, correlation (ADR-0123).
 - `scroll-position` "still glides": Back pressed during a smooth scroll; the time to Back is measured in the page, not by the test runner.
 - `source-lines`: "Sources (16)" opens in place, print has the names (ADR-0124).
-- `analytics-time-charts`: every ready-made chart of Over time opens for the whole country on the published data.
+- `analytics-time-charts`: every ready-made chart of Over time opens on the published data, for the country or its places.
+- `analytics-example-tabs`: every example of Neighbours, Stand-outs and Relations opens as written; the way back to it.
+- `analytics-distance`: the Distance tab, its examples and address. `place-similar`: the similar places, a trait left out, the way in from Compare.
 - `analytics-questions`: every question under a figure opens its Analytics tab on that figure, without a notice (ADR-0125).
 - `place-stand-outs`: the Stands out tab by category: no row links twice to one page, "Show all", Back to a value it added (ADR-0126).
 - `change-breaks`: no change across a break (Explore, CSV, embed, God's Eye, 360 px in Romanian).

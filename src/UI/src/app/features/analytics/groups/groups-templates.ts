@@ -1,6 +1,7 @@
 import { GroupsTemplate } from '../../../core/config/country-content.constants';
 import { DatasetInfo, indicatorKey } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
+import { ShownExample, shownExample } from '../example-gallery/example-cards';
 import { GroupsQuery, GroupsUrlState } from '../groups-url-state';
 
 /**
@@ -78,5 +79,20 @@ export function matchingGroupsTemplate(
       templateByPeriod(t) === (typeof t.by === 'string' ? null : state.byPeriod) &&
       !!t.perInhabitant === (state.values === 'capita') &&
       !!t.within === state.within,
+  );
+}
+
+/** The example whose notes the view keeps: the same indicator split by the same grouping, whatever the periods, level,
+ * values and comparisons. */
+export function shownGroupsExample(
+  templates: readonly GroupsTemplate[],
+  state: GroupsUrlState,
+): ShownExample<GroupsTemplate> | null {
+  return shownExample(
+    templates,
+    matchingGroupsTemplate(templates, state),
+    (t) => indicatorKey(t.indicator.ref) === state.indicator && templateBy(t) === state.by,
+    state.level,
+    groupsTemplateParams,
   );
 }

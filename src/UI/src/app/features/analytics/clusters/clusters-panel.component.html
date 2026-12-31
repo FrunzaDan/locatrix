@@ -21,6 +21,10 @@
       i18n-message="Empty state of the Clusters tab; no level@@clusters.panel.noLevel"
     />
   } @else {
+    @if (cards().length > 0) {
+      <lx-example-gallery [cards]="cards()" [activeId]="shown()?.activeId ?? null" />
+    }
+
     <div class="controls" #controls>
       <fieldset class="control">
         <legend>
@@ -111,6 +115,15 @@
         </p>
       </fieldset>
     </div>
+
+    @if (shown(); as s) {
+      <lx-example-note
+        [example]="s.template"
+        [back]="valuesLoading() || fileLoading() ? null : s.back"
+        tab="clusters"
+        [headingLevel]="4"
+      />
+    }
 
     @if (fileMissing()) {
       <lx-view-state

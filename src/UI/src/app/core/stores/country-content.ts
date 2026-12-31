@@ -1,22 +1,28 @@
-import { FeaturedIndicators, OverlayCollection } from '../../interfaces/catalog';
+import { FeaturedIndicators, IndicatorRef, OverlayCollection } from '../../interfaces/catalog';
 import {
   ContentAxis,
   ContentExamplesArtifact,
   ContentFigure,
+  ContentIndicator,
   ContentText,
   ContentView,
   CountryContentArtifact,
+  TabExample,
 } from '../../interfaces/content';
 import { GeoLevel } from '../../interfaces/geography';
 import {
+  ClustersTemplate,
   CORRELATION_THEMES,
   CorrelationTemplate,
   CorrelationTemplateAxis,
   CorrelationTheme,
   DashboardContent,
+  DistancesTemplate,
   GapsTemplate,
   GroupsTemplate,
   KeyEvent,
+  RelationsTemplate,
+  StandoutsTemplate,
 } from '../config/country-content.constants';
 import { isIconName } from '../config/icons.constants';
 import { SOURCE_LANGUAGE } from '../i18n/locale';
@@ -259,4 +265,61 @@ export function gapsTemplates(examples: ContentExamplesArtifact): GapsTemplate[]
       ...(e.caveats ? { caveats: [...e.caveats] } : {}),
     };
   });
+}
+
+function tabTemplate(e: TabExample): ClustersTemplate {
+  return { ...exampleWords(e), level: e.level };
+}
+
+function exampleWords(e: Omit<TabExample, 'level'>): Omit<ClustersTemplate, 'level' | 'period'> {
+  const t = theme(e.theme);
+  return {
+    id: e.id,
+    title: e.title,
+    question: e.question,
+    indicator: indicatorRef(e.indicator),
+    lookFor: e.lookFor,
+    ...(t ? { theme: t } : {}),
+    ...(e.caveats ? { caveats: [...e.caveats] } : {}),
+  };
+}
+
+function indicatorRef(i: ContentIndicator): IndicatorRef {
+  return { datasetId: i.datasetId, indicatorId: i.indicatorId };
+}
+
+/** The Neighbours examples of one language's file (ADR-0145); a file without them has none. */
+export function clustersTemplates(examples: ContentExamplesArtifact): ClustersTemplate[] {
+  return (examples.clusters ?? []).map((e) => ({
+    ...tabTemplate(e),
+    ...(e.period ? { period: e.period } : {}),
+  }));
+}
+
+/** The Stand-outs examples of one language's file (ADR-0145). */
+export function standoutsTemplates(examples: ContentExamplesArtifact): StandoutsTemplate[] {
+  return (examples.standouts ?? []).map((e) => ({
+    ...tabTemplate(e),
+    ...(e.direction ? { direction: e.direction } : {}),
+  }));
+}
+
+/** The Relations examples of one language's file (ADR-0145). */
+export function relationsTemplates(examples: ContentExamplesArtifact): RelationsTemplate[] {
+  return (examples.relations ?? []).map((e) => ({
+    ...tabTemplate(e),
+    mode: e.mode,
+    ...(e.others ? { others: e.others.map(indicatorRef) } : {}),
+    ...(e.categories ? { categories: [...e.categories] } : {}),
+  }));
+}
+
+/** The Distance examples of one language's file (ADR-0146). */
+export function distancesTemplates(examples: ContentExamplesArtifact): DistancesTemplate[] {
+  return (examples.distances ?? []).map((e) => ({
+    ...exampleWords(e),
+    ...(e.period ? { period: e.period } : {}),
+    ...(e.from ? { from: e.from } : {}),
+    ...(e.show ? { show: e.show } : {}),
+  }));
 }

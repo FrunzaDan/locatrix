@@ -48,6 +48,16 @@ public sealed class EtsEmissionsBuilder : IDatasetBuilder, IDeclaresChecks, IRom
     ];
 
     /// <summary>
+    /// From 2013 the file names a site by what it makes: nine chemical plants and ten metal works listed until 2012 as
+    /// "Combustion activities" change group (read 2026-12-31). The groups they leave and enter break there. The total does not: it falls from 47.9 to 42.4 million t, and these 19 sites add only 1.2 million t.
+    /// </summary>
+    public const string Regrouped = "activities_regrouped";
+
+    private const string RegroupedYear = "2013";
+    private const string RegroupedLabel = "break in series: from 2013 many chemical plants and metal works are listed by what they make, no longer as burning fuel";
+    private static readonly string[] RegroupedIds = ["co2_burning_fuel", "co2_metals"];
+
+    /// <summary>
     /// Sites whose town in the registry is not where they are, or is not a town (read 2026-12-26, all 295 by hand): county, place
     /// and the reason. Everything else is placed by the registry's town, in the county of its postal code.
     /// </summary>
@@ -134,9 +144,12 @@ public sealed class EtsEmissionsBuilder : IDatasetBuilder, IDeclaresChecks, IRom
                 "ANPM publishes each site's verified emissions without its place. Clar takes the place from the European Commission's registry of the same system, by the site's number, and corrects it where the registry gives the company's office or only a county (the update report lists each).",
                 "The CO2 is counted where it goes into the air, not where the electricity, heat or cement is used: a town with a power plant has a high value because it makes electricity for others.",
                 "The rules of the system changed: from 2013 it covers more kinds of factories and gases, and some small sites left it. Part of a change between 2012 and 2013 comes from that.",
+                "Until 2012 the file lists the chemical plants, and many metal works, only as sites that burn fuel. So CO2 from chemical plants has no value before 2013, and CO2 from burning fuel and from metal works cannot be compared across 2012 and 2013. The total has these sites in every year; the 19 that changed group report 1.2 million tonnes more in 2013 than in 2012.",
                 "0 means that a place had such a site before and none reports now: it closed, or it is too small for the system. A place that never had one has no value.",
                 "Aircraft and ships in the system belong to no place and are not counted.",
-            ]);
+            ],
+            FlagLabels: new Dictionary<string, string>(StringComparer.Ordinal) { [Regrouped] = RegroupedLabel },
+            SeriesBreakFlags: [Regrouped]);
         return new DatasetBuildOutput(draft, observations, items);
     }
 
@@ -323,8 +336,17 @@ public sealed class EtsEmissionsBuilder : IDatasetBuilder, IDeclaresChecks, IRom
 
         context.Issues.Info("source.other_activities", $"Activities counted as other industry (site-years): {string.Join(", ", activities.Select(a => $"{a.Key} {a.Value}"))}.");
         string[] indicators = [Total.Id, Sites.Id, .. Groups.Select(g => g.Id)];
+
+        // A group no site of the country names in the first years is a group the file did not have yet, not one without CO2.
+        var groupFrom = indicators.ToDictionary(i => i, i => periods.FirstOrDefault(p => sums.ContainsKey((i, context.Geography.CountryCode, p))), StringComparer.Ordinal);
+        foreach (var (indicator, from) in groupFrom.Where(g => g.Value is not null && g.Value != periods[0]))
+        {
+            context.Issues.Info("source.group_starts_later", $"{indicator}: no site of the country is in this group before {from}; it has no values until then.");
+        }
+
         return [.. first.OrderBy(f => f.Key, StringComparer.Ordinal).SelectMany(f => periods.Where(p => string.CompareOrdinal(p, f.Value) >= 0)
-            .SelectMany(p => indicators.Select(i => new Observation(i, f.Key, p, Math.Round(sums.GetValueOrDefault((i, f.Key, p)))))))];
+            .SelectMany(p => indicators.Where(i => groupFrom[i] is { } from && string.CompareOrdinal(p, from) >= 0)
+                .Select(i => new Observation(i, f.Key, p, Math.Round(sums.GetValueOrDefault((i, f.Key, p))), RegroupedIds.Contains(i) && p == RegroupedYear ? Regrouped : null))))];
     }
 
     /// <summary>The group of an activity by its name in the file.</summary>

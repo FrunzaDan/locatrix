@@ -1,0 +1,125 @@
+<section class="lx-card" aria-labelledby="place-similar-list" data-testid="place-similar-list">
+  <h2 id="place-similar-list">
+    <lx-icon class="lx-head-icon" name="table_rows" /><ng-container
+      i18n="Heading of the table of the places most like a place@@similar.list.heading"
+    >
+      Which places these are
+    </ng-container>
+  </h2>
+  <p
+    class="lx-card-subtitle"
+    i18n="Under the heading of the table of the places most like a place@@similar.list.intro"
+  >
+    The most alike first. Each name opens the places like that one.
+  </p>
+  <div class="tools no-print">
+    <p class="ticked" id="place-similar-ticked" aria-live="polite">{{ status() }}</p>
+    @if (ticked().length > 0) {
+      <a
+        matButton="filled"
+        [routerLink]="compare().commands"
+        [queryParams]="compare().queryParams"
+        data-testid="place-similar-compare"
+      >
+        <lx-icon name="compare_arrows" matButtonIcon />
+        <ng-container
+          i18n="
+            Link over the table of similar places that opens this place and the ticked ones on the
+            Compare page@@similar.tick.compare"
+          >See side by side</ng-container
+        >
+      </a>
+    }
+  </div>
+  <div
+    class="table-wrap"
+    lxScrollHint
+    tabindex="0"
+    role="region"
+    aria-labelledby="place-similar-list"
+  >
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" i18n="Column of the names in the table of similar places@@similar.place">
+            Place
+          </th>
+          @for (t of traits(); track t.id) {
+            <th scope="col" class="num">
+              {{ t.label }}&ngsp;<span class="period">{{ t.period }}</span>
+              @if (!kept().has(t.id)) {
+                <span
+                  class="period"
+                  i18n="
+                    Under the heading of a trait the reader left out, in the table of similar
+                    places@@similar.list.leftOut"
+                  >left out</span
+                >
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.id) {
+          <tr [class.self]="r.self" [attr.data-place]="r.id">
+            <th scope="row">
+              <div class="who">
+                @if (!r.self) {
+                  <input
+                    type="checkbox"
+                    class="tick no-print"
+                    [checked]="ticked().includes(r.id)"
+                    [attr.aria-label]="tickLabel(r.id)"
+                    [attr.aria-disabled]="full() && !ticked().includes(r.id) ? 'true' : null"
+                    [attr.aria-describedby]="
+                      full() && !ticked().includes(r.id) ? 'place-similar-ticked' : null
+                    "
+                    (click)="tick(r.id, $event)"
+                  />
+                }
+                <span class="names">
+                  @if (r.self) {
+                    <span>{{ r.name }}</span>&ngsp;
+                  } @else {
+                    @let to = link(r.id);
+                    <a
+                      [routerLink]="to.commands"
+                      [queryParams]="to.queryParams"
+                      [lxPlacePreview]="r.id"
+                      >{{ r.name }}</a>&ngsp;
+                  }
+                  <span class="period">{{ r.parent }}</span>&ngsp;
+                  @if (r.self) {
+                    <span
+                      class="period"
+                      i18n="
+                        Marks the row of the page's own place in the table of similar
+                        places@@similar.list.self"
+                      >this place</span
+                    >
+                  }
+                </span>
+              </div>
+            </th>
+            @for (c of r.cells; track $index) {
+              <td class="lx-num">
+                @if (c) {
+                  {{ c }}
+                } @else {
+                  <span
+                    class="lx-muted"
+                    i18n="
+                      In the table of similar places, in place of a number the source does not
+                      give@@similar.list.none"
+                    >no value</span
+                  >
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

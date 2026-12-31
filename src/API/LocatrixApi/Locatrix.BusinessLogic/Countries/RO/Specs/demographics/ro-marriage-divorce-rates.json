@@ -57,7 +57,10 @@
       "periodRule": {
         "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
         "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
-      }
+      },
+      "carriedFlags": [
+        "marriages_high_bucharest"
+      ]
     },
     {
       "id": "divorces_per_1000",
@@ -94,6 +97,12 @@
         "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
         "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Bucharest, 2017 and 2018: 24,257 and 24,476 marriages, after 17,165 in 2016 and before 14,259 in 2019. INS does not explain the difference; the values carry a note.",
+      "ro": "București, 2017 și 2018: 24.257 și 24.476 de căsătorii, după 17.165 în 2016 și înainte de 14.259 în 2019. INS nu explică diferența; valorile au o notă."
     }
   ],
   "checks": {

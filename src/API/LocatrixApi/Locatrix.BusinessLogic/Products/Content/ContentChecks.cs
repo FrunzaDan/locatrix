@@ -8,11 +8,13 @@ namespace Locatrix.BusinessLogic.Products.Content;
 
 /// <summary>
 /// What a country's content is checked against: its level ids, the datasets this build publishes, the catalog's
-/// languages (English and the others; every text needs each), and the ids of its map layers and live layers.
+/// languages (English and the others; every text needs each), the ids of its map layers and live layers, and the level of
+/// each of its places (null: not read, since no entry names a place).
 /// </summary>
 public sealed record ContentCatalog(
     string CountryCode, IReadOnlyCollection<string> Levels, IReadOnlyList<DatasetInfo> Datasets, IReadOnlyCollection<string> Languages,
-    IReadOnlyCollection<string>? Layers = null, IReadOnlyCollection<string>? LiveLayers = null);
+    IReadOnlyCollection<string>? Layers = null, IReadOnlyCollection<string>? LiveLayers = null,
+    IReadOnlyDictionary<string, string>? PlaceLevels = null);
 
 /// <summary>
 /// The checks of one content entry (ADR-0063): its shape (ids, words, texts in every language, a known mode, theme,
@@ -27,6 +29,9 @@ public static partial class ContentChecks
     private static readonly HashSet<string> Groupings = ConstantsOf(typeof(GroupsBy));
     private static readonly HashSet<string> GapMeasures = ConstantsOf(typeof(GapsMeasures));
     private static readonly HashSet<string> GapChanges = ConstantsOf(typeof(GapsChanges));
+    private static readonly HashSet<string> Directions = ConstantsOf(typeof(StandoutDirections));
+    private static readonly HashSet<string> Shows = ConstantsOf(typeof(DistanceShows));
+    private static readonly HashSet<string> RelationModes = ConstantsOf(typeof(RelationsModes));
     private static readonly HashSet<string> Ops = ConstantsOf(typeof(AxisOps));
     private static readonly HashSet<string> Schedules = ConstantsOf(typeof(ContentSchedules));
 
@@ -112,7 +117,27 @@ public static partial class ContentChecks
             .Concat((figure.Live ?? []).Where(l => !(catalog.LiveLayers?.Contains(l) ?? false)).Select(l => $"{role}: '{l}' is not a live layer of {catalog.CountryCode}"))
             .Concat(figure.Label is null ? [] : TextProblems($"{role} label", figure.Label, catalog))
             .Concat(TextsProblems($"{role} text", figure.Texts, catalog))
+            .Concat(PlaceProblems(role, figure, catalog))
             .Concat(figure.Refs.SelectMany(r => IndicatorProblems(role, r, null, null, catalog)));
+    }
+
+    /// <summary>
+    /// The places a chart opens with (ADR-0145): one to six, each once, published, and at a level every indicator of the figure has;
+    /// the others of the level behind them only when the figure names places.
+    /// </summary>
+    private static IEnumerable<string> PlaceProblems(string role, ContentFigure figure, ContentCatalog catalog)
+    {
+        if (figure.Places is not { } places)
+        {
+            return That(figure.Others is null, $"{role}: others needs places");
+        }
+
+        var datasets = figure.Refs.Select(r => catalog.Datasets.FirstOrDefault(d => d.Id == r.DatasetId)).OfType<DatasetInfo>().ToList();
+        return That(places.Count is >= 1 and <= ContentFigure.MaxPlaces, $"{role} names {places.Count} places, not 1 to {ContentFigure.MaxPlaces}")
+            .Concat(That(places.Distinct(StringComparer.Ordinal).Count() == places.Count, $"{role} names a place twice"))
+            .Concat(places.SelectMany(p => catalog.PlaceLevels?.GetValueOrDefault(p) is not { } level
+                ? [$"{role}: '{p}' is not a place of {catalog.CountryCode}"]
+                : datasets.Where(d => !d.GeoLevels.Contains(level)).Select(d => $"{role}: dataset '{d.Id}' is not published at the level of '{p}' ({level})")));
     }
 
     private static bool NamesALayer(ContentFigure figure) =>
@@ -213,6 +238,84 @@ public static partial class ContentChecks
         return problems;
     }
 
+    /// <summary>A Neighbours example (ADR-0145): its texts and theme, an indicator that is no code, its level and period.</summary>
+    public static IEnumerable<string> Problems(ClustersEntry example, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(example);
+        ArgumentNullException.ThrowIfNull(catalog);
+        return ExampleTexts(example.Title, example.Question, example.LookFor, example.Caveats, catalog)
+            .Concat(ThemeProblems(example.Theme))
+            .Concat(LevelProblems(example.Level, catalog))
+            .Concat(IndicatorProblems("indicator", example.Indicator, example.Period, example.Level, catalog))
+            .Concat(That(Definition(example.Indicator, catalog)?.Categories is not { Count: > 0 }, $"indicator '{example.Indicator.IndicatorId}' is categorical; its codes cannot be compared"));
+    }
+
+    /// <summary>A Stand-outs example (ADR-0145): its texts, theme and side, a ranked and observed indicator (ADR-0048, ADR-0087) at its level.</summary>
+    public static IEnumerable<string> Problems(StandoutsEntry example, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(example);
+        ArgumentNullException.ThrowIfNull(catalog);
+        return ExampleTexts(example.Title, example.Question, example.LookFor, example.Caveats, catalog)
+            .Concat(ThemeProblems(example.Theme))
+            .Concat(That(example.Direction is null || Directions.Contains(example.Direction), $"unknown direction '{example.Direction}'"))
+            .Concat(LevelProblems(example.Level, catalog))
+            .Concat(IndicatorProblems("indicator", example.Indicator, null, example.Level, catalog))
+            .Concat(RankedProblems(example.Indicator, catalog))
+            .Concat(That(Definition(example.Indicator, catalog)?.Kind is null, $"indicator '{example.Indicator.IndicatorId}' is modelled; only observed ones are fitted"));
+    }
+
+    /// <summary>
+    /// A Relations example (ADR-0145): its texts, theme and mode; one to six other indicators exactly when explaining, categories the
+    /// catalog's datasets have only when listing; every indicator a rate at its level, named once; justice never with civic life or
+    /// identity (ADR-0048).
+    /// </summary>
+    public static IEnumerable<string> Problems(RelationsEntry example, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(example);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var explain = example.Mode == RelationsModes.Explain;
+        var others = example.Others ?? [];
+        var all = others.Prepend(example.Indicator).ToList();
+        var sensitivities = all.Select(i => Definition(i, catalog)?.Sensitivity).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        return ExampleTexts(example.Title, example.Question, example.LookFor, example.Caveats, catalog)
+            .Concat(ThemeProblems(example.Theme))
+            .Concat(That(RelationModes.Contains(example.Mode), $"unknown mode '{example.Mode}'"))
+            .Concat(That(explain ? others.Count is >= 1 and <= RelationsExample.MaxOthers : example.Others is null, $"others: 1 to {RelationsExample.MaxOthers} with '{RelationsModes.Explain}', none otherwise"))
+            .Concat(That(!explain || example.Categories is null, $"categories need mode '{RelationsModes.With}'"))
+            .Concat((example.Categories ?? []).Where(c => catalog.Datasets.All(d => d.Category != c)).Select(c => $"category '{c}' has no dataset"))
+            .Concat(LevelProblems(example.Level, catalog))
+            .Concat(That(all.Distinct().Count() == all.Count, "an indicator is named twice"))
+            .Concat(all.SelectMany(i => IndicatorProblems("indicator", i, null, example.Level, catalog)))
+            .Concat(all.Where(i => Definition(i, catalog) is { } d && (d.Aggregation == "sum" || d.Kind is not null || d.Categories is { Count: > 0 }))
+                .Select(i => $"indicator '{i.IndicatorId}' is a total, a model or a code; the tab compares observed rates"))
+            .Concat(That(!sensitivities.Contains("justice") || sensitivities.Count == 1, "justice is never set beside civic life or identity"));
+    }
+
+    /// <summary>
+    /// A Distance example (ADR-0146): its texts, theme and what it draws; a ranked indicator (ADR-0048) at its periods, the earlier before
+    /// the later one; a change needs the earlier period. Its level is that of the distances, which the app reads.
+    /// </summary>
+    public static IEnumerable<string> Problems(DistancesEntry example, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(example);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var periods = catalog.Datasets.FirstOrDefault(d => d.Id == example.Indicator.DatasetId)?.Periods ?? [];
+        var to = example.Period ?? (periods.Count > 0 ? periods[^1] : null);
+        return ExampleTexts(example.Title, example.Question, example.LookFor, example.Caveats, catalog)
+            .Concat(ThemeProblems(example.Theme))
+            .Concat(That(example.Show is null || Shows.Contains(example.Show), $"unknown show '{example.Show}'"))
+            .Concat(That(example.Show != DistanceShows.Change || example.From is not null, "a change needs from"))
+            .Concat(IndicatorProblems("indicator", example.Indicator, example.Period, null, catalog))
+            .Concat(example.From is { } from ? IndicatorProblems("from", example.Indicator, from, null, catalog) : [])
+            .Concat(That(example.From is null || to is null || string.CompareOrdinal(example.From, to) < 0, $"from '{example.From}' is not before '{to}'"))
+            .Concat(RankedProblems(example.Indicator, catalog));
+    }
+
+    private static IEnumerable<string> ThemeProblems(string? theme) => That(theme is null || Themes.Contains(theme), $"unknown theme '{theme}'");
+
+    private static IndicatorDefinition? Definition(ContentIndicator indicator, ContentCatalog catalog) =>
+        catalog.Datasets.FirstOrDefault(d => d.Id == indicator.DatasetId)?.Indicators.FirstOrDefault(i => i.Id == indicator.IndicatorId);
+
     /// <summary>Whether an id is lower-case words joined by '-' (an example's id).</summary>
     public static bool IsId(string id) => IdRegex().IsMatch(id);
 
@@ -280,7 +383,7 @@ public static partial class ContentChecks
     /// <summary>A sensitive or categorical indicator (ADR-0048): never ranked, so no tab that compares places offers it.</summary>
     private static IEnumerable<string> RankedProblems(ContentIndicator indicator, ContentCatalog catalog)
     {
-        var definition = catalog.Datasets.FirstOrDefault(d => d.Id == indicator.DatasetId)?.Indicators.FirstOrDefault(i => i.Id == indicator.IndicatorId);
+        var definition = Definition(indicator, catalog);
         if (definition?.Sensitivity is not null)
         {
             yield return $"indicator '{indicator.IndicatorId}' is sensitive ({definition.Sensitivity}); places are never ranked by it";

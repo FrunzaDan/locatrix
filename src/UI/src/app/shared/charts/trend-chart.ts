@@ -51,10 +51,16 @@ export function breakLabel(b: PlacedBreak): string {
   return $localize`:Break in a time series in a chart's tooltip; flag is the source's flag label, series the ending for North, South or nothing@@places.trendChart.breakLabel:Break in series (${label}:flag:)${series}:series:`;
 }
 
-/** "Break in series: North, South": the short label drawn on the dashed line. */
-export function breakLineLabel(b: PlacedBreak): string {
+/** Most series a dashed line's label names: longer lists are cut off or run into the next label on a phone. */
+const MAX_NAMED = 2;
+
+/**
+ * "Break in series: North, South": the short label drawn on the dashed line. It names the series only when that tells
+ * something and fits: some of the `lines` shown, not all, and at most two. The tooltip and the note name them all.
+ */
+export function breakLineLabel(b: PlacedBreak, lines: number): string {
   const names = b.series.join(', ');
-  return b.series.length > 0
+  return b.series.length > 0 && b.series.length < lines && b.series.length <= MAX_NAMED
     ? $localize`:Short label on the dashed line of a break in a time series, with the series names@@places.trendChart.breakLineNamed:Break in series: ${names}:names:`
     : $localize`:Short label on the dashed line of a break in a time series@@places.trendChart.breakLine:Break in series`;
 }

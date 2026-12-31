@@ -18,6 +18,16 @@
     "accommodation",
     "uat"
   ],
+  "seriesBreaks": [
+    {
+      "year": 2021,
+      "code": "rentals_included",
+      "label": {
+        "en": "break in series: from 2021 INS also counts flats and rooms for rent",
+        "ro": "metoda s-a schimbat: din 2021 INS numără și apartamentele și camerele de închiriat"
+      }
+    }
+  ],
   "indicators": [
     {
       "matrix": "TUR104E",

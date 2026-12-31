@@ -17,11 +17,11 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// One indicator read from a TEMPO matrix: the option of the matrix's first (category) dimension that holds it, or null
 /// when the matrix has no category dimension (it starts with the county: "… pe judete si localitati").
 /// <paramref name="SeriesBreaks"/>: breaks INS states for this indicator only; the spec's own hold for every indicator.
-/// <paramref name="UnitOption"/> and <paramref name="ContinuedBy"/> are read by <see cref="TempoCountyBuilder"/> only.
+/// <paramref name="UnitOption"/>, <paramref name="ContinuedBy"/> and <paramref name="PerUnitOf"/> are read by <see cref="TempoCountyBuilder"/> only.
 /// </summary>
 public sealed record TempoIndicator(
     string Matrix, string? Option, IndicatorDefinition Definition, IReadOnlyDictionary<string, string>? Fixed = null, IReadOnlyList<SeriesBreak>? SeriesBreaks = null,
-    string? UnitOption = null, TempoContinuationSpecFile? ContinuedBy = null);
+    string? UnitOption = null, TempoContinuationSpecFile? ContinuedBy = null, string? PerUnitOf = null);
 
 /// <param name="SumOver">
 /// Labels of dimensions between the category and the county that have no "Total" option and whose options Locatrix adds
@@ -38,6 +38,8 @@ public sealed record TempoIndicator(
 /// "&lt;word&gt; &lt;year&gt;" are read (see <see cref="TempoLocalityBuilder.YearOptions"/>). Null: every period option is a year.
 /// </param>
 /// <param name="PlaceFlags">What is known about the values of some places in some years only: they get that flag.</param>
+/// <param name="Withheld">Values of the source known to be wrong: left out, reported and explained in a note.</param>
+/// <param name="PartsCanEnd">A part of a total can go to 0 while the total stays (a hotel reclassified, public dwellings sold): its missing row is 0.</param>
 /// <remarks>Read from a <c>tempo-locality</c> spec file (ADR-0031, <see cref="TempoLocalitySpecFile"/>).</remarks>
 public sealed record TempoLocalitySpec(
     string DatasetId,
@@ -51,7 +53,9 @@ public sealed record TempoLocalitySpec(
     int? FirstYear = null,
     IReadOnlyList<SeriesBreak>? SeriesBreaks = null,
     string? YearOption = null,
-    IReadOnlyList<PlaceFlag>? PlaceFlags = null);
+    IReadOnlyList<PlaceFlag>? PlaceFlags = null,
+    IReadOnlyList<TempoWithheld>? Withheld = null,
+    bool PartsCanEnd = false);
 
 /// <summary>
 /// A dataset from INS TEMPO matrices laid out "by &lt;category&gt;, county (Judete) and locality (Localitati)", per year
@@ -63,7 +67,8 @@ public sealed record TempoLocalitySpec(
 /// The pivot service leaves zero values out (verified 2026-12-02 on LOC104B, TUR104E and SCL103D: no row is ever 0, and
 /// in every county checked the TOTAL row equals the sum of the locality rows returned). So a locality the matrix lists for
 /// a county but returns no row for is 0, and is published as 0 only when that county's total equals the sum of the rows
-/// returned; otherwise it is left out and reported. UATs the matrix does not list at all have no value.
+/// returned; otherwise it is left out and reported. A part of a total that was large and vanishes while the total stays gets
+/// no 0 either (<see cref="VanishedPart"/>): the county total then misses the same row. UATs the matrix does not list at all have no value.
 /// </summary>
 public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalitySpec spec) : IDatasetBuilder, IRomaniaSpecific
 {
@@ -88,6 +93,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
         var notes = new List<string>();
         var retrievedAt = DateTimeOffset.MinValue;
         string? updated = null;
+        var partsVanished = false;
         var listed = new HashSet<string>(StringComparer.Ordinal);
         var firstYear = spec.FirstYear ?? FromYear;
         var published = new HashSet<string>(StringComparer.Ordinal);
@@ -129,7 +135,8 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
                     rows.AddRange(table.Rows);
                 }
 
-                var result = ReadCounty(Canonical(rows, prefix.Count, layout.Category is not null), localities.Select(l => l.Label).ToList(), options, context.Geography, $"{code} {county.Label.Trim()}", firstYear, layout.TownsOnly, shares);
+                var result = ReadCounty(Canonical(rows, prefix.Count, layout.Category is not null), localities.Select(l => l.Label).ToList(), options, context.Geography, $"{code} {county.Label.Trim()}", firstYear, layout.TownsOnly, shares, spec.PartsCanEnd ? null : TotalOf(options));
+                partsVanished |= result.Problems.Any(p => p.Code == VanishedCode);
                 foreach (var problem in result.Problems)
                 {
                     if (problem.Warning)
@@ -197,6 +204,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
                 $"{unlisted.Count} UATs are not listed by INS in this matrix and have no value: {string.Join(", ", unlisted.Take(20))}{(unlisted.Count > 20 ? ", …" : "")}");
         }
 
+        observations = TempoCountyBuilder.Withhold(observations, spec.Withheld, context.Issues);
         (observations, var breakLabels) = FlagSeriesBreaks(observations, spec.SeriesBreaks, spec.Indicators, context.Issues);
         (observations, var labels, var breaks) = PlaceFlags.Apply(
             observations, spec.PlaceFlags, breakLabels, breakLabels.Keys, id => context.Geography.Matcher.ById(id)?.ParentId, context.Issues);
@@ -208,8 +216,10 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
             [
                 .. notes,
                 .. spec.Notes,
+                .. (spec.Withheld ?? []).Select(w => w.Note),
                 "UATs are joined by the SIRUTA code in TEMPO's locality labels. County and national values are INS's own totals.",
                 shares.Count == spec.Indicators.Count ? NoShareRowNote : ZeroNote,
+                .. partsVanished ? [VanishedNote] : Array.Empty<string>(),
                 .. firstYear < FromYear && shares.Count < spec.Indicators.Count
                     ? [$"Before {FromYear} such a 0 is shown only from the first year INS gives the municipality a value in this matrix, because municipalities created later have no rows for the years before they existed."]
                     : Array.Empty<string>(),
@@ -238,12 +248,13 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
     /// <paramref name="indicatorByOption"/> maps the category label to the indicator id. In a <paramref name="townsOnly"/>
     /// matrix a missing row of a UAT that is not urban in the geography means it was no town that year (Băneasa, Constanța: rows
     /// in GOS104A until 2018, a commune in SIRUTA), so it gets no 0 and is reported. The indicators in
-    /// <paramref name="shares"/> do not add up: no comparison with the county total, no 0.
+    /// <paramref name="shares"/> do not add up: no comparison with the county total, no 0. <paramref name="totalIndicator"/>: the
+    /// indicator of the matrix's "Total" option, which the others are parts of (<see cref="VanishedPart"/>).
     /// </summary>
     public static CountyResult ReadCounty(
         IReadOnlyList<string[]> rows, IReadOnlyList<string> listedLocalities, IReadOnlyDictionary<string, string> indicatorByOption,
         GeographyReference geography, string context, int fromYear = FromYear, bool townsOnly = false,
-        IReadOnlySet<string>? shares = null)
+        IReadOnlySet<string>? shares = null, string? totalIndicator = null)
     {
         var problems = new List<Problem>();
         var indicatorByKey = ByKey(indicatorByOption);
@@ -329,6 +340,13 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
             : [];
         var zeros = 0;
         var notTownGaps = 0;
+        var values = new Dictionary<(string Indicator, string Geo, int Year), double>();
+        foreach (var o in observations)
+        {
+            values.TryAdd((o.IndicatorId, o.GeoId, int.Parse(o.Period, CultureInfo.InvariantCulture)), o.Value);
+        }
+
+        var vanished = new List<string>();
         foreach (var ((indicator, year), total) in totals.Where(t => shares?.Contains(t.Key.Item1) != true))
         {
             var (sum, seen) = given.TryGetValue((indicator, year), out var g) ? g : (0, new HashSet<string>(StringComparer.Ordinal));
@@ -349,9 +367,21 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
                     continue;
                 }
 
+                if (VanishedPart(values, totalIndicator, indicator, uat, year, fromYear) is { } last)
+                {
+                    vanished.Add(string.Create(CultureInfo.InvariantCulture, $"{geography.Matcher.ById(uat)!.Name} {year} ({indicator}, {last.Value} in {last.Year})"));
+                    continue;
+                }
+
                 observations.Add(new Observation(indicator, uat, Periods.Annual(year), 0));
                 zeros++;
             }
+        }
+
+        if (vanished.Count > 0)
+        {
+            problems.Add(new(VanishedCode,
+                $"{vanished.Count} locality-years without a row are left without a value, not 0: the part was large before and the place's total stays, so its row seems to be missing, and the county total lacks it too: {string.Join("; ", vanished)}."));
         }
 
         if (notTownGaps > 0)

@@ -6,6 +6,10 @@ import {
   correlationLink,
   filterLinks,
   holdsWithin,
+  linksChance,
+  linksMethodNotes,
+  linksSelection,
+  linksYears,
   movesTogether,
   orderedLevels,
   parseSort,
@@ -209,5 +213,14 @@ describe('correlationLink', () => {
   it('opens the 3D tab with the control as Z', () => {
     const got = correlationLink(l, 'nuts3', { datasetId: 'p', indicatorId: 'pop', period: '2023' });
     expect(got.queryParams).toMatchObject({ tab: 'correlation3d', z: 'p/pop', zperiod: '2023' });
+  });
+});
+
+describe('linksMethodNotes', () => {
+  it('states in the download every rule shown above the list', () => {
+    const notes = linksMethodNotes('App');
+    for (const rule of [linksYears(), linksSelection(), linksChance()]) {
+      expect(notes).toContain(rule);
+    }
   });
 });

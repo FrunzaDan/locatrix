@@ -47,6 +47,7 @@ import {
   parseSort,
   sortLinks,
   linksCaveat,
+  linksChance,
   linksMethodNotes,
   linksSelection,
   linksYears,
@@ -148,6 +149,7 @@ export class LinksPanelComponent {
   protected readonly caveat = linksCaveat;
   protected readonly yearsRule = linksYears;
   protected readonly selectionRule = linksSelection;
+  protected readonly chanceRule = linksChance;
   /** The file is there but did not load; one the build did not publish has its own words. */
   protected readonly failed = computed(
     () => !this.links.isLoading() && didNotLoad(this.links.error()),

@@ -1,3 +1,4 @@
+using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.Domain.Build;
 
@@ -323,5 +324,46 @@ public class LinkFinderTests
         Assert.Equal(PairVerdict.NotPartners, IndicatorPairs.Verdict(rents, faith));
         Assert.Equal(["census-marks", "marks-rents"], result.Level.Links.Select(l => $"{l.X.DatasetId}-{l.Y.DatasetId}").Order(StringComparer.Ordinal));
         Assert.Equal(1, result.NotPartners);
+    }
+
+    /// <summary>ADR-0145: a link chance could make among the pairs tested is left out before it uses a quota; one of a pairing is kept.</summary>
+    [Fact]
+    public void A_link_no_stronger_than_chance_is_left_out_except_in_a_pairing()
+    {
+        var a = Candidate("a", "x", Series(p => p + Noise(1, p) * 30));
+        var b = Candidate("b", "x", Series(p => p + Noise(2, p) * 30));
+        var pairing = new LinkPairing("vote", [new("a", "*")], [new("b", "*")]);
+        var weak = KeepIdentical with { MinRho = 0.1 };
+
+        var rho = Assert.Single(Scan([a, b], weak).Level.Links).SpearmanRho;
+        // A level that puts the bound over the link's own strength.
+        var strict = weak with { ChanceLevel = 1e-12 };
+        var left = Scan([a, b], strict);
+        var paired = Scan([a with { OnlyWith = [pairing] }, b with { PartnerIn = [pairing] }], strict);
+
+        Assert.True(Math.Abs(rho) < LinkStatistics.ChanceBound(Places, 1, 1e-12));
+        Assert.Empty(left.Level.Links);
+        Assert.Equal((1, 1), (left.WithinChance, left.Level.PairsStrong));
+        Assert.Equal(LinkStatistics.ChanceBound(Places, 1, 1e-12), left.ChanceBounds!.Value.Least);
+        Assert.Single(paired.Level.Links);
+        Assert.Equal(0, paired.WithinChance);
+        Assert.Single(Scan([a, b], weak with { ChanceLevel = 0.05 }).Level.Links);
+    }
+
+    /// <summary>ADR-0145: a side where over half the places have one value leaves the link out; one of a pairing is kept.</summary>
+    [Fact]
+    public void A_side_with_mostly_one_value_is_left_out_except_in_a_pairing()
+    {
+        var zeros = Candidate("a", "beds", Series(p => p < 22 ? 0 : p));
+        var half = Candidate("c", "beds", Series(p => p < 20 ? 0 : p));
+        var b = Candidate("b", "x", Series(p => p + Noise(2, p)));
+        var pairing = new LinkPairing("vote", [new("a", "*")], [new("b", "*")]);
+        var rule = KeepIdentical with { LeaveOutMostlyOneValue = true };
+
+        Assert.Single(Scan([zeros, b]).Level.Links);
+        Assert.Empty(Scan([zeros, b], rule).Level.Links);
+        Assert.Equal(1, Scan([zeros, b], rule).MostlyOneValue);
+        Assert.Single(Scan([half, b], rule).Level.Links);
+        Assert.Single(Scan([zeros with { OnlyWith = [pairing] }, b with { PartnerIn = [pairing] }], rule).Level.Links);
     }
 }

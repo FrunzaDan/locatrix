@@ -207,11 +207,23 @@ public interface ICountryPack
     IReadOnlySet<string>? StandoutControlIds => null;
 
     /// <summary>
+    /// Indicators that measure where a place lies (its distance from a large city, ADR-0146). Neighbours are alike in them by
+    /// construction, so the clusters and the stand-outs step leave them out. Empty: none.
+    /// </summary>
+    IReadOnlyList<LinkFamilyMember> PositionIndicators => [];
+
+    /// <summary>
     /// The population by legal domicile and the census residents a place's register ratio divides (ADR-0090: far above 1,
     /// per-inhabitant values divide by people who live elsewhere), both at the census period; null: the country has no
     /// such pair, and the relations files carry no register ratio.
     /// </summary>
     RegisterCensusPair? RegisterCensus => null;
+
+    /// <summary>
+    /// What a large city is in the dataset of the distance from the nearest one (ADR-0146); null: the country has none, and
+    /// that dataset cannot be built for it.
+    /// </summary>
+    LargeCityRule? LargeCities => null;
 }
 
 /// <summary>

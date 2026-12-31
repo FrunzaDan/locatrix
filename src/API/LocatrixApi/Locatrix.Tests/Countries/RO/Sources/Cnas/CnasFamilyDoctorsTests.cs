@@ -27,6 +27,10 @@ public class CnasFamilyDoctorsTests
         43|AOPSNAJ|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|||0|645|-645
         """;
 
+    /// <summary>A house's row under another name and, when <paramref name="noData"/>, with 0 doctors in every class of four columns (its incomes stay).</summary>
+    private static string[] House(string[] row, string name, bool noData = false) =>
+        [.. row.Select((cell, i) => i == 1 ? name : noData && i >= 2 && (i - 2) % 4 == 0 ? "0" : cell)];
+
     [Fact]
     public void Reads_the_2021_layout_and_keeps_counts_without_an_income_average_where_a_class_has_no_income()
     {
@@ -40,7 +44,8 @@ public class CnasFamilyDoctorsTests
         Assert.Equal(62084.01, CountyFixtures.Value(observations, "family_doctor_mean_income", "RO121", "2021-Q1"));
         Assert.Equal(139, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO422", "2021-Q1"));
         Assert.Equal(67989.2, CountyFixtures.Value(observations, "family_doctor_mean_income", "RO422", "2021-Q1"));
-        Assert.Equal(192 + 139 + 642, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO", "2021-Q1"));
+        // The table has two of the three counties of the test geography: no national value.
+        Assert.Null(CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO", "2021-Q1"));
         Assert.Null(CountyFixtures.Value(observations, "family_doctor_mean_income", "RO", "2021-Q1"));
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.ValueOutOfRange && i.Message.Contains("6 of 642", StringComparison.Ordinal));
     }
@@ -60,11 +65,43 @@ public class CnasFamilyDoctorsTests
     }
 
     [Fact]
+    public void The_country_is_the_sum_of_the_county_houses_whether_the_national_house_sent_data_or_not()
+    {
+        var lines = CountyFixtures.Rows(Table2021);
+        List<string[]> rows = [lines[0], lines[1], lines[2], lines[3], House(lines[2], "București")];
+        var opsnaj = lines.Single(l => l[1].Trim() == "OPSNAJ");
+
+        foreach (List<string[]> table in new[] { rows, [.. rows, opsnaj], [.. rows, House(opsnaj, "OPSNAJ", noData: true)] })
+        {
+            var context = CountyFixtures.Context();
+            var observations = CnasFamilyDoctorsBuilder.Observations(CnasFamilyDoctorsBuilder.ReadTable(table, "2021-Q1", context.Issues), null, "2021-Q1", context);
+
+            Assert.Equal(192 + 139 + 192, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO", "2021-Q1"));
+            Assert.NotNull(CountyFixtures.Value(observations, "family_doctor_mean_income", "RO", "2021-Q1"));
+        }
+    }
+
+    [Fact]
+    public void A_county_with_no_doctor_in_any_class_sent_no_data_and_has_no_value_nor_has_the_country()
+    {
+        // As Prahova in 2022-Q2: 0 doctors in every class beside real incomes.
+        var context = CountyFixtures.Context();
+        var lines = CountyFixtures.Rows(Table2021);
+        List<string[]> rows = [lines[0], lines[1], lines[2], lines[3], House(lines[2], "București", noData: true)];
+
+        var observations = CnasFamilyDoctorsBuilder.Observations(CnasFamilyDoctorsBuilder.ReadTable(rows, "2021-Q1", context.Issues), null, "2021-Q1", context);
+
+        Assert.Equal(["RO121", "RO422"], observations.Select(o => o.GeoId).Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal(192, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO121", "2021-Q1"));
+        Assert.Contains(context.Issues.Issues, i => i.Severity == IssueSeverity.Warning && i.Message.StartsWith("RO321 ('București'): 0 doctors in every class", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void A_duplicated_county_row_is_reported_and_counted_once_in_the_county_and_the_national_total()
     {
-        // The 2021 table's header, Alba and Caraș (OPSNAJ and TOTAL left out so the national mean is defined), Caraș twice.
+        // The 2021 table's header, Alba, Caraș and Alba's row as Bucharest (OPSNAJ and TOTAL left out), Caraș twice.
         var lines = CountyFixtures.Rows(Table2021);
-        List<string[]> once = [lines[0], lines[1], lines[2], lines[3]];
+        List<string[]> once = [lines[0], lines[1], lines[2], lines[3], House(lines[2], "București")];
         List<string[]> twice = [.. once, lines[3]];
         var reference = CountyFixtures.Context();
         var context = CountyFixtures.Context();
@@ -73,7 +110,7 @@ public class CnasFamilyDoctorsTests
         var observations = CnasFamilyDoctorsBuilder.Observations(CnasFamilyDoctorsBuilder.ReadTable(twice, "2021-Q1", context.Issues), null, "2021-Q1", context);
 
         Assert.Equal(139, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO422", "2021-Q1"));
-        Assert.Equal(192 + 139, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO", "2021-Q1"));
+        Assert.Equal(192 + 139 + 192, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO", "2021-Q1"));
         Assert.Equal(CountyFixtures.Value(expected, "family_doctor_mean_income", "RO", "2021-Q1"), CountyFixtures.Value(observations, "family_doctor_mean_income", "RO", "2021-Q1"));
         Assert.NotNull(CountyFixtures.Value(observations, "family_doctor_mean_income", "RO", "2021-Q1"));
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.DuplicateObservation && i.Message.Contains("RO422", StringComparison.Ordinal));

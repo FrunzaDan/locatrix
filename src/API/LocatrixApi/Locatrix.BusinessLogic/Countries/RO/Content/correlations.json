@@ -1186,6 +1186,51 @@
       ]
     },
     {
+      "id": "class-size-and-exam-marks",
+      "theme": "education",
+      "title": {
+        "en": "Do pupils get better marks in smaller classes?",
+        "ro": "Iau elevii note mai mari în clasele cu mai puțini copii?"
+      },
+      "question": {
+        "en": "Do places with fewer pupils in a lower secondary class in the 2024–2025 school year have higher marks at the end of 8th grade in 2025?",
+        "ro": "Localitățile cu mai puțini elevi într-o clasă de gimnaziu în anul școlar 2024–2025 au note mai mari la finalul clasei a VIII-a în 2025?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-school-classes-uat",
+          "indicatorId": "pupils_per_class_lower_secondary"
+        },
+        "period": "2024-2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_mean_average"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Which way the dots lean, and in how many counties the link goes the same way (“Same sign in”). Then see whether the places with small classes are also the smallest places.",
+        "ro": "În ce parte înclină punctele și în câte județe legătura are același sens („Același sens în”). Vedeți apoi dacă localitățile cu puțini elevi în clasă sunt și cele mai mici."
+      },
+      "caveats": [
+        {
+          "en": "Small classes are mostly in small communes, which differ in many other ways too. The chart does not show what the size of a class does for a pupil.",
+          "ro": "Clasele cu puțini elevi sunt mai ales în comune mici, care se deosebesc de celelalte și în multe alte privințe. Graficul nu arată ce înseamnă pentru un elev să aibă mai puțini colegi de clasă."
+        },
+        {
+          "en": "The number of pupils is the average of all lower secondary classes in the place, not of the class that sat the exam.",
+          "ro": "Numărul de elevi este media tuturor claselor de gimnaziu din localitate, nu numărul din clasa care a dat examenul."
+        },
+        {
+          "en": "Marks are counted where the school is, not where the pupil lives; places with fewer than ten candidates have no result.",
+          "ro": "Notele sunt numărate acolo unde este școala, nu unde locuiește elevul; localitățile cu mai puțin de zece candidați nu au rezultat."
+        }
+      ]
+    },
+    {
       "id": "where-women-outlive-men",
       "theme": "health",
       "title": {
@@ -1417,60 +1462,6 @@
       ]
     },
     {
-      "id": "more-children-per-classroom-and-marks",
-      "theme": "education",
-      "title": {
-        "en": "Did marks change differently where children grew faster than classrooms?",
-        "ro": "S-au schimbat altfel notele unde numărul copiilor a crescut mai repede decât cel al sălilor de clasă?"
-      },
-      "question": {
-        "en": "From 2015 to 2025, did marks change differently in places where the number of children aged 10 to 14 for each classroom rose the most?",
-        "ro": "Între 2015 și 2025, s-au schimbat altfel notele în localitățile în care a crescut cel mai mult numărul de copii de 10–14 ani la fiecare sală de clasă?"
-      },
-      "x": {
-        "ref": {
-          "datasetId": "ro-population-age-uat",
-          "indicatorId": "age_10_14"
-        },
-        "period": "2025",
-        "combine": {
-          "op": "over",
-          "with": {
-            "datasetId": "ro-school-buildings-uat",
-            "indicatorId": "classrooms_total"
-          }
-        }
-      },
-      "y": {
-        "ref": {
-          "datasetId": "ro-national-evaluation",
-          "indicatorId": "en_mean_average"
-        },
-        "period": "2025"
-      },
-      "yFrom": "2015",
-      "xFrom": "2015",
-      "level": "lau",
-      "lookFor": {
-        "en": "Two kinds of places can be on the far right: suburbs with many new children, and places where most classrooms went out of the count. Did marks change differently in either?",
-        "ro": "În extrema dreaptă pot fi două feluri de localități: suburbii cu mulți copii noi și localități în care cele mai multe săli de clasă au ieșit din evidență. S-au schimbat altfel notele în vreuna dintre ele?"
-      },
-      "caveats": [
-        {
-          "en": "Children are counted by address and pupils where the school is; many from growing communes study in the city.",
-          "ro": "Copiii sunt numărați după adresă, iar elevii acolo unde este școala; mulți din comunele care cresc învață la oraș."
-        },
-        {
-          "en": "Exam papers differ from year to year, so read the difference between places, not the change itself.",
-          "ro": "Subiectele diferă de la an la an, deci urmăriți diferența dintre localități, nu schimbarea în sine."
-        },
-        {
-          "en": "Classrooms of all school levels are counted, not only those of lower secondary school.",
-          "ro": "Sunt numărate sălile de clasă de la toate nivelurile, nu numai cele de gimnaziu."
-        }
-      ]
-    },
-    {
       "id": "own-taxes-and-staff-pay",
       "theme": "public-money",
       "title": {
@@ -1675,6 +1666,53 @@
         {
           "en": "Employees are counted where they work; the self-employed and people working abroad are not among them.",
           "ro": "Salariații sunt numărați acolo unde lucrează; cei care lucrează pe cont propriu sau în străinătate nu sunt printre ei."
+        }
+      ]
+    },
+    {
+      "id": "jobs-and-people-counties",
+      "theme": "economy",
+      "title": {
+        "en": "Where jobs grew, did people stay?",
+        "ro": "Unde s-au înmulțit locurile de muncă, au rămas și oamenii?"
+      },
+      "question": {
+        "en": "From 2008 to 2024, did the population change differently in the counties where the number of employees grew and in those where it fell?",
+        "ro": "Între 2008 și 2024, s-a schimbat altfel populația în județele în care numărul salariaților a crescut față de cele în care a scăzut?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-employees-uat",
+          "indicatorId": "employees_average"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        },
+        "period": "2024"
+      },
+      "yFrom": "2008",
+      "xFrom": "2008",
+      "level": "nuts3",
+      "lookFor": {
+        "en": "The counties in each corner: jobs and people both up, both down, or one up and the other down. See also how far a single county stretches the two axes.",
+        "ro": "Județele din fiecare colț: cele în care au crescut și numărul salariaților, și populația, cele în care au scăzut amândouă și cele în care a crescut numai una dintre ele. Vedeți și cât de mult lungește un singur județ cele două axe."
+      },
+      "caveats": [
+        {
+          "en": "The chart does not show what came first: people may follow jobs, and firms may follow people.",
+          "ro": "Graficul nu arată ce a fost mai întâi: oamenii pot merge după locuri de muncă, iar firmele, acolo unde sunt oameni."
+        },
+        {
+          "en": "People are counted by registered address, so many who left are still counted. Set against the 2021 census, the share of people registered but not living there is largest in Vaslui and Iași.",
+          "ro": "Oamenii sunt numărați după domiciliul din acte, deci mulți dintre cei plecați apar în continuare. Față de recensământul din 2021, ponderea celor cu domiciliul acolo care nu locuiesc în județ este cea mai mare în Vaslui și Iași."
+        },
+        {
+          "en": "Employees are counted where they work. People who work for themselves, on their own land or abroad are not among them.",
+          "ro": "Salariații sunt numărați acolo unde lucrează. Cei care lucrează pe cont propriu, pe pământul lor sau în străinătate nu sunt printre ei."
         }
       ]
     },
@@ -2017,51 +2055,6 @@
         {
           "en": "December values include seasonal unemployment.",
           "ro": "Valorile din decembrie includ șomajul sezonier."
-        }
-      ]
-    },
-    {
-      "id": "who-pays-their-own-way",
-      "theme": "public-money",
-      "title": {
-        "en": "Do richer counties rely less on state money?",
-        "ro": "Depind județele mai bogate mai puțin de banii statului?"
-      },
-      "question": {
-        "en": "Do local budgets in richer counties rely more on their own revenue and less on money from the state in 2024?",
-        "ro": "În 2024, bugetele locale din județele mai bogate se bazau mai mult pe veniturile proprii și mai puțin pe banii de la stat?"
-      },
-      "x": {
-        "ref": {
-          "datasetId": "ro-gdp-nuts3",
-          "indicatorId": "gdp_per_inhabitant"
-        },
-        "period": "2024"
-      },
-      "y": {
-        "ref": {
-          "datasetId": "ro-local-budget-per-capita",
-          "indicatorId": "own_revenue_share"
-        },
-        "period": "2024"
-      },
-      "level": "nuts3",
-      "lookFor": {
-        "en": "How closely the share of own revenue follows the economy, and the counties whose municipalities have a higher, or lower, share of own revenue than the county's GDP suggests.",
-        "ro": "Cât de strâns merge ponderea veniturilor proprii împreună cu economia. Căutați județele ale căror localități au o pondere a veniturilor proprii mai mare sau mai mică decât sugerează PIB-ul județului."
-      },
-      "caveats": [
-        {
-          "en": "County values cover the county's municipalities, not the county council. Own revenue includes the shares of personal income tax that municipalities keep.",
-          "ro": "Valorile pe județ adună localitățile din județ, fără consiliul județean. Veniturile proprii includ cotele din impozitul pe venit care le revin localităților."
-        },
-        {
-          "en": "EU-funded projects raise total revenue in the years they are paid, which lowers the share.",
-          "ro": "Proiectele cu bani europeni cresc veniturile totale în anii în care sunt plătite, iar ponderea veniturilor proprii scade."
-        },
-        {
-          "en": "Richer counties get more from the income tax, and that counts as own revenue. Own revenue without the income-tax shares is available in lei per inhabitant.",
-          "ro": "Județele mai bogate primesc mai mult din impozitul pe venit, care se socotește la venituri proprii. Veniturile proprii fără aceste cote există în lei pe locuitor."
         }
       ]
     },
@@ -2860,8 +2853,8 @@
         "ro": "Mai mult șomaj, mai mulți beneficiari de venit minim?"
       },
       "question": {
-        "en": "Do counties with a higher registered unemployment rate in December 2023 also have more minimum income beneficiaries per 1,000 residents in 2023, and do counties with a high and a low GDP per inhabitant form separate groups?",
-        "ro": "Județele cu un șomaj înregistrat mai mare în decembrie 2023 au și mai mulți beneficiari de venit minim la 1.000 de locuitori în 2023? Formează grupuri separate județele cu PIB mare pe locuitor și cele cu PIB mic?"
+        "en": "Do counties with a higher registered unemployment rate in December 2023 also have more minimum income beneficiaries per 1,000 residents in 2023?",
+        "ro": "Județele cu un șomaj înregistrat mai mare în decembrie 2023 au și mai mulți beneficiari de venit minim la 1.000 de locuitori în 2023?"
       },
       "x": {
         "ref": {
@@ -2877,17 +2870,10 @@
         },
         "period": "2023"
       },
-      "z": {
-        "ref": {
-          "datasetId": "ro-gdp-nuts3",
-          "indicatorId": "gdp_per_inhabitant"
-        },
-        "period": "2023"
-      },
       "level": "nuts3",
       "lookFor": {
-        "en": "The counties far from the line in the two-axis view, and whether the rich and poor counties form separate groups in 3D.",
-        "ro": "Ce județe stau departe de linie în graficul cu două axe și dacă județele bogate și cele sărace formează grupuri separate în 3D."
+        "en": "How close the counties are to the line, and which stand far from it: more beneficiaries than their unemployment suggests, or fewer.",
+        "ro": "Cât de aproape de linie stau județele și care sunt departe de ea: cu mai mulți beneficiari decât sugerează șomajul sau cu mai puțini."
       },
       "caveats": [
         {
@@ -2895,12 +2881,12 @@
           "ro": "Comparăm locuri, nu oameni: un tipar între locuri nu spune nimic despre un om anume care trăiește acolo."
         },
         {
-          "en": "The third axis (depth) is there to test whether the first two only follow size, wealth or age: look at how the picture changes when you turn it.",
-          "ro": "A treia axă (adâncimea) ajută să vedeți dacă legătura dintre primele două vine doar din mărime, nivel economic sau vârstă. Rotiți graficul și urmăriți cum se schimbă imaginea."
-        },
-        {
           "en": "Registered unemployment counts only people who registered with the employment agency.",
           "ro": "Șomajul înregistrat cuprinde doar persoanele înscrise la agenția pentru ocuparea forței de muncă."
+        },
+        {
+          "en": "Some people may be in both figures; the sources do not say how many.",
+          "ro": "Unii oameni pot apărea în ambele cifre; sursele nu spun câți."
         },
         {
           "en": "A beneficiary is a family or a person living alone, not every person in the family.",
@@ -3115,15 +3101,15 @@
       ]
     },
     {
-      "id": "education-roma-share-money-per-pupil-and-results-3d",
+      "id": "education-roma-share-money-per-pupil",
       "theme": "education",
       "title": {
         "en": "Is there as much money per pupil where more Roma live?",
         "ro": "Ajung la fel de mulți bani pe elev unde locuiesc mai mulți romi?"
       },
       "question": {
-        "en": "Did municipalities with a larger share of residents who declared Roma ethnicity in 2021 spend less from the local budget per pupil that year, and how did the national evaluation results of their schools compare?",
-        "ro": "Localitățile în care o parte mai mare dintre locuitori și-au declarat etnia romă în 2021 au cheltuit în același an mai puțin pe elev din bugetul local? Și ce rezultate au avut școlile lor la Evaluarea Națională?"
+        "en": "Did municipalities with a larger share of residents who declared Roma ethnicity in 2021 spend less from the local budget per pupil that year?",
+        "ro": "Localitățile în care o parte mai mare dintre locuitori și-au declarat etnia romă în 2021 au cheltuit în același an mai puțin pe elev din bugetul local?"
       },
       "x": {
         "ref": {
@@ -3139,34 +3125,27 @@
         },
         "period": "2021"
       },
-      "z": {
-        "ref": {
-          "datasetId": "ro-national-evaluation",
-          "indicatorId": "en_share_average_5"
-        },
-        "period": "2021"
-      },
       "level": "lau",
       "lookFor": {
-        "en": "Whether spending per pupil falls along the Roma share, then whether the results do; then set the exam year to 2026 and see whether the picture is the same five years later.",
-        "ro": "Dacă suma pe elev scade pe măsură ce crește ponderea romilor și dacă scad și rezultatele. Apoi alegeți anul 2026 pentru examen și vedeți dacă imaginea este aceeași după cinci ani."
+        "en": "Most places sit near zero on the Roma axis. Look at the places to the right: do they spend more or less per pupil than others in the same county? See also in how many counties the link goes the same way (“Same sign in”).",
+        "ro": "Cele mai multe localități stau aproape de zero pe axa cu ponderea romilor. Uitați-vă la cele din dreapta: cheltuiesc mai mult sau mai puțin pe elev decât altele din același județ? Vedeți și în câte județe legătura are același sens („Același sens în”)."
       },
       "caveats": [
         {
-          "en": "Places, not people: results belong to the schools in the municipality, whose pupils may come from elsewhere; nothing here is about any pupil's ethnicity.",
-          "ro": "Comparăm locuri, nu oameni: rezultatele sunt ale școlilor din localitate, unde pot învăța și elevi din altă parte. Nimic de aici nu privește etnia vreunui elev."
-        },
-        {
-          "en": "Places with fewer than 10 candidates have no result.",
-          "ro": "Localitățile cu mai puțin de 10 candidați nu au rezultat."
+          "en": "Places, not people: the money is for all the schools of a municipality, whose pupils may come from elsewhere; nothing here is about any pupil's ethnicity.",
+          "ro": "Comparăm locuri, nu oameni: banii sunt pentru toate școlile din localitate, unde pot învăța și elevi din altă parte. Nimic de aici nu privește etnia vreunui elev."
         },
         {
           "en": "The shares come from the 2021 census, where people declared their own ethnicity; for many the census has no answer. A place with a large share is not home to one group only.",
           "ro": "Ponderile sunt cele de la recensământul din 2021, unde etnia este cea declarată de oameni; pentru mulți, recensământul nu are un răspuns. O localitate cu o pondere mare nu este locuită de un singur grup."
         },
         {
-          "en": "Only places with a published count and exam results are here, and school money from the county and the state is not included.",
-          "ro": "Apar numai localitățile pentru care INS publică numărul și care au rezultate la examen. Banii pentru școli de la județ și de la stat nu sunt incluși."
+          "en": "Places whose count the statistics office hides because it is very small are left out. School money from the county and the state is not included.",
+          "ro": "Lipsesc localitățile pentru care INS ascunde numărul fiindcă este foarte mic. Banii pentru școli de la județ și de la stat nu sunt incluși."
+        },
+        {
+          "en": "One investment can make the sum per pupil of a small place very large, and a few such places stretch the axis.",
+          "ro": "Într-o localitate mică, o singură investiție poate face suma pe elev foarte mare, iar câteva astfel de localități întind axa."
         }
       ]
     },
@@ -3691,44 +3670,6 @@
       ]
     },
     {
-      "id": "natural-change-two-series",
-      "theme": "two-sources",
-      "title": {
-        "en": "Births minus deaths: do Eurostat and INS give the same figure?",
-        "ro": "Nașteri minus decese: dau Eurostat și INS aceeași cifră?"
-      },
-      "question": {
-        "en": "Do the Eurostat natural change rate and the one Clar computes from INS births and deaths per 1,000 inhabitants by domicile agree in 2024?",
-        "ro": "În 2024, rata sporului natural de la Eurostat este aceeași cu cea calculată de Clar din nașterile și decesele publicate de INS, la 1.000 de locuitori după domiciliu?"
-      },
-      "x": {
-        "ref": {
-          "datasetId": "ro-population-change-nuts3",
-          "indicatorId": "natural_change_rate"
-        },
-        "period": "2024"
-      },
-      "y": {
-        "ref": {
-          "datasetId": "ro-population-change-rates",
-          "indicatorId": "natural_change_per_1000"
-        },
-        "period": "2024"
-      },
-      "line": "identity",
-      "level": "nuts3",
-      "lookFor": {
-        "en": "Places on the dashed line agree. Look at which counties lie well off it and on which side.",
-        "ro": "Județele de pe linia întreruptă au aceeași valoare la ambele. Vedeți care stau departe de ea și de ce parte."
-      },
-      "caveats": [
-        {
-          "en": "They divide by different populations: Eurostat by the average population of the year, the INS-based series by the population by domicile on 1 January. This shifts counties with many people abroad.",
-          "ro": "Se împart la populații diferite: Eurostat folosește populația medie a anului, iar seria bazată pe INS, populația după domiciliu de la 1 ianuarie. De aceea se deplasează județele cu mulți oameni plecați în străinătate."
-        }
-      ]
-    },
-    {
       "id": "assault-and-domestic-violence-reports",
       "theme": "safety-justice",
       "title": {
@@ -3852,6 +3793,58 @@
         {
           "en": "One investment can move the figure of a small place.",
           "ro": "Într-o localitate mică, o singură investiție poate schimba mult cifra."
+        }
+      ]
+    },
+    {
+      "id": "school-computers-and-marks",
+      "theme": "education",
+      "title": {
+        "en": "Are exam marks higher where schools have more computers?",
+        "ro": "Sunt notele mai mari unde școlile au mai multe calculatoare?"
+      },
+      "question": {
+        "en": "Do places whose schools had more computers and other IT equipment per pupil in the 2024–2025 school year also have higher marks at the end of 8th grade in 2025?",
+        "ro": "Localitățile ale căror școli aveau în anul școlar 2024–2025 mai multe calculatoare și alte echipamente IT pentru fiecare elev au și note mai mari la finalul clasei a VIII-a în 2025?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-school-facilities-uat",
+          "indicatorId": "it_equipment_total"
+        },
+        "period": "2024",
+        "combine": {
+          "op": "over",
+          "with": {
+            "datasetId": "ro-school-population",
+            "indicatorId": "pupils_preuniversity"
+          }
+        }
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_mean_average"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the dots lean in any direction, and how much marks differ between places with about as much equipment per pupil.",
+        "ro": "Dacă punctele înclină în vreun fel și cât diferă notele între localitățile cu cam tot atâtea echipamente pentru un elev."
+      },
+      "caveats": [
+        {
+          "en": "The devices are counted, not how they are used in lessons. The chart cannot show whether computers help pupils learn.",
+          "ro": "Sunt numărate echipamentele, nu felul în care sunt folosite la ore. Graficul nu poate arăta dacă ele îi ajută pe elevi să învețe."
+        },
+        {
+          "en": "The equipment is that of schools of all levels in the place, tablets included, while the marks are only those of the 8th grade.",
+          "ro": "Echipamentele sunt ale școlilor de toate nivelurile din localitate, inclusiv tabletele, iar notele sunt numai cele de la finalul clasei a VIII-a."
+        },
+        {
+          "en": "Marks are counted where the school is, not where the pupil lives; places with fewer than ten candidates have no result.",
+          "ro": "Notele sunt numărate acolo unde este școala, nu unde locuiește elevul; localitățile cu mai puțin de zece candidați nu au rezultat."
         }
       ]
     },

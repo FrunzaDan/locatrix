@@ -42,7 +42,12 @@ describe('placed breaks', () => {
     expect(placedBreaks([country, north, south])).toHaveLength(1);
     expect(shared.series).toEqual(['North', 'South']);
     expect(breakLabel(shared)).toBe('Break in series (break in time series) for North, South');
-    expect(breakLineLabel(shared)).toBe('Break in series: North, South');
+    expect(breakLineLabel(shared, 3)).toBe('Break in series: North, South');
+    // Every line shown carries it, or more than two do: the names say nothing or do not fit.
+    expect(breakLineLabel(shared, 2)).toBe('Break in series');
+    expect(breakLineLabel({ ...shared, series: ['North', 'South', 'West'] }, 5)).toBe(
+      'Break in series',
+    );
     expect(breakNote(shared)).toBe(
       'Break in series (break in time series) in 2023 for North, South',
     );

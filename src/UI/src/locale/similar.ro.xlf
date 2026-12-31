@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "similar" area (ADR-0026, ai_docs/web/i18n.md): ids start with "similar.". Similar places, places like yours (ADR-0147). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="similar.compare.heading">
+      <notes>
+        <note category="description">Heading of the way from the Compare page to one place&apos;s similar
+              places</note>
+      </notes>
+      <segment>
+        <source>Compare a place with the places like it</source>
+        <target>Comparați o localitate cu cele asemănătoare</target>
+      </segment>
+    </unit>
+    <unit id="similar.compare.intro">
+      <notes>
+        <note category="description">Under the heading of the way from the Compare page to one place&apos;s similar
+            places</note>
+      </notes>
+      <segment>
+        <source> Pick one place. Its page opens beside the places most like it today. </source>
+        <target> Alegeți o localitate. Se deschide pagina ei, cu localitățile care îi seamănă cel mai mult astăzi. </target>
+      </segment>
+    </unit>
+    <unit id="similar.compare.label">
+      <notes>
+        <note category="description">Label of the field that finds the place to set beside the ones like it, on the Compare
+            page</note>
+      </notes>
+      <segment>
+        <source>A place</source>
+        <target>O localitate</target>
+      </segment>
+    </unit>
+    <unit id="similar.fromAll">
+      <notes>
+        <note category="description">Link under the strip of every place to the tab that sets the place beside the ones most
+            like it</note>
+      </notes>
+      <segment>
+        <source>Compare it only with places like it</source>
+        <target>Comparați-o numai cu localitățile asemănătoare</target>
+      </segment>
+    </unit>
+    <unit id="similar.tab">
+      <notes>
+        <note category="description">Tab of a place&apos;s page, the places most like it and where it stands among them</note>
+      </notes>
+      <segment>
+        <source>Similar places</source>
+        <target>Localități asemănătoare</target>
+      </segment>
+    </unit>
+    <unit id="similar.list.heading">
+      <notes>
+        <note category="description">Heading of the table of the places most like a place</note>
+      </notes>
+      <segment>
+        <source> Which places these are </source>
+        <target> Care sunt aceste localități </target>
+      </segment>
+    </unit>
+    <unit id="similar.list.intro">
+      <notes>
+        <note category="description">Under the heading of the table of the places most like a place</note>
+      </notes>
+      <segment>
+        <source> The most alike first. Each name opens the places like that one. </source>
+        <target> Cele mai asemănătoare sunt primele. Fiecare nume deschide localitățile asemănătoare cu ea. </target>
+      </segment>
+    </unit>
+    <unit id="similar.tick.compare">
+      <notes>
+        <note category="description">Link over the table of similar places that opens this place and the ticked ones on the
+            Compare page</note>
+      </notes>
+      <segment>
+        <source>See side by side</source>
+        <target>Vedeți-le față în față</target>
+      </segment>
+    </unit>
+    <unit id="similar.place">
+      <notes>
+        <note category="description">Column of the names in the table of similar places</note>
+      </notes>
+      <segment>
+        <source> Place </source>
+        <target> Localitate </target>
+      </segment>
+    </unit>
+    <unit id="similar.list.leftOut">
+      <notes>
+        <note category="description">Under the heading of a trait the reader left out, in the table of similar
+                    places</note>
+      </notes>
+      <segment>
+        <source>left out</source>
+        <target>lăsat deoparte</target>
+      </segment>
+    </unit>
+    <unit id="similar.list.self">
+      <notes>
+        <note category="description">Marks the row of the page&apos;s own place in the table of similar
+                        places</note>
+      </notes>
+      <segment>
+        <source>this place</source>
+        <target>această localitate</target>
+      </segment>
+    </unit>
+    <unit id="similar.list.none">
+      <notes>
+        <note category="description">In the table of similar places, in place of a number the source does not
+                      give</note>
+      </notes>
+      <segment>
+        <source>no value</source>
+        <target>fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="similar.tick.none">
+      <notes>
+        <note category="description">Over the table of similar places, before any is ticked; MOST is the number 2</note>
+      </notes>
+      <segment>
+        <source>To see all their values side by side, tick up to <ph id="0" equiv="most" disp="most"/> places.</source>
+        <target>Ca să vedeți toate valorile față în față, bifați cel mult <ph id="0" equiv="most"/> localități.</target>
+      </segment>
+    </unit>
+    <unit id="similar.tick.full">
+      <notes>
+        <note category="description">Over the table of similar places, as many ticked as fit beside this place; NAMES is a list of places</note>
+      </notes>
+      <segment>
+        <source>Ticked: <ph id="0" equiv="names" disp="names"/>. No more fit side by side; untick one to choose another.</source>
+        <target>Bifate: <ph id="0" equiv="names"/>. Mai multe nu încap una lângă alta; debifați una ca să alegeți alta.</target>
+      </segment>
+    </unit>
+    <unit id="similar.tick.one">
+      <notes>
+        <note category="description">Over the table of similar places, one ticked; NAMES is the place</note>
+      </notes>
+      <segment>
+        <source>Ticked: <ph id="0" equiv="names" disp="names"/>. You can tick one more.</source>
+        <target>Bifate: <ph id="0" equiv="names"/>. Mai puteți bifa una.</target>
+      </segment>
+    </unit>
+    <unit id="similar.tick.label">
+      <notes>
+        <note category="description">Accessible name of the box beside a similar place that takes it to the Compare page; NAME is the place</note>
+      </notes>
+      <segment>
+        <source>Tick <ph id="0" equiv="name" disp="name"/> to compare it</source>
+        <target>Bifați <ph id="0" equiv="name"/> pentru comparație</target>
+      </segment>
+    </unit>
+    <unit id="similar.legend.place">
+      <notes>
+        <note category="description">Legend of the strips of the Similar places tab, the diamond of the page&apos;s
+        place</note>
+      </notes>
+      <segment>
+        <source>This place</source>
+        <target>Această localitate</target>
+      </segment>
+    </unit>
+    <unit id="similar.legend.peer">
+      <notes>
+        <note category="description">Legend of the strips of the Similar places tab, a dot for each similar
+        place</note>
+      </notes>
+      <segment>
+        <source>A similar place</source>
+        <target>O localitate asemănătoare</target>
+      </segment>
+    </unit>
+    <unit id="similar.legend.half">
+      <notes>
+        <note category="description">Legend of the strips of the Similar places tab, a box with a line inside, for the middle
+        half of the similar places and their median</note>
+      </notes>
+      <segment>
+        <source>Their middle half and the middle one</source>
+        <target>Jumătatea lor din mijloc și valoarea din mijloc</target>
+      </segment>
+    </unit>
+    <unit id="similar.measure.none">
+      <notes>
+        <note category="description">In place of a number, when the page&apos;s place has none for a measure of the Similar
+                places tab</note>
+      </notes>
+      <segment>
+        <source>No value</source>
+        <target>Fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="similar.loading">
+      <notes>
+        <note category="description">While the values of the Similar places tab load</note>
+      </notes>
+      <segment>
+        <source>Loading the similar places…</source>
+        <target>Se încarcă localitățile asemănătoare…</target>
+      </segment>
+    </unit>
+    <unit id="similar.failed">
+      <notes>
+        <note category="description">The values of the Similar places tab failed to load</note>
+      </notes>
+      <segment>
+        <source>The similar places could not be loaded.</source>
+        <target>Localitățile asemănătoare nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="similar.traits.label">
+      <notes>
+        <note category="description">Accessible name of the buttons that choose what makes places alike</note>
+      </notes>
+      <segment>
+        <source>What makes places alike</source>
+        <target>După ce se aseamănă localitățile</target>
+      </segment>
+    </unit>
+    <unit id="similar.traits.fewest">
+      <notes>
+        <note category="description">Under the buttons that choose what makes places alike, when only two are
+          on</note>
+      </notes>
+      <segment>
+        <source> At least two must stay on. </source>
+        <target> Cel puțin două trebuie să rămână. </target>
+      </segment>
+    </unit>
+    <unit id="similar.missing">
+      <notes>
+        <note category="description">Shown when the place has no value for a trait, so no similar places can be found;
+              TRAITS is a list of their names</note>
+      </notes>
+      <segment>
+        <source>No similar places can be found, because this place has no value for: <ph id="0" equiv="TRAITS" disp="{{
+              lacking()  // i18n(ph=&quot;traits&quot;)
+            }}"/>.</source>
+        <target>Nu putem găsi localități asemănătoare, fiindcă aceasta nu are valoare la: <ph id="0" equiv="TRAITS"/>.</target>
+      </segment>
+    </unit>
+    <unit id="similar.notListed">
+      <notes>
+        <note category="description">Shown when the place is not in the list the similar places are taken
+              from</note>
+      </notes>
+      <segment>
+        <source>This place is not among those compared.</source>
+        <target>Această localitate nu este printre cele comparate.</target>
+      </segment>
+    </unit>
+    <unit id="similar.traits.about">
+      <notes>
+        <note category="description">Opens the explanations of what makes places alike, on the Similar places
+            tab</note>
+      </notes>
+      <segment>
+        <source>What each of these counts</source>
+        <target>Ce înseamnă fiecare</target>
+      </segment>
+    </unit>
+    <unit id="similar.measures.heading">
+      <notes>
+        <note category="description">Heading of the measures on which a place is set beside the places most like
+              it</note>
+      </notes>
+      <segment>
+        <source> Compared with the places like it </source>
+        <target> Față de localitățile asemănătoare </target>
+      </segment>
+    </unit>
+    <unit id="similar.csv">
+      <notes>
+        <note category="description">Button that downloads the similar places and their values as CSV</note>
+      </notes>
+      <segment>
+        <source>Download CSV</source>
+        <target>Descărcați CSV</target>
+      </segment>
+    </unit>
+    <unit id="similar.noValue">
+      <notes>
+        <note category="description">On the Similar places tab, in the place of a number the source does not give</note>
+      </notes>
+      <segment>
+        <source>no value</source>
+        <target>fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="similar.status.kept">
+      <notes>
+        <note category="description">Under the traits on the Similar places tab once the reader has left some out; TRAITS is a list of the names of those still on</note>
+      </notes>
+      <segment>
+        <source>Compared now only by: <ph id="0" equiv="traits" disp="names"/>.</source>
+        <target>Acum se compară numai după: <ph id="0" equiv="traits"/>.</target>
+      </segment>
+    </unit>
+    <unit id="similar.status.found">
+      <notes>
+        <note category="description">Under the traits on the Similar places tab; PLACES is a count of places in words, e.g. 20 municipalities, COMPARED the number they were chosen from</note>
+      </notes>
+      <segment>
+        <source>The <ph id="0" equiv="count" disp="count"/> most alike, out of <ph id="1" equiv="compared" disp="compared"/>.</source>
+        <target>Cele mai asemănătoare <ph id="0" equiv="count"/>, alese din <ph id="1" equiv="compared"/>.</target>
+      </segment>
+    </unit>
+    <unit id="similar.csv.how">
+      <notes>
+        <note category="description">Note in the CSV of the Similar places tab; APP is the app&apos;s name, TRAITS a list of labels</note>
+      </notes>
+      <segment>
+        <source>The places were found by <ph id="0" equiv="app" disp="appName"/>, nearest first, by where they stand among all places on these figures, each with the same weight: <ph id="1" equiv="traits" disp="traits"/>. Order 0 is the place itself.</source>
+        <target>Localitățile au fost găsite de <ph id="0" equiv="app"/>, cele mai asemănătoare primele, după poziția lor între toate localitățile la aceste cifre, fiecare cu aceeași pondere: <ph id="1" equiv="traits"/>. Numărul de ordine 0 este localitatea însăși.</target>
+      </segment>
+    </unit>
+    <unit id="similar.csv.means">
+      <notes>
+        <note category="description">Note in the CSV of the Similar places tab; APP is the app&apos;s name, FIGURES a list of labels with their years</note>
+      </notes>
+      <segment>
+        <source>Means of several years, computed by <ph id="0" equiv="app" disp="appName"/>: <ph id="1" equiv="figures" disp="means.join(&apos;; &apos;)"/>.</source>
+        <target>Medii pe mai mulți ani, calculate de <ph id="0" equiv="app"/>: <ph id="1" equiv="figures"/>.</target>
+      </segment>
+    </unit>
+    <unit id="similar.figure.mean">
+      <notes>
+        <note category="description">Beside a figure that is the mean of several years; FROM and TO are the first and the last year</note>
+      </notes>
+      <segment>
+        <source>mean of <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/></source>
+        <target>media <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="similar.outside.quoted">
+      <notes>
+        <note category="description">The name of a trait in quotes, inside a sentence of the Similar places tab</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="label" disp="label"/>”</source>
+        <target>„<ph id="0" equiv="label"/>”</target>
+      </segment>
+    </unit>
+    <unit id="similar.outside.above">
+      <notes>
+        <note category="description">On the Similar places tab, the traits on which the place has a higher value than every similar place; TRAITS is a list of their names in quotes</note>
+      </notes>
+      <segment>
+        <source>On <ph id="0" equiv="traits" disp="above"/>, this place is higher than all of them.</source>
+        <target>La <ph id="0" equiv="traits"/>, localitatea are o valoare mai mare decât toate cele asemănătoare.</target>
+      </segment>
+    </unit>
+    <unit id="similar.outside.below">
+      <notes>
+        <note category="description">On the Similar places tab, the traits on which the place has a lower value than every similar place; TRAITS is a list of their names in quotes</note>
+      </notes>
+      <segment>
+        <source>On <ph id="0" equiv="traits" disp="below"/>, this place is lower than all of them.</source>
+        <target>La <ph id="0" equiv="traits"/>, localitatea are o valoare mai mică decât toate cele asemănătoare.</target>
+      </segment>
+    </unit>
+    <unit id="similar.position.tooFew">
+      <notes>
+        <note category="description">Beside a measure on the Similar places tab, when too few similar places have a value, e.g. Too few to compare, 7 of 20 have a value</note>
+      </notes>
+      <segment>
+        <source>Too few to compare: <ph id="0" equiv="count" disp="all"/> of <ph id="1" equiv="all" disp="listed"/> have a value.</source>
+        <target>Prea puține pentru o comparație: au valoare <ph id="0" equiv="count"/> din <ph id="1" equiv="all"/>.</target>
+      </segment>
+    </unit>
+    <unit id="similar.position.noOwn">
+      <notes>
+        <note category="description">Beside a measure on the Similar places tab, when the page&apos;s own place has no value</note>
+      </notes>
+      <segment>
+        <source>This place has no value to compare.</source>
+        <target>Localitatea nu are o valoare de comparat.</target>
+      </segment>
+    </unit>
+    <unit id="similar.position.highest">
+      <notes>
+        <note category="description">Where a place&apos;s value stands among the similar places; ALL is how many have a value, e.g. Higher than all 20</note>
+      </notes>
+      <segment>
+        <source>Higher than all <ph id="0" equiv="all" disp="all"/></source>
+        <target>Mai mare decât la toate cele <ph id="0" equiv="all"/></target>
+      </segment>
+    </unit>
+    <unit id="similar.position.sameAsAll">
+      <notes>
+        <note category="description">Where a place&apos;s value stands among the similar places; ALL is how many have a value, e.g. The same as all 20</note>
+      </notes>
+      <segment>
+        <source>The same as all <ph id="0" equiv="all" disp="all"/></source>
+        <target>La fel ca la toate cele <ph id="0" equiv="all"/></target>
+      </segment>
+    </unit>
+    <unit id="similar.position.lowest">
+      <notes>
+        <note category="description">Where a place&apos;s value stands among the similar places; ALL is how many have a value, e.g. Lower than all 20</note>
+      </notes>
+      <segment>
+        <source>Lower than all <ph id="0" equiv="all" disp="all"/></source>
+        <target>Mai mică decât la toate cele <ph id="0" equiv="all"/></target>
+      </segment>
+    </unit>
+    <unit id="similar.position.sameLowest">
+      <notes>
+        <note category="description">Where a place&apos;s value stands among the similar places, none of which has a lower one, e.g. The same as 5 of 20, lower than the others</note>
+      </notes>
+      <segment>
+        <source>The same as <ph id="0" equiv="same" disp="equal"/> of <ph id="1" equiv="all" disp="all"/>, lower than the others</source>
+        <target>La fel ca la <ph id="0" equiv="same"/> din <ph id="1" equiv="all"/>, mai mică decât la celelalte</target>
+      </segment>
+    </unit>
+    <unit id="similar.position.higher">
+      <notes>
+        <note category="description">Where a place&apos;s value stands among the similar places, e.g. Higher than 14 of 20</note>
+      </notes>
+      <segment>
+        <source>Higher than <ph id="0" equiv="count" disp="lower"/> of <ph id="1" equiv="all" disp="all"/></source>
+        <target>Mai mare decât la <ph id="0" equiv="count"/> din <ph id="1" equiv="all"/></target>
+      </segment>
+    </unit>
+    <unit id="similar.position.higherSame">
+      <notes>
+        <note category="description">Where a place&apos;s value stands among the similar places when some have the same one, e.g. Higher than 14 of 20, the same as 2</note>
+      </notes>
+      <segment>
+        <source>Higher than <ph id="0" equiv="count" disp="lower"/> of <ph id="1" equiv="all" disp="all"/>, the same as <ph id="2" equiv="same" disp="equal"/></source>
+        <target>Mai mare decât la <ph id="0" equiv="count"/> din <ph id="1" equiv="all"/>, la fel ca la <ph id="2" equiv="same"/></target>
+      </segment>
+    </unit>
+    <unit id="similar.measure.half">
+      <notes>
+        <note category="description">Under a measure on the Similar places tab; RANGE holds the middle half of the similar places&apos; values, e.g. 512 – 890 lei, MIDDLE is their median</note>
+      </notes>
+      <segment>
+        <source>The middle half of them: <ph id="0" equiv="range" disp="range"/>. The middle one: <ph id="1" equiv="middle" disp="middle"/>.</source>
+        <target>Jumătatea lor din mijloc: <ph id="0" equiv="range"/>. Valoarea din mijloc: <ph id="1" equiv="middle"/>.</target>
+      </segment>
+    </unit>
+    <unit id="similar.measure.without">
+      <notes>
+        <note category="description">Under a measure on the Similar places tab, how many of the similar places the source gives no value for, e.g. No value for 3 of 20</note>
+      </notes>
+      <segment>
+        <source>No value for <ph id="0" equiv="count" disp="without"/> of <ph id="1" equiv="all" disp="of"/>.</source>
+        <target>Fără valoare: <ph id="0" equiv="count"/> din <ph id="1" equiv="all"/>.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

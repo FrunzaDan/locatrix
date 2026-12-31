@@ -106,24 +106,66 @@ public partial class ContentStepTests
     }
 
     /// <summary>
-    /// The ready-made charts over time: each one national figure known from 2007 or before to 2023 or later (the rule their note
-    /// states), and no number or percentage in a text.
+    /// The ready-made charts over time (ADR-0145): nine national figures known from 2007 or before to 2023 or later (the rule
+    /// their note states), then the charts of places, each opening with published places; the words of both groups, and no
+    /// number or percentage in a text.
     /// </summary>
     [Fact]
     public void Romanias_charts_over_time_follow_the_rule_their_note_states()
     {
         var file = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]).Single(f => ContentFiles.ViewIdOf(f) == "over-time");
-        var figures = ContentFiles.Read<ViewContentFile>(file).Figures;
+        var view = ContentFiles.Read<ViewContentFile>(file);
+        var country = view.Figures.TakeWhile(f => f.Group == "country").ToList();
+        var places = view.Figures.Skip(country.Count).ToList();
 
-        Assert.Equal(12, figures.Count);
-        Assert.All(figures, figure =>
+        Assert.Equal((24, 9), (view.Figures.Count, country.Count));
+        Assert.All(country, figure =>
         {
             var dataset = RepoPaths.Catalog.Datasets.Single(d => d.Id == Assert.Single(figure.Refs).DatasetId);
+            Assert.Null(figure.Places);
             Assert.Contains("country", dataset.GeoLevels);
             Assert.True(string.CompareOrdinal(dataset.Periods[0], "2008") < 0, figure.Id);
             Assert.True(string.CompareOrdinal(dataset.Periods[^1], "2023") >= 0, figure.Id);
-            Assert.All(figure.Texts!["about"].Values.Concat(figure.Label!.Values), t => Assert.DoesNotMatch(@"\d\s*%", t));
         });
+        Assert.All(places, figure =>
+        {
+            Assert.Equal("places", figure.Group);
+            Assert.InRange(figure.Places!.Count, 4, 6);
+        });
+        Assert.All(["title", "hint", "group.country", "note", "group.places", "note.places"], key => Assert.Contains(key, view.Texts!.Keys));
+        Assert.All(view.Figures, f => Assert.All(f.Texts!["about"].Values.Concat(f.Label!.Values), t => Assert.DoesNotMatch(@"\d\s*%", t)));
+
+        var store = new Store { Published = RepoPaths.PublishedData };
+        var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], [file]).Run(RepoPaths.Catalog.Datasets, BuildTime, RepoPaths.Catalog.Overlays);
+        Assert.Empty(result.Issues);
+        Assert.Equal(24, Assert.Single(Read<CountryContentArtifact>(store, "content/RO.json").Views!).Figures.Count);
+    }
+
+    /// <summary>
+    /// Romania's examples of the Neighbours, Stand-outs and Relations tabs (ADR-0145): five each, all kept by the content step,
+    /// each with its caveats, and no coefficient or percentage in a text.
+    /// </summary>
+    [Fact]
+    public void Romanias_examples_of_the_three_tabs_ask_and_point()
+    {
+        var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)])
+            .Where(f => ContentFiles.NameOf(f) is ContentFiles.Clusters or ContentFiles.Standouts or ContentFiles.Relations).ToList();
+        var store = new Store { Published = RepoPaths.PublishedData };
+
+        var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], files).Run(RepoPaths.Catalog.Datasets, BuildTime);
+
+        Assert.Empty(result.Issues);
+        foreach (var language in new[] { "en", "ro" })
+        {
+            var examples = Read<ContentExamplesArtifact>(store, $"content/RO.examples.{language}.json");
+            Assert.Equal((5, 5, 5), (examples.Clusters!.Count, examples.Standouts!.Count, examples.Relations!.Count));
+            var texts = examples.Clusters!.Select(e => (e.Id, e.Title, e.Question, e.LookFor, e.Caveats))
+                .Concat(examples.Standouts!.Select(e => (e.Id, e.Title, e.Question, e.LookFor, e.Caveats)))
+                .Concat(examples.Relations!.Select(e => (e.Id, e.Title, e.Question, e.LookFor, e.Caveats))).ToList();
+            Assert.All(texts, e => Assert.NotEmpty(e.Caveats ?? []));
+            Assert.All(texts.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats!)),
+                t => Assert.DoesNotMatch(@"(\br|ρ|R²)\s*[=≈<>]|\d\s*%", t));
+        }
     }
 
     /// <summary>Romania's views name only layers the published catalog has.</summary>
@@ -134,7 +176,7 @@ public partial class ContentStepTests
         var store = new Store { Published = RepoPaths.PublishedData };
 
         var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], files)
-            .Run(RepoPaths.Catalog.Datasets, BuildTime, RepoPaths.Catalog.Overlays);
+            .Run(DatasetsWithDistances(), BuildTime, RepoPaths.Catalog.Overlays);
 
         Assert.Empty(result.Issues);
         var sets = Read<CountryContentArtifact>(store, "content/RO.json").Views!.Single(v => v.Id == "layer-sets").Figures;

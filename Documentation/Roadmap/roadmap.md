@@ -25,6 +25,9 @@ partitioning now" (ADR-0064).
 Leftovers from the waves:
 - **Getting there (2026-12-23):** city trips with a single stop are not mentioned on the stop's card (needs a third `leftOut` reason).
   Bucharest's city feed ends 2027-01-05 and others from 2026-12-30: a new package is due in January.
+- **Distance and similar places (ADRs 0146, 0147), choices the owner may want to change:** a large city from 150,000 residents; the five traits and nine measures of a similar place; from where on
+  "few places are like this one". Smaller wishes the examples left in
+  [Research 19](../Research/19-examples-for-every-analytics-tab.md): one indicator divided by another over time, sums over several years, road deaths per inhabitant.
 - **Ideas for visitors (2026-12-23):** raw station names in Bucharest's trains; a birth year out of range in the address is ignored
   silently; the swipe bar gives no warning if the years between fail to load; "Unnamed pharmacy" stays English in the downloaded
   file; "What is here" is about 1,100 px tall on a phone, before the map.
@@ -79,6 +82,10 @@ Other candidates (each needs its licence checked by the agent):
 
 | # | Decision | Options |
 |---|---|---|
+| Analytics | Romania's share of registered land has no value, because one commune's impossible figure is in it (ADR-0145) | Keep withheld / show with a warning |
+| Analytics | Eurostat's median age of 2017 looks wrong in regions and counties | Withhold / leave the build warning |
+| Analytics | "Keeps its link" in Relations: one threshold (0.10) for 42 counties and 3,181 municipalities | A threshold by the number of places / keep |
+| Analytics | The Romanian of the examples and of the new notes on data (ADR-0145) | Read before a release |
 | Ideas for visitors | "UAT-uri" in the rank sentence (the rest of the wave's Romanian is read) | Owner decides, before a release |
 | Ideas for visitors | Budget beside similar places: 2025 only (three years are about 430 kB on a phone) | Keep / three years |
 | Ideas for visitors | People bars: registered people of the nearest year | Keep / residents of the 2021 census |

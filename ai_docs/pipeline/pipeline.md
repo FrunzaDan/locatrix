@@ -25,7 +25,7 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
 ## How it works
 
 - Every step is an `IPipelineStep` (`Id`, `Phase`, `DependsOn`, `ExecuteAsync(StepContext)`); `PipelinePhase` is the
-  order: Geography, Boundaries, Datasets, Overlays, Derived (ratios, point counts), Places, Checks, Links (+ twins,
+  order: Geography, Boundaries, Datasets, Overlays, Derived (ratios, point counts), Places, Checks, Links (+ twins, peers,
   search index), Representation, Timetables (+ `timetable-tracks`, ADR-0110; transit), Content, CatalogTexts (also checks
   `Core/Localisation/unit-forms.json`: `unit-forms.unknown`, `.mismatch`, `.ambiguous` warnings, a count info line).
   `PipelineRunner` resolves the selection and writes report and catalog; `StepExecutor` keeps or runs by fingerprint.
@@ -36,6 +36,7 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
   (`DatasetPart`, derived steps too: version, status, indicator definitions, flag meanings, category, licence, so a
   changed direction or a flag that becomes a coverage gap reruns the readers; no counts or dates. A point count uses
   `OverlayPart`: version, status, year read, commercial use) + source file SHAs. Code hashes are compiled in (`CodeHashes.g.cs`, ignoring blank lines and whole-line `//` comments, ADR-0071).
+  An `ICountryFileBuilder` also fingerprints the country file it reads and depends on the step that writes it.
   A kept dataset's `observations.json` must still parse with the catalog's id and version. Every published file is
   recorded with its SHA-256 in `build-inputs.json` (`outputs`); a kept step re-hashes them (`PartHasher`) and runs when
   one is missing or changed (a changed one is deleted first; info `build.part-changed`).

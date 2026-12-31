@@ -233,7 +233,7 @@ export class GroupsSelection {
 
   // ---- Grouping ----
 
-  /** The level of the places' parents (counties for municipalities); null when they have none below the country. */
+  /** The level of the places' parents (counties for municipalities, regions for counties); null: none. */
   readonly parentLevel = computed(() =>
     parentLevelOf(
       this.places().map((p) => p.id),
@@ -241,6 +241,16 @@ export class GroupsSelection {
       this.catalog.country()?.levels.map((l) => l.id) ?? [],
     ),
   );
+  /**
+   * The level inside whose places similar places are looked for: the parents, when they nest directly (counties for
+   * municipalities). A region holds too few counties of one size fifth to compare them with, so counties have none.
+   */
+  readonly matchParentLevel = computed(() => {
+    const level = this.parentLevel();
+    return this.places().some((p) => this.geography.entity(p.parentId)?.level === level)
+      ? level
+      : null;
+  });
   /** The population that sizes the places at the level, for the indicator's period (ADR-0057). */
   readonly sizeOption = computed(() =>
     this.catalog.indicatorOption(

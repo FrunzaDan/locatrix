@@ -37,6 +37,7 @@ public partial class PublishedArtifactTests
         "links.json" => ArtifactSchemas.LinksFile,
         _ when relative.StartsWith("knowledge/", StringComparison.Ordinal) => ArtifactSchemas.KnowledgeFile,
         _ when relative.StartsWith("twins/", StringComparison.Ordinal) => ArtifactSchemas.TwinsFile,
+        _ when relative.StartsWith("peers/", StringComparison.Ordinal) => ArtifactSchemas.PeersFile,
         _ when relative.StartsWith("clusters/", StringComparison.Ordinal) => ArtifactSchemas.ClustersFile,
         _ when relative.StartsWith("standouts/", StringComparison.Ordinal) => ArtifactSchemas.StandoutsFile,
         _ when RelationsEarlierPath().IsMatch(relative) => ArtifactSchemas.RelationsEarlierSchemaFile,

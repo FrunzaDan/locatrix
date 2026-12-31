@@ -158,12 +158,14 @@ public sealed class AncpiCadastreBuilder : IDatasetBuilder, IRomaniaSpecific
         log.Report(context.Issues, [.. uatMonths.Keys]);
         var observations = new List<Observation>();
         var incomplete = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        var withheld = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
         foreach (var (period, uats) in uatMonths.OrderBy(p => p.Key, StringComparer.Ordinal))
         {
-            observations.AddRange(AncpiCadastreFile.Observations(period, uats, context.Geography, incomplete));
+            observations.AddRange(AncpiCadastreFile.Observations(period, uats, context.Geography, incomplete, withheld));
         }
 
         ReportCoverage(uatMonths, context.Geography, incomplete, context.Issues);
+        ReportWithheld(withheld, context.Issues);
         ReportOverHundred(uatMonths, context.Issues);
         ReportUatAreaChanges(uatMonths, context.Issues);
         ReportMissingMonths(uatMonths.Keys, context.Issues);
@@ -195,6 +197,7 @@ public sealed class AncpiCadastreBuilder : IDatasetBuilder, IRomaniaSpecific
             "Each month is ANCPI's count on the first day of that month, the date in the file name: the 2016 files are titled \"la data de 01 <month>\", and the 2022–2024 files (e.g. 20240201) are listed on data.gov.ro under the month before (\"Ianuarie 2024\").",
             "ANCPI gives two rows per UAT, inside (intravilan) and outside (extravilan) the built-up area; the totals add up the rows the file lists. Apartments are only in the intravilan rows.",
             "The share divides the registered area by the UAT area in the same file (SUPRAFATA_UAT_HA), which is close to the area Clar measures from ANCPI's polygons (dataset “Area per municipality (UAT)”). ANCPI's registered area is larger than its UAT area in some UATs: those shares are published as computed, above 100 %, and counted in the update report.",
+            "Where ANCPI registers more than twice a UAT's area, the registered area and its share are not shown: Pișchia (Timiș) has 41 times its own area in the files. A county or the country whose share such places raise by 2 percentage points or more has no registered area and no share either: Timiș, for example, and Romania in every month. The counts of properties and apartments are not affected.",
             "Rows given under a locality code (the six Bucharest sectors; three villages in some 2016–2017 files) are counted in their UAT, as in the SIRUTA register.",
             "These are counts of what ANCPI's records hold, not of every property that exists: land not yet registered is not in them.",
             .. extraNotes,
@@ -304,6 +307,20 @@ public sealed class AncpiCadastreBuilder : IDatasetBuilder, IRomaniaSpecific
         }
     }
 
+    /// <summary>One warning with every place whose registered area and share are left out, and the months.</summary>
+    public static void ReportWithheld(SortedDictionary<string, SortedSet<string>> withheld, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(withheld);
+        ArgumentNullException.ThrowIfNull(issues);
+        if (withheld.Count == 0)
+        {
+            return;
+        }
+
+        issues.Warning("source.value_withheld",
+            $"The registered area and its share are left out where ANCPI registers more than {AncpiCadastreFile.MaxShare:0} % of a UAT's area, and for a county or the country whose share such UATs raise by {AncpiCadastreFile.MaxShareRaised:0} points or more: {string.Join("; ", withheld.Select(w => $"{w.Key}: {AnofmUnemploymentBuilder.MonthRanges(w.Value)}"))}.");
+    }
+
     private static void ReportOverHundred(Dictionary<string, Dictionary<string, AncpiCadastreUat>> months, IssueLog issues)
     {
         if (months.Count == 0)
@@ -321,7 +338,7 @@ public sealed class AncpiCadastreBuilder : IDatasetBuilder, IRomaniaSpecific
         }
 
         issues.Warning(IssueCodes.ValueOutOfRange,
-            $"ANCPI's registered area is larger than the UAT area in its own file for {counts[0].Over.Count} UATs in {counts[0].Period} and {last.Over.Count} in {last.Period} (published as computed, not capped). {last.Period}: "
+            $"ANCPI's registered area is larger than the UAT area in its own file for {counts[0].Over.Count} UATs in {counts[0].Period} and {last.Over.Count} in {last.Period} (published as computed, not capped, up to {AncpiCadastreFile.MaxShare:0} %). {last.Period}: "
             + string.Join(", ", last.Over.Take(15).Select(u => $"{u.Key} {u.Value.ShareOfUat!.Value.ToString("0.0", CultureInfo.InvariantCulture)} %"))
             + (last.Over.Count > 15 ? $" and {last.Over.Count - 15} more." : "."));
     }

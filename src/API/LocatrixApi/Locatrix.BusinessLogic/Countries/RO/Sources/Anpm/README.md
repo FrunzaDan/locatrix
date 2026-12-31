@@ -26,6 +26,8 @@ Datasets `ro-large-combustion-plants`, `ro-ets-emissions`; `ro-seveso-sites`, `r
 - Seven stations have a new code since 2022-01-01 (CS-1, DB-1, GJ-1, GL-5, SJ-1, TM-7, TR-2): matched by name and place.
 - B-5 repeats one PM10 value for 228 hours in October 2024, all marked valid: kept as published.
 - CO is mg.m-3.
+- ETS: until 2012 the chemical plants and ten metal works are listed as "Combustion activities". `co2_chemicals` has no value before 2013;
+  `co2_burning_fuel` and `co2_metals` break in 2013 (`activities_regrouped`); the total does not (the 19 sites add 1.2 of 42 million t).
 - Seveso: a street but no town; the county is in the code (RO/GJ/006). 37 counties have a site.
 - E-PRTR: three rows of air emissions are in the files twice (2020, 2021, 2023): counted once. Some places are misspelt or numbered (`Spellings`); a village
   with several namesakes in its county is on no UAT (reported). The list of sites names no town. No waste file for 2023.

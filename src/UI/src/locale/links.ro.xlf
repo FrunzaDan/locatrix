@@ -447,6 +447,15 @@
         <target>Două legături care spun același lucru apar o singură dată, iar o legătură lipsește din listă când numai mărimea, numai nivelul economic sau numai vârsta explică mai mult de jumătate din ea.</target>
       </segment>
     </unit>
+    <unit id="links.panel.chanceRule">
+      <notes>
+        <note category="description">Under the caveat of the links list and in its download, how strong a link must be to be listed and which figures are never compared</note>
+      </notes>
+      <segment>
+        <source>With so many pairs compared, some look linked by chance alone. The list keeps only links stronger than chance would be likely to give: the fewer the places, the stronger a link has to be. It also leaves out figures that are the same in more than half of the places. Neither rule applies to election figures, which are compared with only a few others. Population density, narrow age groups and counts from a map drawn by volunteers are not compared at all.</source>
+        <target>Când sunt comparate atât de multe perechi, unele par legate doar din întâmplare. Lista păstrează numai legăturile mai puternice decât cele care ar putea apărea ușor din întâmplare: cu cât sunt mai puține locuri, cu atât legătura trebuie să fie mai puternică. Lipsesc și cifrele care sunt la fel în mai mult de jumătate dintre locuri. Niciuna dintre aceste două reguli nu se aplică cifrelor despre alegeri, comparate doar cu câteva altele. Densitatea populației, grupele de vârstă înguste și numărătorile de pe o hartă desenată de voluntari nu sunt comparate deloc.</target>
+      </segment>
+    </unit>
     <unit id="links.panel.csv.change">
       <notes>
         <note category="description">CSV note, how the change test is computed and read (ADR-0088)</note>

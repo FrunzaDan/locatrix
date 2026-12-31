@@ -65,6 +65,8 @@ import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-s
 import { CorrelationStatComponent } from '../correlation/correlation-stat.component';
 import { STAT_ICONS } from '../correlation/correlation-icons';
 import { ClustersUrlState } from '../clusters-url-state';
+import { ExampleGalleryComponent } from '../example-gallery/example-gallery.component';
+import { ExampleNoteComponent } from '../example-gallery/example-note.component';
 import { navigationDone, pText, ClustersListComponent } from './clusters-list.component';
 import {
   ClusterClass,
@@ -111,6 +113,8 @@ import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
     ClustersListComponent,
     ClustersMapComponent,
     CorrelationStatComponent,
+    ExampleGalleryComponent,
+    ExampleNoteComponent,
     IconComponent,
     ImageExportComponent,
     IndicatorSelectComponent,
@@ -161,6 +165,9 @@ export class ClustersPanelComponent {
   protected readonly moran = this.selection.moran;
   protected readonly fileEntry = this.selection.fileEntry;
   protected readonly split = this.selection.split;
+  protected readonly state = this.selection.state;
+  protected readonly cards = this.selection.cards;
+  protected readonly shown = this.selection.shown;
 
   constructor() {
     this.selection.connect({
@@ -204,15 +211,12 @@ export class ClustersPanelComponent {
 
   // ---- State and the link ----
 
-  protected readonly state = computed<ClustersUrlState>(() => ({
-    indicator: this.indicatorKey(),
-    level: this.level(),
-    period: this.period(),
-    significance: this.significance() === SIGNIFICANCE_LEVELS[0] ? null : this.significance(),
-  }));
-
   private readonly ready = computed(() => {
-    if (!this.catalog.catalog() || this.geography.entities().length === 0) {
+    if (
+      !this.catalog.catalog() ||
+      this.geography.entities().length === 0 ||
+      this.selection.choosing()
+    ) {
       return false;
     }
     if (this.level() && !this.selection.fileSettled()) {
@@ -220,6 +224,7 @@ export class ClustersPanelComponent {
     }
     return !this.option() || this.selection.valuesSettled() || this.noPeriods();
   });
+
   private lastEmitted: ClustersUrlState | null = null;
 
   /** Why parts of the link were not used; a value that echoes the panel's own last choice is not reported. */
@@ -263,10 +268,16 @@ export class ClustersPanelComponent {
       .map((id) => ({ id, label: this.catalog.levelName(id) }));
   });
   protected readonly noLevel = computed(
-    () => !!this.catalog.catalog() && this.geography.entities().length > 0 && !this.level(),
+    () =>
+      !!this.catalog.catalog() &&
+      this.geography.entities().length > 0 &&
+      !this.selection.choosing() &&
+      !this.level(),
   );
   protected readonly fileMissing = computed(() => !!this.selection.file.error());
-  protected readonly fileLoading = computed(() => !!this.level() && !this.selection.fileSettled());
+  protected readonly fileLoading = computed(
+    () => this.selection.choosing() || (!!this.level() && !this.selection.fileSettled()),
+  );
   private readonly noPeriods = computed(
     () =>
       valueOf(this.selection.outline)?.datasetId === this.option()?.dataset.id &&

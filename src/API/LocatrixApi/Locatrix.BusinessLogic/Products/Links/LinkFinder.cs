@@ -10,7 +10,7 @@ namespace Locatrix.BusinessLogic.Products.Links;
 /// years (<see cref="ClosestYears"/>, ADR-0101): n, Pearson's r and Spearman's ρ over the places with
 /// both values; keeps the threshold ≤ |ρ| &lt; the near-identical bound with n ≥ the minimum, strongest first (ties: more
 /// places, then ids), at most so many per pair of categories, per indicator and per dataset, up to the cap; a pack's pairings counted apart; one link per pair of near-copy groups, and none that a
-/// control explains away (ADR-0144); each with its partial ρ given each control and its r inside each parent place. Ranks are re-taken over each pair's common places (from each indicator's sorted order, in linear time), so ρ is exact for every pair.
+/// control explains away (ADR-0144); outside the pairings, none that chance could make among so many pairs and none with mostly one value on a side (ADR-0145); each with its partial ρ given each control and its r inside each parent place. Ranks are re-taken over each pair's common places (from each indicator's sorted order, in linear time), so ρ is exact for every pair.
 /// </summary>
 public static partial class LinkFinder
 {
@@ -137,12 +137,28 @@ public static partial class LinkFinder
         var categoryPairCapped = 0;
         var indicatorCapped = 0;
         var datasetCapped = 0;
+        var withinChance = 0;
+        var mostlyOneValue = 0;
+        var bounds = new Dictionary<int, double>();
         foreach (var s in ordered)
         {
             // A pairing of the pack (ADR-0096) counts by itself: its links neither use nor need the level's cap.
             var pairing = IndicatorPairs.PairingOf(s.A.Candidate, s.B.Candidate);
             if (pairing is null && kept.Count - ofPairings >= options.Cap)
             {
+                continue;
+            }
+
+            // Outside the pairings (ADR-0145), before any quota: what chance could make among so many pairs, and ranks of mostly one value.
+            if (pairing is null && options.ChanceLevel is { } chance && Math.Abs(s.Rho) < BoundOf(s.N, tested, chance, bounds))
+            {
+                withinChance++;
+                continue;
+            }
+
+            if (pairing is null && options.LeaveOutMostlyOneValue && HasMostlyOneValue(s, words))
+            {
+                mostlyOneValue++;
                 continue;
             }
 
@@ -230,7 +246,8 @@ public static partial class LinkFinder
         var levelEntry = new LinkLevel(countryCode, level, prepared.Length, tested, strong.Count,
             [.. controls.Select(c => new LinkControl(c.Id, c.Indicator.Side))], groupLevel, links);
         return new LinkScanResult(levelEntry, sameDataset, forbidden, sharedInput, tooFew, budgetReached, timer.Elapsed,
-            sameCategory, sameIndicator, nearIdentical, categoryPairCapped, sameFamily, indicatorCapped, notPartners, yearsApart, mirrored, datasetCapped, nearCopies, explained);
+            sameCategory, sameIndicator, nearIdentical, categoryPairCapped, sameFamily, indicatorCapped, notPartners, yearsApart, mirrored, datasetCapped, nearCopies, explained,
+            withinChance, mostlyOneValue, bounds.Count == 0 ? null : (bounds.Values.Min(), bounds.Values.Max()));
     }
 
     /// <summary>

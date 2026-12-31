@@ -1,0 +1,19 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Clar's Romanian for the distance from the nearest large city (LargeCityDistanceBuilder, ADR-0146). The cities' names are in places-2026-12.json.",
+  "texts": {
+    "Distance from the nearest large city": "Distanța până la cel mai apropiat oraș mare",
+    "How many kilometres there are, in a straight line, from where the place's residents live to where those of the nearest large city live. A large city itself has 0.": "Câți kilometri sunt, în linie dreaptă, de unde locuiesc oamenii din localitate până unde locuiesc cei din cel mai apropiat oraș mare. Un oraș mare are valoarea 0.",
+    "great-circle distance between the point the place's residents live closest to and the same point of the nearest large city": "distanța în linie dreaptă, pe suprafața Pământului, între punctul de care locuitorii localității stau cel mai aproape și același punct al celui mai apropiat oraș mare",
+    "Nearest large city": "Cel mai apropiat oraș mare",
+    "Which large city is nearest in a straight line. It is not always the one people go to for work, school or a hospital. A large city itself has its own name.": "Ce oraș mare este cel mai aproape în linie dreaptă. Nu este mereu cel în care oamenii merg la serviciu, la școală sau la spital. La un oraș mare apare chiar numele lui.",
+    "The limit is a choice. Smaller cities are not counted, so a place far from every large city can lie right beside a mid-sized one.": "Limita este aleasă de noi. Orașele mai mici nu sunt luate în calcul, așa că o localitate aflată departe de orice oraș mare poate fi chiar lângă unul mijlociu.",
+    "The distance runs in a straight line between two points: for each place, the inhabited 1 km² square its residents live closest to on average. Roads, rivers and mountains are not taken into account, so the way by road is longer.": "Distanța este măsurată în linie dreaptă între două puncte. Punctul unei localități este pătratul locuit de 1 km² de care locuitorii ei stau, în medie, cel mai aproape. Drumurile, râurile și munții nu sunt luate în calcul, așa că pe șosea drumul este mai lung.",
+    "A large city has the distance 0 and is its own nearest city, even when another large city is close by.": "Un oraș mare are distanța 0 și este el însuși cel mai apropiat oraș mare, chiar dacă un altul este în apropiere."
+  },
+  "patterns": {
+    "How far each municipality is, in a straight line, from the nearest city with at least {residents:nd} residents, and which city that is. Computed by Clar from the census: where people live on the 1 km² population grid, and how many live in each municipality.": "Cât de departe este fiecare localitate, în linie dreaptă, de cel mai apropiat oraș cu cel puțin {residents:nd} locuitori și care este acel oraș. Calculat de Clar din datele recensământului: unde locuiesc oamenii, pe grila de 1 km², și câți locuiesc în fiecare localitate.",
+    "A large city has at least {residents:nd} residents at the {year} census. There are {count}, the largest first: {cities:lc}.": "Un oraș mare are cel puțin {residents:nd} locuitori la recensământul din {year}. Sunt {count}, începând cu cel mai mare: {cities:lc}."
+  }
+}

@@ -87,18 +87,17 @@ async function offenders(page: Page): Promise<string[]> {
   });
 }
 
+// One test per page: ten pages in one test ran out of its 60 s when the whole suite kept the machine busy.
 for (const width of WIDTHS) {
-  test(`no page scrolls sideways at ${width} px`, { tag: '@smoke' }, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    const failures: string[] = [];
-    for (const { name, path } of pages()) {
+  for (const { name, path } of pages()) {
+    test(`no sideways scroll at ${width} px: ${name}`, { tag: '@smoke' }, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
       await expect(page.locator('main h1, main h2').first()).toBeVisible();
       await page.waitForLoadState('networkidle').catch(() => undefined);
       await page.waitForTimeout(1500);
-      const found = await offenders(page);
-      failures.push(...found.map((f) => `${name} @${width}: ${f}`));
-    }
-    expect(failures, failures.join('\n')).toEqual([]);
-  });
+      const failures = await offenders(page);
+      expect(failures, failures.join('\n')).toEqual([]);
+    });
+  }
 }

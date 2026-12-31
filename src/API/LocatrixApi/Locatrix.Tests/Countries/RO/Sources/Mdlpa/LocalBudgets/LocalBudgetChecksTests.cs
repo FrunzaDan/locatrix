@@ -11,8 +11,8 @@ namespace Locatrix.Tests.Countries.RO.Sources.Mdlpa.LocalBudgets;
 /// <summary>The headline dataset of local budgets names totals below zero (research 2026-12-17, money.md §5).</summary>
 public class LocalBudgetChecksTests
 {
-    private static LocalBudgetBuilder Builder(LocalBudgetSource source, LocalBudgetView view) =>
-        new(source, new LocalBudgetDatasetSpec("ro-local-budget-uat", LocalBudgetLevel.Uat, view, "T", "D", "public-money", ["budget"]), "ro-local-budget-uat");
+    private static LocalBudgetBuilder Builder(LocalBudgetSource source, LocalBudgetView view, LocalBudgetLevel level = LocalBudgetLevel.Uat) =>
+        new(source, new LocalBudgetDatasetSpec("ro-local-budget-uat", level, view, "T", "D", "public-money", ["budget"]), "ro-local-budget-uat");
 
     [Fact]
     public void The_headline_dataset_names_negative_totals_and_the_detail_views_declare_nothing()
@@ -88,26 +88,51 @@ public class LocalBudgetChecksTests
         Assert.Contains(published, o => o.GeoId == "RO_1017");
     }
 
-    /// <summary>The county council's fund leaves own revenue only from 2023: 2019 and 2023 start another series of that one line (Research 18).</summary>
+    /// <summary>The breaks the Ministry's tables show without a word on them (Research 18 and 19): on their own lines, and on no other.</summary>
     [Theory]
-    [InlineData("2018", LocalBudgetView.Headline, null)]
-    [InlineData("2019", LocalBudgetView.Headline, "county_fund_not_apart")]
-    [InlineData("2022", LocalBudgetView.Headline, null)]
-    [InlineData("2023", LocalBudgetView.Headline, "county_fund_apart")]
-    [InlineData("2023", LocalBudgetView.Revenue, null)]
-    public void Own_revenue_without_income_tax_breaks_when_the_county_fund_moves(string year, LocalBudgetView view, string? flag)
+    [InlineData("2017", LocalBudgetLevel.Uat, LocalBudgetView.Headline, null, "")]
+    [InlineData("2018", LocalBudgetLevel.Uat, LocalBudgetView.Headline, "amounts_lower_2018", "local_budget_expenditure local_budget_personnel_expenditure local_budget_revenue")]
+    [InlineData("2018", LocalBudgetLevel.Uat, LocalBudgetView.Revenue, "amounts_lower_2018", "revenue vat_local_decentralised")]
+    [InlineData("2018", LocalBudgetLevel.Uat, LocalBudgetView.Titles, "amounts_lower_2018", "expenditure personnel")]
+    [InlineData("2018", LocalBudgetLevel.Uat, LocalBudgetView.Chapters, "amounts_lower_2018", "education expenditure")]
+    [InlineData("2018", LocalBudgetLevel.CountyCouncil, LocalBudgetView.Headline, null, "")]
+    [InlineData("2018", LocalBudgetLevel.CountyCouncil, LocalBudgetView.Chapters, "council_education_lower_2018", "education")]
+    [InlineData("2019", LocalBudgetLevel.Uat, LocalBudgetView.Headline, "county_fund_not_apart", "local_budget_own_revenue_excl_income_tax")]
+    [InlineData("2022", LocalBudgetLevel.Uat, LocalBudgetView.Headline, null, "")]
+    [InlineData("2023", LocalBudgetLevel.Uat, LocalBudgetView.Headline, "county_fund_apart", "local_budget_own_revenue_excl_income_tax")]
+    [InlineData("2023", LocalBudgetLevel.Uat, LocalBudgetView.Revenue, null, "")]
+    [InlineData("2025", LocalBudgetLevel.Uat, LocalBudgetView.Headline, "equalisation_split_2025", "local_budget_own_revenue")]
+    [InlineData("2025", LocalBudgetLevel.CountyCouncil, LocalBudgetView.Revenue, "equalisation_split_2025", "own_revenue vat_equalisation")]
+    [InlineData("2025", LocalBudgetLevel.Uat, LocalBudgetView.Revenue, "equalisation_split_2025", "own_revenue vat_equalisation")]
+    [InlineData("2025", LocalBudgetLevel.Uat, LocalBudgetView.Titles, null, "")]
+    public void A_line_whose_series_breaks_is_flagged_in_the_first_year_after(string year, LocalBudgetLevel level, LocalBudgetView view, string? flag, string lines)
     {
         var layout = LocalBudgetLayouts.ForYear(year);
         var values = new double[layout.Columns.Count];
         values[layout.IndexOf("own_revenue")] = values[layout.IndexOf("revenue")] = 300;
+        var none = new Dictionary<string, IReadOnlyList<double>>();
         var edition = new LocalBudgetEdition(year, LocalBudgetSource.SiteSource, "f.xlsx", "test://f", DateTimeOffset.UnixEpoch, layout, 1,
-            new Dictionary<string, IReadOnlyList<double>> { ["RO_1017"] = values },
-            new Dictionary<string, IReadOnlyList<double>>(), new Dictionary<string, IReadOnlyList<double>>(), null, [], [], []);
+            level == LocalBudgetLevel.Uat ? new Dictionary<string, IReadOnlyList<double>> { ["RO_1017"] = values } : none, none,
+            level == LocalBudgetLevel.CountyCouncil ? new Dictionary<string, IReadOnlyList<double>> { ["RO121"] = values } : none, null, [], [], []);
         using var source = new LocalBudgetSource();
 
-        var published = Builder(source, view).Observations(edition, TestGeography.Create());
+        var published = Builder(source, view, level).Observations(edition, TestGeography.Create());
 
         Assert.NotEmpty(published);
-        Assert.All(published, o => Assert.Equal(o.IndicatorId == "local_budget_own_revenue_excl_income_tax" ? flag : null, o.Flag));
+        var flagged = published.Where(o => o.Flag is not null).ToList();
+        Assert.Equal(lines, string.Join(' ', flagged.Select(o => o.IndicatorId).Order(StringComparer.Ordinal)));
+        Assert.All(flagged, o => Assert.Equal(flag, o.Flag));
+    }
+
+    [Fact]
+    public void Every_break_names_published_lines_and_says_what_it_is()
+    {
+        LocalBudgetView[] views = [LocalBudgetView.Headline, LocalBudgetView.Revenue, LocalBudgetView.Titles, LocalBudgetView.Chapters];
+        using var source = new LocalBudgetSource();
+        var ids = views.SelectMany(v => Builder(source, v).IndicatorIds).ToHashSet(StringComparer.Ordinal);
+
+        Assert.All(LocalBudgetBuilder.Breaks.SelectMany(b => b.Lines), line => Assert.Contains(line, ids));
+        Assert.All(LocalBudgetBuilder.Breaks, b => Assert.StartsWith("break in series: ", b.Break.Label, StringComparison.Ordinal));
+        Assert.Distinct(LocalBudgetBuilder.Breaks.Select(b => b.Break.Code));
     }
 }

@@ -81,6 +81,10 @@ export interface ContentFigure {
   readonly scheduled?: readonly string[];
   /** Ids of the live layers it names. */
   readonly live?: readonly string[];
+  /** The places its chart opens with (geography ids, at most six, ADR-0145); absent: the country. */
+  readonly places?: readonly string[];
+  /** The other places of their level are drawn grey behind them. */
+  readonly others?: boolean;
   /** Its other words by key (`zero`, `none`, `note`). */
   readonly texts?: Readonly<Record<string, ContentText>>;
 }
@@ -113,6 +117,12 @@ export interface ContentExamplesArtifact {
    * built before it, or a country without them).
    */
   readonly gaps?: readonly GapsExample[];
+  /** The Neighbours, Stand-outs and Relations tabs' examples (ADR-0145), optional as `gaps` is. */
+  readonly clusters?: readonly ClustersExample[];
+  readonly standouts?: readonly StandoutsExample[];
+  readonly relations?: readonly RelationsExample[];
+  /** The Distance tab's examples (ADR-0146), optional as `gaps` is. */
+  readonly distances?: readonly DistancesExample[];
 }
 
 export interface ContentIndicator {
@@ -211,4 +221,48 @@ export interface GapsExample {
   readonly from?: string;
   readonly change?: GapsChange;
   readonly caveats?: readonly string[];
+}
+
+/** What the examples of the Neighbours, Stand-outs and Relations tabs have in common (ADR-0145). */
+export interface TabExample {
+  readonly id: string;
+  readonly title: string;
+  readonly question: string;
+  readonly indicator: ContentIndicator;
+  readonly level: GeoLevel;
+  readonly lookFor: string;
+  /** What it is about (the correlation examples' themes); absent: "Other". */
+  readonly theme?: CorrelationTheme;
+  readonly caveats?: readonly string[];
+}
+
+/** A ready-made view of the Neighbours tab: are neighbouring places alike on one indicator? */
+export interface ClustersExample extends TabExample {
+  /** Absent: the latest. */
+  readonly period?: string;
+}
+
+/** A ready-made view of the Stand-outs tab: always the latest period, never a place. */
+export interface StandoutsExample extends TabExample {
+  /** The side it opens on; absent: both. */
+  readonly direction?: 'above' | 'below';
+}
+
+/** A ready-made view of the Relations tab, always at the latest periods. */
+export interface RelationsExample extends TabExample {
+  /** `with`: one indicator against every other; `explain`: a main one against `others` at once. */
+  readonly mode: 'with' | 'explain';
+  readonly others?: readonly ContentIndicator[];
+  /** The catalog categories the list keeps (`with` only); absent: all. */
+  readonly categories?: readonly string[];
+}
+
+/** A ready-made view of the Distance tab (ADR-0146): one indicator by distance from the nearest large city. */
+export interface DistancesExample extends Omit<TabExample, 'level'> {
+  /** The later period; absent: the latest. */
+  readonly period?: string;
+  /** The earlier period drawn beside it. */
+  readonly from?: string;
+  /** Each place's % change between the two periods instead of the values; absent: the values. */
+  readonly show?: 'values' | 'change';
 }

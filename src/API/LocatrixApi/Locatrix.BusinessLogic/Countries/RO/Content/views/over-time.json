@@ -2,92 +2,48 @@
   "$schema": "../../../../Products/Content/view.schema.json",
   "texts": {
     "title": {
-      "en": "What changed since joining the EU",
-      "ro": "Ce s-a schimbat de la aderarea la UE"
+      "en": "What changed over the years",
+      "ro": "Ce s-a schimbat de-a lungul anilor"
     },
     "hint": {
-      "en": "Ready-made charts for the whole country",
-      "ro": "Grafice gata făcute, pentru toată țara"
+      "en": "Ready-made charts for the country, regions, counties and cities",
+      "ro": "Grafice gata făcute, pentru țară, regiuni, județe și orașe"
+    },
+    "group.country": {
+      "en": "The whole country, before and after joining the EU",
+      "ro": "Toată țara, înainte și după aderarea la UE"
     },
     "note": {
-      "en": "Twelve national figures on incomes, health, transport and the environment, known from about 2007 or earlier to 2023 or later. Some improved and some did not. A chart shows what changed and when, not why: some were already changing before 2007, and joining the EU is only one of the things that happened.",
-      "ro": "Douăsprezece cifre naționale despre venituri, sănătate, transport și mediu, cunoscute din jurul anului 2007 sau mai devreme până cel puțin în 2023. Unele s-au îmbunătățit, altele nu. Un grafic arată ce s-a schimbat și când, nu de ce: unele se schimbau deja înainte de 2007, iar aderarea la UE este doar unul dintre lucrurile care s-au întâmplat."
+      "en": "Nine national figures on people, health, safety, research, transport and the environment, known from 2007 or earlier to 2023 or later. A chart shows what changed and when, not why: some were already changing before 2007, and joining the EU is only one of the things that happened.",
+      "ro": "Nouă cifre naționale despre populație, sănătate, siguranță, cercetare, transport și mediu, cunoscute din 2007 sau mai devreme până cel puțin în 2023. Un grafic arată ce s-a schimbat și când, nu de ce: unele se schimbau deja înainte de 2007, iar aderarea la UE este doar unul dintre lucrurile care s-au întâmplat."
+    },
+    "group.places": {
+      "en": "Regions, counties and cities",
+      "ro": "Regiuni, județe și orașe"
+    },
+    "note.places": {
+      "en": "Each chart opens with a few places, chosen by the rule written on its card. The grey lines, where there are any, are the other regions or counties. You can add or remove places. These are places, not people: a line says nothing about any one resident.",
+      "ro": "Fiecare grafic se deschide cu câteva locuri, alese după regula scrisă pe cardul lui. Liniile gri, acolo unde apar, sunt celelalte regiuni sau județe. Puteți adăuga sau scoate locuri. Comparăm locuri, nu oameni: o linie nu spune nimic despre un locuitor anume."
     }
   },
   "figures": [
     {
-      "id": "productivity",
-      "refs": [
-        {
-          "datasetId": "ro-labour-productivity-nuts3",
-          "indicatorId": "labour_productivity_eu_share"
-        }
-      ],
-      "label": {
-        "en": "How close is productivity to the EU average?",
-        "ro": "Cât de aproape este productivitatea de media UE?"
-      },
-      "texts": {
-        "about": {
-          "en": "How much value a working person adds, with the EU average as 100. It is in euro, so rising prices count too.",
-          "ro": "Câtă valoare adaugă un om care lucrează, față de media UE, luată drept 100. Este în euro, deci contează și creșterea prețurilor."
-        }
-      }
-    },
-    {
-      "id": "household-income",
-      "refs": [
-        {
-          "datasetId": "ro-household-income-nuts2",
-          "indicatorId": "household_disposable_income_pps_per_inhabitant"
-        }
-      ],
-      "label": {
-        "en": "How much do households have left to spend?",
-        "ro": "Cât le rămâne gospodăriilor de cheltuit?"
-      },
-      "texts": {
-        "about": {
-          "en": "Income per inhabitant after taxes, in a unit that evens out prices between countries. It is not corrected for inflation over the years.",
-          "ro": "Venitul pe locuitor după impozite, într-o unitate care ține cont de prețurile diferite dintre țări. Nu este corectat cu inflația de-a lungul anilor."
-        }
-      }
-    },
-    {
-      "id": "poverty-risk",
-      "refs": [
-        {
-          "datasetId": "ro-poverty-risk-nuts2",
-          "indicatorId": "at_risk_of_poverty_rate"
-        }
-      ],
-      "label": {
-        "en": "How many people are at risk of poverty?",
-        "ro": "Câți oameni sunt expuși riscului de sărăcie?"
-      },
-      "texts": {
-        "about": {
-          "en": "The share of people whose income is far below the middle income of the country. The series starts in the year of joining.",
-          "ro": "Ponderea celor cu venituri mult sub venitul de mijloc al țării. Seria începe chiar în anul aderării."
-        }
-      }
-    },
-    {
       "id": "life-expectancy",
       "refs": [
         {
-          "datasetId": "ro-life-expectancy-county",
+          "datasetId": "ro-life-expectancy-nuts2",
           "indicatorId": "life_expectancy_birth"
         }
       ],
+      "group": "country",
       "label": {
         "en": "How long do people live?",
         "ro": "Cât trăiesc oamenii?"
       },
       "texts": {
         "about": {
-          "en": "Life expectancy at birth since 1990. Look at the years before joining too, and at the pandemic.",
-          "ro": "Speranța de viață la naștere, din 1990. Priviți și anii dinainte de aderare, și pandemia."
+          "en": "How many years a newborn would live if death rates stayed as they were that year. Look at the years before joining too, and at the pandemic. Eurostat reports breaks in the series in 2014–2016; the chart marks those years.",
+          "ro": "Câți ani ar trăi un nou-născut dacă mortalitatea ar rămâne ca în anul respectiv. Priviți și anii dinainte de aderare, și pandemia. Eurostat semnalează schimbări de metodă în 2014–2016; anii sunt marcați pe grafic."
         }
       }
     },
@@ -99,6 +55,7 @@
           "indicatorId": "infant_mortality_rate"
         }
       ],
+      "group": "country",
       "label": {
         "en": "How many babies die in their first year?",
         "ro": "Câți copii mor în primul an de viață?"
@@ -111,97 +68,22 @@
       }
     },
     {
-      "id": "wastewater",
+      "id": "road-deaths",
       "refs": [
         {
-          "datasetId": "ro-water-sewer-people-county",
-          "indicatorId": "people_sewers_treatment"
+          "datasetId": "ro-road-accidents-county",
+          "indicatorId": "road_accident_deaths"
         }
       ],
+      "group": "country",
       "label": {
-        "en": "How many people have their wastewater treated?",
-        "ro": "Pentru câți oameni este epurată apa uzată?"
+        "en": "Do fewer people die on the roads?",
+        "ro": "Mor mai puțini oameni pe drumuri?"
       },
       "texts": {
         "about": {
-          "en": "People connected to sewers that lead to a treatment plant. EU law asks for this in towns and larger villages.",
-          "ro": "Oameni racordați la o canalizare care duce la o stație de epurare. Legislația UE o cere în orașe și în satele mai mari."
-        }
-      }
-    },
-    {
-      "id": "motorways",
-      "refs": [
-        {
-          "datasetId": "ro-motorways-country",
-          "indicatorId": "motorways_eurostat_km"
-        }
-      ],
-      "label": {
-        "en": "How many kilometres of motorway are there?",
-        "ro": "Câți kilometri de autostradă sunt?"
-      },
-      "texts": {
-        "about": {
-          "en": "Motorways in use at the end of each year, since 1970.",
-          "ro": "Autostrăzi în folosință la sfârșitul fiecărui an, din 1970."
-        }
-      }
-    },
-    {
-      "id": "air-passengers",
-      "refs": [
-        {
-          "datasetId": "ro-airport-traffic",
-          "indicatorId": "airport_passengers"
-        }
-      ],
-      "label": {
-        "en": "How many passengers use the airports?",
-        "ro": "Câți pasageri trec prin aeroporturi?"
-      },
-      "texts": {
-        "about": {
-          "en": "Passengers at all airports. The marks also show the pandemic and Schengen, for air travel since March 2024.",
-          "ro": "Pasageri în toate aeroporturile. Sunt marcate și pandemia, și intrarea în Schengen, pentru zboruri din martie 2024."
-        }
-      }
-    },
-    {
-      "id": "large-emitters",
-      "refs": [
-        {
-          "datasetId": "ro-ets-emissions",
-          "indicatorId": "co2_ets"
-        }
-      ],
-      "label": {
-        "en": "How much do power plants and large factories emit?",
-        "ro": "Cât emit centralele și fabricile mari?"
-      },
-      "texts": {
-        "about": {
-          "en": "Greenhouse gases from the sites in the EU emissions trading system, which Romania entered on joining. Closed factories lower the figure too.",
-          "ro": "Gaze cu efect de seră de la instalațiile din sistemul european de certificate, în care România a intrat la aderare. Cifra scade și când se închid fabrici."
-        }
-      }
-    },
-    {
-      "id": "research",
-      "refs": [
-        {
-          "datasetId": "ro-rd-expenditure-nuts2",
-          "indicatorId": "rd_total_share_of_gdp"
-        }
-      ],
-      "label": {
-        "en": "How much goes to research?",
-        "ro": "Cât se cheltuiește pentru cercetare?"
-      },
-      "texts": {
-        "about": {
-          "en": "Spending on research and development as a share of GDP, public and private together.",
-          "ro": "Cheltuielile pentru cercetare și dezvoltare ca pondere în PIB, publice și private la un loc."
+          "en": "People killed in a year, on the spot or within 30 days of the accident. It is a count, not a rate: it takes no account of how many people or cars there are.",
+          "ro": "Oameni care și-au pierdut viața într-un an, pe loc sau în cel mult 30 de zile de la accident. Este un număr, nu o rată: nu ține cont de câți oameni sau câte mașini sunt."
         }
       }
     },
@@ -213,14 +95,95 @@
           "indicatorId": "emigrants"
         }
       ],
+      "group": "country",
       "label": {
         "en": "How many people settle abroad for good?",
         "ro": "Câți oameni se stabilesc definitiv în străinătate?"
       },
       "texts": {
         "about": {
-          "en": "Only those who officially moved their domicile abroad. Most people who left to work did not, so the real number is much higher.",
-          "ro": "Doar cei care și-au mutat oficial domiciliul în străinătate. Cei mai mulți dintre cei plecați la muncă nu au făcut-o, deci numărul real este mult mai mare."
+          "en": "Only those who officially moved their domicile abroad: someone who lives abroad but is still registered in Romania is not counted. In the latest years a few counties on the border with Moldova weigh a lot. Their registers hold many people who do not live there.",
+          "ro": "Doar cei care și-au mutat oficial domiciliul în străinătate: cine trăiește în altă țară, dar are încă domiciliul în România, nu este numărat. În ultimii ani cântăresc mult câteva județe de la granița cu Republica Moldova. Acolo au domiciliul mulți oameni care nu locuiesc în județ."
+        }
+      }
+    },
+    {
+      "id": "research",
+      "refs": [
+        {
+          "datasetId": "ro-rd-expenditure-nuts2",
+          "indicatorId": "rd_total_share_of_gdp"
+        }
+      ],
+      "group": "country",
+      "label": {
+        "en": "How much goes to research?",
+        "ro": "Cât se cheltuiește pentru cercetare?"
+      },
+      "texts": {
+        "about": {
+          "en": "Spending on research and development as a share of GDP, public and private together.",
+          "ro": "Cât la sută din PIB se cheltuiește pentru cercetare și dezvoltare, din bani publici și privați la un loc."
+        }
+      }
+    },
+    {
+      "id": "wastewater",
+      "refs": [
+        {
+          "datasetId": "ro-water-sewer-people-county",
+          "indicatorId": "people_sewers_treatment"
+        }
+      ],
+      "group": "country",
+      "label": {
+        "en": "How many people have their wastewater treated?",
+        "ro": "Pentru câți oameni este epurată apa uzată?"
+      },
+      "texts": {
+        "about": {
+          "en": "People connected to sewers that lead to a treatment plant. EU law asks for this in towns and larger villages. Bucharest enters the figure all at once, in 2011, so that step is not the whole country moving.",
+          "ro": "Oameni racordați la o canalizare care duce la o stație de epurare. Legislația UE o cere în orașe și în satele mai mari. Bucureștiul intră în cifră dintr-odată, în 2011, așa că saltul de atunci nu vine din toată țara."
+        }
+      }
+    },
+    {
+      "id": "large-emitters",
+      "refs": [
+        {
+          "datasetId": "ro-ets-emissions",
+          "indicatorId": "co2_ets"
+        }
+      ],
+      "group": "country",
+      "label": {
+        "en": "How much do power plants and large factories emit?",
+        "ro": "Cât emit centralele și fabricile mari?"
+      },
+      "texts": {
+        "about": {
+          "en": "Greenhouse gases from the sites in the EU emissions trading system, which Romania entered on joining. From 2013 the system covers more kinds of factories and gases. Closed factories lower the figure too.",
+          "ro": "Gaze cu efect de seră de la instalațiile din sistemul european de certificate de emisii, în care România a intrat la aderare. Din 2013 sistemul cuprinde mai multe feluri de fabrici și de gaze. Cifra scade și când se închid fabrici."
+        }
+      }
+    },
+    {
+      "id": "air-passengers",
+      "refs": [
+        {
+          "datasetId": "ro-airport-traffic",
+          "indicatorId": "airport_passengers"
+        }
+      ],
+      "group": "country",
+      "label": {
+        "en": "How many passengers use the airports?",
+        "ro": "Câți pasageri trec prin aeroporturi?"
+      },
+      "texts": {
+        "about": {
+          "en": "Passengers at all airports; on a domestic flight each is counted at both ends. The marks also show the pandemic and Schengen, for air travel since March 2024.",
+          "ro": "Pasageri în toate aeroporturile; la un zbor intern, fiecare este numărat la ambele capete. Sunt marcate și pandemia, și intrarea în Schengen pentru zboruri, în martie 2024."
         }
       }
     },
@@ -232,14 +195,436 @@
           "indicatorId": "passengers_rail"
         }
       ],
+      "group": "country",
       "label": {
-        "en": "How many people take the train?",
-        "ro": "Câți oameni merg cu trenul?"
+        "en": "How many train journeys are made?",
+        "ro": "Câte călătorii se fac cu trenul?"
       },
       "texts": {
         "about": {
-          "en": "Rail passengers in a year, since 1990. Look at the years before joining too.",
-          "ro": "Pasageri pe calea ferată într-un an, din 1990. Priviți și anii dinainte de aderare."
+          "en": "Rail passengers in a year, since 1990. Every journey counts, so someone who takes the train daily is counted many times. Look at the years before joining too.",
+          "ro": "Pasageri pe calea ferată într-un an, din 1990. Se numără fiecare călătorie, așa că un navetist este numărat de multe ori. Priviți și anii dinainte de aderare."
+        }
+      }
+    },
+    {
+      "id": "productivity",
+      "refs": [
+        {
+          "datasetId": "ro-labour-productivity-nuts3",
+          "indicatorId": "labour_productivity_eu_share"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "How close is productivity to the EU average?",
+        "ro": "Cât de aproape este productivitatea de media UE?"
+      },
+      "places": [
+        "RO",
+        "RO32",
+        "RO42",
+        "RO41",
+        "RO21"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "How much value a working person adds, with the EU average as 100. The chart shows the country, the two highest regions and the two lowest in the latest year. It is in euro, so rising prices count too.",
+          "ro": "Câtă valoare adaugă un om care lucrează, față de media UE, luată drept 100. Graficul arată țara și, după ultimul an, primele două și ultimele două regiuni. Este în euro, deci contează și creșterea prețurilor."
+        }
+      }
+    },
+    {
+      "id": "poverty-risk",
+      "refs": [
+        {
+          "datasetId": "ro-poverty-risk-nuts2",
+          "indicatorId": "at_risk_of_poverty_rate"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "How many people are at risk of poverty?",
+        "ro": "Câți oameni sunt expuși riscului de sărăcie?"
+      },
+      "places": [
+        "RO",
+        "RO41",
+        "RO21",
+        "RO42",
+        "RO32"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "The share of people whose income is below six tenths of the country's middle (median) income. The chart shows the country, the two regions with the highest share and the two with the lowest in the latest year. The figures come from a survey, so they can jump from one year to the next.",
+          "ro": "Ponderea celor cu venituri sub șase zecimi din venitul median al țării, adică din venitul de mijloc. Graficul arată țara, cele două regiuni cu ponderea cea mai mare și cele două cu ponderea cea mai mică în ultimul an. Datele vin dintr-un sondaj, așa că pot sări de la un an la altul."
+        }
+      }
+    },
+    {
+      "id": "jobs-large-city-counties",
+      "refs": [
+        {
+          "datasetId": "ro-employees-uat",
+          "indicatorId": "employees_average"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Did the counties with large cities get their jobs back?",
+        "ro": "Și-au recăpătat locurile de muncă județele cu orașe mari?"
+      },
+      "places": [
+        "RO113",
+        "RO424",
+        "RO223",
+        "RO213",
+        "RO122",
+        "RO224"
+      ],
+      "texts": {
+        "about": {
+          "en": "The average number of employees in a year, counted where they work. After Bucharest, these are the counties of the six cities with the most employees in 1991. People who work for themselves are not counted, nor, since 2003, employees whose contract is suspended.",
+          "ro": "Numărul mediu de salariați dintr-un an, numărați acolo unde lucrează. După București, acestea sunt județele celor șase orașe cu cei mai mulți salariați în 1991. Nu sunt numărați cei care lucrează pe cont propriu și, din 2003, nici salariații cu contractul suspendat."
+        }
+      }
+    },
+    {
+      "id": "women-at-work",
+      "refs": [
+        {
+          "datasetId": "ro-employment-rate-nuts2",
+          "indicatorId": "employment_rate_y20_64_women"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Do women work as often in every region?",
+        "ro": "Lucrează femeile în aceeași măsură în toate regiunile?"
+      },
+      "places": [
+        "RO",
+        "RO32",
+        "RO11",
+        "RO41",
+        "RO22"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "Out of all women aged 20 to 64, how many work. The chart shows the country, the two highest regions and the two lowest in the latest year. Since 2021 farm work for one's own use no longer counts, so read the years before and after apart. The chart marks the earlier changes of method too.",
+          "ro": "Câte femei lucrează, din toate cele de 20–64 de ani. Graficul arată țara și, după ultimul an, primele două și ultimele două regiuni. Din 2021 nu se mai numără munca agricolă pentru consumul propriu, așa că priviți separat anii dinainte și pe cei de după. Sunt marcate pe grafic și schimbările de metodă mai vechi."
+        }
+      }
+    },
+    {
+      "id": "pensions-and-pay",
+      "refs": [
+        {
+          "datasetId": "ro-pension-to-earnings",
+          "indicatorId": "pension_to_net_earnings"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Are pensions keeping up with pay?",
+        "ro": "Țin pensiile pasul cu salariile?"
+      },
+      "places": [
+        "RO",
+        "RO423",
+        "RO412",
+        "RO424",
+        "RO113"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "The average state pension as a share of average net pay. The chart shows the country, the two highest counties and the two lowest in the latest year. The answer depends on the year you start from. Since 2011 the pensions include the health insurance contribution, so read the years before apart.",
+          "ro": "Cât reprezintă pensia medie de stat din salariul mediu net. Graficul arată țara și, după ultimul an, primele două și ultimele două județe. Răspunsul depinde de anul din care porniți. Din 2011 pensiile includ contribuția la sănătate, așa că priviți separat anii dinainte."
+        }
+      }
+    },
+    {
+      "id": "early-leavers",
+      "refs": [
+        {
+          "datasetId": "ro-early-leavers-nuts2",
+          "indicatorId": "early_leavers"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Do fewer young people leave school early in every region?",
+        "ro": "Lasă școala devreme mai puțini tineri în fiecare regiune?"
+      },
+      "places": [
+        "RO21",
+        "RO42",
+        "RO12",
+        "RO22"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "People aged 18 to 24 who finished at most lower secondary school (gimnaziu) and no longer study. The chart shows the two regions where the share fell most and the two at the opposite end, comparing the average of 2000–2002 with that of 2023–2025. It is a survey whose method changed several times; the chart marks the years.",
+          "ro": "Tineri de 18–24 de ani care au terminat cel mult gimnaziul și nu mai învață. Graficul arată cele două regiuni în care ponderea lor a scăzut cel mai mult și cele două de la capătul opus. Se compară media anilor 2000–2002 cu media anilor 2023–2025. Este un sondaj a cărui metodă s-a schimbat de câteva ori; anii sunt marcați pe grafic."
+        }
+      }
+    },
+    {
+      "id": "cities-and-neighbours",
+      "refs": [
+        {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Are large cities now older than the communes next to them?",
+        "ro": "Sunt orașele mari mai îmbătrânite decât comunele de lângă ele?"
+      },
+      "places": [
+        "RO_54975",
+        "RO_57706",
+        "RO_155243",
+        "RO_155314",
+        "RO_95060",
+        "RO_97919"
+      ],
+      "texts": {
+        "about": {
+          "en": "The share of people aged 65 and over. By registered address, these are the three largest cities after Bucharest, each with the most populous commune next to it. The registered address is not always where people live.",
+          "ro": "Ponderea oamenilor de 65 de ani și peste. În afară de București, acestea sunt cele mai mari trei orașe după numărul de oameni cu domiciliul acolo. Fiecare apare alături de cea mai populată comună de lângă el. Domiciliul nu este mereu locul unde trăiesc oamenii."
+        }
+      }
+    },
+    {
+      "id": "counties-age-order",
+      "refs": [
+        {
+          "datasetId": "ro-ageing-index",
+          "indicatorId": "ageing_index"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Which counties were young in 1992, and which are now?",
+        "ro": "Ce județe erau tinere în 1992 și care sunt tinere acum?"
+      },
+      "places": [
+        "RO322",
+        "RO116",
+        "RO314",
+        "RO224",
+        "RO423",
+        "RO225"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "People aged 65 and over for every 100 children under 15: the higher the line, the older the county. With the counties put in order by age, these are the three that moved the most places towards the young end since 1992 and the three that moved the most towards the old end. People are counted by registered address.",
+          "ro": "Câți oameni de 65 de ani și peste sunt la 100 de copii sub 15 ani: cu cât linia este mai sus, cu atât județul este mai îmbătrânit. Am pus județele în ordine după acest indice. Față de 1992, trei s-au mutat cele mai multe locuri spre capătul tânăr, iar alte trei, cele mai multe spre capătul îmbătrânit. Pe acestea le arată graficul. Oamenii sunt numărați după domiciliu."
+        }
+      }
+    },
+    {
+      "id": "births-and-deaths",
+      "refs": [
+        {
+          "datasetId": "ro-population-change-nuts3",
+          "indicatorId": "natural_change_rate"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Are there counties left with more births than deaths?",
+        "ro": "Mai sunt județe cu mai multe nașteri decât decese?"
+      },
+      "places": [
+        "RO213",
+        "RO216",
+        "RO215",
+        "RO317",
+        "RO314",
+        "RO421"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "Births minus deaths, per 1,000 inhabitants: above zero there are more births. The chart shows the three highest counties and the three lowest in 2000. Look at the grey lines too: they are the other counties. In Vâlcea too few deaths seem to be recorded in 2011–2024, so its line may be too high.",
+          "ro": "Nașterile minus decesele, la 1.000 de locuitori: peste zero sunt mai multe nașteri. Graficul arată primele trei și ultimele trei județe din anul 2000. Priviți și liniile gri: sunt celelalte județe. În Vâlcea par înregistrate prea puține decese în 2011–2024, așa că linia județului poate fi prea sus."
+        }
+      }
+    },
+    {
+      "id": "years-after-65",
+      "refs": [
+        {
+          "datasetId": "ro-life-expectancy-nuts2",
+          "indicatorId": "life_expectancy_65"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "How many years are left after 65, in every region?",
+        "ro": "Câți ani mai au de trăit oamenii după 65 de ani, în fiecare regiune?"
+      },
+      "places": [
+        "RO11",
+        "RO42",
+        "RO21",
+        "RO32"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "How long a person aged 65 would still live if death rates stayed as they were that year. The chart shows the two lowest regions and the two highest at the start of the 1990s. The regions have no values from 1997 to 2003, and Eurostat reports breaks in the series in 2014–2016.",
+          "ro": "Cât ar mai trăi un om de 65 de ani dacă mortalitatea ar rămâne ca în anul respectiv. Graficul arată ultimele două și primele două regiuni de la începutul anilor 1990. Pentru regiuni nu există valori între 1997 și 2003, iar Eurostat semnalează schimbări de metodă în 2014–2016."
+        }
+      }
+    },
+    {
+      "id": "family-doctors-city-commune",
+      "refs": [
+        {
+          "datasetId": "ro-health-units-per-capita",
+          "indicatorId": "family_doctor_practices_per_10000"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Did family doctors' practices follow people out of the city?",
+        "ro": "S-au mutat și cabinetele medicilor de familie după oamenii plecați din oraș?"
+      },
+      "places": [
+        "RO_54975",
+        "RO_57706",
+        "RO_155243",
+        "RO_155314",
+        "RO_95060",
+        "RO_97919"
+      ],
+      "texts": {
+        "about": {
+          "en": "Practices per 10,000 people registered there, in the three largest cities after Bucharest and in the most populous commune next to each. The figures for 2003 look incomplete, so start from 2004. People may keep their doctor in the city, and a practice can have several doctors.",
+          "ro": "Cabinete la 10.000 de oameni cu domiciliul acolo, în cele mai mari trei orașe după București și în cea mai populată comună de lângă fiecare. Cifrele din 2003 par incomplete, așa că porniți din 2004. Oamenii își pot păstra medicul din oraș, iar un cabinet poate avea mai mulți medici."
+        }
+      }
+    },
+    {
+      "id": "hot-days",
+      "refs": [
+        {
+          "datasetId": "ro-climate-uat",
+          "indicatorId": "hot_days"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "How many hot days are there now, in the plain and in the mountains?",
+        "ro": "Câte zile tropicale sunt acum la câmpie și câte la munte?"
+      },
+      "places": [
+        "RO",
+        "RO321",
+        "RO312",
+        "RO124",
+        "RO215"
+      ],
+      "texts": {
+        "about": {
+          "en": "Days of at least 30 °C, estimated from weather stations. The chart shows the country, two of the counties with the most such days, București and Călărași, and the two with the fewest, Harghita and Suceava. The weather files changed in 2023, so read a jump in that year with care.",
+          "ro": "Zile cu cel puțin 30 °C, estimate pornind de la stațiile meteo. Graficul arată țara, două dintre județele cu cele mai multe astfel de zile, București și Călărași, și cele două cu cele mai puține, Harghita și Suceava. Fișierele meteo s-au schimbat în 2023, așa că priviți cu prudență un salt din acel an."
+        }
+      }
+    },
+    {
+      "id": "older-cars",
+      "refs": [
+        {
+          "datasetId": "ro-passenger-cars-age-shares",
+          "indicatorId": "cars_over_12_share"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Are the registered cars getting older?",
+        "ro": "Sunt tot mai vechi mașinile înmatriculate?"
+      },
+      "places": [
+        "RO413",
+        "RO116",
+        "RO212",
+        "RO122",
+        "RO322",
+        "RO321"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "The share of registered cars more than 12 years old. The chart shows the three highest counties and the three lowest in the latest year. Between 2014 and 2016 the share dips and then jumps in every county at once, which the source does not explain: do not read much into those years. Old cars may stay in the register after they are off the road.",
+          "ro": "Ponderea mașinilor înmatriculate mai vechi de 12 ani. Graficul arată, după ultimul an, primele trei și ultimele trei județe. Între 2014 și 2016 ponderea scade, apoi sare în toate județele deodată, iar sursa nu explică de ce: nu trageți concluzii din acei ani. Mașinile vechi pot rămâne în evidențe și după ce nu mai circulă."
+        }
+      }
+    },
+    {
+      "id": "motorways",
+      "refs": [
+        {
+          "datasetId": "ro-public-roads-county",
+          "indicatorId": "motorways_km"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "How many kilometres of motorway does each region have?",
+        "ro": "Câți kilometri de autostradă are fiecare regiune?"
+      },
+      "places": [
+        "RO31",
+        "RO42",
+        "RO22",
+        "RO11",
+        "RO21",
+        "RO41"
+      ],
+      "others": true,
+      "texts": {
+        "about": {
+          "en": "Motorways in use at the end of each year. The chart shows the three regions with the most kilometres and the three with the fewest in the latest year. Expressways are not motorways and are not counted.",
+          "ro": "Autostrăzi în folosință la sfârșitul fiecărui an. Graficul arată cele trei regiuni cu cei mai mulți kilometri și cele trei cu cei mai puțini în ultimul an. Drumurile expres nu sunt autostrăzi și nu sunt numărate."
+        }
+      }
+    },
+    {
+      "id": "district-heat",
+      "refs": [
+        {
+          "datasetId": "ro-heat-distributed-per-capita",
+          "indicatorId": "heat_distributed_gcal_per_inhabitant"
+        }
+      ],
+      "group": "places",
+      "label": {
+        "en": "Which large cities still have district heating?",
+        "ro": "În ce orașe mari mai funcționează termoficarea?"
+      },
+      "places": [
+        "RO_179132",
+        "RO_60419",
+        "RO_155243",
+        "RO_40198",
+        "RO_95060",
+        "RO_54975"
+      ],
+      "texts": {
+        "about": {
+          "en": "Heat supplied by the city's networks in a year, per registered inhabitant, connected or not. These were the six largest cities in 1992, by registered address. All the heat counts, not only what goes to homes, and a few single years look odd in the source.",
+          "ro": "Căldura furnizată într-un an de rețelele orașului, pe locuitor cu domiciliul acolo, racordat sau nu. Acestea erau, după domiciliu, cele mai mari șase orașe în 1992. Se numără toată căldura, nu doar cea pentru locuințe, iar câțiva ani izolați arată ciudat chiar în sursă."
         }
       }
     }

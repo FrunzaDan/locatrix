@@ -2,8 +2,9 @@ import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 
 /**
  * Groups of places by an ancestor (wave 19 phase 0, shared by the Groups tab and the correlation tabs' within-group
- * check): each place's ancestor at `groupLevel`, found by walking `parentId`. Places without one at that level are
- * left out and returned in `ungrouped`, never put in a group of their own.
+ * check): each place's ancestor at `groupLevel`, found by walking `parentId` and `memberOf` (a county's parent is the
+ * country, its region is in `memberOf`). Places without one at that level are left out and returned in `ungrouped`,
+ * never put in a group of their own.
  */
 export interface PlaceGroups {
   /** Ancestor id → the ids of its places, in the order given. */
@@ -40,22 +41,29 @@ export function ancestorAt(
   entity: (id: string) => GeoEntity | undefined,
   level: GeoLevel,
 ): string | null {
-  const seen = new Set<string>();
-  let current = entity(id);
-  while (current && !seen.has(current.id)) {
-    if (current.level === level) {
-      return current.id;
+  // Nearest first: a Set also yields what is added while it is read, and holds each place once.
+  const line = new Set([id]);
+  for (const at of line) {
+    const place = entity(at);
+    if (place?.level === level) {
+      return place.id;
     }
-    seen.add(current.id);
-    current = current.parentId ? entity(current.parentId) : undefined;
+    for (const container of place ? containers(place) : []) {
+      line.add(container);
+    }
   }
   return null;
 }
 
+/** The coarser places the geography gives a place directly: its parent, then those of `memberOf`. */
+function containers(place: GeoEntity): readonly string[] {
+  return [...(place.parentId ? [place.parentId] : []), ...(place.memberOf ?? [])];
+}
+
 /**
- * The level of the places' direct parents that most of them share (counties for municipalities, regions for
- * counties); null when none has a parent below the country. `levels` is the catalog's order, coarsest first, and
- * breaks ties toward the finer level.
+ * The level of the larger places right above that most of the places share: the parent, or where the parent is the
+ * country the one in `memberOf` (counties for municipalities, regions for counties); null when there is none below the
+ * country. `levels` is the catalog's order, coarsest first, and breaks ties toward the finer level.
  */
 export function parentLevelOf(
   ids: readonly string[],
@@ -64,9 +72,11 @@ export function parentLevelOf(
 ): GeoLevel | null {
   const counts = new Map<GeoLevel, number>();
   for (const id of ids) {
-    const parentId = entity(id)?.parentId;
-    const parent = parentId ? entity(parentId) : undefined;
-    if (parent && parent.level !== 'country') {
+    const place = entity(id);
+    const parent = (place ? containers(place) : [])
+      .map(entity)
+      .find((p) => p !== undefined && p.level !== 'country');
+    if (parent) {
       counts.set(parent.level, (counts.get(parent.level) ?? 0) + 1);
     }
   }

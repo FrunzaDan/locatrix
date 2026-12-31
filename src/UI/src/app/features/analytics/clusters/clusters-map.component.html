@@ -14,6 +14,11 @@
     i18n-label="Accessible name of the legend of the clusters map@@clusters.panel.legendLabel"
     (hovered)="hoverEntry($event)"
   />
+  @if (borders(); as b) {
+    <p class="borders">
+      <span class="line" [style.background]="b.color" aria-hidden="true"></span>{{ b.text }}
+    </p>
+  }
   @if (boundariesFailed()) {
     <p
       class="lx-muted"
@@ -31,6 +36,7 @@
         [boundaries]="boundaries()"
         [values]="values()"
         [scale]="scale()"
+        [overlay]="overlay()"
         [bbox]="bbox()"
         [basemapStyle]="null"
         [showLegend]="false"

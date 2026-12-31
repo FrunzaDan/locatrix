@@ -9,6 +9,7 @@ import { FakeDataSource, provideFakeData } from '../../testing/fake-data-source'
 import { TwoLevelDataSource } from '../../testing/gods-eye-page';
 import { withSameNames } from '../../testing/same-names';
 import { placeCatalog } from '../../testing/place-fixture';
+import { PeersSource } from '../../testing/test-peers';
 import { ComparePageComponent } from './compare-page.component';
 
 /** Testland's regions and municipalities, both with place files, so both can be compared. */
@@ -214,5 +215,24 @@ describe('ComparePageComponent', () => {
     await press(undefined);
     expect(document.activeElement).toBe(el.querySelector('[data-testid="place-picker"]'));
     el.remove();
+  });
+
+  it('opens a place beside the places like it, where the country has such places', async () => {
+    const { el, navigate } = await render('', new PeersSource());
+    const picker = el.querySelector<HTMLInputElement>('[data-testid="compare-similar-picker"]')!;
+    picker.value = 'Town 7';
+    picker.dispatchEvent(new Event('input'));
+    await vi.waitFor(() =>
+      expect(el.querySelector('lx-compare-similar .results button')).not.toBeNull(),
+    );
+    el.querySelector<HTMLButtonElement>('lx-compare-similar .results button')!.click();
+    expect(navigate).toHaveBeenLastCalledWith(['/places', 'T07'], {
+      queryParams: { tab: 'similar' },
+    });
+  });
+
+  it('has no such field without them', async () => {
+    const { el } = await render('');
+    expect(el.querySelector('[data-testid="compare-similar-picker"]')).toBeNull();
   });
 });

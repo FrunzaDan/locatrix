@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../Products/Content/clusters.schema.json",
+  "clusters": [
+    {
+      "id": "few-children-areas",
+      "theme": "people",
+      "title": {
+        "en": "Where do whole areas have few children?",
+        "ro": "Unde sunt zone întregi cu puțini copii?"
+      },
+      "question": {
+        "en": "Are the municipalities with few children next to one another, or scattered across the country?",
+        "ro": "Localitățile cu puțini copii sunt unele lângă altele sau răspândite prin toată țara?"
+      },
+      "indicator": {
+        "datasetId": "ro-population-age-structure",
+        "indicatorId": "share_0_14"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The yellow areas are municipalities with few children among neighbours that also have few; the green ones are the reverse. See whether an area stops at the county line or goes past it, and which municipalities differ from everything around them.",
+        "ro": "Zonele galbene sunt localități cu puțini copii, între vecini care au și ei puțini; cele verzi sunt invers. Vedeți dacă o zonă se oprește la limita județului sau trece de ea și ce localități diferă de tot ce este în jurul lor."
+      },
+      "caveats": [
+        {
+          "en": "Children are counted by registered address, those who live abroad included. Where many families have left, the real number can be lower.",
+          "ro": "Copiii sunt numărați după domiciliu, cu tot cu cei care trăiesc în străinătate. Acolo unde au plecat multe familii, numărul real poate fi mai mic."
+        },
+        {
+          "en": "Places, not people: the map says nothing about any family.",
+          "ro": "Comparăm localități, nu oameni: harta nu spune nimic despre vreo familie."
+        }
+      ]
+    },
+    {
+      "id": "unemployment-county-line",
+      "theme": "economy",
+      "title": {
+        "en": "Does registered unemployment change at the county line?",
+        "ro": "Se schimbă șomajul înregistrat la limita județului?"
+      },
+      "question": {
+        "en": "Are neighbouring municipalities alike in registered unemployment, and does that stop where the county ends?",
+        "ro": "Seamănă localitățile vecine la șomajul înregistrat și se oprește asemănarea acolo unde se termină județul?"
+      },
+      "indicator": {
+        "datasetId": "ro-registered-unemployed-share-uat",
+        "indicatorId": "unemployed_share_working_age"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "See whether the edges of the red and green areas follow the county borders. Then choose “Unemployed share of the active population”, from the 2021 census: is it the same map?",
+        "ro": "Vedeți dacă marginile zonelor roșii și verzi urmează limitele județelor. Apoi alegeți „Ponderea șomerilor în populația activă”, de la recensământul din 2021: este aceeași hartă?"
+      },
+      "caveats": [
+        {
+          "en": "It counts those who register with the employment agency, not everyone without a job. Green can mean that few people register.",
+          "ro": "Sunt numărați cei înscriși la agenția de ocupare, nu toți cei fără loc de muncă. Verdele poate însemna doar că se înscriu puțini."
+        },
+        {
+          "en": "It is not an unemployment rate: the registered are divided by everyone aged 18 to 62 with an address there, people working abroad included.",
+          "ro": "Nu este o rată a șomajului: numărul celor înscriși se împarte la toți cei de 18–62 de ani cu domiciliul acolo, inclusiv la cei care lucrează în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "hospital-far-areas",
+      "theme": "health",
+      "title": {
+        "en": "Where is the hospital far for a whole area?",
+        "ro": "Unde este spitalul departe pentru o zonă întreagă?"
+      },
+      "question": {
+        "en": "Are there areas where a municipality and all those around it are far from a hospital?",
+        "ro": "Sunt zone în care și localitatea, și cele din jurul ei sunt departe de un spital?"
+      },
+      "indicator": {
+        "datasetId": "ro-osm-health-distance",
+        "indicatorId": "hospital_distance_km"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Look at the red areas: municipalities far from a hospital, among neighbours that are far too. Do they lie at the edge of a county or of the country? Green does not mean that a good hospital is near.",
+        "ro": "Uitați-vă la zonele roșii: localități aflate departe de spital, între vecini aflați și ei departe. Sunt la marginea unui județ sau a țării? Verdele nu înseamnă că în apropiere este un spital bun."
+      },
+      "caveats": [
+        {
+          "en": "The distance is in a straight line, not by road, and says nothing about the time it takes to get there.",
+          "ro": "Distanța este în linie dreaptă, nu pe drum, și nu spune nimic despre cât durează până acolo."
+        },
+        {
+          "en": "Any hospital mapped by the volunteers of OpenStreetMap counts, small or specialised ones too: a near one may not treat every emergency.",
+          "ro": "Se numără orice spital trecut pe hartă de voluntarii OpenStreetMap, chiar dacă este mic sau de specialitate: cel mai apropiat poate să nu trateze orice urgență."
+        },
+        {
+          "en": "Some municipalities have no value, because the map may lack a hospital near them. Hospitals across the border are not counted.",
+          "ro": "Unele localități nu au valoare, fiindcă de pe hartă poate lipsi un spital din apropiere. Spitalele de peste graniță nu sunt luate în calcul."
+        }
+      ]
+    },
+    {
+      "id": "registered-but-away-areas",
+      "theme": "people",
+      "title": {
+        "en": "Where are many people registered but not living there?",
+        "ro": "Unde au domiciliul mulți oameni care nu locuiesc acolo?"
+      },
+      "question": {
+        "en": "Are the municipalities where the 2021 census found far fewer residents than people registered next to one another?",
+        "ro": "Localitățile în care recensământul din 2021 a găsit mult mai puțini locuitori decât oameni cu domiciliul acolo sunt unele lângă altele?"
+      },
+      "indicator": {
+        "datasetId": "ro-absent-population-share",
+        "indicatorId": "absent_population_share"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "In the red areas many registered people are missing from whole groups of neighbours. See whether these areas stop at the county line. In the green ones few are missing, or more people live there than are registered.",
+        "ro": "În zonele roșii lipsesc mulți dintre cei cu domiciliul acolo, iar la vecini este la fel. Vedeți dacă zonele se opresc la limita județului. În cele verzi lipsesc puțini sau locuiesc mai mulți oameni decât sunt cu domiciliul acolo."
+      },
+      "caveats": [
+        {
+          "en": "The figure does not say where the missing are: abroad, elsewhere in the country, or people who never lived there.",
+          "ro": "Cifra nu spune unde sunt cei care lipsesc: în străinătate, în altă parte a țării sau oameni care nu au locuit niciodată acolo."
+        },
+        {
+          "en": "It is one moment, 2021, and the two counts are eleven months apart.",
+          "ro": "Este un singur moment, anul 2021, iar între cele două numărători sunt unsprezece luni."
+        }
+      ]
+    },
+    {
+      "id": "high-pay-neighbours",
+      "theme": "economy",
+      "title": {
+        "en": "Does a high-pay county have high-pay neighbours?",
+        "ro": "Are un județ cu salarii mari și vecini cu salarii mari?"
+      },
+      "question": {
+        "en": "Are the counties with a high average net pay next to one another, or does each stand alone?",
+        "ro": "Județele cu un salariu mediu net mare sunt unele lângă altele sau fiecare este singur între vecinii lui?"
+      },
+      "indicator": {
+        "datasetId": "ro-net-earnings-county",
+        "indicatorId": "net_earnings"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "See how many counties are marked “Not significant”: those are not clearly like or unlike their neighbours. Then the chart: do the dots follow a rising line, or are they scattered?",
+        "ro": "Vedeți câte județe sunt marcate „Nesemnificativ”: ele nici nu seamănă, nici nu diferă limpede de vecini. Apoi priviți graficul: punctele urmează o linie care urcă sau sunt împrăștiate?"
+      },
+      "caveats": [
+        {
+          "en": "Pay is counted in the county where people work, not where they live.",
+          "ro": "Salariul este numărat în județul în care oamenii lucrează, nu în cel în care locuiesc."
+        },
+        {
+          "en": "There are few counties, so a weak likeness between neighbours can stay unseen.",
+          "ro": "Județele sunt puține, așa că o asemănare slabă între vecini poate rămâne nevăzută."
+        }
+      ]
+    }
+  ]
+}

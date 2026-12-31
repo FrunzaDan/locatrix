@@ -15,10 +15,10 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
   stays, even where the indicator is empty (said under the filters, with a button to a level that has values);
   otherwise the default among the levels where the **indicator** has values (its dataset may have more), read from
   the outline. Until that has loaded no boundaries are fetched. The picker lists municipality-only datasets too.
-- Analytics URL (`features/analytics/analytics-url-state.ts`): `tab=compare|correlation|correlation3d|groups|links|gaps|clusters|standouts|relations`.
+- Analytics URL (`features/analytics/analytics-url-state.ts`): `tab=compare|correlation|correlation3d|groups|links|distance|gaps|clusters|standouts|relations`.
   Each panel parses its own keys and reports `{state, notices, query}`; the page owns the URL (`replaceUrl`).
   Correlation `x/xperiod/y/yperiod/level` (+ `z` on 3D), `cplace` (2D), `xfrom`, `logx`, `lag`, `size`, matrix `cview=matrix…`
-  ([web-correlation](web-correlation.md)); Groups `g*` ([web-groups](web-groups.md)); Gaps `gap*`
+  ([web-correlation](web-correlation.md)); Groups `g*` ([web-groups](web-groups.md)); Distance `di*` ([web-distance](web-distance.md)); Gaps `gap*`
   ([web-gaps](web-gaps.md)); Links found `l*`; Clusters `cl*`
   ([web-clusters](web-clusters.md)); Stand-outs `so*` ([web-standouts](web-standouts.md)); Relations `r*` ([web-relations](web-relations.md)).
 - A page that writes its address on its own once data has loaded (Analytics, Explore, God's Eye) writes nothing while
@@ -36,14 +36,15 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
 - Bad-link notice (`lx-link-notice`): each page says which parameter it could not use and what it shows instead.
 - Explore without an indicator in its link opens on the first figure the country features (rankings, then key figures), once the content has
   arrived; without content on the first one offered.
-- Lists of examples (Correlation, Groups, Gaps) close on a choice and on Escape (`features/analytics/examples-fold.directive.ts`); the question
+- Lists of examples (every tab but Links found) close on a choice and on Escape (`features/analytics/examples-fold.directive.ts`); the question
   chosen in Correlation stands right under its list.
 - Over time, `others=1`: the other places of the level as grey lines behind the compared ones (`compare/compare-context.ts`): levels of at most 60
   places, never sensitive, categorical or modelled figures; the whole dataset is read only then. A place's trend links there.
 - Over time names the chosen places that have no value.
-- Over time's ready-made charts ("What changed since joining the EU", `compare/time-charts.component.ts`): the country's written view
-  `over-time` (ADR-0104), one national figure per card, opened for the country alone. All its words are content. The figures follow the rule
-  its note states (known from 2007 or before to 2023 or later; also those that did not improve): a test holds the years, keep the mix.
+- Over time's ready-made charts (`compare/time-charts.component.ts`): the country's written view `over-time` (ADR-0104, ADR-0145), all its words
+  content. A figure opens for the country, or for its `places` (up to six ids of any level) with `others` as grey lines. `group` puts it under the heading
+  `group.<id>` with `note.<id>` (first group: `note`). Group `country` follows the rule its note states (known from 2007 or before to 2023 or later);
+  `places` are chosen by a rule the card says, never picked for the story. Tests hold the years and the places; keep figures that did not improve.
   On the page, not in the panel: `compare-panel.component.ts` is at the 600-line limit.
 - Copy link (`lx-copy-link`): copies `location.href`; falls back to a selected read-only field.
 - Downloads carry credits (`core/data/download-credits.ts`): own licence or each source's, attributions, computed

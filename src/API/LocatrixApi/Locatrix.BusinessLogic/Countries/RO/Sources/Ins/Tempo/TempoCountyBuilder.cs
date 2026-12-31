@@ -21,7 +21,8 @@ public sealed record TempoPlaceLabel(string Label, string GeoId, string Note);
 public sealed record TempoUnplaced(string Label, string Note);
 
 /// <summary>Places and a year whose values the source gets visibly wrong (a county and the sums made with it).</summary>
-public sealed record TempoWithheld(IReadOnlyList<string> Places, int Year, string Note, int? ToYear = null);
+/// <param name="Indicators">The indicators concerned; null: every one of the file.</param>
+public sealed record TempoWithheld(IReadOnlyList<string> Places, int Year, string Note, int? ToYear = null, IReadOnlyList<string>? Indicators = null);
 
 /// <param name="FirstYear">First year published; null = every year the matrix gives.</param>
 /// <param name="SeriesBreaks">As in <see cref="TempoLocalitySpec.SeriesBreaks"/>: every value of the year gets the flag.</param>
@@ -163,7 +164,7 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 $"{indicator.Matrix}: INS gives no value for '{indicator.Option ?? indicator.Definition.Name}'{(spec.FirstYear is { } y ? $" from {y}" : "")}; the indicator has no values.");
         }
 
-        observations = Withhold(observations, spec.Withheld, context.Issues);
+        observations = Withhold(WithoutUnits(observations, spec.Indicators, context.Issues), spec.Withheld, context.Issues);
         (observations, var breakLabels) = TempoLocalityBuilder.FlagSeriesBreaks(observations, spec.SeriesBreaks, spec.Indicators, context.Issues);
         (observations, var labels, var breaks) = PlaceFlags.Apply(
             observations, spec.PlaceFlags, breakLabels, breakLabels.Keys, id => context.Geography.Matcher.ById(id)?.ParentId, context.Issues);

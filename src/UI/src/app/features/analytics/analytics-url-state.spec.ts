@@ -109,6 +109,12 @@ describe('Analytics URL state', () => {
       gaps,
     );
     expect(params).toEqual({
+      dicity: null,
+      difrom: null,
+      diind: null,
+      diperiod: null,
+      dishow: null,
+      ditowns: null,
       clind: null,
       cllevel: null,
       clperiod: null,
@@ -206,6 +212,12 @@ describe('Analytics URL state', () => {
       parseLinks({}),
     );
     expect(params).toEqual({
+      dicity: null,
+      difrom: null,
+      diind: null,
+      diperiod: null,
+      dishow: null,
+      ditowns: null,
       clind: null,
       cplace: null,
       cllevel: null,

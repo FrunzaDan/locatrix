@@ -5,8 +5,12 @@ import { GeoLevel } from '../../../interfaces/geography';
 import { ratioBasis } from '../../../shared/analytics/inequality';
 import { isRanked } from '../../../shared/indicators/indicator-traits';
 import { ON } from '../analytics-url-state.constants';
-import { themeIcon } from '../correlation/correlation-icons';
-import { CORRELATION_THEME_LABELS, OTHER_THEME_LABEL } from '../correlation/correlation-themes';
+import {
+  ExampleCard,
+  exampleCards,
+  ShownExample,
+  shownExample,
+} from '../example-gallery/example-cards';
 import { GapsQuery, GapsUrlState } from '../gaps-url-state';
 import { changeModes, offeredMeasures } from './gaps-measures';
 
@@ -89,17 +93,8 @@ export function matchingGapsTemplate(
   );
 }
 
-/** A card of the gallery: the example, its link and the words around its title. */
-export interface GapsCard {
-  readonly template: GapsTemplate;
-  readonly params: ExampleParams;
-  readonly themeLabel: string;
-  readonly themeIcon: IconName;
-  /** The indicator's name in the catalog. */
-  readonly indicatorName: string;
-  /** The level's plural ("Counties"). */
-  readonly levelLabel: string;
-}
+/** A card of the Gaps gallery. */
+export type GapsCard = ExampleCard<GapsTemplate, ExampleParams>;
 
 /** The theme (catalog category id) a card is filtered by; examples without one are "other". */
 export function cardTheme(card: Pick<GapsCard, 'template'>): string {
@@ -128,18 +123,30 @@ export function cardsOfTheme(cards: readonly GapsCard[], theme: string | null): 
   return theme === null ? [...cards] : cards.filter((c) => cardTheme(c) === theme);
 }
 
+const CATCH_UP_BADGE = $localize`:Badge of a Gaps example that opens the catching-up scatter@@gaps.gallery.badgeCatchUp:Catching up`;
+
 /** The gallery's cards, in the examples' order. */
 export function gapsCards(
   templates: readonly GapsTemplate[],
   indicatorOf: (template: GapsTemplate) => IndicatorDefinition | undefined,
   levelLabel: (level: GeoLevel) => string,
 ): GapsCard[] {
-  return templates.map((template) => ({
-    template,
-    params: gapsTemplateParams(template),
-    themeLabel: template.theme ? CORRELATION_THEME_LABELS[template.theme] : OTHER_THEME_LABEL,
-    themeIcon: themeIcon(template.theme ?? 'other'),
-    indicatorName: indicatorOf(template)?.name ?? indicatorKey(template.indicator),
-    levelLabel: levelLabel(template.level),
-  }));
+  return exampleCards(templates, gapsTemplateParams, indicatorOf, levelLabel).map((card) =>
+    card.template.catchUp ? { ...card, badge: CATCH_UP_BADGE } : card,
+  );
+}
+
+/** The example whose notes the view keeps: about the same indicator, whatever the level, measure, periods, kind of change
+ * and weighting. */
+export function shownGapsExample(
+  templates: readonly GapsTemplate[],
+  state: GapsUrlState,
+): ShownExample<GapsTemplate> | null {
+  return shownExample(
+    templates,
+    matchingGapsTemplate(templates, state),
+    (t) => indicatorKey(t.indicator) === state.indicator,
+    state.level,
+    gapsTemplateParams,
+  );
 }

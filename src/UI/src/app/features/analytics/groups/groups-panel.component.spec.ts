@@ -217,7 +217,7 @@ interface Internals {
   } | null;
   within: () => { columns: string[]; rows: { label: string; cells: { n: number }[] }[] } | null;
   examples: () => readonly GroupsTemplate[];
-  activeTemplate: () => GroupsTemplate | undefined;
+  shown: () => { activeId: string | null } | null;
   groupingChoices: () => { value: string }[];
   axis: () => { label: string };
 }
@@ -336,7 +336,7 @@ describe('GroupsPanelComponent (wave 19, agent G)', () => {
     expect(element.querySelectorAll('.groups-table tbody tr').length).toBe(3);
     expect(element.textContent).toContain('Within the same size band');
     // The view is the example's: its question is shown.
-    expect(panel.activeTemplate()?.id).toBe('money-by-party');
+    expect(panel.shown()?.activeId).toBe('money-by-party');
     expect(panel.examples().map((t) => t.id)).toEqual(['money-by-party']);
     expect(element.querySelector('lx-source-attribution')).not.toBeNull();
   });

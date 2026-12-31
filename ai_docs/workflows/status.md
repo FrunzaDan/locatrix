@@ -1,7 +1,7 @@
 # Status and known issues
 
 Read when: you want the current state, or something looks broken and may be known.
-Last verified: 2026-12-31, 6a4b0e72 and the uncommitted work
+Last verified: 2026-12-31, 6e21b3c9 and the uncommitted work
 
 Current state only. Next work and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running. Test results of finished work are in git, not here.
 
@@ -12,12 +12,12 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
 - Pipeline: .NET 10 modules ([modules](../pipeline/modules.md)), spec files ([spec-kinds](../pipeline/spec-kinds.md)), kept steps by
   fingerprint (370 steps now). Last measured full build (2026-12-29): 387 of 392 steps ran, 0 failed, 823 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.6 GB in 11,599 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the second release of 2026-12-29, ADRs 0140-0143): 330 datasets,
-  2,941 indicators, 40 overlays, 120 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
-  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 188 concepts, 1,719 relations, 5 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
+- Data (`src/UI/public/data`, 1.6 GB in 11,599 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the second release of 2026-12-29, ADRs 0140-0143; the local data is newer, ADRs 0144-0147): 332 datasets,
+  2,944 indicators, 40 overlays, 120 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+  files, links, relations (ADR-0090), the knowledge file ([knowledge](../pipeline/knowledge.md): 188 concepts, 1,554 relations, 5 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
-  Compare places (up to three), Analytics (Over time, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
+  Compare places (up to three), Analytics (Over time, correlation 2D/3D with computed axes and the evidence ladder, Groups, Distance, Links found, Gaps, Clusters,
   Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
@@ -35,7 +35,7 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
   timetable's last day (2027-12-11) following a later city departure stops the clock at that day. Bucharest's feed is named in English on Romanian pages.
 - 139 of 1,788 train times rest on a station whose position is doubtful (flag `station_place_doubtful`); a municipality that may have lost its
   station to a neighbour has no mark.
-- Relations: the Relations tab loads `relations/RO/lau.json`, 8.0 MB raw / 2.5 MB gzip (3,181 places; nuts3 0.37 MB); the 2D correlation reads its small context file instead; identity shares in links: 18 of the 300 county links outside the vote pairings, none of municipalities (ADR-0144); the evidence ladder
+- Relations: the Relations tab loads `relations/RO/lau.json`, 8.0 MB raw / 2.5 MB gzip (3,181 places; nuts3 0.37 MB); the 2D correlation reads its small context file instead; the evidence ladder
   is not on 3D; per-inhabitant shuffle uses population by domicile even where a ratio divides by residents; Groups
   examples cannot open the matched view (`gmatch`) yet (flag decided, not built); register ÷ census not published (a rank copy of the absent
   share).
@@ -55,6 +55,10 @@ Current state only. Next work and owner decisions: `Documentation/Roadmap/roadma
 - City GTFS: 26 feeds "licence not stated"; several end 2026-12-30/31 and will be left out (`gtfs.expired`); Ploiești
   (calendar to 2080) averaged to 2027-06-18 (`gtfs.calendar-clipped`); Oradea has 14 stops in Hungary.
 - The place files take 1,130 MB; the build warns at 1,536 MB (`places.size`, ADR-0133).
+- Withheld since ADR-0145: own and total revenue 2022 of Dolj's communes, the county and the country; registered land above 200 % of a municipality and the totals it moves (Romania always);
+  domestic violence 2025 of Nord-Vest; emergency interventions of Brașov and Brăila 2024, Caraș-Severin and Călărași 2021-2022; household gas of Tulcea town from 2022.
+- Not withheld, looks wrong: Eurostat's median age 2017 in regions and counties (`check.between`). INS moves all employees of some counties by one percentage: no examples on change by municipality.
+- Relations: "keeps its link" uses one threshold for 42 counties and 3,181 municipalities. Gaps opens on GDP, so the note says the view is not exactly the example.
 - Withheld values (ADR-0133): life expectancy in Vâlcea 2011-2025; shares of people with water and sewers above 100 % in seven counties; minimum income 2025 in Brăila, its
   region and the country (looks swapped with the family benefit); children in placement 2022 in 22 counties and the country.
 - Hârlău's wastewater investment (71.2 million EUR) looks high; published as Romania reported it.

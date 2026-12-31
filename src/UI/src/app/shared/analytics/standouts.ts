@@ -1,6 +1,6 @@
 import { ABOVE_SAME, aboveArm, RATING_SAME, ratingArm } from '../../core/theme/palette';
 import { IndicatorDirection, IndicatorRef, indicatorKey } from '../../interfaces/catalog';
-import type { LinkControl, LinksArtifact } from '../../interfaces/links';
+import type { LinkControl } from '../../interfaces/links';
 import type { PlaceArtifact } from '../../interfaces/place';
 import type { StandoutIndicator, StandoutsArtifact } from '../../interfaces/standouts';
 import type { AppLink } from '../url/app-links';
@@ -305,17 +305,6 @@ export function standoutClassOf(
   }
   const side = z > 0 ? 'above' : 'below';
   return classes.find((c) => c.side === side && distance >= c.from && distance < c.to);
-}
-
-/** The level's controls in the build's links (`LinkLevel.controls`); empty when the level has none. */
-export function standoutControls(
-  links: LinksArtifact | null | undefined,
-  countryCode: string,
-  level: string | null | undefined,
-): readonly LinkControl[] {
-  return (
-    links?.levels.find((l) => l.countryCode === countryCode && l.level === level)?.controls ?? []
-  );
 }
 
 /** One stand-out of a place, joined with its indicator's fit (`standouts/<CC>/<level>.json`). */

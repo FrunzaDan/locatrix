@@ -2,21 +2,29 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { APP_CONFIG } from '../config/app-config.constants';
 import {
+  ClustersTemplate,
   CorrelationTemplate,
+  DistancesTemplate,
   GapsTemplate,
   GroupsTemplate,
+  RelationsTemplate,
+  StandoutsTemplate,
 } from '../config/country-content.constants';
 import { LocatrixDataSource } from '../data/data-source.service';
 import { nameCompare } from '../i18n/collation';
 import { appLanguage } from '../i18n/locale';
 import { valueOf } from './resource-value';
 import {
+  clustersTemplates,
   correlationTemplates,
   dashboardContent,
+  distancesTemplates,
   gapsTemplates,
   groupsTemplates,
   keyEvents,
   levelWords,
+  relationsTemplates,
+  standoutsTemplates,
   writtenView,
   WrittenView,
 } from './country-content';
@@ -86,7 +94,27 @@ export class ContentStore {
     return examples ? gapsTemplates(examples) : this.examplesResource.error() ? [] : undefined;
   });
 
-  /** Loads the example questions once (the correlation, Groups and Gaps tabs call it). */
+  /** The Neighbours, Stand-outs and Relations examples (ADR-0145); undefined until loaded, empty where none are published. */
+  readonly clustersTemplates = computed<readonly ClustersTemplate[] | undefined>(() => {
+    const examples = this.examples();
+    return examples ? clustersTemplates(examples) : this.examplesResource.error() ? [] : undefined;
+  });
+  readonly standoutsTemplates = computed<readonly StandoutsTemplate[] | undefined>(() => {
+    const examples = this.examples();
+    return examples ? standoutsTemplates(examples) : this.examplesResource.error() ? [] : undefined;
+  });
+  readonly relationsTemplates = computed<readonly RelationsTemplate[] | undefined>(() => {
+    const examples = this.examples();
+    return examples ? relationsTemplates(examples) : this.examplesResource.error() ? [] : undefined;
+  });
+
+  /** The Distance examples (ADR-0146); undefined until loaded, empty where none are published. */
+  readonly distancesTemplates = computed<readonly DistancesTemplate[] | undefined>(() => {
+    const examples = this.examples();
+    return examples ? distancesTemplates(examples) : this.examplesResource.error() ? [] : undefined;
+  });
+
+  /** Loads the example questions once (every Analytics tab with examples calls it). */
   loadExamples(): void {
     this.examplesWanted.set(true);
   }

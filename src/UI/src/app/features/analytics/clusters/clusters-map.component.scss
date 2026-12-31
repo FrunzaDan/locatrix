@@ -18,3 +18,15 @@ h4 {
   border-radius: var(--lx-radius-md);
   overflow: hidden;
 }
+.borders {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--lx-fs-sm);
+}
+.line {
+  flex: none;
+  width: 20px;
+  height: 2px;
+}

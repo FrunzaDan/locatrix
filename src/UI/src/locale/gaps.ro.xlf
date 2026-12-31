@@ -1001,5 +1001,23 @@
         <target>Toate</target>
       </segment>
     </unit>
+    <unit id="gaps.exampleNote.changed">
+      <notes>
+        <note category="description">In the note of an example question, once the reader has changed the period, the level or another choice</note>
+      </notes>
+      <segment>
+        <source>This view is not exactly the example.</source>
+        <target>Vizualizarea nu este exact cea din exemplu.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.exampleNote.back">
+      <notes>
+        <note category="description">Link that opens the example question again as written</note>
+      </notes>
+      <segment>
+        <source>Back to the example</source>
+        <target>Reveniți la exemplu</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

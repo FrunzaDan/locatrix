@@ -5,7 +5,6 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
   output,
   untracked,
 } from '@angular/core';
@@ -16,11 +15,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
-import { didNotLoad, isNotPublished } from '../../../core/data/catalog-files';
-import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { creditLines, credits, datasetCredit } from '../../../core/data/download-credits';
-import { inStandouts } from '../../../shared/analytics/analytics-questions';
-import { defaultPeriod } from '../../../core/data/indicator-kind';
 import { formatNumber, formatPeriod, formatValue } from '../../../core/i18n/format';
 import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
@@ -37,13 +32,10 @@ import {
   fitFromValues,
   controlNeeds,
   furthest,
-  isControlDataset,
-  MIN_STANDOUT_PLACES,
   STANDOUT_LIST_SIZE,
   StandoutPlaceFit,
   standoutClasses,
   standoutClassOf,
-  standoutControls,
 } from '../../../shared/analytics/standouts';
 import {
   controlName,
@@ -59,25 +51,19 @@ import {
 } from '../../../shared/analytics/standouts-texts';
 import { downloadCsv, slug } from '../../../shared/export/export';
 import { PlaceNames } from '../../../shared/geography/place-names';
-import { isDenominator } from '../../../shared/indicators/indicator-concepts';
-import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { sidesOf, traitNotes } from '../../../shared/indicators/indicator-traits';
-import { mapLevels } from '../../../shared/map/map-levels';
 import { placeLink, AppLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import {
-  AnalyticsQuery,
-  choiceNotice,
-  PanelUrlReport,
-  resolveChoice,
-} from '../analytics-url-state';
+import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-state';
 import { StandoutsUrlState } from '../standouts-url-state';
-import { placeSelection } from './standouts-place-selection';
+import { ExampleGalleryComponent } from '../example-gallery/example-gallery.component';
+import { ExampleNoteComponent } from '../example-gallery/example-note.component';
+import { SIDES, StandoutsSelection } from './standouts-selection.service';
 import { StandoutsMapComponent } from './standouts-map.component';
 import {
   csvFitNote,
@@ -91,15 +77,13 @@ import { PointedPlace } from '../../../shared/pointed-place/pointed-place.servic
 import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
 import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
 
-const SIDES = ['above', 'below'] as const;
-type Side = (typeof SIDES)[number];
-
 /**
  * The Analytics "Stand-outs" tab (ADR-0087): which places sit far from what their size and wealth predict on one
  * indicator? The browser fits the indicator's percentile ranks on the controls' ranks (`shared/analytics/standouts.ts`,
  * the build's method): chips R², n and residual SD, the controls with their periods and sources, a map of z (±1, ±3),
  * the places furthest above and below (`sodir` keeps one list), every place in a table behind a disclosure, and a CSV
- * with the credits. The controls are the level's in `links.json`; a level without any is not offered, with the reason.
+ * with the credits. The controls are those of the level's published stand-outs (`standouts/<CC>/<level>.json`); a level
+ * without any is not offered, with the reason.
  * Sensitive, categorical and modelled indicators and the controls themselves are never offered. Ask and point: numbers
  * only, never a verdict; the notes say a stand-out can be a data error, a one-off, a definition, or real.
  */
@@ -109,6 +93,8 @@ type Side = (typeof SIDES)[number];
   imports: [
     OpenInComponent,
     PointsAtDirective,
+    ExampleGalleryComponent,
+    ExampleNoteComponent,
     IconComponent,
     IndicatorSelectComponent,
     MatButton,
@@ -122,7 +108,7 @@ type Side = (typeof SIDES)[number];
     StandoutsMapComponent,
     ViewStateComponent,
   ],
-  providers: [PointedPlace],
+  providers: [PointedPlace, StandoutsSelection],
   templateUrl: './standouts-panel.component.html',
   styleUrl: './standouts-panel.component.scss',
 })
@@ -139,7 +125,7 @@ export class StandoutsPanelComponent {
   private readonly geography = inject(GeographyStore);
   private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
-  private readonly dataSource = inject(LocatrixDataSource);
+  private readonly selection = inject(StandoutsSelection);
   private readonly config = inject(APP_CONFIG);
   private readonly theme = inject(COLOR_THEME);
 
@@ -147,151 +133,29 @@ export class StandoutsPanelComponent {
   protected readonly notes = [STANDOUT_METHOD, STANDOUT_PLACES, STANDOUT_COVERAGE];
   protected readonly listSize = formatNumber(STANDOUT_LIST_SIZE);
 
-  // ---- The controls of each level (links.json) ----
+  // ---- What the tab shows (`standouts-selection.service.ts`) ----
 
-  private readonly links = rxResource({ stream: () => this.dataSource.links() });
-  private readonly linksSettled = computed(() => !!valueOf(this.links) || !!this.links.error());
-  /** Catalog levels with enough places for a fit, coarse first. */
-  private readonly placeLevels = computed<GeoLevel[]>(() => {
-    const counts = new Map<GeoLevel, number>();
-    for (const e of this.geography.entities()) {
-      counts.set(e.level, (counts.get(e.level) ?? 0) + 1);
-    }
-    return (this.catalog.country()?.levels ?? [])
-      .map((l) => l.id)
-      .filter((l) => (counts.get(l) ?? 0) >= MIN_STANDOUT_PLACES);
-  });
-  private controlsOf(level: GeoLevel | null) {
-    return standoutControls(valueOf(this.links), this.geography.countryCode, level);
-  }
-  /** Levels with controls: only these are offered. */
-  private readonly fitLevels = computed(() =>
-    this.placeLevels().filter((l) => this.controlsOf(l).length > 0),
-  );
-  /** Why the other levels are not offered, in words. */
-  protected readonly levelReasons = computed(() =>
-    valueOf(this.links) || this.noLinks()
-      ? this.placeLevels()
-          .filter((l) => this.controlsOf(l).length === 0)
-          .map((l) => {
-            const level = lowerFirst(this.catalog.levelPlural(l));
-            return $localize`:Why a level of places is not offered in the Stand-outs tab; LEVEL e.g. municipalities@@standouts.panel.noControls:Not offered for ${level}:level:: no figures for their size and wealth are published.`;
-          })
-      : [],
-  );
-  /** The levels a dataset may be fitted at: those with controls, none of them from the dataset itself. */
-  private fittableLevels(dataset: {
-    readonly id: string;
-    readonly geoLevels: readonly GeoLevel[];
-  }) {
-    return this.fitLevels().filter(
-      (l) => dataset.geoLevels.includes(l) && !isControlDataset(dataset.id, this.controlsOf(l)),
-    );
-  }
-
-  // ---- Indicator, level, period, side ----
-
-  /** Non-sensitive, numeric, observed indicators that are not a control (ADR-0087). */
-  protected readonly indicatorGroups = computed(() =>
-    groupIndicators(
-      this.catalog
-        .indicatorOptions()
-        .filter((o) => inStandouts(o) && this.fittableLevels(o.dataset).length > 0),
-      this.fitLevels(),
-    ),
-  );
-  private readonly keys = computed(() =>
-    this.indicatorGroups().flatMap((g) => g.items.map((i) => i.value)),
-  );
-  private readonly indicatorChoice = computed(() => {
-    const featured = this.catalog.featured();
-    const option = (k: string) => this.catalog.indicatorOption(parseIndicatorKey(k));
-    const ordered = featuredFirst(
-      this.keys(),
-      [...(featured?.kpis ?? []), ...(featured?.rankings ?? [])],
-      option,
-    );
-    const fallback =
-      ordered.find((k) => {
-        const o = option(k);
-        return !!o && !isDenominator(o.indicator);
-      }) ??
-      ordered[0] ??
-      null;
-    return resolveChoice(this.soind(), this.keys(), fallback);
-  });
-  protected readonly indicatorKey = linkedSignal<string | null>(() => this.indicatorChoice().value);
-  protected readonly option = computed(() =>
-    this.catalog.indicatorOption(parseIndicatorKey(this.indicatorKey() ?? '')),
-  );
-
-  /** Levels the indicator is published at with controls from other datasets ("same dataset as a control"). */
-  private readonly levels = computed(() => {
-    const dataset = this.option()?.dataset;
-    return dataset ? this.fittableLevels(dataset) : [];
-  });
-  private readonly levelChoice = computed(() => {
-    const levels = this.levels();
-    const coarse = mapLevels(this.catalog.boundaryLevels()).coarse;
-    return resolveChoice(
-      this.solevel(),
-      levels,
-      coarse && levels.includes(coarse) ? coarse : (levels[0] ?? null),
-    );
-  });
-  protected readonly level = linkedSignal<GeoLevel | null>(() => this.levelChoice().value);
-  protected readonly levelOptions = computed(() =>
-    this.levels().map((id) => ({ id, label: this.catalog.levelPlural(id) })),
-  );
-  protected readonly levelNoun = computed(() => lowerFirst(this.catalog.levelName(this.level())));
-  protected readonly levelHeading = computed(() => this.catalog.levelName(this.level()));
-  private readonly placeIds = computed(() => {
-    const level = this.level();
-    return new Set(level ? this.geography.atLevel(level).map((p) => p.id) : []);
-  });
-
-  private readonly outline = rxResource({
-    params: () => this.option()?.dataset.id,
-    stream: ({ params }) => this.observations.outline(params),
-  });
-  private readonly periodsKnown = computed(
-    () => valueOf(this.outline)?.datasetId === this.option()?.dataset.id || !!this.outline.error(),
-  );
-  /** The indicator's periods at the level, latest first. */
-  private readonly periods = computed(() => {
-    const outline = valueOf(this.outline);
-    const option = this.option();
-    const level = this.level();
-    return outline && option && level && outline.datasetId === option.dataset.id
-      ? [...outline.periods(option.indicator.id, level, this.placeIds())].reverse()
-      : [];
-  });
-  private readonly periodChoice = computed(() => {
-    if (!this.periodsKnown() || this.outline.error()) {
-      return { value: this.soperiod() ?? null, rejected: null };
-    }
-    const periods = this.periods();
-    return resolveChoice(
-      this.soperiod(),
-      periods,
-      defaultPeriod(periods, this.option()?.indicator, periods[0]) ?? null,
-    );
-  });
-  protected readonly period = linkedSignal<string | null>(() => this.periodChoice().value);
-  protected readonly periodOptions = computed(() =>
-    this.periods().map((p) => ({ value: p, label: formatPeriod(p) })),
-  );
-
-  private readonly sideChoice = computed(() => resolveChoice<Side>(this.sodir(), SIDES, null));
-  protected readonly side = linkedSignal<Side | null>(() => this.sideChoice().value);
-
-  protected readonly place = placeSelection(this.soplace, this.placeIds);
+  protected readonly cards = this.selection.cards;
+  protected readonly shown = this.selection.shown;
+  protected readonly levelReasons = this.selection.levelReasons;
+  protected readonly indicatorGroups = this.selection.indicatorGroups;
+  protected readonly indicatorKey = this.selection.indicatorKey;
+  protected readonly option = this.selection.option;
+  protected readonly level = this.selection.level;
+  protected readonly levelOptions = this.selection.levelOptions;
+  protected readonly levelNoun = this.selection.levelNoun;
+  protected readonly levelHeading = this.selection.levelHeading;
+  protected readonly period = this.selection.period;
+  protected readonly periodOptions = this.selection.periodOptions;
+  protected readonly side = this.selection.side;
+  protected readonly place = this.selection.place;
+  protected readonly state = this.selection.state;
 
   // ---- Values and the fit ----
 
   /** The level's controls with their catalog entries (a control the catalog lacks is left out, and said). */
   protected readonly controls = computed(() =>
-    this.controlsOf(this.level()).map((c) => {
+    this.selection.controlsOf(this.level()).map((c) => {
       const option = this.catalog.indicatorOption(c.indicator);
       return {
         id: c.id,
@@ -303,7 +167,7 @@ export class StandoutsPanelComponent {
     }),
   );
   private readonly request = computed(
-    () => yearsRequest(valueOf(this.outline), this.option()?.dataset.id, [this.period()]),
+    () => yearsRequest(valueOf(this.selection.outline), this.option()?.dataset.id, [this.period()]),
     { equal: sameYearsRequest },
   );
   private readonly index = rxResource({
@@ -336,7 +200,7 @@ export class StandoutsPanelComponent {
       return null;
     }
     // As the pipeline's fit: without coverage gaps and small groups (ADR-0103).
-    return rankedValuesAt(index, option, period, this.placeIds());
+    return rankedValuesAt(index, option, period, this.selection.placeIds());
   });
   private readonly controlValues = computed<ReadonlyMap<string, number>[] | null>(() => {
     const indexes = valueOf(this.controlIndexes);
@@ -347,7 +211,7 @@ export class StandoutsPanelComponent {
     const values = controls.map((c) => {
       const index = indexes.get(c.option!.dataset.id);
       return index && index.holds(c.period)
-        ? rankedValuesAt(index, c.option!, c.period, this.placeIds())
+        ? rankedValuesAt(index, c.option!, c.period, this.selection.placeIds())
         : null;
     });
     return values.every((v) => v !== null) ? (values as ReadonlyMap<string, number>[]) : null;
@@ -427,35 +291,38 @@ export class StandoutsPanelComponent {
 
   // ---- State and the link ----
 
-  protected readonly state = computed<StandoutsUrlState>(() => ({
-    indicator: this.indicatorKey(),
-    level: this.level(),
-    period: this.period(),
-    direction: this.side(),
-    place: this.place.selected(),
-  }));
-  protected readonly loading = computed(() =>
-    [this.links, this.outline, this.index, this.controlIndexes].some((r) => r.isLoading()),
+  protected readonly loading = computed(
+    () =>
+      this.selection.choosing() ||
+      this.selection.filesLoading() ||
+      [this.selection.outline, this.index, this.controlIndexes].some((r) => r.isLoading()),
   );
   protected readonly failed = computed(
     () =>
-      didNotLoad(this.links.error()) ||
-      [this.outline, this.index, this.controlIndexes].some((r) => !!r.error()),
+      this.selection.filesFailed() ||
+      [this.selection.outline, this.index, this.controlIndexes].some((r) => !!r.error()),
   );
-  /** The build published no links file, so there are no controls (a file that did not load is `failed`). */
-  protected readonly noLinks = computed(() => isNotPublished(this.links.error()));
+  protected readonly noFiles = this.selection.noFiles;
   private readonly ready = computed(() => {
     const id = this.option()?.dataset.id;
     return (
       !!this.catalog.catalog() &&
       this.geography.entities().length > 0 &&
-      this.linksSettled() &&
-      (!id || settledFor(id, this.outline))
+      this.selection.filesSettled() &&
+      !this.selection.choosing() &&
+      (!id || settledFor(id, this.selection.outline))
     );
   });
   private lastEmitted: StandoutsUrlState | null = null;
 
   constructor() {
+    this.selection.connect({
+      soind: this.soind,
+      solevel: this.solevel,
+      soperiod: this.soperiod,
+      sodir: this.sodir,
+      soplace: this.soplace,
+    });
     effect(() => {
       if (!this.ready()) {
         return;
@@ -493,7 +360,7 @@ export class StandoutsPanelComponent {
       }
     };
     push(
-      this.indicatorChoice(),
+      this.selection.indicatorChoice(),
       last?.indicator,
       $localize`:Noun in a link notice of the Stand-outs tab@@standouts.panel.indicatorNoun:indicator`,
       (v) => {
@@ -502,19 +369,19 @@ export class StandoutsPanelComponent {
       },
     );
     push(
-      this.levelChoice(),
+      this.selection.levelChoice(),
       last?.level,
       $localize`:Noun in a link notice of the Stand-outs tab@@standouts.panel.levelNoun:level of places`,
       (v) => lowerFirst(this.catalog.levelPlural(v as GeoLevel)),
     );
     push(
-      this.periodChoice(),
+      this.selection.periodChoice(),
       last?.period,
       $localize`:Noun in a link notice of the Stand-outs tab@@standouts.panel.periodNoun:period`,
       formatPeriod,
     );
     push(
-      this.sideChoice(),
+      this.selection.sideChoice(),
       last?.direction,
       $localize`:Noun in a link notice of the Stand-outs tab; the list shown, above or below@@standouts.panel.sideNoun:list`,
       () => null,

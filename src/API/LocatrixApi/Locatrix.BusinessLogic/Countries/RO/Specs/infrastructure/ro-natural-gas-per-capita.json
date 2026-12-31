@@ -129,6 +129,12 @@
       }
     }
   ],
+  "notes": [
+    {
+      "en": "Household gas has no value for the town and the county of Tulcea from 2022 to 2025: INS's table has no row for the town in these years, although its total goes on.",
+      "ro": "Gazele de uz casnic nu au valoare pentru municipiul și județul Tulcea din 2022 până în 2025: tabelul INS nu are rând pentru municipiu în acești ani, deși totalul lui continuă."
+    }
+  ],
   "checks": {
     "coverage": [
       { "level": "country", "atLeast": 1 }

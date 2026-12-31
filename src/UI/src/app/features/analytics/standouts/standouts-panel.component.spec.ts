@@ -4,14 +4,16 @@ import { provideRouter } from '@angular/router';
 import { throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
-import { LinksArtifact } from '../../../interfaces/links';
+import { StandoutsExample } from '../../../interfaces/content';
+import { StandoutsArtifact } from '../../../interfaces/standouts';
 import { fitStandouts, furthest } from '../../../shared/analytics/standouts';
-import { TEST_CONFIG } from '../../../testing/fake-data-source';
+import { TEST_CONFIG, TEST_EXAMPLES } from '../../../testing/fake-data-source';
 import {
   STANDOUT_IDS,
   StandoutsData,
   standoutsCatalog,
   TEST_STANDOUT_LINKS,
+  TEST_STANDOUTS,
 } from '../../../testing/test-standouts';
 import { PanelUrlReport } from '../analytics-url-state';
 import { StandoutsUrlState } from '../standouts-url-state';
@@ -23,14 +25,17 @@ interface Internals {
 
 async function open(
   inputs: Record<string, string>,
-  links: LinksArtifact | null = TEST_STANDOUT_LINKS,
+  file: StandoutsArtifact | null = TEST_STANDOUTS,
   catalog = standoutsCatalog(),
+  standouts?: readonly StandoutsExample[],
 ) {
+  const source = new StandoutsData(catalog, TEST_STANDOUT_LINKS, file);
+  source.examplesValue = { ...TEST_EXAMPLES, standouts };
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: APP_CONFIG, useValue: TEST_CONFIG },
-      { provide: LocatrixDataSource, useValue: new StandoutsData(catalog, links) },
+      { provide: LocatrixDataSource, useValue: source },
     ],
   });
   const fixture = TestBed.createComponent(StandoutsPanelComponent);
@@ -79,29 +84,35 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
     const { panel } = await open({});
     const keys = panel.indicatorGroups().flatMap((g) => g.items.map((i) => i.value));
     // Not the area either: it is in the size control's dataset.
-    expect(keys).toEqual(['xx-doctors/doctors', 'xx-schools/schools', 'xx-stations/stations']);
+    expect(keys).toEqual([
+      'xx-doctors/doctors',
+      'xx-schools/schools',
+      'xx-ageing/ageing',
+      'xx-stations/stations',
+    ]);
   });
 
   it('leaves out the datasets of the level’s own controls, whatever they are', async () => {
-    const level = TEST_STANDOUT_LINKS.levels[0];
-    const links: LinksArtifact = {
-      ...TEST_STANDOUT_LINKS,
-      levels: [
-        {
-          ...level,
-          controls: [
-            level.controls[0],
-            {
-              id: 'wealth',
-              indicator: { datasetId: 'xx-doctors', indicatorId: 'doctors', period: '2024' },
-            },
-          ],
-        },
-      ],
-    };
-    const { panel } = await open({}, links);
+    const { panel } = await open(
+      {},
+      {
+        ...TEST_STANDOUTS,
+        controls: [
+          TEST_STANDOUTS.controls[0],
+          {
+            id: 'wealth',
+            indicator: { datasetId: 'xx-doctors', indicatorId: 'doctors', period: '2024' },
+          },
+        ],
+      },
+    );
     const keys = panel.indicatorGroups().flatMap((g) => g.items.map((i) => i.value));
-    expect(keys).toEqual(['xx-income/income', 'xx-schools/schools', 'xx-stations/stations']);
+    expect(keys).toEqual([
+      'xx-income/income',
+      'xx-schools/schools',
+      'xx-ageing/ageing',
+      'xx-stations/stations',
+    ]);
   });
 
   it('does not fit an indicator whose one value most places share, and says why', async () => {
@@ -122,7 +133,7 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
           }
         : d,
     );
-    const { element } = await open({ soind: 'xx-schools/absent' }, TEST_STANDOUT_LINKS, {
+    const { element } = await open({ soind: 'xx-schools/absent' }, TEST_STANDOUTS, {
       ...catalog,
       datasets,
     });
@@ -142,6 +153,9 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
     expect(controls?.textContent).toContain('Size: Population density, 2024');
     expect(controls?.textContent).toContain('Wealth: Income per person, 2024');
     expect(controls?.querySelectorAll('lx-source-chip').length).toBe(2);
+    // The links hold the age equal too; the published stand-outs, and so the tab, do not.
+    expect(TEST_STANDOUT_LINKS.levels[0].controls.map((c) => c.id)).toContain('age');
+    expect(controls?.textContent).not.toContain('Ageing index');
     const above = Array.from(
       element.querySelectorAll('[data-testid="standouts-above"] tbody th a'),
     ).map((a) => a.textContent?.trim());
@@ -241,23 +255,89 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
   });
 
   it('offers no level without controls, with the reason', async () => {
-    const { element } = await open({}, { ...TEST_STANDOUT_LINKS, levels: [] });
+    const { element } = await open({}, { ...TEST_STANDOUTS, controls: [] });
     expect(element.textContent).toContain('no figures for their size and wealth are published');
     expect(element.querySelector('[data-testid="standouts-chips"]')).toBeNull();
   });
 
-  it('says a links file that did not load is an error, not that none is published', async () => {
-    const links = vi
-      .spyOn(StandoutsData.prototype, 'links')
+  it('says a stand-outs file that did not load is an error, not that none is published', async () => {
+    const file = vi
+      .spyOn(StandoutsData.prototype, 'standouts')
       .mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
     const { element } = await open({});
-    links.mockRestore();
+    file.mockRestore();
     expect(element.textContent).toContain('could not be loaded');
-    expect(element.textContent).not.toContain('publishes no size and wealth controls');
+    expect(element.textContent).not.toContain('No figures for size and wealth are published');
   });
 
-  it('says so when no links are published', async () => {
+  it('says so when no stand-outs are published', async () => {
     const { element } = await open({}, null);
     expect(element.textContent).toContain('No figures for size and wealth are published');
+  });
+
+  describe('examples (ADR-0145)', () => {
+    const example = (id: string, extra: Partial<StandoutsExample> = {}): StandoutsExample => ({
+      id,
+      title: `Title of ${id}`,
+      question: `Question of ${id}?`,
+      indicator: { datasetId: 'xx-schools', indicatorId: 'schools' },
+      level: 'nuts3',
+      lookFor: `Look at ${id}.`,
+      ...extra,
+    });
+    const EXAMPLES = [
+      example('of-a-control', { indicator: { datasetId: 'xx-income', indicatorId: 'income' } }),
+      example('schools', { direction: 'below', theme: 'education', caveats: ['A caveat.'] }),
+      example('doctors', { indicator: { datasetId: 'xx-doctors', indicatorId: 'doctors' } }),
+    ];
+    const shown = (element: HTMLElement) =>
+      [...element.querySelectorAll<HTMLElement>('lx-example-gallery a.example')].map(
+        (a) => a.dataset['example'],
+      );
+
+    it('opens a bare link on the first example it can open, with its list and its note', async () => {
+      const { element, reports } = await open({}, TEST_STANDOUTS, standoutsCatalog(), EXAMPLES);
+      expect(shown(element)).toEqual(['schools', 'doctors']);
+      expect(reports.map((r) => r.state.indicator)).not.toContain('xx-doctors/doctors');
+      expect(reports.at(-1)?.state).toEqual({
+        indicator: 'xx-schools/schools',
+        level: 'nuts3',
+        period: '2024',
+        direction: 'below',
+        place: null,
+      });
+      expect(element.querySelector('[aria-current="true"]')?.getAttribute('data-example')).toBe(
+        'schools',
+      );
+      const note = element.querySelector('lx-example-note');
+      expect(note?.textContent).toContain('Look at schools.');
+      expect(note?.querySelector('.template-caveats')?.textContent).toContain('A caveat.');
+    });
+
+    it('leaves a link that asks for something as it was', async () => {
+      const { element, reports } = await open(
+        { solevel: 'nuts3' },
+        TEST_STANDOUTS,
+        standoutsCatalog(),
+        EXAMPLES,
+      );
+      const without = await (TestBed.resetTestingModule(), open({ solevel: 'nuts3' }));
+      expect(reports.at(-1)?.state).toEqual(without.reports.at(-1)?.state);
+      expect(shown(element)).toEqual(['schools', 'doctors']);
+      expect(without.element.querySelector('lx-example-gallery')).toBeNull();
+    });
+
+    it('keeps the notes when the reader changes the list, and leads back to the example', async () => {
+      const { element } = await open(
+        { soind: 'xx-schools/schools', solevel: 'nuts3', sodir: 'above' },
+        TEST_STANDOUTS,
+        standoutsCatalog(),
+        EXAMPLES,
+      );
+      const note = element.querySelector('lx-example-note')!;
+      expect(note.textContent).toContain('Look at schools.');
+      expect(element.querySelector('[aria-current]')).toBeNull();
+      expect(note.querySelector('.changed a')?.getAttribute('href')).toContain('sodir=below');
+    });
   });
 });

@@ -111,8 +111,8 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
                 "CNAS puts only the family doctors paid for the whole quarter into its classes of list size, so the count is lower than the number of family doctors under contract (INS's yearly count is in “Medical staff per municipality (UAT)”).",
                 "Income is the gross income computed at the guaranteed value of the points (CNAS's wording), before the practice's costs; the average is weighted by the number of doctors in each class of list size.",
                 "Some rows of the source are inconsistent (a mean income of 0, or outside the class's minimum–maximum range). A county's average income is published only when every class with doctors has a mean inside its range (within max(1 leu, 0.5 %), taken as rounding); otherwise only its doctor count is published and the problem is in the update report.",
-                "The national house AOPSNAJ (\"OPSNAJ\" in 2021) is not a county: its doctors are in the national value only. In several quarters it sent no data (all zeros, with a note in the table), so the national value is then lower.",
-                "The national value is the sum of all houses' rows; it is checked against CNAS's TOTAL row where there is one.",
+                "The national value is the sum of the 41 county houses and of Bucharest's in every quarter. The national house AOPSNAJ (\"OPSNAJ\" in 2021), for the staff of defence, public order, national security and the judiciary, is in no value: it sent data only in some quarters (about 640 doctors in 2021), so a sum with it would jump.",
+                "A county whose house sent no data in a quarter (CNAS prints 0 doctors in every class) has no value for it, and neither has the country. The update report names them.",
                 "A quarter (\"2026-Q2\") stands for the quarter as a whole (income) and the doctors paid throughout it.",
             ]);
 
@@ -207,29 +207,31 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
 
     /// <summary>
     /// County and national observations of one quarter. A house with doctors in a class whose mean income is 0 keeps its
-    /// count but gets no average income (nor does the country). Public for tests.
+    /// count but gets no average income (nor does the country). A county without a doctor in any class sent no data: it gets
+    /// no value. The country is the sum of the county houses, only when every one has a value; the national house
+    /// (AOPSNAJ), which sends data in some quarters only, is compared with CNAS's TOTAL row and is in no value. Public for tests.
     /// </summary>
     public static List<Observation> Observations(FamilyDoctorTable table, FamilyDoctorTable? previous, string period, BuildContext context)
     {
         var country = context.Geography.CountryCode;
         var result = new List<Observation>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        double nationalDoctors = 0, nationalIncome = 0;
+        double nationalDoctors = 0, nationalIncome = 0, otherHouseDoctors = 0;
         var nationalComplete = true;
         var nationalIncomeComplete = true;
-        var houseWithoutData = new List<string>();
+        var countiesWithoutData = new List<string>();
         foreach (var row in table.Rows)
         {
             context.RowsRead++;
             var doctors = row.Doctors.Sum();
+            var nationalHouse = NameNormalizer.Key(row.Name) is CnasOutpatientDoctorsBuilder.NonCountyHouse or "OPSNAJ";
             var inconsistent = Enumerable.Range(0, row.Doctors.Count).Where(i => row.Doctors[i] > 0 && !row.MeanIsConsistent(i)).ToList();
             var withoutIncome = inconsistent.Sum(i => row.Doctors[i]);
             if (withoutIncome > 0)
             {
                 var detail = string.Join("; ", inconsistent.Take(3).Select(i => string.Create(CultureInfo.InvariantCulture,
                     $"{row.Doctors[i]} doctors, min {row.MinIncome?[i]?.ToString("0.##", CultureInfo.InvariantCulture) ?? "?"}, mean {row.MeanIncome[i]:0.##}, max {row.MaxIncome?[i]?.ToString("0.##", CultureInfo.InvariantCulture) ?? "?"}")));
-                context.Issues.Warning(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"'{row.Name}': {withoutIncome:N0} of {doctors:N0} doctors are in classes whose mean income is 0 or outside the class's minimum–maximum range ({detail}); the count is published, the average income is not."), period);
-                nationalIncomeComplete = false;
+                context.Issues.Warning(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"'{row.Name}': {withoutIncome:N0} of {doctors:N0} doctors are in classes whose mean income is 0 or outside the class's minimum–maximum range ({detail}); {(nationalHouse ? "the house is in no value" : "the count is published, the average income is not")}."), period);
             }
 
             if (row.TotalColumn is { } total && Math.Abs(total - doctors) > 0.5)
@@ -244,16 +246,11 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
             }
 
             var income = row.Doctors.Zip(row.MeanIncome).Sum(p => p.First * p.Second);
-            var key = NameNormalizer.Key(row.Name);
-            if (key is CnasOutpatientDoctorsBuilder.NonCountyHouse or "OPSNAJ")
+            if (nationalHouse)
             {
-                if (doctors == 0)
-                {
-                    houseWithoutData.Add(row.Name);
-                }
-
-                nationalDoctors += doctors;
-                nationalIncome += income;
+                otherHouseDoctors += doctors;
+                context.Issues.Info(IssueCodes.SourceMissingResource, string.Create(CultureInfo.InvariantCulture,
+                    $"{row.Name} {(doctors == 0 ? "reported no family doctors (no data sent)" : $"reported {doctors:N0} family doctors")}; it is no county house and is in no value."), period);
                 continue;
             }
 
@@ -271,19 +268,26 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
 
             // Summed only once the row is known not to repeat a county: a duplicate row is reported and left out of the
             // national total too.
+            if (doctors == 0)
+            {
+                countiesWithoutData.Add($"{id} ('{row.Name}')");
+                continue;
+            }
+
             nationalDoctors += doctors;
             nationalIncome += income;
+            nationalIncomeComplete &= withoutIncome == 0;
 
             result.Add(new Observation(Doctors.Id, id, period, doctors));
-            if (doctors > 0 && withoutIncome == 0)
+            if (withoutIncome == 0)
             {
                 result.Add(new Observation(MeanIncome.Id, id, period, Math.Round(income / doctors, 2)));
             }
         }
 
-        if (houseWithoutData.Count > 0)
+        if (countiesWithoutData.Count > 0)
         {
-            context.Issues.Info(IssueCodes.SourceMissingResource, $"{string.Join(", ", houseWithoutData)} reported no family doctors (no data sent); the national value leaves them out.", period);
+            context.Issues.Warning(IssueCodes.SourceMissingResource, $"{string.Join(", ", countiesWithoutData)}: 0 doctors in every class (no data sent); no value for the county and none for the country.", period);
         }
 
         var counties = context.Geography.Matcher.Entities.Count(e => e.Level == GeoLevels.Nuts3);
@@ -292,19 +296,19 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
             context.Issues.Warning(IssueCodes.SourceMissingResource, $"Only {seen.Count} of {counties} counties in the table.", period);
         }
 
-        if (!nationalComplete)
+        if (table.TotalDoctors is { } tableTotal && Math.Abs(tableTotal - nationalDoctors - otherHouseDoctors) > 0.5)
         {
-            context.Issues.Warning(IssueCodes.SourceMissingResource, "Some rows were left out; no national value for this quarter.", period);
+            context.Issues.Warning(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"All the houses add up to {nationalDoctors + otherHouseDoctors:N0} doctors, CNAS's TOTAL row says {tableTotal:N0}."), period);
+        }
+
+        if (!nationalComplete || seen.Count < counties || countiesWithoutData.Count > 0)
+        {
+            context.Issues.Warning(IssueCodes.SourceMissingResource, "A county house is missing; no national value for this quarter.", period);
             return result;
         }
 
-        if (table.TotalDoctors is { } tableTotal && Math.Abs(tableTotal - nationalDoctors) > 0.5)
-        {
-            context.Issues.Warning(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"The houses add up to {nationalDoctors:N0} doctors, CNAS's TOTAL row says {tableTotal:N0} (sum published)."), period);
-        }
-
         result.Add(new Observation(Doctors.Id, country, period, nationalDoctors));
-        if (nationalDoctors > 0 && nationalIncomeComplete)
+        if (nationalIncomeComplete)
         {
             result.Add(new Observation(MeanIncome.Id, country, period, Math.Round(nationalIncome / nationalDoctors, 2)));
         }

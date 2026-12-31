@@ -116,6 +116,21 @@ public class ClustersStepTests
         Assert.DoesNotContain(file.Indicators, i => i.DatasetId == "crimes");
     }
 
+    [Fact]
+    public void An_indicator_of_where_a_place_lies_is_left_out_and_changes_the_fingerprint()
+    {
+        var (store, step, datasets) = Setup();
+        ICountryPack[] packs = [new Pack { PositionIndicators = [new("mixed", "gradient")] }];
+        var withPosition = new ClustersStep(store, new ArtifactPublisher(store, packs), packs);
+
+        withPosition.Run(Geographies(), datasets, Boundaries(), BuildTime, TestContext.Current.CancellationToken);
+
+        var file = JsonSerializer.Deserialize<ClustersArtifact>(store.Files[ClustersStep.FileOf("XF", GeoLevels.Lau)], Web)!;
+        Assert.Equal(["crimes/rate", "mixed/gappy", "mixed/noise"], file.Indicators.Select(i => $"{i.DatasetId}/{i.IndicatorId}").Order(StringComparer.Ordinal));
+        var none = new Dictionary<string, string>();
+        Assert.NotEqual(step.Fingerprint(none, datasets, none).Spec, withPosition.Fingerprint(none, datasets, none).Spec);
+    }
+
     /// <summary>The indicator's value at each place (NaN where it has none), as <see cref="Setup"/> published it.</summary>
     private static double[] Values(string indicator) => [.. Enumerable.Range(0, Places).Select(p => ValueOf(indicator, p) ?? double.NaN)];
 
@@ -251,6 +266,8 @@ public class ClustersStepTests
         public IReadOnlyList<IBoundarySource> Boundaries => [];
 
         public IReadOnlyList<CategoryInfo> Categories => [];
+
+        public IReadOnlyList<LinkFamilyMember> PositionIndicators { get; init; } = [];
 
         public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct) => Task.FromResult(Geography());
 

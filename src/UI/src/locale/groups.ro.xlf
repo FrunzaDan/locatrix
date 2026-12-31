@@ -104,24 +104,6 @@
         <target>Nivelul locurilor</target>
       </segment>
     </unit>
-    <unit id="groups.panel.exampleLabel">
-      <notes>
-        <note category="description">Before the title of the example being shown</note>
-      </notes>
-      <segment>
-        <source>Example:</source>
-        <target>Exemplu:</target>
-      </segment>
-    </unit>
-    <unit id="groups.panel.lookFor">
-      <notes>
-        <note category="description">Heading of the hint on what to look for in an example</note>
-      </notes>
-      <segment>
-        <source>What to look for:</source>
-        <target>Ce să urmăriți:</target>
-      </segment>
-    </unit>
     <unit id="groups.panel.loadError">
       <notes>
         <note category="description">Error in the Groups tab</note>
@@ -660,8 +642,8 @@
         <note category="description">Above the groups table; the unit of every value in it</note>
       </notes>
       <segment>
-        <source> Values in <ph id="0" equiv="INTERPOLATION" disp="{{ unitText() }}"/> </source>
-        <target>Valori în <ph id="0" equiv="INTERPOLATION"/></target>
+        <source> Unit of the values: <ph id="0" equiv="INTERPOLATION" disp="{{ unitText() }}"/> </source>
+        <target>Unitatea valorilor: <ph id="0" equiv="INTERPOLATION"/></target>
       </segment>
     </unit>
   </file>

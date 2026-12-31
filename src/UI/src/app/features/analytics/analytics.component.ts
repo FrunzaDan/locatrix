@@ -22,6 +22,8 @@ import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
+import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { ContentStore } from '../../core/stores/content-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { valueOf } from '../../core/stores/resource-value';
@@ -36,6 +38,9 @@ import { ComparePanelComponent } from './compare/compare-panel.component';
 import { TimeChartsComponent } from './compare/time-charts.component';
 import { CorrelationPanelComponent } from './correlation/correlation-panel.component';
 import { GroupsPanelComponent } from './groups/groups-panel.component';
+import { distanceOffer } from './distance/distance-offer';
+import { DistancePanelComponent } from './distance/distance-panel.component';
+import { DistanceUrlState, parseDistance } from './distance-url-state';
 import { LinksPanelComponent } from './links/links-panel.component';
 import { GapsPanelComponent } from './gaps/gaps-panel.component';
 import { GapsUrlState, parseGaps } from './gaps-url-state';
@@ -70,6 +75,7 @@ const TAB_LABELS: Record<AnalyticsTab, string> = {
   correlation: $localize`:Analytics tab with the two-indicator scatter@@data.analytics.tabCorrelation2d:Correlation (2D)`,
   correlation3d: $localize`:Analytics tab with the three-indicator scatter@@data.analytics.tabCorrelation3d:Correlation (3D)`,
   groups: $localize`:Analytics tab that splits the places into groups (region, size, mayor's party) and compares one indicator across them@@analyticsTabs.analytics.tabGroups:Groups`,
+  distance: $localize`:Analytics tab on one indicator by the distance from the nearest large city (ADR-0146)@@distance.analytics.tabDistance:Distance`,
   links: $localize`:Analytics tab listing the strongest links between indicators found in the data@@analyticsTabs.analytics.tabLinks:Links found`,
   gaps: $localize`:Analytics tab on how far apart places are on one indicator over time (Gini, top and bottom fifths, catching up)@@gaps.analytics.tabGaps:Gaps`,
   clusters: $localize`:Analytics tab on whether neighbouring places are alike on one indicator (Moran's I, local clusters; ADR-0086)@@clusters.analytics.tabClusters:Clusters`,
@@ -108,6 +114,7 @@ function tabNotice(requested: string, shown: string): string {
     TimeChartsComponent,
     CorrelationPanelComponent,
     GroupsPanelComponent,
+    DistancePanelComponent,
     LinksPanelComponent,
     MatrixPanelComponent,
     MatrixViewSwitchComponent,
@@ -129,6 +136,8 @@ export class AnalyticsComponent {
   private readonly geography = inject(GeographyStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly countryCode = inject(APP_CONFIG).defaultCountry;
+  private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
 
   /** Query params (router input binding), see utils/analytics-url-state.ts. */
   readonly tab = input<string>();
@@ -170,6 +179,13 @@ export class AnalyticsComponent {
   readonly gvalues = input<string>();
   readonly gwithin = input<string>();
   readonly gmatch = input<string>();
+  // The Distance tab's keys (distance-url-state.ts, ADR-0146).
+  readonly diind = input<string>();
+  readonly diperiod = input<string>();
+  readonly difrom = input<string>();
+  readonly dishow = input<string>();
+  readonly dicity = input<string>();
+  readonly ditowns = input<string>();
   readonly llevel = input<string>();
   readonly lcat = input<string>();
   readonly lsurvive = input<string>();
@@ -214,16 +230,29 @@ export class AnalyticsComponent {
   readonly rwithin = input<string>();
   readonly rctl = input<string>();
 
-  protected readonly activeTab = linkedSignal<AnalyticsTab>(
-    () => parseTab(this.tab()) ?? DEFAULT_TAB,
+  private readonly requestedTab = computed(() => parseTab(this.tab()));
+  /** Whether the country publishes the distances; while that is not known yet, only a link that asks for them has the tab. */
+  protected readonly hasDistance = computed(() => {
+    const offer = distanceOffer(this.content, this.catalog);
+    return offer === undefined ? this.requestedTab() === 'distance' : offer !== null;
+  });
+  private readonly tabs = computed(() =>
+    ANALYTICS_TABS.filter((t) => t !== 'distance' || this.hasDistance()),
   );
-  protected readonly tabIndex = computed(() => ANALYTICS_TABS.indexOf(this.activeTab()));
+  /** The link's tab when the page has it (a computed: a tab that joins the others later does not undo the reader's choice). */
+  private readonly linkedTab = computed(() => {
+    const tab = this.requestedTab();
+    return tab && this.tabs().includes(tab) ? tab : null;
+  });
+  protected readonly activeTab = linkedSignal<AnalyticsTab>(() => this.linkedTab() ?? DEFAULT_TAB);
+  protected readonly tabIndex = computed(() => this.tabs().indexOf(this.activeTab()));
 
   /** Latest report of each panel; only the visible panel's is used, and only while it is current. */
   private readonly compareReport = signal<PanelUrlReport<CompareUrlState> | null>(null);
   private readonly correlationReport = signal<PanelUrlReport<CorrelationView> | null>(null);
   private readonly correlation3dReport = signal<PanelUrlReport<CorrelationView> | null>(null);
   private readonly groupsReport = signal<PanelUrlReport<GroupsUrlState> | null>(null);
+  private readonly distanceReport = signal<PanelUrlReport<DistanceUrlState> | null>(null);
   private readonly linksReport = signal<PanelUrlReport<LinksUrlState> | null>(null);
   private readonly matrixReport = signal<PanelUrlReport<MatrixUrlState> | null>(null);
 
@@ -262,7 +291,7 @@ export class AnalyticsComponent {
     this.showViewFromItsStart();
     effect(() => {
       const requested = this.tab();
-      if (requested && !parseTab(requested)) {
+      if (requested && !this.linkedTab()) {
         untracked(() => this.addNotices([tabNotice(requested, TAB_LABELS[this.activeTab()])]));
       }
     });
@@ -306,6 +335,12 @@ export class AnalyticsComponent {
         gvalues: this.gvalues(),
         gwithin: this.gwithin(),
         gmatch: this.gmatch(),
+        diind: this.diind(),
+        diperiod: this.diperiod(),
+        difrom: this.difrom(),
+        dishow: this.dishow(),
+        dicity: this.dicity(),
+        ditowns: this.ditowns(),
         llevel: this.llevel(),
         lcat: this.lcat(),
         lsurvive: this.lsurvive(),
@@ -353,6 +388,7 @@ export class AnalyticsComponent {
         correlation: this.correlationReport(),
         correlation3d: this.correlation3dReport(),
         groups: this.groupsReport(),
+        distance: this.distanceReport(),
         links: this.linksReport(),
         gaps: this.gapsReport(),
         clusters: this.clustersReport(),
@@ -379,6 +415,7 @@ export class AnalyticsComponent {
       const gaps = tab === 'gaps' ? reports.gaps!.state : parseGaps(query);
       const clusters = tab === 'clusters' ? reports.clusters!.state : parseClusters(query);
       const standouts = tab === 'standouts' ? reports.standouts!.state : parseStandouts(query);
+      const distance = tab === 'distance' ? reports.distance!.state : parseDistance(query);
       const relations = tab === 'relations' ? reports.relations!.state : parseRelations(query);
       untracked(() =>
         this.writeUrl(
@@ -393,6 +430,7 @@ export class AnalyticsComponent {
             clusters,
             standouts,
             relations,
+            distance,
           ),
         ),
       );
@@ -432,7 +470,7 @@ export class AnalyticsComponent {
 
   protected selectTab(index: number): void {
     this.enterClass.set(tabEnterClass(tabTravel(this.tabIndex(), index)));
-    this.activeTab.set(ANALYTICS_TABS[index] ?? DEFAULT_TAB);
+    this.activeTab.set(this.tabs()[index] ?? DEFAULT_TAB);
   }
 
   protected onCompare(report: PanelUrlReport<CompareUrlState>): void {
@@ -453,6 +491,11 @@ export class AnalyticsComponent {
   protected onGroups(report: PanelUrlReport<GroupsUrlState>): void {
     this.addNotices(report.notices);
     this.groupsReport.set(report);
+  }
+
+  protected onDistance(report: PanelUrlReport<DistanceUrlState>): void {
+    this.addNotices(report.notices);
+    this.distanceReport.set(report);
   }
 
   protected onMatrix(report: PanelUrlReport<MatrixUrlState>): void {

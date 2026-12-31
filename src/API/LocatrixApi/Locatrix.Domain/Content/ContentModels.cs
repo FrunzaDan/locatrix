@@ -87,6 +87,8 @@ public sealed record ContentView(
 /// <param name="Layers">The map layers (overlay ids) that show where the things it counts are.</param>
 /// <param name="Scheduled">Layers made from a timetable, which have no overlay id (<see cref="ContentSchedules"/>).</param>
 /// <param name="Live">Ids of the catalog's live layers it names (ADR-0050).</param>
+/// <param name="Places">The places its chart opens with (ADR-0145): geography ids, at most six; null: the country.</param>
+/// <param name="Others">True: the other places of their level are drawn grey behind them (ADR-0145).</param>
 public sealed record ContentFigure(
     string Id,
     IReadOnlyList<ContentIndicator> Refs,
@@ -100,7 +102,13 @@ public sealed record ContentFigure(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Layers = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Scheduled = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Live = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Live = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Places = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Others = null)
+{
+    /// <summary>Most places one chart over time compares (the web app's <c>MAX_COMPARED</c>).</summary>
+    public const int MaxPlaces = 6;
+}
 
 /// <summary>The layers the app makes from published timetables, as content names them (ADR-0117).</summary>
 public static class ContentSchedules
@@ -133,7 +141,7 @@ public sealed record ContentEvent(
 
 /// <summary>
 /// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c>: the example questions of Analytics in one language (ADR-0065),
-/// loaded by the correlation, Groups and Gaps tabs only. Each is a starting view of published indicators; the texts ask
+/// loaded by the Analytics tabs with examples only. Each is a starting view of published indicators; the texts ask
 /// and point, they never state a result or a number.
 /// </summary>
 /// <param name="Version">As <see cref="CountryContentArtifact.Version"/>.</param>
@@ -145,6 +153,10 @@ public sealed record ContentEvent(
 /// The Gaps tab's examples, in order (wave 21): an additive optional member of contract v4 (ADR-0070), so a reader treats
 /// its absence as none; null (left out) when the country has no Gaps examples file.
 /// </param>
+/// <param name="Clusters">The Neighbours tab's examples (ADR-0145), in order; optional as <paramref name="Gaps"/> is.</param>
+/// <param name="Standouts">The Stand-outs tab's examples (ADR-0145), in order; optional as <paramref name="Gaps"/> is.</param>
+/// <param name="Relations">The Relations tab's examples (ADR-0145), in order; optional as <paramref name="Gaps"/> is.</param>
+/// <param name="Distances">The Distance tab's examples (ADR-0146), in order; optional as <paramref name="Gaps"/> is.</param>
 public sealed record ContentExamplesArtifact(
     int SchemaVersion,
     string Version,
@@ -152,7 +164,11 @@ public sealed record ContentExamplesArtifact(
     string Language,
     IReadOnlyList<CorrelationExample> Correlations,
     IReadOnlyList<GroupsExample> Groups,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<GapsExample>? Gaps = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<GapsExample>? Gaps = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ClustersExample>? Clusters = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<StandoutsExample>? Standouts = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<RelationsExample>? Relations = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<DistancesExample>? Distances = null)
 {
     public const int CurrentSchemaVersion = ContractVersion.Current;
 }
@@ -287,6 +303,145 @@ public sealed record GapsExample(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? From = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Change = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
+
+/// <summary>
+/// A ready-made view of the Neighbours tab (ADR-0145): one indicator at a level, are neighbouring places alike? Opening it sets
+/// <c>clind</c>, <c>cllevel</c> and <c>clperiod</c>. Ask and point: the texts never state a result or a number.
+/// </summary>
+/// <param name="Id">Stable kebab-case id (keys and test names, never shown).</param>
+/// <param name="Title">Short title of the card; may be pointed, never states a result.</param>
+/// <param name="Question">The question the view answers, one sentence.</param>
+/// <param name="Indicator">The indicator (never categorical).</param>
+/// <param name="Level">The level whose places are compared with their neighbours.</param>
+/// <param name="LookFor">What to look for on the map.</param>
+/// <param name="Theme">What it is about (one of <see cref="CorrelationThemes"/>); null: "Other".</param>
+/// <param name="Period">One of the dataset's periods; null: the latest.</param>
+/// <param name="Caveats">Caveats of this example (the tab adds the general ones); null: none.</param>
+public sealed record ClustersExample(
+    string Id,
+    string Title,
+    string Question,
+    ContentIndicator Indicator,
+    string Level,
+    string LookFor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Theme = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Period = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
+
+/// <summary>
+/// A ready-made view of the Stand-outs tab (ADR-0145): which places sit far from what their size and wealth suggest on one ranked
+/// indicator. Opening it sets <c>soind</c>, <c>solevel</c> and <c>sodir</c>. No period (the tab's size and wealth are always the
+/// latest) and no place (none is singled out). Ask and point: the texts never state a result, a number or a place.
+/// </summary>
+/// <param name="Id">Stable kebab-case id (keys and test names, never shown).</param>
+/// <param name="Title">Short title of the card; may be pointed, never states a result.</param>
+/// <param name="Question">The question the view answers, one sentence.</param>
+/// <param name="Indicator">The indicator (ranked: never sensitive or categorical, ADR-0048).</param>
+/// <param name="Level">The level whose places are fitted.</param>
+/// <param name="LookFor">What to look for in the lists and on the map.</param>
+/// <param name="Theme">What it is about (one of <see cref="CorrelationThemes"/>); null: "Other".</param>
+/// <param name="Direction">Which side it opens on (one of <see cref="StandoutDirections"/>); null: both.</param>
+/// <param name="Caveats">Caveats of this example (the tab adds the general ones); null: none.</param>
+public sealed record StandoutsExample(
+    string Id,
+    string Title,
+    string Question,
+    ContentIndicator Indicator,
+    string Level,
+    string LookFor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Theme = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Direction = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
+
+/// <summary>The sides of a <see cref="StandoutsExample"/> (the web app's <c>sodir</c>).</summary>
+public static class StandoutDirections
+{
+    /// <summary>Above what size and wealth suggest.</summary>
+    public const string Above = "above";
+
+    /// <summary>Below it.</summary>
+    public const string Below = "below";
+}
+
+/// <summary>
+/// A ready-made view of the Relations tab (ADR-0145): one indicator against every other (<see cref="RelationsModes.With"/>), or a main
+/// one against several at once (<see cref="RelationsModes.Explain"/>). Opening it sets <c>rmode</c>, <c>rlevel</c>, and <c>rind</c> with
+/// <c>rcat</c>, or <c>ry</c> with <c>rx</c>. Always the latest periods. Ask and point: the texts never state a result or a number.
+/// </summary>
+/// <param name="Id">Stable kebab-case id (keys and test names, never shown).</param>
+/// <param name="Title">Short title of the card; may be pointed, never states a result.</param>
+/// <param name="Question">The question the view answers, one sentence.</param>
+/// <param name="Mode">One of <see cref="RelationsModes"/>.</param>
+/// <param name="Level">The level whose places are compared.</param>
+/// <param name="Indicator">The indicator picked, or the main one.</param>
+/// <param name="LookFor">What to look for in the table.</param>
+/// <param name="Others">The indicators set against the main one, in order, one to six; exactly with <see cref="RelationsModes.Explain"/>.</param>
+/// <param name="Categories">The catalog categories the list keeps; only with <see cref="RelationsModes.With"/>; null: all.</param>
+/// <param name="Theme">What it is about (one of <see cref="CorrelationThemes"/>); null: "Other".</param>
+/// <param name="Caveats">Caveats of this example (the tab adds the general ones); null: none.</param>
+public sealed record RelationsExample(
+    string Id,
+    string Title,
+    string Question,
+    string Mode,
+    string Level,
+    ContentIndicator Indicator,
+    string LookFor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ContentIndicator>? Others = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Categories = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Theme = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null)
+{
+    /// <summary>Most indicators set against the main one.</summary>
+    public const int MaxOthers = 6;
+}
+
+/// <summary>
+/// A ready-made view of the Distance tab (ADR-0146): one indicator by distance from the nearest large city, at two periods or as the
+/// change between them. Opening it sets <c>diind</c>, <c>difrom</c>, <c>diperiod</c> and <c>dishow</c>. Ask and point: the texts never state
+/// a result or a number.
+/// </summary>
+/// <param name="Id">Stable kebab-case id (keys and test names, never shown).</param>
+/// <param name="Title">Short title of the card; may be pointed, never states a result.</param>
+/// <param name="Question">The question the view answers, one sentence.</param>
+/// <param name="Indicator">The indicator (ranked: never sensitive or categorical, ADR-0048), at the level the distances have.</param>
+/// <param name="LookFor">What to look for along the distance.</param>
+/// <param name="Theme">What it is about (one of <see cref="CorrelationThemes"/>); null: "Other".</param>
+/// <param name="Period">The later period; null: the latest.</param>
+/// <param name="From">The earlier period drawn beside it, before <see cref="Period"/>; null: one period only.</param>
+/// <param name="Show">One of <see cref="DistanceShows"/>; <c>change</c> needs <see cref="From"/>; null: the values.</param>
+/// <param name="Caveats">Caveats of this example (the tab adds the general ones); null: none.</param>
+public sealed record DistancesExample(
+    string Id,
+    string Title,
+    string Question,
+    ContentIndicator Indicator,
+    string LookFor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Theme = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Period = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? From = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Show = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
+
+/// <summary>What a <see cref="DistancesExample"/> draws (the web app's <c>dishow</c>).</summary>
+public static class DistanceShows
+{
+    /// <summary>The values at each period.</summary>
+    public const string Values = "values";
+
+    /// <summary>Each place's % change between the two periods.</summary>
+    public const string Change = "change";
+}
+
+/// <summary>The modes of a <see cref="RelationsExample"/> (the web app's <c>rmode</c>).</summary>
+public static class RelationsModes
+{
+    /// <summary>One indicator against every other one.</summary>
+    public const string With = "with";
+
+    /// <summary>A main indicator against several at once.</summary>
+    public const string Explain = "explain";
+}
 
 /// <summary>The measures a <see cref="GapsExample"/> may draw over time (the web app's <c>gapmeasure</c>).</summary>
 public static class GapsMeasures

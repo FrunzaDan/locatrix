@@ -157,6 +157,12 @@
       }
     }
   ],
+  "notes": [
+    {
+      "en": "No own revenue, own revenue without the income-tax shares or own revenue share in 2022 for the 104 communes of Dolj, for Dolj and for the country: the Ministry's table repeats the amounts of four of the county's towns on the communes' rows. Spending is not touched.",
+      "ro": "Pentru 2022 nu există venituri proprii, venituri proprii fără cotele din impozitul pe venit și nici ponderea veniturilor proprii pentru cele 104 comune din Dolj, pentru Dolj și pentru țară: tabelul ministerului repetă pe rândurile comunelor sumele a patru orașe din județ. Cheltuielile nu sunt afectate."
+    }
+  ],
   "checks": {
     "range": [
       { "indicators": ["own_revenue_share"], "min": 0, "max": 100 }

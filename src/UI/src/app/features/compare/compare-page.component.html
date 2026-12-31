@@ -104,6 +104,7 @@
 
   @if (chosen().length === 0) {
     <lx-compare-start [levels]="comparableLevels()" (opened)="started()" />
+    <lx-compare-similar />
   }
   @if (mapped()) {
     <section class="lx-card maps" aria-labelledby="compare-maps-title">

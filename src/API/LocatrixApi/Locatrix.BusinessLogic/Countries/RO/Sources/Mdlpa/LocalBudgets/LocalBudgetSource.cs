@@ -340,6 +340,7 @@ public sealed partial class LocalBudgetSource : IDisposable
             issues.Uat.Info(IssueCodes.GeoFuzzyMatch, $"{year}: {byName} rows give no SIRUTA code and were matched to today's UATs by name within their county.");
         }
 
+        LocalBudgetCopies.Withhold(year, layout, uats, counties, geography, issues.Uat);
         CheckCodeRows(workbook, issues.Common);
         checks.CheckSummaries(workbook, bySheet, geography, issues);
 

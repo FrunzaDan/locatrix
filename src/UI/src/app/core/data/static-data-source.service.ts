@@ -42,6 +42,7 @@ import {
 import { ItemsArtifact } from '../../interfaces/items';
 import { PlaceArtifact, WholePlace } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
+import { PeersArtifact } from '../../interfaces/peers';
 import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
 import {
@@ -389,6 +390,10 @@ export class StaticDataSource extends LocatrixDataSource {
 
   override twinsPart(part: TwinsPart): Observable<TwinsArtifact> {
     return this.get<TwinsArtifact>(`${part.path}?v=${part.hash}`);
+  }
+
+  override peers(countryCode: string, level: GeoLevel): Observable<PeersArtifact> {
+    return this.get<PeersArtifact>(`peers/${countryCode}/${level}.json`);
   }
 
   override clusters(countryCode: string, level: GeoLevel): Observable<ClustersArtifact> {

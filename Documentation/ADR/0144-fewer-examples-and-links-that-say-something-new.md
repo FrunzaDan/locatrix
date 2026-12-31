@@ -1,6 +1,7 @@
 # ADR 0144: Fewer examples, and found links that say something new
 
 - Status: Accepted (owner, 2026-12-31)
+- Amended by: ADR-0145 (one question about party and money; three more rules for Links found)
 - Amends: ADR-0096 (what Links found leaves out), ADR-0058 (which links are kept)
 - Builds on: ADR-0048 (sensitive pairs), ADR-0063 (examples), ADR-0092 (computed axes), ADR-0106 (breaks), [Research 18](../Research/18-correlation-review.md)
 

@@ -119,7 +119,8 @@ public sealed class ClustersStep : IPipelineStep
         ArgumentNullException.ThrowIfNull(geographyHashes);
         ArgumentNullException.ThrowIfNull(datasets);
         ArgumentNullException.ThrowIfNull(boundaryHashes);
-        var spec = $"options {ContiguityName} {MinPlaces}\n";
+        var spec = $"options {ContiguityName} {MinPlaces}\n"
+            + string.Concat(_countries.SelectMany(p => p.PositionIndicators.Select(m => $"position {p.Code} {m.DatasetId} {m.IndicatorId}\n")));
         var countries = _countries.Select(c => c.Code).Order(StringComparer.Ordinal);
         return new FingerprintParts(StepCode.HashOf(typeof(ClustersStep)), string.Join(" ", countries.Select(c => $"{c}={geographyHashes.GetValueOrDefault(c) ?? "-"}")))
         {
@@ -232,7 +233,8 @@ public sealed class ClustersStep : IPipelineStep
                 continue;
             }
 
-            var ids = dataset.Indicators.Where(i => IndicatorPairs.NotTested(i, dataset.Indicators) is null).Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
+            var ids = dataset.Indicators.Where(i => IndicatorPairs.NotTested(i, dataset.Indicators) is null
+                && !pack.PositionIndicators.Any(m => m.Matches(dataset.Id, i.Id))).Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
             if (ids.Count > 0)
             {
                 wanted.Add((dataset, ids));

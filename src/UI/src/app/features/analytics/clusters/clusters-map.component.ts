@@ -5,7 +5,7 @@ import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
-import { CHART_INK, themedColor } from '../../../core/theme/palette';
+import { CHART_INK, MAP_INK, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { IndicatorOption } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
@@ -15,6 +15,7 @@ import { mapAttribution } from '../../../shared/map/attribution';
 import {
   ChoroplethMapComponent,
   MapBoundaries,
+  MapOverlay,
   MapTileBoundaries,
 } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import { MapHighlight } from '../../../shared/map/map-highlight';
@@ -32,7 +33,7 @@ type LegendEntry = SwatchEntry & { readonly highlight: MapHighlight };
 
 /**
  * The map of the local clusters (ADR-0086): each counted place in its category's colour (`clusters-model.ts`), places
- * not counted grey, coverage gaps hatched (ADR-0027), a legend in words with counts that brings out its places. The
+ * not counted grey, coverage gaps hatched (ADR-0027), the borders of the places' parents over them, a legend in words with counts that brings out its places. The
  * boundaries load only once there is something to draw; without boundaries for the level the panel's table stands in.
  */
 @Component({
@@ -171,5 +172,38 @@ export class ClustersMapComponent {
   protected readonly boundaries = computed<MapBoundaries | undefined>(
     () => this.tiles() ?? valueOf(this.boundaryFile),
   );
+  /** The level the places lie in (the municipalities' counties), when it has boundaries: its borders are drawn on top. */
+  private readonly outerLevel = computed(() => {
+    const parent = this.places().find((p) => p.parentId)?.parentId;
+    const level = parent ? this.geography.entity(parent)?.level : undefined;
+    return level && this.catalog.boundaryLevels().includes(level) ? level : undefined;
+  });
+  private readonly outerBoundaries = rxResource({
+    params: () => (this.hasBoundaries() ? this.outerLevel() : undefined),
+    stream: ({ params }) => this.geography.boundaries(params),
+  });
+  protected readonly overlay = computed<MapOverlay | null>(() => {
+    const boundaries = valueOf(this.outerBoundaries);
+    const level = this.outerLevel();
+    return boundaries && level
+      ? {
+          boundaries,
+          color: MAP_INK.line,
+          width: 1.2,
+          attribution: this.catalog.boundarySource(level)?.attribution ?? '',
+        }
+      : null;
+  });
+  /** What the lines are, under the legend; null without them. */
+  protected readonly borders = computed(() => {
+    if (!this.overlay()) {
+      return null;
+    }
+    const places = lowerFirst(this.catalog.levelPlural(this.outerLevel()));
+    return {
+      color: themedColor(MAP_INK.line, this.theme()),
+      text: $localize`:Under the legend of the clusters map, beside a sample of the line; PLACES is the level above in the plural, such as counties@@clusters.panel.borders:Thicker lines: the borders between ${places}:places:`,
+    };
+  });
   protected readonly boundariesFailed = computed(() => !!this.boundaryFile.error());
 }

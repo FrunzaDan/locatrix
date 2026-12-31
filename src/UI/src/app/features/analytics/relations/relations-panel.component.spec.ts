@@ -6,7 +6,8 @@ import { throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { GeoLevel } from '../../../interfaces/geography';
-import { TEST_CONFIG } from '../../../testing/fake-data-source';
+import { RelationsExample } from '../../../interfaces/content';
+import { TEST_CONFIG, TEST_EXAMPLES } from '../../../testing/fake-data-source';
 import { RelationsData, relationsCatalog, testRelations } from '../../../testing/test-relations';
 import { PanelUrlReport } from '../analytics-url-state';
 import { RelationsUrlState } from '../relations-url-state';
@@ -358,5 +359,45 @@ describe('RelationsPanelComponent', () => {
     const { element, last } = await open({}, new RelationsData(relationsCatalog(), null));
     expect(element.textContent).toContain('No relations were computed');
     expect(last().state.level).toBeNull();
+  });
+
+  it('offers the examples it can open, keeps its default and shows the note of the one opened', async () => {
+    const ref = (id: string) => ({ datasetId: `xx-${id}`, indicatorId: id });
+    const example = (id: string, others: string[]): RelationsExample => ({
+      id,
+      title: `Title of ${id}`,
+      question: `Question of ${id}?`,
+      mode: 'explain',
+      indicator: ref('jobs'),
+      others: others.map(ref),
+      level: 'lau',
+      lookFor: `Look at ${id}.`,
+    });
+    const source = () => {
+      const data = new RelationsData();
+      data.examplesValue = {
+        ...TEST_EXAMPLES,
+        relations: [example('unknown', ['none']), example('jobs', ['income', 'doctors'])],
+      };
+      return data;
+    };
+    const cards = (element: HTMLElement) =>
+      [...element.querySelectorAll<HTMLElement>('lx-example-gallery a.example')].map(
+        (a) => a.dataset['example'],
+      );
+    const bare = await open({}, source());
+    expect(cards(bare.element)).toEqual(['jobs']);
+    expect(bare.last().state.mode).toBe('with');
+    expect(bare.element.querySelector('lx-example-note')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const opened = await open(
+      { rmode: 'explain', ry: 'xx-jobs/jobs', rx: 'xx-doctors/doctors,xx-income/income' },
+      source(),
+    );
+    expect(opened.last().notices).toEqual([]);
+    expect(opened.element.querySelector('lx-example-note')?.textContent).toContain('Look at jobs.');
+    expect(opened.element.querySelector('[aria-current="true"]')).not.toBeNull();
+    expect(opened.element.querySelector('lx-example-note .changed')).toBeNull();
   });
 });

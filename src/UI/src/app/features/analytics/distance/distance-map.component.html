@@ -1,0 +1,43 @@
+<lx-swatch-legend
+  [row]="true"
+  [entries]="legend()"
+  label="Map colours"
+  i18n-label="
+    Accessible name of the legend of the map of the Distance tab@@distance.map.legendLabel"
+  (hovered)="hoverEntry($event)"
+/>
+@if (borders(); as b) {
+  <p class="borders">
+    <span class="line" [style.background]="b.color" aria-hidden="true"></span>{{ b.text }}
+  </p>
+}
+@if (boundariesFailed()) {
+  <p
+    class="lx-muted"
+    role="status"
+    i18n="
+      Shown instead of the map of the Distance tab when the boundaries could not be
+      loaded@@distance.map.boundariesFailed"
+  >
+    The map could not be loaded. The chart and the table do not need it.
+  </p>
+} @else if (hasBoundaries()) {
+  <lx-choropleth-map
+    class="map"
+    [boundaries]="boundaries()"
+    [values]="values()"
+    [scale]="scale"
+    [overlay]="overlay()"
+    [outlineWidth]="overlay() ? 0.4 : 1"
+    [bbox]="bbox()"
+    [basemapStyle]="null"
+    [showLegend]="false"
+    [hasTable]="false"
+    [highlight]="highlight()"
+    [describePlace]="describePlace()"
+    [placeName]="placeName"
+    [attribution]="attribution()"
+    ariaLabel="Map of the bands of distance from the nearest large city"
+    i18n-ariaLabel="Accessible name of the map of the Distance tab@@distance.map.label"
+  />
+}

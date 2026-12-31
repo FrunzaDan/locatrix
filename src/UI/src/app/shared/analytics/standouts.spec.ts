@@ -14,7 +14,6 @@ import {
   standoutClasses,
   STANDOUT_BANDS,
   standoutClassOf,
-  standoutControls,
   standoutsLink,
 } from './standouts';
 
@@ -157,25 +156,7 @@ describe('standouts (ADR-0087)', () => {
     expect(senseOf('below')).toBe('below');
   });
 
-  it('reads the level’s controls from the links and a place’s stand-outs from the file', () => {
-    const links = {
-      schemaVersion: 5,
-      generatedAt: '',
-      levels: [
-        {
-          countryCode: 'XX',
-          level: 'nuts3',
-          indicatorsTested: 0,
-          pairsTested: 0,
-          pairsStrong: 0,
-          controls: TEST_STANDOUTS.controls,
-          links: [],
-        },
-      ],
-    };
-    expect(standoutControls(links, 'XX', 'nuts3').map((c) => c.id)).toEqual(['size', 'wealth']);
-    expect(standoutControls(links, 'XX', 'lau')).toEqual([]);
-    expect(standoutControls(null, 'XX', 'nuts3')).toEqual([]);
+  it('reads a place’s stand-outs from the file', () => {
     const own = placeStandouts(TEST_STANDOUTS, 'XX1');
     expect(own.map((s) => s.indicator.indicatorId)).toEqual(['doctors', 'schools']);
     expect(own[0].z).toBe(2.41);

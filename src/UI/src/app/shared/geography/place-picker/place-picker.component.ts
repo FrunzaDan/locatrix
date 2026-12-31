@@ -49,6 +49,8 @@ export class PlacePickerComponent {
   readonly levels = input.required<readonly GeoLevel[]>();
   /** Places not offered (those already chosen). */
   readonly exclude = input<readonly string[]>([]);
+  /** `data-testid` of the field, for a page with two of them. */
+  readonly testId = input('place-picker');
   readonly picked = output<string>();
 
   private readonly geography = inject(GeographyStore);

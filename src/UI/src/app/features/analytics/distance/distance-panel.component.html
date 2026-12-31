@@ -1,0 +1,353 @@
+<section aria-labelledby="distance-heading">
+  <h3 id="distance-heading"><lx-icon class="lx-head-icon" name="distance" />{{ heading() }}</h3>
+  <p class="intro lx-muted">{{ intro() }}</p>
+
+  @if (selection.cards().length > 0) {
+    <lx-example-gallery
+      [cards]="selection.cards()"
+      [activeId]="selection.shown()?.activeId ?? null"
+    />
+  }
+
+  <div class="controls">
+    <fieldset class="control">
+      <legend>
+        <lx-icon name="monitoring" [size]="16" /><ng-container
+          i18n="
+            Legend of the indicator controls of the Distance tab@@distance.panel.indicatorLegend"
+          >Indicator</ng-container
+        >
+      </legend>
+      <lx-indicator-select
+        [groups]="selection.indicatorGroups()"
+        [value]="selection.indicatorKey()"
+        (valueChange)="selection.indicatorKey.set($event)"
+      />
+      @if (selection.option(); as o) {
+        <lx-source-chip
+          [sources]="indicatorSources()"
+          [datasetId]="o.dataset.id"
+          [indicatorId]="o.indicator.id"
+        />
+      }
+    </fieldset>
+
+    <fieldset class="control">
+      <legend>
+        <lx-icon name="calendar_month" [size]="16" /><ng-container
+          i18n="Legend of the period controls of the Distance tab@@distance.panel.periodLegend"
+          >Years</ng-container
+        >
+      </legend>
+      <div class="pair">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label
+            i18n="
+              Label of the select of the earlier period of the Distance tab@@distance.panel.from"
+            >Earlier</mat-label
+          >
+          <mat-select
+            [value]="selection.from() ?? ''"
+            (valueChange)="selection.from.set($event || null)"
+            data-testid="distance-from"
+          >
+            <mat-option
+              value=""
+              i18n="
+                Option of the select of the earlier period of the Distance
+                tab@@distance.panel.noFrom"
+              >Not shown</mat-option
+            >
+            @for (p of selection.fromOptions(); track p.value) {
+              <mat-option [value]="p.value">{{ p.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label
+            i18n="
+              Label of the select of the later period of the Distance tab@@distance.panel.period"
+            >Later</mat-label
+          >
+          <mat-select
+            [value]="selection.period()"
+            (valueChange)="selection.period.set($event)"
+            data-testid="distance-period"
+          >
+            @for (p of selection.periodOptions(); track p.value) {
+              <mat-option [value]="p.value">{{ p.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <mat-button-toggle-group
+        [value]="selection.changeOn() ? 'change' : 'values'"
+        (change)="selection.changeAsked.set($event.value === 'change')"
+        aria-label="What the line shows"
+        i18n-aria-label="
+          Accessible name of the switch between values and change of the Distance
+          tab@@distance.panel.showAria"
+        [attr.aria-describedby]="selection.from() ? null : 'distance-change-hint'"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="values">{{ valuesLabel }}</mat-button-toggle>
+        <mat-button-toggle
+          value="change"
+          [disabled]="!selection.from()"
+          i18n="Option of the switch of the Distance tab@@distance.panel.change"
+          >% change</mat-button-toggle
+        >
+      </mat-button-toggle-group>
+      @if (!selection.from()) {
+        <p id="distance-change-hint" class="hint lx-muted">{{ changeNeedsFrom }}</p>
+      }
+    </fieldset>
+
+    <fieldset class="control">
+      <legend>
+        <lx-icon name="location_on" [size]="16" /><ng-container
+          i18n="
+            Legend of the controls of the places of the Distance tab@@distance.panel.placesLegend"
+          >Places</ng-container
+        >
+      </legend>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label
+          i18n="
+            Label of the select of the Distance tab that keeps only the places nearest to one large
+            city@@distance.panel.city"
+          >Pick one city</mat-label
+        >
+        <mat-select
+          [value]="selection.city() ?? ''"
+          (valueChange)="selection.city.set($event || null)"
+          data-testid="distance-city"
+        >
+          <mat-option
+            value=""
+            i18n="
+              Option of the select of one large city of the Distance tab@@distance.panel.allCities"
+            >All the large cities</mat-option
+          >
+          @for (c of selection.cities(); track c.value) {
+            <mat-option [value]="c.value">{{ c.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (selection.hasTowns()) {
+        <mat-checkbox
+          [checked]="selection.towns()"
+          (change)="selection.towns.set($event.checked)"
+          i18n="
+            Switch of the Distance tab; the communes alone are shown without
+            it@@distance.panel.towns"
+          >Show the towns too</mat-checkbox
+        >
+      }
+    </fieldset>
+  </div>
+
+  @if (selection.shown(); as s) {
+    <lx-example-note
+      [example]="s.template"
+      [back]="selection.loading() ? null : s.back"
+      tab="distance"
+      [headingLevel]="4"
+    />
+  }
+
+  @if (selection.failed()) {
+    <lx-view-state
+      kind="error"
+      message="The values could not be loaded."
+      i18n-message="Error in the Distance tab@@distance.panel.loadError"
+    />
+  } @else if (selection.loading()) {
+    <lx-view-state
+      kind="loading"
+      message="Loading the values…"
+      i18n-message="Shown while the Distance tab loads@@distance.panel.loading"
+    />
+  } @else if (selection.series().length === 0) {
+    <lx-view-state
+      kind="empty"
+      reason="no-data"
+      message="This indicator has no values for these places. Choose another indicator."
+      i18n-message="Empty state of the Distance tab@@distance.panel.empty"
+    />
+  } @else {
+    <div class="head">
+      <h4 aria-live="polite">{{ title() }}</h4>
+      @if (drawn()) {
+        <lx-image-export [target]="chart()" [footer]="imageFooter()" [fileName]="fileName()" />
+      }
+    </div>
+    @if (drawn()) {
+      <lx-distance-chart
+        [lines]="lines()"
+        [ticks]="ticks"
+        [label]="chartLabel()"
+        [xName]="xName"
+        [unit]="unit()"
+        [decimals]="decimals()"
+        [fromZero]="selection.changeOn()"
+      />
+      <p class="key" i18n="Key under the chart of the Distance tab@@distance.panel.key">
+        Each point is the middle place of its band (the median): half of the places in the band have
+        a higher value, half a lower one.
+      </p>
+      @if (medium(); as text) {
+        <p class="key medium">{{ text }}</p>
+      }
+    } @else if (broken(); as why) {
+      <lx-view-state kind="empty" reason="no-data" [message]="why" />
+    } @else {
+      <lx-view-state
+        kind="empty"
+        reason="no-data"
+        message="No band has enough places with a value to be drawn. Choose all the large cities or another year."
+        i18n-message="
+          Shown instead of the chart of the Distance tab when every band has too few
+          places@@distance.panel.noBand"
+      />
+    }
+
+    <div class="head">
+      <h4 i18n="Heading of the table of the Distance tab@@distance.panel.tableHeading">
+        The same in a table
+      </h4>
+      <button matButton="outlined" type="button" (click)="exportCsv()" data-testid="distance-csv">
+        <lx-icon name="download" matButtonIcon /> CSV
+      </button>
+    </div>
+    <p
+      class="key"
+      i18n="
+        Above the table of the Distance tab; the unit of its values, and what the middle half
+        is@@distance.panel.unitLine"
+    >
+      Unit of the values: {{ unitText() }}. The middle half shows how far apart the places of one
+      band are: a quarter of them are below it, a quarter above.
+    </p>
+    <div
+      class="table-scroll"
+      lxScrollHint
+      tabindex="0"
+      role="region"
+      aria-label="Table of the bands of distance"
+      i18n-aria-label="
+        Accessible name of the scrolling table of the Distance tab@@distance.panel.tableRegion"
+    >
+      <table class="lx-table">
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              i18n="Column of the table of the Distance tab@@distance.panel.bandColumn"
+            >
+              Distance
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Column of the table of the Distance tab@@distance.panel.placesColumn"
+            >
+              Places
+            </th>
+            @if (lines().length === 1) {
+              <th
+                scope="col"
+                class="num"
+                i18n="
+                  Column of the table of the Distance tab, when it shows one period or one change,
+                  which the heading names@@distance.panel.medianAlone"
+              >
+                Median
+              </th>
+              <th
+                scope="col"
+                class="num"
+                i18n="
+                  Column of the table of the Distance tab, first to third quartile, when it shows
+                  one period or one change@@distance.panel.halfAlone"
+              >
+                Middle half
+              </th>
+            } @else {
+              @for (line of lines(); track line.name) {
+                <th
+                  scope="col"
+                  class="num"
+                  i18n="
+                    Column of the table of the Distance tab; the period or the change it is
+                    of@@distance.panel.medianColumn"
+                >
+                  Median, {{ line.name }}
+                </th>
+                <th
+                  scope="col"
+                  class="num"
+                  i18n="
+                    Column of the table of the Distance tab, first to third quartile; the period or
+                    the change it is of@@distance.panel.halfColumn"
+                >
+                  Middle half, {{ line.name }}
+                </th>
+              }
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.label) {
+            <tr>
+              <th scope="row">{{ r.label }}</th>
+              <td class="num lx-num">{{ r.places }}</td>
+              @for (c of r.cells; track $index) {
+                @if (c.stats; as stats) {
+                  <td class="num lx-num">{{ num(stats.median) }}</td>
+                  <td class="num lx-num">{{ half(c) }}</td>
+                } @else {
+                  <td class="num lx-muted" colspan="2">{{ tooFew }}</td>
+                }
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="notes">
+      @for (note of notes(); track note) {
+        <li>{{ note }}</li>
+      }
+    </ul>
+
+    @if (selection.level(); as level) {
+      @if (selection.offer(); as offer) {
+        <h4 i18n="Heading of the map of the Distance tab@@distance.panel.mapHeading">
+          Where the bands are
+        </h4>
+        @defer (on viewport) {
+          <lx-distance-map
+            [bands]="selection.banded().bands"
+            [level]="level"
+            [dataset]="offer.km.dataset"
+            [describePlace]="describePlace()"
+          />
+        } @placeholder {
+          <div class="map-room"></div>
+        }
+      }
+    }
+  }
+
+  @if (selection.option(); as o) {
+    <lx-open-in
+      [indicator]="{ datasetId: o.dataset.id, indicatorId: o.indicator.id }"
+      [level]="selection.level()"
+      [period]="selection.period()"
+      [showExplore]="true"
+    />
+  }
+  <lx-source-attribution class="attribution" [sources]="sources()" />
+</section>

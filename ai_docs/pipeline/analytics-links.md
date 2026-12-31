@@ -1,4 +1,4 @@
-# Links found by the build (ADR-0058, ADR-0101, ADR-0144)
+# Links found by the build (ADR-0058, ADR-0101, ADR-0144, ADR-0145)
 
 Read when: you change the `links` step or its rules.
 Last verified: 2026-12-31, 6a4b0e72 and the uncommitted work
@@ -35,12 +35,21 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
   `ro-vote-*` with voters' age and sex (same election, round, year; also inside one category), education shares,
   identity shares, income and jobs. Counted in `links.level`; no national value: `links.national-missing`.
 - Kept: n ≥ 30, 0.5 ≤ |ρ| < 0.95; ≤ 25 per category pair, ≤ 4 per indicator, ≤ 20 per dataset, cap 300. Pairings count per
-  pairing, stand outside the 300 and the 20, and are over the 4 only when both sides are. Mirrored links (a run-off's two shares)
+  pairing, stand outside the 300, the 20 and the two rules of ADR-0145, and are over the 4 only when both sides are. Mirrored links (a run-off's two shares)
   are dropped (`LinkFinder.IsMirror`).
 - ADR-0144, in `LinkPairRules`: `Topics` (identity only against education, health, infrastructure and public money, beside its vote pairing; by the
   indicator's sensitivity), `NotTogether` (nature × nature), `NearCopies` (one link per pair of groups, the strongest; voters' age and sex are no
-  group), and more in `NotTested` (supermarkets, fuel stations, noise, crops). `LinkScanOptions.MaxControlLoss` 0.5: a link one control takes more than
+  group), and more in `NotTested` (noise, crops). `LinkScanOptions.MaxControlLoss` 0.5: a link one control takes more than
   half of is left out before it uses a quota, unless that control is of a side's own `LinkFamilies` family. The tab says so (`linksSelection`).
+- ADR-0145, before any quota and outside the pairings only:
+  - `ChanceLevel` 0.05: |ρ| at least `LinkStatistics.ChanceBound(n, pairs tested at the level)`, the two-sided critical value for p = 0.05 ÷ pairs
+    tested (42 counties: 0.672 with 46,269 pairs, 0.675 with 53,160). `MinRho` 0.5 still holds, so municipalities feel it only where n is small.
+  - `LeaveOutMostlyOneValue`: no link where one value holds over half the shared places on a side, the Stand-outs rule. Not in the pairings: it would
+    drop the Hungarian and Reformed shares.
+- ADR-0145, in the pack: never tested are OpenStreetMap counts per inhabitant (`ro-osm-*` / `*_per_10000`; the distance to a hospital is), population
+  density (it is the size control) and age bands of up to ten years. More `NotTogether`: heating × gas or heat supplied, farm jobs × farm workers,
+  deaths × life expectancy and infant deaths, births, deaths and natural change × age. Keep these out of `LinkFamilies`: Relations
+  reads that list, and a rate in one family with the ageing index would no longer be explained by age. The tab says it in `linksChance`.
 - Controls: one partial ρ per control (size, wealth, age), each over places with x, y and that control (n ≥ 30); a
   control that is a side is skipped for that link. Within: r inside each parent with ≥ 8 places (RO lau →
   nuts3; nuts3 has none).

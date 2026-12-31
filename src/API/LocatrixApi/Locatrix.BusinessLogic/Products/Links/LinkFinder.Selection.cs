@@ -2,7 +2,7 @@ using Locatrix.Domain.Build;
 
 namespace Locatrix.BusinessLogic.Products.Links;
 
-/// <summary>What keeps a strong pair out of the list: a mirror of a kept link, near-copies already joined, a control that explains it (ADR-0096, ADR-0144).</summary>
+/// <summary>What keeps a strong pair out of the list: a mirror of a kept link, near-copies already joined, a control that explains it (ADR-0096, ADR-0144), chance among so many pairs, mostly one value (ADR-0145).</summary>
 public static partial class LinkFinder
 {
     /// <summary>
@@ -21,6 +21,27 @@ public static partial class LinkFinder
         return (ax == bx && Siblings(ay, by)) || (ay == by && Siblings(ax, bx)) || (ax == by && Siblings(ay, bx)) || (ay == bx && Siblings(ax, by));
 
         static bool Siblings(LinkSide x, LinkSide y) => x != y && x.DatasetId == y.DatasetId && x.Period == y.Period;
+    }
+
+    /// <summary>The least |ρ| of a pair with values for <paramref name="n"/> places (<see cref="LinkStatistics.ChanceBound"/>), computed once per n.</summary>
+    private static double BoundOf(int n, int pairsTested, double level, Dictionary<int, double> bounds)
+    {
+        if (!bounds.TryGetValue(n, out var bound))
+        {
+            bounds[n] = bound = LinkStatistics.ChanceBound(n, pairsTested, level);
+        }
+
+        return bound;
+    }
+
+    /// <summary>True when over half the places the two sides share have one value on either side (motorways: 0 almost everywhere).</summary>
+    private static bool HasMostlyOneValue(Strong s, int words)
+    {
+        var both = new ulong[words];
+        And(s.A.Mask, s.B.Mask, both);
+        var places = Places(both).ToList();
+        return LinkStatistics.MostlyOneValue([.. places.Select(p => s.A.Candidate.Values[p])])
+            || LinkStatistics.MostlyOneValue([.. places.Select(p => s.B.Candidate.Values[p])]);
     }
 
     /// <summary>

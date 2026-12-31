@@ -124,8 +124,42 @@ public class LinkFamilyTests
         Assert.Equal(NearCopyOf("ro-net-earnings-county", "net_earnings_men"), NearCopyOf("ro-net-earnings-county", "net_earnings_women"));
         Assert.Null(NearCopyOf("ro-voters-age-sex-presidential", "r1_men_18_24_share"));
         Assert.Contains(rules.NotTested, m => m.Matches("ro-crops-county", "crop_yield_maize"));
-        Assert.DoesNotContain(rules.NotTested, m => m.Matches("ro-osm-fuel-charging-per-10k", "ev_charging_stations_per_10000"));
         Assert.Equal(["education", "health", "infrastructure", "public-money"], Assert.Single(rules.Topics, t => t.Sensitivity == "identity").Categories);
+    }
+
+    /// <summary>ADR-0145: volunteers' counts, density and narrow age bands are never tested; wide bands and the distance to a hospital are.</summary>
+    [Theory]
+    [InlineData("ro-osm-supermarkets-per-10k", "supermarkets_per_10000", true)]
+    [InlineData("ro-osm-fuel-charging-per-10k", "ev_charging_stations_per_10000", true)]
+    [InlineData("ro-osm-health-distance", "hospital_distance_km", false)]
+    [InlineData("ro-population-density", "population_density", true)]
+    [InlineData("ro-population-structure-nuts3", "share_aged_0_4", true)]
+    [InlineData("ro-population-structure-nuts3", "share_aged_80_84", true)]
+    [InlineData("ro-population-structure-nuts3", "share_aged_15_24", true)]
+    [InlineData("ro-population-structure-nuts3", "share_aged_0_14", false)]
+    [InlineData("ro-population-structure-nuts3", "share_aged_65_plus", false)]
+    public void Romania_never_tests_volunteers_counts_density_and_narrow_age_bands(string dataset, string indicator, bool never) =>
+        Assert.Equal(never, new RomaniaPack(null!, null!, null!).LinkPairRules.NotTested.Any(m => m.Matches(dataset, indicator)));
+
+    /// <summary>ADR-0145: one thing measured twice, or true by definition, in the links step only; the Relations tab still offers the pair.</summary>
+    [Theory]
+    [InlineData("ro-census-2021-heating-shares/heating_gas_boiler_share", "ro-natural-gas-per-capita/gas_supplied_household_m3_per_inhabitant", true)]
+    [InlineData("ro-census-2021-heating-shares/heating_district_share", "ro-heat-distributed-per-capita/heat_distributed_gcal_per_inhabitant", true)]
+    [InlineData("ro-census-2021-heating-shares/heating_wood_stove_share", "ro-natural-gas-per-capita/gas_supplied_m3_per_inhabitant", false)]
+    [InlineData("ro-agriculture-shares-nuts3/agriculture_employment_share", "ro-census-2021-activity-rates/works_in_farming_share", true)]
+    [InlineData("ro-life-expectancy-county/life_expectancy_birth", "ro-deaths-by-cause-per-100k/deaths_circulatory_per_100k", true)]
+    [InlineData("ro-infant-mortality-uat/infant_deaths_per_1000_live_births", "ro-deaths-by-cause-per-100k/deaths_perinatal_per_100k", true)]
+    [InlineData("ro-vital-rates-uat/deaths_per_1000", "ro-census-2021-activity-rates/pensioners_share", true)]
+    [InlineData("ro-population-change-nuts3/crude_birth_rate", "ro-census-2021-activity-rates/pensioners_share", true)]
+    [InlineData("ro-population-change-nuts3/crude_birth_rate", "ro-deaths-by-cause-per-100k/deaths_all_causes_per_100k", false)]
+    [InlineData("ro-life-expectancy-county/life_expectancy_birth", "ro-census-2021-activity-rates/pensioners_share", false)]
+    public void Romania_never_sets_one_thing_measured_twice_against_itself(string x, string y, bool together)
+    {
+        var pack = new RomaniaPack(null!, null!, null!);
+        IReadOnlySet<string> Of(IEnumerable<LinkFamily> families, string key) => LinkFamily.Of(families, key.Split('/')[0], key.Split('/')[1]);
+
+        Assert.Equal(together, Of(pack.LinkPairRules.NotTogether, x).Overlaps(Of(pack.LinkPairRules.NotTogether, y)));
+        Assert.False(Of(pack.LinkFamilies, x).Overlaps(Of(pack.LinkFamilies, y)));
     }
 
     [Fact]

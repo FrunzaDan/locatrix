@@ -17,7 +17,9 @@ contracted-provider lists.
 
 ## Known source defects
 
-- The AOPSNAJ house is national only (`geo.not_a_county`).
+- The AOPSNAJ house is national only (`geo.not_a_county`). It sends family doctors in some quarters only, so it is in no value of
+  `ro-cnas-family-doctors`: the country is the sum of the 42 county houses, and has no value when one is missing.
+- A house with 0 family doctors in every class sent no data (Prahova 2022-Q2, Constanța 2022-Q4, Dâmbovița 2024-Q4): no value.
 - A county row repeated in a table is reported (`DuplicateObservation`) and counted once, in the county and nationally.
 - Income: a county mean only if every class and specialty is consistent (min <= mean <= max); a table repeating the
   previous quarter in every row is dropped.

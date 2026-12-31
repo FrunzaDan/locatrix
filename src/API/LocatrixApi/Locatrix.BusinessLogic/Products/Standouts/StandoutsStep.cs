@@ -122,6 +122,11 @@ public sealed class StandoutsStep : IPipelineStep
             {
                 spec.Append(CultureInfo.InvariantCulture, $"control {pack.Code} {control.Id} {control.Level ?? "*"} {control.Indicator.DatasetId} {control.Indicator.IndicatorId}\n");
             }
+
+            foreach (var member in pack.PositionIndicators)
+            {
+                spec.Append(CultureInfo.InvariantCulture, $"position {pack.Code} {member.DatasetId} {member.IndicatorId}\n");
+            }
         }
 
         var countries = _countries.Select(c => c.Code).Order(StringComparer.Ordinal);
@@ -221,7 +226,8 @@ public sealed class StandoutsStep : IPipelineStep
         var wanted = new List<(DatasetInfo Dataset, HashSet<string> Indicators)>();
         foreach (var dataset in published.Where(d => d.GeoLevels.Any(placeCounts.ContainsKey)))
         {
-            var ids = dataset.Indicators.Where(i => NotFitted(i, dataset.Indicators) is null).Select(i => i.Id)
+            var ids = dataset.Indicators.Where(i => NotFitted(i, dataset.Indicators) is null
+                    && !pack.PositionIndicators.Any(m => m.Matches(dataset.Id, i.Id))).Select(i => i.Id)
                 .Concat(controls.Where(c => c.Indicator.DatasetId == dataset.Id).Select(c => c.Indicator.IndicatorId))
                 .ToHashSet(StringComparer.Ordinal);
             if (ids.Count > 0)
@@ -313,6 +319,10 @@ public sealed class StandoutsStep : IPipelineStep
                 else if (NotFitted(indicator, dataset.Indicators) is { } why)
                 {
                     Skip(why);
+                }
+                else if (pack.PositionIndicators.Any(m => m.Matches(dataset.Id, indicator.Id)))
+                {
+                    Skip("position");
                 }
                 else if (controlDatasets.Contains(dataset.Id))
                 {

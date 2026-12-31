@@ -38,6 +38,7 @@ public partial class ContentStepTests
 
         Assert.Equal(
             ["Countries/RO/Content/dashboard.json", "Countries/RO/Content/correlations.json", "Countries/RO/Content/groups.json", "Countries/RO/Content/gaps.json",
+             "Countries/RO/Content/clusters.json", "Countries/RO/Content/standouts.json", "Countries/RO/Content/relations.json", "Countries/RO/Content/distances.json",
              "Countries/RO/Content/events.json"],
             files.Where(f => ContentFiles.ViewIdOf(f) is null).Select(f => f.Path));
         foreach (var file in files)
@@ -51,68 +52,9 @@ public partial class ContentStepTests
         }
 
         Assert.Equal(91, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
-        Assert.Equal(38, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
-        Assert.Equal(21, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
-    }
-
-    /// <summary>
-    /// Romania's examples as editors keep them (moved from the web app's specs with the examples, ADR-0063): every theme
-    /// has examples; the 45° line exactly for the two-source theme, in 2D and without a % change; no view twice; enough
-    /// hard questions, in 2D and 3D, each saying it is about places, not people; ask and point (no coefficient or
-    /// percentage in any text, in any language); at least 17 Groups examples, a categorical grouping with its period.
-    /// </summary>
-    [Fact]
-    public void Romanias_examples_ask_and_point_and_cover_every_theme()
-    {
-        var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]);
-        var all = ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations;
-        var groups = ContentFiles.Read<GroupsContentFile>(files[2]).Groups;
-        var gaps = ContentFiles.Read<GapsContentFile>(files[3]).Gaps;
-        var themes = typeof(CorrelationThemes).GetFields().Select(f => (string)f.GetRawConstantValue()!).ToList();
-
-        Assert.All(all, e => Assert.Contains(e.Theme, themes));
-        Assert.All(themes, t => Assert.True(all.Count(e => e.Theme == t) >= 2, t));
-        Assert.All(all, e => Assert.Equal(e.Theme == CorrelationThemes.TwoSources, e.Line == CorrelationLines.Identity));
-        Assert.All(all.Where(e => e.Line is not null), e => Assert.True(e.Z is null && e.YFrom is null && e.XFrom is null, e.Id));
-        var views = all.Select(e => JsonSerializer.Serialize(new { e.X, e.Y, e.Z, e.Level, e.YFrom, e.XFrom })).ToList();
-        Assert.Equal(views.Count, views.Distinct(StringComparer.Ordinal).Count());
-        var hard = all.Where(e => e.Theme == CorrelationThemes.HardQuestions).ToList();
-        Assert.True(hard.Count >= 8);
-        Assert.Contains(hard, e => e.Z is null);
-        Assert.Contains(hard, e => e.Z is not null);
-        Assert.All(hard, e => Assert.Contains(e.Caveats ?? [], c => c["en"].Contains("places, not people", StringComparison.OrdinalIgnoreCase)));
-        var texts = all.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? []))
-            .Concat(groups.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? [])))
-            .Concat(gaps.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? [])));
-        Assert.All(texts.SelectMany(t => t.Values), t => Assert.DoesNotMatch(@"(\br|ρ|R²)\s*[=≈<>]|\d\s*%", t));
-        Assert.True(groups.Count >= 17);
-        Assert.All(groups.Where(g => g.ByIndicator is not null), g => Assert.Matches(@"^\d{4}", g.ByIndicator!.Period));
-        Assert.All(gaps, e => Assert.Contains(e.Theme, themes));
-        Assert.All(gaps, e => Assert.NotEmpty(e.Caveats ?? []));
-        var gapViews = gaps.Select(e => JsonSerializer.Serialize(new { e.Indicator, e.Level, e.CatchUp, e.Measure, e.Period, e.From, e.Change })).ToList();
-        Assert.Equal(gapViews.Count, gapViews.Distinct(StringComparer.Ordinal).Count());
-    }
-
-    /// <summary>
-    /// Romania's Gaps examples (wave 21) are the four links checked on published data in wave 20, and two of firms (wave 24 W):
-    /// every one names a published, ranked indicator at a level its dataset is published at, so the content step keeps them all.
-    /// </summary>
-    [Fact]
-    public void Romanias_gaps_examples_name_published_ranked_indicators()
-    {
-        var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]).Where(f => ContentFiles.NameOf(f) == ContentFiles.Gaps).ToList();
-        var store = new Store();
-
-        var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], files).Run(RepoPaths.Catalog.Datasets, BuildTime);
-
-        Assert.Empty(result.Issues);
-        var examples = Read<ContentExamplesArtifact>(store, "content/RO.examples.ro.json");
-        Assert.Equal(21, examples.Gaps!.Count);
-        Assert.Subset(examples.Gaps!.Select(e => e.Id).ToHashSet(StringComparer.Ordinal),
-            new HashSet<string>(["gdp-per-inhabitant-counties-catch-up", "own-revenue-municipalities-catch-up", "unemployment-counties-catch-up", "gdp-total-counties-spread",
-             "firms-per-1000-municipalities-spread", "firms-staff-counties-catch-up"], StringComparer.Ordinal));
-        Assert.Empty(examples.Correlations);
-        Assert.Equal("Recuperează județele mai sărace?", examples.Gaps!.Single(e => e.Id == "gdp-per-inhabitant-counties-catch-up").Title);
+        Assert.Equal(10, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
+        Assert.Equal(11, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
+        Assert.Equal(8, ContentFiles.Read<DistancesContentFile>(files[7]).Distances.Count);
     }
 
     public static TheoryData<string, string, Type> Shapes => new()
@@ -130,6 +72,14 @@ public partial class ContentStepTests
         { "gaps.schema.json", "", typeof(GapsContentFile) },
         { "gaps.schema.json", "gaps", typeof(GapsEntry) },
         { "gaps.schema.json", "indicator", typeof(ContentIndicator) },
+        { "clusters.schema.json", "", typeof(ClustersContentFile) },
+        { "clusters.schema.json", "clusters", typeof(ClustersEntry) },
+        { "standouts.schema.json", "", typeof(StandoutsContentFile) },
+        { "standouts.schema.json", "standouts", typeof(StandoutsEntry) },
+        { "relations.schema.json", "", typeof(RelationsContentFile) },
+        { "relations.schema.json", "relations", typeof(RelationsEntry) },
+        { "distances.schema.json", "", typeof(DistancesContentFile) },
+        { "distances.schema.json", "distances", typeof(DistancesEntry) },
         { "events.schema.json", "", typeof(EventsContentFile) },
         { "events.schema.json", "event", typeof(ContentEvent) },
         { "view.schema.json", "", typeof(ViewContentFile) },

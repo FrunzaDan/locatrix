@@ -172,12 +172,20 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// </summary>
     public IReadOnlySet<string> StandoutControlIds { get; } = new HashSet<string>(["size", "wealth"], StringComparer.Ordinal);
 
+    public IReadOnlyList<LinkFamilyMember> PositionIndicators { get; } = [new("ro-large-city-distance", "*")];
+
     /// <summary>
     /// Relations wave (ADR-0090): INS's population by domicile (UATs; counties as the sum of their UATs) against the 2021
     /// census's usually resident population (UATs and counties), both at 2021, the census year.
     /// </summary>
     public RegisterCensusPair RegisterCensus { get; } = new(
         new("ro-population-uat", "population_domicile"), new("ro-census-2021-uat", "resident_population"), "2021");
+
+    /// <summary>
+    /// Large cities (ADR-0146): at least 150,000 residents at the 2021 census, eleven cities. The same eleven had over
+    /// 200,000 registered people in 2011; with 100,000 residents there would be eighteen.
+    /// </summary>
+    public LargeCityRule LargeCities { get; } = new(new("ro-census-2021-uat", "resident_population"), "2021", 150_000);
 
     /// <summary>
     /// wave 19 L: the links step's same-measure families (ADR-0058). Age structure: population age shares, dependency
@@ -201,21 +209,7 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// </summary>
     public IReadOnlyList<LinkFamily> LinkFamilies { get; } =
     [
-        new("age-structure",
-        [
-            new("ro-population-structure-nuts3", "share_aged_*"),
-            new("ro-population-structure-nuts3", "*dependency_ratio_1"),
-            new("ro-population-structure-nuts3", "*dependency_ratio_2"),
-            new("ro-population-structure-nuts3", "*dependency_ratio_3"),
-            new("ro-population-structure-nuts3", "*dependency_ratio_4"),
-            new("ro-population-structure-nuts3", "median_age*"),
-            new("ro-population-age-structure", "share_*"),
-            new("ro-population-age-structure", "old_age_dependency_ratio"),
-            new("ro-ageing-index", "ageing_index"),
-            new("ro-census-age-shares", "share_*"),
-            new("ro-voters-age-sex-*", "*_share"),
-            new("ro-census-2021-activity-rates", "pensioners_share"),
-        ]),
+        new("age-structure", AgeStructure),
         new("farmland",
         [
             new("ro-apia-agricultural-share", "*_share"),
@@ -268,7 +262,8 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// own (the annulled first round of 2024 beside 2025, so a candidate of both is tested on both results). "Other" and
     /// "independent" vote lines are remainders, not a choice. A census group needs 1 % of the residents (about 190,000
     /// people; smaller ones mark kinds of places, as atheists mark cities: owner, 2026-12-31, ADR-0144), and a party or
-    /// candidate 3 % of the national vote. Periods at most 15 years apart: the municipalities' level of education is of the 2011 census.
+    /// candidate 3 % of the national vote. Volunteers' map counts, population density (the size control itself) and age bands of up to ten
+    /// years are never tested (owner, 2026-12-31, ADR-0145). Periods at most 10 years apart: the municipalities' level of education is of the 2011 census.
     /// </summary>
     public LinkPairRules LinkPairRules { get; } = new()
     {
@@ -286,16 +281,54 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("ro-mayor-council-majority", "*"),
             // How far a place is from Bucharest: whatever differs between the regions goes with it, inside a county nothing does (ADR-0114).
             new("ro-rail-travel-time", "train_minutes_to_capital"),
-            // ADR-0144: counts from a map volunteers draw, noise mapped only along some roads and in some cities, and yields that
-            // follow the weather of one year: strong links that taught nothing.
-            new("ro-osm-supermarkets-per-10k", "*"),
-            new("ro-osm-fuel-charging-per-10k", "fuel_stations_per_10000"),
+            // The distance from a large city stands for much else: jobs, age, prices, new homes (ADR-0146).
+            new("ro-large-city-distance", "large_city_distance_km"),
+            // ADR-0144: noise mapped only along some roads and in some cities, and yields that follow the weather of one year:
+            // strong links that taught nothing.
             new("ro-noise-area-share", "*"),
             new("ro-crops-county", "*"),
+            // ADR-0145: a count per inhabitant from a map volunteers draw says where the volunteers are; the distance to a hospital stays.
+            new("ro-osm-*", "*_per_10000"),
+            // ADR-0145: density is the size control, so its own links could not be held at equal size.
+            new("ro-population-density", "population_density"),
+            // ADR-0145: age bands of up to ten years; the wide ones (under 15, 65 and over) say the same with more people.
+            .. NarrowAgeBands,
         ],
-        // ADR-0144: mountains are cold, forested, protected and have clean rivers; two of these say it once.
+        // ADR-0144: mountains are cold, forested, protected and have clean rivers; two of these say it once. ADR-0145: one thing measured
+        // twice, or true by definition. Here and not in LinkFamilies, which the Relations tab reads too, and where the age control would
+        // no longer count for births and deaths.
         NotTogether =
         [
+            new("gas-heating",
+            [
+                new("ro-census-2021-heating-shares", "heating_own_boiler_share"),
+                new("ro-census-2021-heating-shares", "heating_gas_*"),
+                new("ro-natural-gas-per-capita", "*"),
+            ]),
+            new("district-heating", [new("ro-census-2021-heating-shares", "heating_district_share"), new("ro-heat-distributed-per-capita", "*")]),
+            new("farm-work", [new("ro-agriculture-shares-nuts3", "agriculture_employment_share"), new("ro-census-2021-activity-rates", "works_in_farming_share")]),
+            new("deaths-and-life-expectancy",
+            [
+                new("ro-life-expectancy-*", "*"),
+                new("ro-infant-mortality-*", "*"),
+                new("ro-deaths-by-cause-per-100k", "*"),
+                new("ro-vital-rates-uat", "deaths_per_1000"),
+                new("ro-population-change-nuts3", "crude_death_rate"),
+                new("ro-population-change-nuts3", "natural_change_rate"),
+                new("ro-population-change-rates", "natural_change_per_1000"),
+            ]),
+            // An older population has fewer births and more deaths. Three lists, so that births and deaths may still meet.
+            new("births-by-age", [.. AgeStructure, new("ro-population-change-nuts3", "crude_birth_rate"), new("ro-vital-rates-uat", "live_births_per_1000")]),
+            new("deaths-by-age",
+            [
+                .. AgeStructure,
+                new("ro-population-change-nuts3", "crude_death_rate"),
+                new("ro-vital-rates-uat", "deaths_per_1000"),
+                new("ro-deaths-by-cause-per-100k", "deaths_all_causes_per_100k"),
+                new("ro-deaths-by-cause-per-100k", "deaths_circulatory_per_100k"),
+            ]),
+            new("natural-change-by-age",
+                [.. AgeStructure, new("ro-population-change-nuts3", "natural_change_rate"), new("ro-population-change-rates", "natural_change_per_1000")]),
             new("nature",
             [
                 new("ro-climate-uat", "*"),
@@ -342,7 +375,6 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("departures", [new("ro-domicile-migration-rates", "domicile_departures_per_1000"), new("ro-residence-migration-rates", "residence_departures_per_1000")]),
             new("density",
             [
-                new("ro-population-density", "population_density"),
                 new("ro-population-grid-uat", "population_weighted_density"),
                 new("ro-population-grid-uat", "residents_in_cells_*"),
             ]),
@@ -376,7 +408,6 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
                 new("ro-health-units-history", "hospital_beds_per_1000_published"),
                 new("ro-ms-hospital-beds-per-1000", "*"),
             ]),
-            new("pharmacies", [new("ro-health-units-per-capita", "pharmacies_per_10000"), new("ro-osm-pharmacies-per-10k", "*")]),
             new("pupils-per-class", [new("ro-school-classes-uat", "pupils_per_class_*")]),
             new("dropout", [new("ro-school-dropout-county", "*")]),
             new("hungarian", [new("ro-census-2021-identity-shares", "ethnicity_hungarian_share"), new("ro-census-2021-identity-shares", "mother_tongue_hungarian_share")]),
@@ -470,6 +501,28 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
         ["ro-osm-fuel-charging-points"] = "OpenStreetMap fuel and charging station names include owners' names.",
         ["ro-osm-hospitals-points"] = "OpenStreetMap hospital points include private practices named after their doctors.",
     };
+
+    /// <summary>The members of the age-structure family (<see cref="LinkFamilies"/>).</summary>
+    private static IReadOnlyList<LinkFamilyMember> AgeStructure =>
+    [
+        new("ro-population-structure-nuts3", "share_aged_*"),
+        new("ro-population-structure-nuts3", "*dependency_ratio_1"),
+        new("ro-population-structure-nuts3", "*dependency_ratio_2"),
+        new("ro-population-structure-nuts3", "*dependency_ratio_3"),
+        new("ro-population-structure-nuts3", "*dependency_ratio_4"),
+        new("ro-population-structure-nuts3", "median_age*"),
+        new("ro-population-age-structure", "share_*"),
+        new("ro-population-age-structure", "old_age_dependency_ratio"),
+        new("ro-ageing-index", "ageing_index"),
+        new("ro-census-age-shares", "share_*"),
+        new("ro-voters-age-sex-*", "*_share"),
+        new("ro-census-2021-activity-rates", "pensioners_share"),
+    ];
+
+    /// <summary>INS's age bands of up to ten years: the five-year ones (0–4 to 80–84) and 15–24.</summary>
+    private static IEnumerable<LinkFamilyMember> NarrowAgeBands =>
+        Enumerable.Range(0, 17).Select(i => $"share_aged_{5 * i}_{5 * i + 4}").Append("share_aged_15_24")
+            .Select(id => new LinkFamilyMember("ro-population-structure-nuts3", id));
 
     /// <summary>The links step's wealth control at a level (one per level), the twins basis's wealth entry.</summary>
     private IndicatorRef Wealth(string level) => LinkControls.Single(c => c.Id == "wealth" && c.Level == level).Indicator;

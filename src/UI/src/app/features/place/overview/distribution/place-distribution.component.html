@@ -166,6 +166,19 @@
     @if (position(); as words) {
       <p class="position" data-testid="place-distribution-position">{{ words }}</p>
     }
+    @if (similar(); as to) {
+      <p class="lx-muted small">
+        <a
+          [routerLink]="to.commands"
+          [queryParams]="to.queryParams"
+          data-testid="place-distribution-similar"
+          i18n="
+            Link under the strip of every place to the tab that sets the place beside the ones most
+            like it@@similar.fromAll"
+          >Compare it only with places like it</a
+        >
+      </p>
+    }
     @if (near(); as n) {
       <div class="near" data-testid="place-distribution-near">
         @if (n.above.length > 0) {

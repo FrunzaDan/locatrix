@@ -1,7 +1,7 @@
 # Web: Relations tab (any indicator against every other)
 
 Read when: you change the Relations tab.
-Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
+Last verified: 2026-12-31, 6e21b3c9 and the uncommitted work
 
 ## What it is
 
@@ -24,6 +24,7 @@ or a main indicator against up to six at once ("Several at once…", `explain` i
 
 ## How it works
 
+- Examples: `Content/relations.json` (ADR-0145) in the shared gallery and note (`features/analytics/example-gallery/`); which open and which one the view is: `relations-templates.ts`.
 - `prepareRelations` sorts each indicator once; the ranks of any subset of places then come from one pass over that
   order (`maskedRanks`, ties share their mean rank), so a pair costs a few passes, not sorts. Spearman ρ on the places
   with both values (n ≥ 30), Pearson r on values, a rank partial ρ per control on the places with all three.

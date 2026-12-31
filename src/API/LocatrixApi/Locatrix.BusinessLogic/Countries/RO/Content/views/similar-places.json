@@ -1,0 +1,333 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "texts": {
+    "title": {
+      "en": "Places like this one",
+      "ro": "Localități asemănătoare"
+    },
+    "alike": {
+      "en": "Alike here means close on five things: how many people live in a place, how close together they live, how many are aged 65 and over, how far the nearest large city is and how many residents finished university. The last one is from the 2011 census, the latest one with a figure for every place. You can leave some of them out.",
+      "ro": "Asemănătoare înseamnă aici cu cifre apropiate în cinci privințe: câți oameni locuiesc acolo, cât de aproape unii de alții, câți au 65 de ani și peste, cât de departe este cel mai apropiat oraș mare și câți au terminat o facultate. Ultima cifră este de la recensământul din 2011, cel mai recent care o are pentru fiecare localitate. Puteți renunța la unele dintre cele cinci."
+    },
+    "unlike": {
+      "en": "Few places are like this one. Some of those on the list differ from it a good deal, so read the comparison with care.",
+      "ro": "Puține localități seamănă cu aceasta. Unele dintre cele de pe listă sunt destul de diferite, așa că priviți comparația cu prudență."
+    },
+    "note": {
+      "en": "This is not a score and not a verdict. A difference of two or three places means little. If you leave out one of the five things, about half of the list can change; from one year to the next it changes a little. The places on it can differ in everything else. We compare places, not people.",
+      "ro": "Nu este nici punctaj, nici verdict. Două-trei localități în plus sau în minus înseamnă puțin. Dacă renunțați la una dintre cele cinci privințe, se poate schimba cam jumătate din listă; de la un an la altul, ea se schimbă puțin. Localitățile de pe ea pot fi diferite în toate celelalte privințe. Comparăm localități, nu oameni."
+    }
+  },
+  "figures": [
+    {
+      "id": "residents",
+      "refs": [
+        {
+          "datasetId": "ro-census-2021-uat",
+          "indicatorId": "resident_population"
+        }
+      ],
+      "group": "trait",
+      "label": {
+        "en": "Residents",
+        "ro": "Locuitori"
+      },
+      "op": "log",
+      "texts": {
+        "about": {
+          "en": "People who had lived in the place for at least 12 months at the 2021 census, whatever their registered address. A town is compared with places of its own order of size, a small commune with small ones.",
+          "ro": "Oamenii care locuiau acolo de cel puțin 12 luni la recensământul din 2021, oriunde ar avea domiciliul. Un oraș este comparat cu localități de același ordin de mărime, iar o comună mică, cu altele la fel de mici."
+        }
+      }
+    },
+    {
+      "id": "closeness",
+      "refs": [
+        {
+          "datasetId": "ro-population-grid-uat",
+          "indicatorId": "population_weighted_density"
+        }
+      ],
+      "group": "trait",
+      "label": {
+        "en": "How close together people live",
+        "ro": "Cât de aproape locuiesc oamenii unii de alții"
+      },
+      "texts": {
+        "about": {
+          "en": "How many people live in the square kilometre around the average resident, at the 2021 census; empty land does not count.",
+          "ro": "Câți oameni trăiesc, în medie, pe același kilometru pătrat cu un locuitor, la recensământul din 2021; terenul nelocuit nu contează."
+        }
+      }
+    },
+    {
+      "id": "older",
+      "refs": [
+        {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        }
+      ],
+      "group": "trait",
+      "label": {
+        "en": "People aged 65 and over",
+        "ro": "Oameni de 65 de ani și peste"
+      },
+      "texts": {
+        "about": {
+          "en": "Their share of the people registered in the place, those living abroad included.",
+          "ro": "Ponderea lor între cei cu domiciliul în localitate, inclusiv cei care trăiesc în străinătate."
+        }
+      }
+    },
+    {
+      "id": "city-distance",
+      "refs": [
+        {
+          "datasetId": "ro-large-city-distance",
+          "indicatorId": "large_city_distance_km"
+        }
+      ],
+      "group": "trait",
+      "label": {
+        "en": "Distance from a large city",
+        "ro": "Distanța până la un oraș mare"
+      },
+      "texts": {
+        "about": {
+          "en": "In a straight line, from where people live to the nearest city with at least 150,000 residents at the 2021 census.",
+          "ro": "În linie dreaptă, de unde locuiesc oamenii până la cel mai apropiat oraș cu cel puțin 150.000 de locuitori la recensământul din 2021."
+        }
+      }
+    },
+    {
+      "id": "schooling",
+      "refs": [
+        {
+          "datasetId": "ro-census-education-shares",
+          "indicatorId": "higher_education_share"
+        }
+      ],
+      "group": "trait",
+      "label": {
+        "en": "Residents who finished university",
+        "ro": "Locuitori cu studii superioare"
+      },
+      "texts": {
+        "about": {
+          "en": "Their share of the residents aged 10 and over at the 2011 census; the 2021 census gives it only by county.",
+          "ro": "Ponderea lor între locuitorii de 10 ani și peste, la recensământul din 2011; pentru 2021 cifra este publicată numai pe județe."
+        }
+      }
+    },
+    {
+      "id": "own-money",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_excl_income_tax_per_capita"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "The town hall's own money",
+        "ro": "Banii proprii ai primăriei"
+      },
+      "texts": {
+        "about": {
+          "en": "Mainly the taxes, fees and other income the town hall collects itself, without its share of the income tax, in lei per registered person.",
+          "ro": "Mai ales impozitele, taxele și alte venituri pe care primăria le strânge singură, fără cotele din impozitul pe venit, în lei pentru fiecare om cu domiciliul acolo."
+        }
+      }
+    },
+    {
+      "id": "in-work",
+      "refs": [
+        {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "employed_share"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "Residents in work",
+        "ro": "Locuitori care lucrează"
+      },
+      "texts": {
+        "about": {
+          "en": "Their share of all residents, children and older people included, at the 2021 census. They are counted where they live, not where they work.",
+          "ro": "Ponderea lor între toți locuitorii, cu tot cu copiii și vârstnicii, la recensământul din 2021. Sunt numărați unde locuiesc, nu unde lucrează."
+        }
+      }
+    },
+    {
+      "id": "jobs",
+      "refs": [
+        {
+          "datasetId": "ro-employees-per-capita",
+          "indicatorId": "employees_per_1000"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "Employees",
+        "ro": "Salariați"
+      },
+      "number": 2,
+      "texts": {
+        "about": {
+          "en": "Per 1,000 registered people, counted where they work, not where they live: the mean of the last two years. In some counties and years INS moves all localities by the same percentage, so a place's own change may not show.",
+          "ro": "La 1.000 de oameni cu domiciliul acolo, numărați unde lucrează, nu unde locuiesc: media ultimilor doi ani. În unele județe și în unii ani, INS modifică cifrele tuturor localităților cu același procent, așa că schimbarea dintr-o anumită localitate poate să nu se vadă."
+        }
+      }
+    },
+    {
+      "id": "firms",
+      "refs": [
+        {
+          "datasetId": "ro-onrc-firms-per-1000",
+          "indicatorId": "firms_operating_per_1000"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "Firms",
+        "ro": "Firme"
+      },
+      "texts": {
+        "about": {
+          "en": "Firms in operation, sole traders included, per 1,000 registered people, counted at their registered seat, even if they work elsewhere.",
+          "ro": "Firme în funcțiune, inclusiv persoane fizice autorizate (PFA), la 1.000 de oameni cu domiciliul acolo, numărate la sediul din acte, chiar dacă lucrează în altă parte."
+        }
+      }
+    },
+    {
+      "id": "moves",
+      "refs": [
+        {
+          "datasetId": "ro-population-change-rates",
+          "indicatorId": "net_domicile_migration_per_1000"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "Moved in minus moved out",
+        "ro": "Veniți minus plecați"
+      },
+      "number": 3,
+      "texts": {
+        "about": {
+          "en": "Only people who changed their registered address, per 1,000 registered people: the mean of the last three years. Moves from and to other countries are included. Whoever leaves without changing it is not counted, and whoever registers there is counted even without living there.",
+          "ro": "Numai cei care și-au mutat domiciliul, la 1.000 de oameni cu domiciliul acolo: media ultimilor trei ani. Sunt incluse și mutările din și în alte țări. Cine pleacă fără să și-l schimbe nu este numărat, iar cine își ia domiciliul acolo este numărat chiar dacă nu locuiește acolo."
+        }
+      }
+    },
+    {
+      "id": "new-homes",
+      "refs": [
+        {
+          "datasetId": "ro-dwellings-per-capita",
+          "indicatorId": "dwellings_completed_per_1000"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "New homes",
+        "ro": "Locuințe noi"
+      },
+      "number": 3,
+      "texts": {
+        "about": {
+          "en": "Homes completed in a year per 1,000 registered people: the mean of the last three years, because a small place can have none in some years.",
+          "ro": "Locuințe terminate într-un an la 1.000 de oameni cu domiciliul acolo: media ultimilor trei ani, fiindcă o localitate mică poate să nu aibă niciuna în unii ani."
+        }
+      }
+    },
+    {
+      "id": "exam-marks",
+      "refs": [
+        {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_mean_average"
+        },
+        {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_candidates_present"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "Marks at the end of 8th grade",
+        "ro": "Notele la finalul clasei a VIII-a"
+      },
+      "number": 3,
+      "texts": {
+        "about": {
+          "en": "The mean final average at the National Evaluation over the last three years, counted where the school is. Places with fewer than ten candidates have no result.",
+          "ro": "Media finală la Evaluarea Națională în ultimii trei ani, socotită acolo unde este școala. Localitățile cu mai puțin de zece candidați nu au rezultat."
+        }
+      }
+    },
+    {
+      "id": "class-size",
+      "refs": [
+        {
+          "datasetId": "ro-school-classes-uat",
+          "indicatorId": "pupils_per_class_primary"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "Pupils in a primary class",
+        "ro": "Elevi într-o clasă primară"
+      },
+      "texts": {
+        "about": {
+          "en": "The average from the preparatory grade to 4th grade, where the school is, in the last school year.",
+          "ro": "Media de la clasa pregătitoare la clasa a IV-a, acolo unde este școala, în ultimul an școlar."
+        }
+      }
+    },
+    {
+      "id": "family-doctors",
+      "refs": [
+        {
+          "datasetId": "ro-health-units-per-capita",
+          "indicatorId": "family_doctor_practices_per_10000"
+        }
+      ],
+      "group": "measure",
+      "label": {
+        "en": "Family doctors' practices",
+        "ro": "Cabinete de medicină de familie"
+      },
+      "texts": {
+        "about": {
+          "en": "Practices per 10,000 registered people, not doctors: one practice can have several. They are counted where they are, not where the patients live.",
+          "ro": "Cabinete la 10.000 de oameni cu domiciliul acolo, nu medici: un cabinet poate avea mai mulți. Sunt numărate acolo unde se află, nu unde locuiesc pacienții."
+        }
+      }
+    },
+    {
+      "id": "registered-away",
+      "refs": [
+        {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        }
+      ],
+      "group": "check",
+      "label": {
+        "en": "Registered here, living elsewhere",
+        "ro": "Au domiciliul aici, dar locuiesc în altă parte"
+      },
+      "number": 20,
+      "texts": {
+        "about": {
+          "en": "Many people registered here do not live here: the 2021 census found at least a fifth fewer residents. Figures divided by registered people, such as money, employees, firms or practices, look lower than they are for those who live here.",
+          "ro": "Mulți dintre cei cu domiciliul aici locuiesc în altă parte: recensământul din 2021 a găsit cu cel puțin o cincime mai puțini locuitori. Cifrele împărțite la oamenii cu domiciliul aici, de exemplu banii, salariații, firmele sau cabinetele, par mai mici decât sunt pentru cei care locuiesc aici."
+        }
+      }
+    }
+  ]
+}

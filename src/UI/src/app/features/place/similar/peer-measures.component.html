@@ -1,0 +1,75 @@
+<ul class="legend" aria-hidden="true">
+  <li>
+    <svg width="16" height="16"><path class="me" d="M8 0 16 8 8 16 0 8Z" /></svg>
+    <ng-container
+      i18n="
+        Legend of the strips of the Similar places tab, the diamond of the page's
+        place@@similar.legend.place"
+      >This place</ng-container
+    >
+  </li>
+  <li>
+    <svg width="8" height="8"><circle class="dot" cx="4" cy="4" r="3.5" /></svg>
+    <ng-container
+      i18n="
+        Legend of the strips of the Similar places tab, a dot for each similar
+        place@@similar.legend.peer"
+      >A similar place</ng-container
+    >
+  </li>
+  <li>
+    <svg width="24" height="16">
+      <rect class="box" x="0.5" y="0.5" width="23" height="15" rx="3" />
+      <line class="mid" x1="12" x2="12" y1="0" y2="16" />
+    </svg>
+    <ng-container
+      i18n="
+        Legend of the strips of the Similar places tab, a box with a line inside, for the middle
+        half of the similar places and their median@@similar.legend.half"
+      >Their middle half and the middle one</ng-container
+    >
+  </li>
+</ul>
+<ul class="rows">
+  @for (r of rows(); track r.figure.id) {
+    @let to = link(r);
+    <li [attr.data-measure]="r.figure.id">
+      <div>
+        <h3>
+          <a [routerLink]="to.commands" [fragment]="to.fragment">{{ r.figure.label }}</a>
+        </h3>
+        <p class="value">
+          @if (r.value) {
+            <strong class="lx-num">{{ r.value }}</strong>&ngsp;
+          } @else {
+            <span
+              i18n="
+                In place of a number, when the page's place has none for a measure of the Similar
+                places tab@@similar.measure.none"
+              >No value</span
+            >&ngsp;
+          }
+          <span class="period">{{ r.figure.period }}</span>
+        </p>
+      </div>
+      <div>
+        @if (r.strip; as strip) {
+          <lx-peer-strip [strip]="strip" />
+        }
+        <p class="position">{{ r.position }}</p>
+        @if (r.half || r.without) {
+          <p class="small">{{ r.half }} {{ r.without }}</p>
+        }
+      </div>
+      <div class="about">
+        <p>{{ r.figure.about }}</p>
+        <lx-source-chip
+          [compact]="true"
+          [sources]="sources(r)"
+          [datasetId]="r.figure.ref.datasetId"
+          [indicatorId]="r.figure.ref.indicatorId"
+        />
+      </div>
+    </li>
+  }
+</ul>

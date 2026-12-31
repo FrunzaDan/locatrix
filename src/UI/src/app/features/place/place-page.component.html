@@ -230,6 +230,14 @@
         </div>
       }
 
+      @if (hasSimilar()) {
+        <div class="tab-panel" [hidden]="active() !== similarTab" data-tab-panel="similar">
+          @if (built(similarTab)) {
+            <lx-place-similar [place]="e" [file]="file" [twins]="twins() !== undefined" />
+          }
+        </div>
+      }
+
       @for (c of sections(); track c.id) {
         <div class="tab-panel" [hidden]="active() !== c.id" [attr.data-tab-panel]="c.id">
           @if (built(c.id)) {
@@ -422,42 +430,7 @@
             }
           </section>
         }
-        <section class="lx-card" aria-labelledby="place-gaps">
-          <h2 id="place-gaps">
-            <lx-icon class="lx-head-icon" name="area_chart" /><ng-container
-              i18n="Heading of the datasets without a value for a place@@placePage.page.gaps"
-            >
-              Data gaps
-            </ng-container>
-          </h2>
-          @if (missing().length > 0) {
-            <p
-              i18n="
-                Before the list of datasets published at the level without a value for the
-                place@@placePage.page.gapsIntro"
-            >
-              These datasets are published for this level but have no value for this place:
-            </p>
-            <ul class="gaps">
-              @for (m of missing(); track m.id) {
-                <li>
-                  @if (m.listed) {
-                    <a [routerLink]="['/datasets', m.id]">{{ m.title }}</a>
-                  } @else {
-                    {{ m.title }}
-                  }
-                </li>
-              }
-            </ul>
-          } @else {
-            <p
-              class="lx-muted"
-              i18n="Every dataset of the level has a value for the place@@placePage.page.noGaps"
-            >
-              Every dataset published for this level has a value for this place.
-            </p>
-          }
-        </section>
+        <lx-place-gaps [missing]="missing()" />
 
         <section class="lx-card" aria-labelledby="place-sources">
           <h2 id="place-sources">
@@ -510,7 +483,9 @@
     <lx-place-representation [placeIds]="representationIds()" />
 
     @if (place()) {
-      <lx-place-twins [place]="e" [file]="place()" [reveal]="twins() !== undefined" />
+      @if (!hasSimilar()) {
+        <lx-place-twins [place]="e" [file]="place()" [reveal]="twins() !== undefined" />
+      }
       <section class="lx-card no-print" aria-labelledby="place-neighbours">
         <h2 id="place-neighbours">
           <lx-icon class="lx-head-icon" name="nearby" /><ng-container

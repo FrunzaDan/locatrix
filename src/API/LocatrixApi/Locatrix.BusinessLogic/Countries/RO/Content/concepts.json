@@ -230,6 +230,21 @@
       ]
     },
     {
+      "id": "large-city-distance",
+      "name": { "en": "Distance from a large city", "ro": "Distanța față de un oraș mare" },
+      "description": {
+        "en": "How far a place is from the nearest large city, in a straight line, and which city that is.",
+        "ro": "Cât de departe este o localitate, în linie dreaptă, de cel mai apropiat oraș mare și care este acel oraș."
+      },
+      "lead": [
+        { "dataset": "ro-large-city-distance", "indicator": "large_city_distance_km" },
+        { "dataset": "ro-large-city-distance", "indicator": "nearest_large_city" }
+      ],
+      "indicators": [
+        { "dataset": "ro-large-city-distance", "indicator": "*" }
+      ]
+    },
+    {
       "id": "births",
       "name": { "en": "Births", "ro": "Nașteri" },
       "description": {
@@ -3232,14 +3247,15 @@
       "id": "mayors-party",
       "name": { "en": "Party of the mayor", "ro": "Partidul primarului" },
       "description": {
-        "en": "Which party the elected mayor is from, whether it also won the local council, and whether it is the same as at the election before.",
-        "ro": "De la ce partid este primarul ales, dacă partidul a câștigat și consiliul local și dacă este același ca la alegerile dinainte."
+        "en": "Which party the elected mayor is from, whether it also won the local council or came first for the county council, and whether it is the same as at the election before.",
+        "ro": "De la ce partid este primarul ales, dacă partidul a câștigat și consiliul local sau a ieșit pe primul loc la consiliul județean și dacă este același ca la alegerile dinainte."
       },
       "lead": [
         { "dataset": "ro-mayor-party", "indicator": "mayor_party" },
         { "dataset": "ro-mayor-council-majority", "indicator": "mayor_council_majority" },
         { "dataset": "ro-mayor-council-majority", "indicator": "mayor_party_seats_percent" },
-        { "dataset": "ro-mayor-continuity", "indicator": "mayor_continuity" }
+        { "dataset": "ro-mayor-continuity", "indicator": "mayor_continuity" },
+        { "dataset": "ro-mayor-county-council", "indicator": "mayor_and_county_council" }
       ]
     },
     {

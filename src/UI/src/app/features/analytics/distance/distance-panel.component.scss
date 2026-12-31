@@ -1,0 +1,118 @@
+:host {
+  display: block;
+}
+h3 {
+  margin: 0 0 4px;
+  font-size: var(--lx-fs-lg);
+}
+h4 {
+  margin: 0;
+  font-size: var(--lx-fs-base);
+}
+.intro {
+  margin: 0 0 12px;
+  max-width: 80ch;
+  font-size: var(--lx-fs-md);
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-md);
+}
+.control legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  font-weight: 600;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+mat-button-toggle-group {
+  align-self: flex-start;
+  max-width: 100%;
+  --mat-button-toggle-shape: 20px;
+}
+.hint,
+.key {
+  margin: 0;
+  font-size: var(--lx-fs-sm);
+}
+.key {
+  max-width: 80ch;
+  margin-bottom: 8px;
+  color: var(--lx-text-secondary);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid var(--lx-accent);
+  outline-offset: 2px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lx-divider);
+  text-align: left;
+}
+thead th {
+  font-size: var(--lx-fs-sm);
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+}
+th[scope='row'] {
+  font-weight: 500;
+  white-space: nowrap;
+}
+th.num,
+td.num {
+  text-align: right;
+}
+td.num {
+  white-space: nowrap;
+}
+.notes {
+  margin: 12px 0 16px;
+  padding-left: 20px;
+  font-size: var(--lx-fs-sm);
+  line-height: 1.5;
+  color: var(--lx-text-secondary);
+}
+lx-distance-map,
+.map-room {
+  margin: 8px 0 16px;
+}
+.map-room {
+  min-height: 460px;
+}
+.attribution {
+  display: block;
+  margin-top: 16px;
+}

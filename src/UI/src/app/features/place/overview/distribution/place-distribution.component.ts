@@ -25,12 +25,13 @@ import {
   positionOf,
 } from '../../../../shared/analytics/distribution';
 import { upperFirst } from '../../../../shared/analytics/coverage-gaps';
+import { injectPeersLevel } from '../../../../shared/analytics/peers-level';
 import { ScaleReference } from '../../../../shared/colour/color-scale';
 import { isRanked, rankDirection } from '../../../../shared/indicators/indicator-traits';
 import { PlacePreviewDirective } from '../../../../shared/place-preview/place-preview.directive';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
-import { AppLink, placeLink } from '../../../../shared/url/app-links';
+import { AppLink, placeLink, similarPlacesLink } from '../../../../shared/url/app-links';
 import { MorphLinkDirective } from '../../../../shared/ui/view-transition/view-transition.directives';
 import { RowView } from '../../place-dataset.component';
 import {
@@ -301,6 +302,12 @@ export class PlaceDistributionComponent {
       lowerFirst(this.catalog.levelPlural(this.place().level)),
     );
   });
+
+  private readonly peersLevel = injectPeersLevel();
+  /** Every place is a poor yardstick for some: the tab with the ones like it (ADR-0147), where the level has one. */
+  protected readonly similar = computed(() =>
+    this.place().level === this.peersLevel() ? similarPlacesLink(this.place().id) : null,
+  );
 
   protected readonly near = computed(() => {
     if (!this.shown()) {

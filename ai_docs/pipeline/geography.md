@@ -10,7 +10,7 @@ How places are matched, identified and tiled (ADR-0003), and how a country is ad
 ## How it works
 
 - `Core/Countries/ICountryPack`: code, name, geography loader, boundary sources per level, level words, categories,
-  codes, link controls, twin basis, content folder. `Countries/RO/RomaniaPack`: SIRUTA, aliases, county/region/UAT
+  codes, link controls, twin basis, large cities, content folder. `Countries/RO/RomaniaPack`: SIRUTA, aliases, county/region/UAT
   boundary builders. New country: `Countries/<CC>/` + one line in `PipelineModules.All`; generic code names no country
   (`CountryNeutralityTests`). Global sources read what they need from the pack via `BuildContext.Country`
   (`LowestLevelPolygons`, `OsmExtractUrl`, `Basemap`, …); a one-country builder is `ICountrySpecific`.
@@ -18,7 +18,7 @@ How places are matched, identified and tiled (ADR-0003), and how a country is ad
   `parentId` is the country; `GeoEntity.memberOf` lists coarser places that wholly contain it besides its parent (its
   region, `DevelopmentRegions.WithRegions`); the app indexes it in `GeographyStore.children`.
 - Country content (ADR-0063): `Countries/RO/Content/` (`dashboard.json`, `correlations.json`, `groups.json`,
-  `gaps.json`); the `content` step checks every id against the catalog, drops bad entries (`content.invalid`) and writes
+  `gaps.json`, `distances.json`, …); the `content` step checks every id against the catalog, drops bad entries (`content.invalid`) and writes
   `content/<CC>.json` + `content/<CC>.examples.<lang>.json`.
 - `GeoMatcher`: exact code → normalised name (NFD, ş/ș) → alias → `?` wildcard → unmatched (reported, never dropped).
   Old local-budget names: `LocalBudgetSpellings` (one UAT of the county must fit; info `geo.spelling`; a duplicate

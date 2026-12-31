@@ -31,6 +31,14 @@
     {
       "en": "Vâlcea county: in every year from 2011 to 2024 its share of Romania's deaths was lower than in any year from 1994 to 2010 (1.8–2.1 %), down to 1.2 % in 2023. In 2025 it was 1.9 % again: INS counts 4,661 deaths there, after 3,301 in 2024, while the national total fell. The publisher neither marks nor explains this, and the reason is not known. The values are published unchanged; those the county's deaths enter carry a note for these years. The totals of its region and of the country include the same deaths.",
       "ro": "Județul Vâlcea: în fiecare an din 2011 până în 2024, ponderea sa în decesele din România a fost mai mică decât în oricare an din 1994–2010 (1,8–2,1 %) și a coborât până la 1,2 % în 2023. În 2025 a revenit la 1,9 %: INS numără acolo 4.661 de decese, după 3.301 în 2024, deși totalul pe țară a scăzut. Instituția care publică datele nu semnalează și nu explică acest lucru, iar motivul nu este cunoscut. Valorile sunt publicate neschimbate; cele în care intră decesele județului au o notă pentru acești ani. Totalurile regiunii și ale țării cuprind aceleași decese."
+    },
+    {
+      "en": "Causes of death in 2025: deaths seem to have moved between causes. In Iași county deaths from neoplasms fall from 1,881 (2024) to 275, while “other causes” rise from 264 to 1,177. “Other causes” at least double in seven more counties (Argeș, Botoșani, Brașov, Dâmbovița, Harghita, Maramureș, Vâlcea) and rise from 6,323 to 9,741 in the whole country. INS does not explain it and has not revised 2025 yet, so use 2024 or earlier to compare causes. Deaths from all causes together are not affected.",
+      "ro": "Cauzele de deces în 2025: unele decese par să fi trecut de la o cauză la alta. În județul Iași, decesele prin tumori scad de la 1.881 (2024) la 275, iar „alte cauze” cresc de la 264 la 1.177. „Alte cauze” cel puțin se dublează în alte șapte județe (Argeș, Botoșani, Brașov, Dâmbovița, Harghita, Maramureș, Vâlcea) și cresc de la 6.323 la 9.741 în toată țara. INS nu dă o explicație și nu a revizuit încă anul 2025, așa că pentru a compara cauzele folosiți 2024 sau un an anterior. Decesele din toate cauzele la un loc nu sunt afectate."
+    },
+    {
+      "en": "Values per resident divide by Eurostat's resident population, which follows the 2021 census from 2022 on: some counties jump between 2021 and 2022: Ilfov +8.3 %, Bistrița-Năsăud +6.9 %, Timiș and Caraș-Severin −7.5 % (Romania −0.8 %). Part of the change of a value between these two years comes from this.",
+      "ro": "Valorile pe rezident se împart la populația rezidentă Eurostat, care din 2022 urmează recensământul din 2021: unele județe fac un salt între 2021 și 2022: Ilfov +8,3 %, Bistrița-Năsăud +6,9 %, Timiș și Caraș-Severin −7,5 % (România −0,8 %). O parte din schimbarea unei valori între acești doi ani vine de aici."
     }
   ],
   "ratios": [
@@ -136,7 +144,10 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
-      "carriedFlags": ["few_deaths_valcea"],
+      "carriedFlags": [
+        "few_deaths_valcea",
+        "neoplasms_low_2025"
+      ],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {
@@ -580,7 +591,10 @@
         "dataset": "ro-population-change-nuts3",
         "indicator": "population"
       },
-      "carriedFlags": ["few_deaths_valcea"],
+      "carriedFlags": [
+        "few_deaths_valcea",
+        "other_causes_high_2025"
+      ],
       "scale": 100000,
       "period": "same-year",
       "periodRule": {

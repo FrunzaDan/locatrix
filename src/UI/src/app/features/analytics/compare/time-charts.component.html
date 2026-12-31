@@ -15,36 +15,50 @@
     </summary>
     <!-- Drawn only while open, as in the other lists of examples. -->
     @if (open()) {
-      <p class="note lx-muted">{{ v.text('note') }}</p>
-      <ul class="example-list">
-        @for (c of cards(); track c.id) {
-          <li>
-            <a
-              class="example lx-hover-lift"
-              [class.active]="c.id === activeId()"
-              [attr.aria-current]="c.id === activeId() ? 'true' : null"
-              [attr.data-example]="c.id"
-              routerLink="."
-              [queryParams]="c.params"
-              queryParamsHandling="merge"
-              [replaceUrl]="true"
-            >
-              <span class="example-top">
-                <span class="example-theme"
-                  ><lx-icon [name]="c.icon" [size]="14" />{{ c.theme }}</span
-                >
-              </span>
-              <span class="example-title">{{ c.title }}</span>
-              <span class="example-question">{{ c.about }}</span>
-              <span class="example-meta lx-muted">
-                <span class="meta"
-                  ><lx-icon name="show_chart" [size]="14" /><span>{{ c.name }}</span></span
-                >
-              </span>
-            </a>
-          </li>
+      @for (s of sections(); track s.group) {
+        @if (s.title) {
+          <h3 class="group-title" [id]="'time-charts-' + s.group">{{ s.title }}</h3>
         }
-      </ul>
+        @if (s.note) {
+          <p class="note lx-muted">{{ s.note }}</p>
+        }
+        <ul class="example-list" [attr.aria-labelledby]="s.title ? 'time-charts-' + s.group : null">
+          @for (c of s.cards; track c.id) {
+            <li>
+              <a
+                class="example lx-hover-lift"
+                [class.active]="c.id === activeId()"
+                [attr.aria-current]="c.id === activeId() ? 'true' : null"
+                [attr.data-example]="c.id"
+                routerLink="."
+                [queryParams]="c.params"
+                queryParamsHandling="merge"
+                [replaceUrl]="true"
+              >
+                <span class="example-top">
+                  <span class="example-theme"
+                    ><lx-icon [name]="c.icon" [size]="14" />{{ c.theme }}</span
+                  >
+                </span>
+                <span class="example-title">{{ c.title }}</span>
+                <span class="example-question">{{ c.about }}</span>
+                <span class="example-meta lx-muted">
+                  <span class="meta"
+                    ><lx-icon name="show_chart" [size]="14" /><span>{{ c.name }}</span></span
+                  >
+                  @if (c.placeNames) {
+                    <span class="meta"
+                      ><lx-icon name="location_on" [size]="14" /><span class="places">{{
+                        c.placeNames
+                      }}</span></span
+                    >
+                  }
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
     }
   </details>
 }

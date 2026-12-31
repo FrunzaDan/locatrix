@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { indicatorKey, IndicatorOption, parseIndicatorKey } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { ContentStore } from '../../../core/stores/content-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { defaultPeriod } from '../../../core/data/indicator-kind';
@@ -27,6 +28,13 @@ import {
 } from '../../../shared/indicators/indicator-groups';
 import { inClusters, MIN_CLUSTER_PLACES } from '../../../shared/analytics/analytics-questions';
 import { Choice, resolveChoice } from '../analytics-url-state';
+import { ClustersUrlState } from '../clusters-url-state';
+import { exampleCards } from '../example-gallery/example-cards';
+import {
+  availableClustersTemplates,
+  clustersTemplateParams,
+  shownClustersExample,
+} from './clusters-templates';
 
 /** The query parameters of the Clusters tab, as the router binds them to the panel's inputs. */
 export interface ClustersLink {
@@ -46,6 +54,7 @@ export interface ClustersLink {
 @Injectable()
 export class ClustersSelection {
   private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
   private readonly dataSource = inject(LocatrixDataSource);
@@ -53,6 +62,7 @@ export class ClustersSelection {
 
   connect(inputs: ClustersLink): void {
     this.inputs = inputs;
+    this.content.loadExamples();
   }
 
   get link(): ClustersLink {
@@ -82,6 +92,35 @@ export class ClustersSelection {
       .indicatorOptions()
       .filter((o) => inClusters(o) && o.dataset.geoLevels.some((l) => levels.includes(l)));
   });
+  /** The country's examples the tab can open (ADR-0145); none until they are read. */
+  readonly examples = computed(() =>
+    availableClustersTemplates(
+      this.content.clustersTemplates() ?? [],
+      this.candidates(),
+      this.eligibleLevels(),
+    ),
+  );
+  /**
+   * The example a link without any of the tab's keys opens on: the first one. Undefined while the examples load; null
+   * for a link that asks for something, and where there is none (the top of the build's list then).
+   */
+  readonly opening = computed(() => {
+    const { clind, cllevel, clperiod, clp } = this.link;
+    if (clind() || cllevel() || clperiod() || clp()) {
+      return null;
+    }
+    return this.content.clustersTemplates() ? (this.examples()[0] ?? null) : undefined;
+  });
+  /** Whether the example a bare link opens on is still being read. */
+  readonly choosing = computed(() => this.opening() === undefined);
+  readonly cards = computed(() =>
+    exampleCards(
+      this.examples(),
+      clustersTemplateParams,
+      (t) => this.catalog.indicatorOption(t.indicator)?.indicator,
+      (l) => this.catalog.levelPlural(l),
+    ),
+  );
   /** The link's indicator when it is one of the candidates (it narrows the levels). */
   private readonly linkOption = computed(() => {
     const raw = this.link.clind();
@@ -89,9 +128,13 @@ export class ClustersSelection {
     return o && this.candidates().some((c) => c.key === o.key) ? o : undefined;
   });
   readonly levelChoice = computed<Choice<GeoLevel>>(() => {
+    const opening = this.opening();
+    if (opening === undefined) {
+      return { value: null, rejected: null };
+    }
     const own = this.linkOption()?.dataset.geoLevels;
     const levels = this.eligibleLevels().filter((l) => !own || own.includes(l));
-    return resolveChoice(this.link.cllevel(), levels, levels[0] ?? null);
+    return resolveChoice(this.link.cllevel(), levels, opening?.level ?? levels[0] ?? null);
   });
   readonly level = linkedSignal<GeoLevel | null>(() => this.levelChoice().value);
   readonly levelNoun = computed(() => lowerFirst(this.catalog.levelName(this.level())));
@@ -140,7 +183,10 @@ export class ClustersSelection {
       .map((e) => indicatorKey({ datasetId: e.datasetId, indicatorId: e.indicatorId }))
       .filter((k) => keys.includes(k));
     const featured = this.catalog.featured();
+    const opening = this.opening();
+    const example = opening ? indicatorKey(opening.indicator) : null;
     const fallback =
+      (example && keys.includes(example) ? example : null) ??
       rankedFirst(listed, option)[0] ??
       featuredFirst(keys, [...(featured?.kpis ?? []), ...(featured?.rankings ?? [])], option)[0] ??
       null;
@@ -185,10 +231,13 @@ export class ClustersSelection {
       return { value: this.link.clperiod() ?? null, rejected: null };
     }
     const latestFirst = periods.slice().reverse();
-    const tested = this.fileEntry()?.period;
+    const opening = this.opening();
+    const example =
+      opening && indicatorKey(opening.indicator) === this.indicatorKey() ? opening.period : null;
+    const wanted = example ?? this.fileEntry()?.period;
     const fallback =
-      tested && periods.includes(tested)
-        ? tested
+      wanted && periods.includes(wanted)
+        ? wanted
         : (defaultPeriod(latestFirst, this.indicator(), latestFirst[0]) ?? null);
     return resolveChoice(this.link.clperiod(), periods, fallback);
   });
@@ -209,6 +258,17 @@ export class ClustersSelection {
     () => this.significanceChoice().value ?? SIGNIFICANCE_LEVELS[0],
   );
   readonly alpha = computed(() => Number(this.significance()));
+
+  // ---- The view ----
+
+  readonly state = computed<ClustersUrlState>(() => ({
+    indicator: this.indicatorKey(),
+    level: this.level(),
+    period: this.period(),
+    significance: this.significance() === SIGNIFICANCE_LEVELS[0] ? null : this.significance(),
+  }));
+  /** The example the view is or was changed from, also from a shared link. */
+  readonly shown = computed(() => shownClustersExample(this.examples(), this.state()));
 
   // ---- Values ----
 

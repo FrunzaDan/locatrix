@@ -31,6 +31,7 @@ import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
 import { TransitFeed, TransitIndexArtifact } from '../../interfaces/transit';
 import { KnowledgeArtifact } from '../../interfaces/knowledge';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
+import { PeersArtifact } from '../../interfaces/peers';
 import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
 import {
@@ -145,6 +146,13 @@ export abstract class LocatrixDataSource {
    */
   twinsPart(part: TwinsPart): Observable<TwinsArtifact> {
     return throwError(() => new Error(`${part.path}: no twins part published`));
+  }
+  /**
+   * The traits and measures of a level's places (`peers/<CC>/<level>.json`, ADR-0147); an error where none is published (a
+   * country without the view `similar-places`, or another level).
+   */
+  peers(countryCode: string, level: GeoLevel): Observable<PeersArtifact> {
+    return throwError(() => new Error(`${countryCode}: no peers published for ${level}`));
   }
   /**
    * The neighbours of a level's places and every tested indicator's global Moran's I (`clusters/<CC>/<level>.json`,

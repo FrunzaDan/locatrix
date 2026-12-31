@@ -19,7 +19,7 @@ figure: a link to one that refuses it would open another figure with a notice.
 4. **A link needs enough places with a value**: 30 for Relations, Clusters and Stand-outs, 5 for Gaps, 3 for Groups. Explore
    counts the values on the map; the details take the count of the place's file. While the count is unknown there is no link.
 5. **The figure, the level and the period go along**; the place too, to Stand-outs, the only one of the five that can pick it out. That
-   question is asked only about a place, so Explore reads `links.json` only then.
+   question is asked only about a place, so Explore reads the level's stand-outs file only then.
 6. **A population or an area is not sent to Groups or Gaps**: how a population differs by size says nothing.
 
 ## Consequences

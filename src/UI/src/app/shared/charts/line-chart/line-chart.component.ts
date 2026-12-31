@@ -531,7 +531,7 @@ function breakMarkLines(
             fontSize: 11,
           },
           data: own.map((b) => ({
-            name: breakLineLabel(b),
+            name: breakLineLabel(b, series.length),
             xAxis: b.period,
             ...(b.period === first ? { label: { position: 'insideEndBottom' } } : {}),
           })),

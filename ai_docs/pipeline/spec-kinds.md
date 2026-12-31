@@ -1,7 +1,7 @@
 # Spec kinds and declared checks
 
 Read when: you write or change a `*.source.json` or spec file and need its kind's members or checks.
-Last verified: 2026-12-26, 5e18a299 and the uncommitted work
+Last verified: 2026-12-31, 6e21b3c9 and the uncommitted work
 
 ## What it is
 
@@ -29,7 +29,10 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
 - More of `tempo-county` (ADR-0130): `sumMonths` (months to whole years; an unfinished year is left out,
   `source.partial_year`), `indicators[].continuedBy` (`matrix`, `fromYear`, `option`, `fixed`: later years from the matrix that
   replaced this one; its `fixed` replaces the file's), `unplaced` (the row without a county: in the national total only),
-  `withheld` (ADR-0133: `places`, `year`, optional `toYear`, note: a value known to be wrong is left out and reported).
+  `withheld` (ADR-0133: `places`, `year`, optional `toYear` and `indicators`, note: a value known to be wrong is left out and reported; `tempo-locality` too),
+  `perUnitOf` (a yield has no value where its area is 0).
+- `tempo-locality` writes 0 for a missing row beside a total, except for a large part that vanishes while its total stays (`value.zero_not_believed`);
+  `partsCanEnd: true` where a part can really end (a hotel, public dwellings).
 - `placeFlags` in `tempo-locality`, `tempo-county` and `eurostat-regional` (ADR-0129, ADR-0130, `Core/Specs/PlaceFlag.cs`): a
   remark on some places in some years stands on those values. Optional `indicators` and `placesWithin`. Beside another flag
   the codes join as `a+b` and the labels as "x, y"; the joined label needs its own row in `Core/Localisation/ro/`. A ratio
@@ -68,6 +71,7 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
 - `Core/Specs/SpecChecks` runs them after the builder, before publishing: `check.sums`, `check.range`,
   `check.coverage`, `check.repeated-period`; values never changed. Sums compare only where every part has a value;
   coverage looks between the level's first and last period.
+- `check.between` runs on every rate of every dataset, undeclared: a region's value must lie between its counties' lowest and highest.
 - Code builders declare checks through `IDeclaresChecks`; `RangeCheck.NamePlaces` names the farthest places.
 - Never loosen a check that fails today; say in `comments` why one is not declared. A check may be narrowed
   (`indicators`, `fromYear`) or removed only with a `comments` line citing why the data cannot meet it; a source

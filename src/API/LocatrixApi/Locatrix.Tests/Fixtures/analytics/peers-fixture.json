@@ -1,0 +1,335 @@
+{
+  "description": "ADR-0147 peers fixture. The trait 'residents' is log (op: log in the view): position = 50 + 28.87 * (ln value - mean of ln) / population standard deviation of ln. The other traits are percentile ranks: position = (rank - 0.5) / n * 100, tied values sharing the mean of their ranks. Both over the places that have every chosen trait (here all 12). The nearest places are by Euclidean distance over the positions, equal distances by id. Unrounded values (9 decimals); compare within 1e-6. Checked in C# by PeersFixtureTests; the web app has a copy.",
+  "count": 3,
+  "places": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "P10",
+    "P11",
+    "P12"
+  ],
+  "traits": [
+    {
+      "id": "residents",
+      "log": true,
+      "values": [
+        1200,
+        3400,
+        3400,
+        5600,
+        800,
+        15200,
+        42000,
+        2100,
+        2100,
+        2100,
+        7800,
+        3400
+      ]
+    },
+    {
+      "id": "older",
+      "log": false,
+      "values": [
+        24.1,
+        18.3,
+        21.0,
+        18.3,
+        31.5,
+        16.2,
+        19.9,
+        27.4,
+        24.1,
+        22.2,
+        15.0,
+        18.3
+      ]
+    },
+    {
+      "id": "city-distance",
+      "log": false,
+      "values": [
+        61.5,
+        12.0,
+        33.4,
+        8.7,
+        95.2,
+        8.7,
+        50.1,
+        72.3,
+        61.5,
+        40.0,
+        20.6,
+        12.0
+      ]
+    }
+  ],
+  "expected": {
+    "positions": [
+      {
+        "id": "residents",
+        "values": [
+          18.117920999,
+          46.774106722,
+          46.774106722,
+          60.504127683,
+          6.961321822,
+          87.979206798,
+          115.945310981,
+          33.516062328,
+          33.516062328,
+          33.516062328,
+          69.621604566,
+          46.774106722
+        ]
+      },
+      {
+        "id": "older",
+        "values": [
+          75.0,
+          29.166666667,
+          54.166666667,
+          29.166666667,
+          95.833333333,
+          12.5,
+          45.833333333,
+          87.5,
+          75.0,
+          62.5,
+          4.166666667,
+          29.166666667
+        ]
+      },
+      {
+        "id": "city-distance",
+        "values": [
+          75.0,
+          25.0,
+          45.833333333,
+          8.333333333,
+          95.833333333,
+          8.333333333,
+          62.5,
+          87.5,
+          75.0,
+          54.166666667,
+          37.5,
+          25.0
+        ]
+      }
+    ],
+    "places": [
+      {
+        "id": "P01",
+        "nearest": [
+          {
+            "id": "P09",
+            "distance": 15.39814133
+          },
+          {
+            "id": "P08",
+            "distance": 23.443608007
+          },
+          {
+            "id": "P10",
+            "distance": 28.764223163
+          }
+        ]
+      },
+      {
+        "id": "P02",
+        "nearest": [
+          {
+            "id": "P12",
+            "distance": 0.0
+          },
+          {
+            "id": "P04",
+            "distance": 21.593778117
+          },
+          {
+            "id": "P03",
+            "distance": 32.542706983
+          }
+        ]
+      },
+      {
+        "id": "P03",
+        "nearest": [
+          {
+            "id": "P10",
+            "distance": 17.738788855
+          },
+          {
+            "id": "P02",
+            "distance": 32.542706983
+          },
+          {
+            "id": "P12",
+            "distance": 32.542706983
+          }
+        ]
+      },
+      {
+        "id": "P04",
+        "nearest": [
+          {
+            "id": "P02",
+            "distance": 21.593778117
+          },
+          {
+            "id": "P12",
+            "distance": 21.593778117
+          },
+          {
+            "id": "P06",
+            "distance": 32.134992612
+          }
+        ]
+      },
+      {
+        "id": "P05",
+        "nearest": [
+          {
+            "id": "P08",
+            "distance": 29.05242042
+          },
+          {
+            "id": "P01",
+            "distance": 31.504368915
+          },
+          {
+            "id": "P09",
+            "distance": 39.663708839
+          }
+        ]
+      },
+      {
+        "id": "P06",
+        "nearest": [
+          {
+            "id": "P04",
+            "distance": 32.134992612
+          },
+          {
+            "id": "P11",
+            "distance": 35.456176452
+          },
+          {
+            "id": "P02",
+            "distance": 47.470157234
+          }
+        ]
+      },
+      {
+        "id": "P07",
+        "nearest": [
+          {
+            "id": "P11",
+            "distance": 67.134170786
+          },
+          {
+            "id": "P06",
+            "distance": 69.478355421
+          },
+          {
+            "id": "P03",
+            "distance": 71.637125297
+          }
+        ]
+      },
+      {
+        "id": "P08",
+        "nearest": [
+          {
+            "id": "P09",
+            "distance": 17.67766953
+          },
+          {
+            "id": "P01",
+            "distance": 23.443608007
+          },
+          {
+            "id": "P05",
+            "distance": 29.05242042
+          }
+        ]
+      },
+      {
+        "id": "P09",
+        "nearest": [
+          {
+            "id": "P01",
+            "distance": 15.39814133
+          },
+          {
+            "id": "P08",
+            "distance": 17.67766953
+          },
+          {
+            "id": "P10",
+            "distance": 24.295632895
+          }
+        ]
+      },
+      {
+        "id": "P10",
+        "nearest": [
+          {
+            "id": "P03",
+            "distance": 17.738788855
+          },
+          {
+            "id": "P09",
+            "distance": 24.295632895
+          },
+          {
+            "id": "P01",
+            "distance": 28.764223163
+          }
+        ]
+      },
+      {
+        "id": "P11",
+        "nearest": [
+          {
+            "id": "P06",
+            "distance": 35.456176452
+          },
+          {
+            "id": "P02",
+            "distance": 36.100666998
+          },
+          {
+            "id": "P12",
+            "distance": 36.100666998
+          }
+        ]
+      },
+      {
+        "id": "P12",
+        "nearest": [
+          {
+            "id": "P02",
+            "distance": 0.0
+          },
+          {
+            "id": "P04",
+            "distance": 21.593778117
+          },
+          {
+            "id": "P03",
+            "distance": 32.542706983
+          }
+        ]
+      }
+    ]
+  }
+}

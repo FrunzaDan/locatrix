@@ -18,6 +18,20 @@
     "uat"
   ],
   "firstYear": 1990,
+  "placeFlags": [
+    {
+      "places": ["RO321", "RO_179132"],
+      "indicators": ["marriages"],
+      "years": [
+        { "from": 2017, "to": 2018 }
+      ],
+      "code": "marriages_high_bucharest",
+      "label": {
+        "en": "far more marriages in Bucharest than in the years around; the reason is not known",
+        "ro": "mult mai multe căsătorii în București decât în anii din jur; motivul nu este cunoscut"
+      }
+    }
+  ],
   "indicators": [
     {
       "matrix": "POP210D",
@@ -61,6 +75,10 @@
     {
       "en": "Source: INS's statistical surveys of marriages (survey 5163) and divorces (survey 5164).",
       "ro": "Sursa: cercetările statistice ale INS privind căsătoriile (nupțialitatea, cercetarea 5163) și divorțurile (divorțialitatea, cercetarea 5164)."
+    },
+    {
+      "en": "Bucharest, 2017 and 2018: 24,257 and 24,476 marriages, after 17,165 in 2016 and before 14,259 in 2019. INS does not explain the difference; the values carry a note.",
+      "ro": "București, 2017 și 2018: 24.257 și 24.476 de căsătorii, după 17.165 în 2016 și înainte de 14.259 în 2019. INS nu explică diferența; valorile au o notă."
     }
   ],
   "checks": {

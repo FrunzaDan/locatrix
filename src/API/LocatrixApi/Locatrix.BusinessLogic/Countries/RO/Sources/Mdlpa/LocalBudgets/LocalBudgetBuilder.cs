@@ -42,6 +42,10 @@ public enum LocalBudgetView
     Old,
 }
 
+/// <summary>A break in the series of some lines; <paramref name="Level"/> is null when it holds for both levels.</summary>
+/// <param name="Lines">The indicator ids that carry it, of the headline and the detail views.</param>
+public sealed record LocalBudgetBreak(LocalBudgetLevel? Level, IReadOnlyList<string> Lines, SeriesBreak Break);
+
 public sealed record LocalBudgetDatasetSpec(
     string Id, LocalBudgetLevel Level, LocalBudgetView View, string Title, string Description, string Category, IReadOnlyList<string> Tags);
 
@@ -104,21 +108,36 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         "own revenue − the income-tax lines within it: 04.02.01, 04.02.04, 04.02.05, 04.02.06, 04.02.07 where listed (2006 on); 31.02.01, 31.02.03 and 32.02 (2004–2005)");
 
     /// <summary>
-    /// The two breaks of <see cref="OwnRevenueExclIncomeTax"/> of the municipalities (ADR-0009, ADR-0106; Research 18): the county
-    /// council's fund (04.02.05) is almost empty in the tables of 2019–2022 and full from 2023, so what is subtracted is not the
-    /// same. The councils give that money and do not receive it: their own line carries no flag.
+    /// Where a line starts another series, although its code and heading stay (ADR-0009, ADR-0106; Research 18 and 19). The labels
+    /// say what the Ministry's tables show, never why: the workbooks do not. No line has two in one year.
     /// </summary>
-    public static IReadOnlyList<SeriesBreak> CountyFundBreaks { get; } =
+    public static IReadOnlyList<LocalBudgetBreak> Breaks { get; } =
     [
-        new(2019, "county_fund_not_apart", "break in series: in 2019–2022 the Ministry's table shows almost nothing on the line of the county council's fund (04.02.05), so that money most likely stays in this amount"),
-        new(2023, "county_fund_apart", "break in series: from 2023 the Ministry's table lists the county council's fund (04.02.05) on its own line, and it is taken out of this amount"),
+        // Municipalities, 2017 to 2018, billion lei: education 15.7 to 4.0, personnel 20.3 to 10.4, the VAT line 17.1 to 5.0.
+        new(LocalBudgetLevel.Uat, ["education", "personnel", "vat_local_decentralised", "revenue", "expenditure", "local_budget_personnel_expenditure", "local_budget_revenue", "local_budget_expenditure"],
+            new(2018, "amounts_lower_2018", "break in series: in 2018 education (65.02), personnel (title 10) and the VAT line for decentralised spending (11.02.02) fall together, to between a quarter and a half of 2017, and the budget's totals with them; the Ministry's table does not say why")),
+
+        // The councils: education 1.1 to 0.4, while their personnel, their VAT line and their totals do not fall.
+        new(LocalBudgetLevel.CountyCouncil, ["education"],
+            new(2018, "council_education_lower_2018", "break in series: in 2018 the county councils' education spending (65.02) falls to about a third of 2017; the Ministry's table does not say why")),
+
+        // The county council's fund (04.02.05) is almost empty in the tables of 2019-2022 and full from 2023, so what is subtracted
+        // is not the same. The councils give that money and do not receive it: their own line has no break.
+        new(LocalBudgetLevel.Uat, ["local_budget_own_revenue_excl_income_tax"],
+            new(2019, "county_fund_not_apart", "break in series: in 2019–2022 the Ministry's table shows almost nothing on the line of the county council's fund (04.02.05), so that money most likely stays in this amount")),
+        new(LocalBudgetLevel.Uat, ["local_budget_own_revenue_excl_income_tax"],
+            new(2023, "county_fund_apart", "break in series: from 2023 the Ministry's table lists the county council's fund (04.02.05) on its own line, and it is taken out of this amount")),
+
+        // Municipalities, 2024 to 2025, billion lei: 04.02.04 from 8.2 to 9.3, 11.02.06 from 9.4 to 2.3; councils 0.5 to 1.7 and 4.0 to 1.9.
+        new(null, ["own_revenue", "local_budget_own_revenue", "vat_equalisation"],
+            new(2025, "equalisation_split_2025", "break in series: in 2025 more of the money for equalising budgets is on the income-tax line (04.02.04), which counts as own revenue, and much less on the VAT line (11.02.06), which does not")),
     ];
 
-    /// <summary>The flag of a value of the year (<see cref="CountyFundBreaks"/>); null for almost every value.</summary>
-    private string? FlagOf(string indicator, string year) =>
-        spec is { Level: LocalBudgetLevel.Uat, View: LocalBudgetView.Headline } && indicator == "local_budget_own_revenue_excl_income_tax"
-            ? CountyFundBreaks.FirstOrDefault(b => Periods.Annual(b.Year) == year)?.Code
-            : null;
+    /// <summary>The flag of a line in the year its series breaks (<see cref="Breaks"/>).</summary>
+    private readonly Dictionary<(string Line, string Year), string> _flags = Breaks
+        .Where(b => (b.Level ?? spec.Level) == spec.Level)
+        .SelectMany(b => b.Lines.Select(line => (Key: (line, Periods.Annual(b.Break.Year)), b.Break.Code)))
+        .ToDictionary(f => f.Key, f => f.Code);
 
     public static IndicatorDefinition Expenditure(LocalBudgetLevel level) => new(
         "local_budget_expenditure", NameOf(level, "Local budget expenditure"),
@@ -251,7 +270,7 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         var sources = editions.Select(e => e.Source).DistinctBy(s => s.Id).ToList();
         var origins = sources.Select(s => Origin(s.Id)).ToList();
         var flagged = observations.Select(o => o.Flag).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var breaks = CountyFundBreaks.Where(b => flagged.Contains(b.Code)).ToList();
+        var breaks = Breaks.Select(b => b.Break).Where(b => flagged.Contains(b.Code)).ToList();
         foreach (var b in breaks)
         {
             context.Issues.Info("value.series_break", $"{observations.Count(o => o.Flag == b.Code)} values of {b.Year} carry the flag '{b.Code}' ({b.Label}).", spec.Id);
@@ -298,7 +317,7 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
             {
                 if (!impossible.Contains(indicator))
                 {
-                    yield return new Observation(indicator, geo, edition.Year, Math.Round(value, 2), FlagOf(indicator, edition.Year));
+                    yield return new Observation(indicator, geo, edition.Year, Math.Round(value, 2), _flags.GetValueOrDefault((indicator, edition.Year)));
                     continue;
                 }
 
@@ -413,6 +432,37 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         if (spec is { Level: LocalBudgetLevel.Uat, View: LocalBudgetView.Headline })
         {
             notes.Add("\"Own revenue without the income-tax shares\" is not comparable between 2019–2022 and the years around them. In 2019–2022 the line of the county council's fund for communes and towns (04.02.05) is almost empty (2019: 89 places have an amount; 2022: none), and in 2023 it holds money for nearly every place, while the amount without the income-tax shares falls. The fund was most likely counted with the other own revenue in those years; the tables do not say so. The values are published as computed, and 2019 and 2023 are marked as breaks in the series.");
+        }
+
+        bool Publishes(string year, params string[] lines) => editions.Any(e => e.Year == year) && IndicatorIds.Intersect(lines, StringComparer.Ordinal).Any();
+        if (spec.Level == LocalBudgetLevel.Uat && Publishes("2018", "education", "revenue", "expenditure", "local_budget_revenue"))
+        {
+            notes.Add("Amounts of 2018 and later are not comparable with earlier ones for education, personnel, the VAT line for decentralised spending (11.02.02), total revenue and total expenditure. From 2017 to 2018 the municipalities' education spending falls from 15.7 to 4.0 billion lei, personnel from 20.3 to 10.4 and the VAT line from 17.1 to 5.0. The Ministry's tables print it so and do not say why; Clar has not found a source for the reason. 2018 is marked as a break in the series.");
+        }
+
+        if (spec.Level == LocalBudgetLevel.CountyCouncil && Publishes("2018", "education"))
+        {
+            notes.Add("The county councils' education spending falls from 1.1 billion lei in 2017 to 0.4 in 2018. The Ministry's tables print it so and do not say why; 2018 is marked as a break in the series.");
+        }
+
+        if (spec.Level == LocalBudgetLevel.Uat && Publishes("2019", "vat_local_decentralised"))
+        {
+            notes.Add("The VAT line for decentralised spending (11.02.02) is also unusually low in 2019: 5.0 billion lei in 2018, 1.6 in 2019 and 5.1 in 2020 (municipalities), while the VAT line for equalising budgets (11.02.06) goes from 5.1 to 10.4 and 9.3. The Ministry's tables do not say why; 2019 is not marked as a break, so read it with care.");
+        }
+
+        if (spec.Level == LocalBudgetLevel.Uat && Publishes("2022", "own_revenue", "local_budget_own_revenue"))
+        {
+            notes.Add("In 2022 the Ministry's table repeats the own revenue and the two income-tax lines (04.02.01 and 04.02.04) of four towns of Dolj (Bechet, Dăbuleni, Filiași and Segarcea) on the rows of the county's 104 communes, and adds up their total revenue from them. These amounts are not the communes' own, so own revenue, its income-tax lines and total revenue of 2022 are not published for the 104 communes, for Dolj and for the country. Spending is not touched.");
+        }
+
+        if (Publishes("2025", "own_revenue", "local_budget_own_revenue"))
+        {
+            notes.Add("Own revenue of 2025 is not comparable with earlier years. The money for equalising budgets is on two lines: one from income tax (04.02.04), which counts as own revenue, and one from VAT (11.02.06), which does not. In 2025 the first grows and the second falls to a fraction (municipalities: from 9.4 to 2.3 billion lei), so own revenue rises also because of this split. 2025 is marked as a break in the series of own revenue and of the VAT line; own revenue without the income-tax shares is not touched by it.");
+        }
+
+        if (Publishes("2024", "capital", "local_budget_capital_expenditure"))
+        {
+            notes.Add("Capital expenditure (title 70) of 2024 and later should not be compared alone with earlier years: in 2024 it rises sharply (municipalities: from 14.2 to 27.3 billion lei), while the title of EU projects of 2014–2020 (title 58) falls to about a tenth. Part of the rise may be the same projects moved from one title to the other; the tables do not say how much. For investment over time, add the titles of EU and PNRR projects (56, 58, 60 and 61).");
         }
 
         if (spec.Level == LocalBudgetLevel.Uat)

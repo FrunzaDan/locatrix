@@ -40,6 +40,9 @@ public sealed record AncpiCadastreUat(
 {
     /// <summary>Registered area ÷ UAT area × 100, rounded to 0.01; null without a UAT area.</summary>
     public double? ShareOfUat => UatAreaHa is > 0 ? Math.Round(AreaHa / UatAreaHa.Value * 100, 2, MidpointRounding.AwayFromZero) : null;
+
+    /// <summary>A UAT's registered hectares above its own area when they are more than twice it (<see cref="AncpiCadastreFile.MaxShare"/>); else 0.</summary>
+    public double ImpossibleHa => ShareOfUat is > AncpiCadastreFile.MaxShare ? AreaHa - UatAreaHa!.Value : 0;
 }
 
 /// <summary>
@@ -56,6 +59,15 @@ public sealed record AncpiCadastreUat(
 public static partial class AncpiCadastreFile
 {
     private const string Siruta = "SIRUTA";
+
+    /// <summary>
+    /// A UAT's registered area above this share of its own area (percent) is no area: it is withheld with its share. Pișchia
+    /// has 509,826 ha registered in 12,361 ha. Up to twice the area the values are published as computed.
+    /// </summary>
+    public const double MaxShare = 200;
+
+    /// <summary>A county's or the country's area and share are withheld when such UATs alone raise its share by this many points or more.</summary>
+    public const double MaxShareRaised = 2;
 
     /// <summary>A CSV or XLSX resource (the series' only formats).</summary>
     public static bool IsTable(string url)
@@ -253,20 +265,22 @@ public static partial class AncpiCadastreFile
     /// <summary>
     /// The month's observations: every UAT's, then each county's when all its UATs have a value (the share as a ratio of
     /// the summed areas), then the country's when every county has one. Counties left without a value are added to
-    /// <paramref name="incomplete"/> ("RO121 (Alba)" → months).
+    /// <paramref name="incomplete"/> ("RO121 (Alba)" → months). The registered area and its share are left out where they cannot be
+    /// right (<see cref="MaxShare"/>, <see cref="MaxShareRaised"/>); <paramref name="withheld"/> collects those places and months.
     /// </summary>
     public static IEnumerable<Observation> Observations(
         string period, IReadOnlyDictionary<string, AncpiCadastreUat> uats, GeographyReference geography,
-        SortedDictionary<string, SortedSet<string>> incomplete)
+        SortedDictionary<string, SortedSet<string>> incomplete, SortedDictionary<string, SortedSet<string>>? withheld = null)
     {
         var result = new List<Observation>();
         foreach (var (id, uat) in uats.OrderBy(u => u.Key, StringComparer.Ordinal))
         {
-            result.AddRange(Of(id, uat));
+            result.AddRange(Of(id, uat, uat.ImpossibleHa > 0));
         }
 
         var members = geography.AtLevel(GeoLevels.Lau).GroupBy(u => u.ParentId ?? "").ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
         var counties = new List<AncpiCadastreUat>();
+        var impossible = 0.0;
         var all = geography.AtLevel(GeoLevels.Nuts3).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
         foreach (var county in all)
         {
@@ -280,18 +294,28 @@ public static partial class AncpiCadastreFile
 
             var sum = Add(values!);
             counties.Add(sum);
-            result.AddRange(Of(county.Id, sum));
+            var above = values.Sum(v => v!.ImpossibleHa);
+            impossible += above;
+            result.AddRange(Of(county.Id, sum, Raises(above, sum)));
         }
 
         if (counties.Count == all.Count && all.Count > 0)
         {
-            result.AddRange(Of(geography.CountryCode, Add(counties)));
+            var sum = Add(counties);
+            result.AddRange(Of(geography.CountryCode, sum, Raises(impossible, sum)));
         }
 
         return result;
 
-        IEnumerable<Observation> Of(string geoId, AncpiCadastreUat u)
+        static bool Raises(double hectares, AncpiCadastreUat sum) => hectares > 0 && sum.UatAreaHa is { } area && hectares / area * 100 >= MaxShareRaised;
+
+        IEnumerable<Observation> Of(string geoId, AncpiCadastreUat u, bool withholdArea)
         {
+            if (withholdArea && withheld is not null)
+            {
+                AncpiCadastreMatchLog.Add(withheld, $"{geoId} ({geography.Matcher.ById(geoId)?.Name})", period);
+            }
+
             yield return new Observation(AncpiCadastreBuilder.Properties.Id, geoId, period, u.Properties);
             if (u.Intravilan is { } intravilan)
             {
@@ -303,9 +327,13 @@ public static partial class AncpiCadastreFile
                 yield return new Observation(AncpiCadastreBuilder.PropertiesExtravilan.Id, geoId, period, extravilan);
             }
 
-            yield return new Observation(AncpiCadastreBuilder.Area.Id, geoId, period, Math.Round(u.AreaHa, 2, MidpointRounding.AwayFromZero));
+            if (!withholdArea)
+            {
+                yield return new Observation(AncpiCadastreBuilder.Area.Id, geoId, period, Math.Round(u.AreaHa, 2, MidpointRounding.AwayFromZero));
+            }
+
             yield return new Observation(AncpiCadastreBuilder.Apartments.Id, geoId, period, u.Apartments);
-            if (u.ShareOfUat is { } share)
+            if (!withholdArea && u.ShareOfUat is { } share)
             {
                 yield return new Observation(AncpiCadastreBuilder.Share.Id, geoId, period, share);
             }

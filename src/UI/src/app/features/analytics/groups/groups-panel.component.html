@@ -25,7 +25,7 @@
               matButton="outlined"
               type="button"
               class="example"
-              [attr.aria-pressed]="activeTemplate()?.id === t.id"
+              [attr.aria-pressed]="shown()?.activeId === t.id"
               (click)="openExample(t)"
             >
               <lx-icon name="lightbulb" matButtonIcon />
@@ -185,32 +185,8 @@
   }
 </div>
 
-@if (activeTemplate(); as t) {
-  <section class="look-for" [attr.aria-labelledby]="'groups-look-for-' + t.id">
-    <h3 [id]="'groups-look-for-' + t.id">
-      <lx-icon class="lx-head-icon" name="lightbulb" />
-      <span
-        class="lx-muted"
-        i18n="Before the title of the example being shown@@groups.panel.exampleLabel"
-        >Example:</span
-      >
-      {{ t.title }}
-    </h3>
-    <p class="question">{{ t.question }}</p>
-    <p>
-      <strong i18n="Heading of the hint on what to look for in an example@@groups.panel.lookFor"
-        >What to look for:</strong
-      >
-      {{ t.lookFor }}
-    </p>
-    @if (t.caveats?.length) {
-      <ul class="template-caveats">
-        @for (c of t.caveats; track c) {
-          <li>{{ c }}</li>
-        }
-      </ul>
-    }
-  </section>
+@if (shown(); as s) {
+  <lx-example-note [example]="s.template" [back]="loading() ? null : s.back" tab="groups" />
 }
 
 @if (failed()) {
@@ -316,7 +292,7 @@
     class="unit-line lx-muted"
     i18n="Above the groups table; the unit of every value in it@@groups.panel.unitLine"
   >
-    Values in {{ unitText() }}
+    Unit of the values: {{ unitText() }}
   </p>
   <div class="table-scroll" lxScrollHint>
     <table class="lx-table groups-table">
@@ -389,7 +365,7 @@
         class="unit-line lx-muted"
         i18n="Above the groups table; the unit of every value in it@@groups.panel.unitLine"
       >
-        Values in {{ unitText() }}
+        Unit of the values: {{ unitText() }}
       </p>
       <div class="table-scroll" lxScrollHint>
         <table class="lx-table within-table">

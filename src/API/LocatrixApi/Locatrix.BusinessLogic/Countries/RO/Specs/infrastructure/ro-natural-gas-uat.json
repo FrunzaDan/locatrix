@@ -19,6 +19,18 @@
     "uat"
   ],
   "firstYear": 1990,
+  "withheld": [
+    {
+      "places": ["RO225"],
+      "year": 2022,
+      "toYear": 2025,
+      "indicators": ["gas_supplied_household"],
+      "note": {
+        "en": "Tulcea, from 2022 to 2025: INS's table has no row for household gas in the town of Tulcea after 2021 (8,855 thousand m³ in 2021), although the town's total goes on (25,659 thousand m³ in 2022). A missing row usually means 0, but not here: the town has no value for household gas in these years. Neither has the county, whose total leaves the town out (10,995 thousand m³ in 2021, 2,842 in 2022). The national total leaves it out too; in 2021 the town was 0.2 % of it.",
+        "ro": "Tulcea, din 2022 până în 2025: tabelul INS nu mai are rând pentru gazele de uz casnic din municipiul Tulcea după 2021 (8.855 de mii m³ în 2021), deși totalul municipiului continuă (25.659 de mii m³ în 2022). De obicei un rând lipsă înseamnă 0, dar nu și aici: municipiul nu are valoare la uzul casnic pentru acești ani. Nu are nici județul, al cărui total nu cuprinde municipiul (10.995 de mii m³ în 2021, 2.842 în 2022). Nici totalul pe țară nu îl cuprinde; în 2021 municipiul reprezenta 0,2 % din el."
+      }
+    }
+  ],
   "indicators": [
     {
       "matrix": "GOS116A",

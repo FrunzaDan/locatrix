@@ -719,5 +719,14 @@
         <target>Vecine sunt localitățile sau județele ale căror limite se ating, fie și într-un singur punct. Vecinii contează toți la fel, iar ponderile lor însumează 1.</target>
       </segment>
     </unit>
+    <unit id="clusters.panel.borders">
+      <notes>
+        <note category="description">Under the legend of the clusters map, beside a sample of the line; PLACES is the level above in the plural, such as counties</note>
+      </notes>
+      <segment>
+        <source>Thicker lines: the borders between <ph id="0" equiv="places" disp="places"/></source>
+        <target>Linii mai groase: limitele dintre <ph id="0" equiv="places" disp="places"/></target>
+      </segment>
+    </unit>
   </file>
 </xliff>

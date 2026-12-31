@@ -133,6 +133,22 @@ public class StandoutsStepTests
     }
 
     [Fact]
+    public void An_indicator_of_where_a_place_lies_is_not_fitted_and_changes_the_fingerprint()
+    {
+        var (store, step, datasets) = Setup(withWealth: true);
+        ICountryPack[] packs = [new Pack { PositionIndicators = [new("rates", "rate")] }];
+        var withPosition = new StandoutsStep(store, new ArtifactPublisher(store, packs), packs);
+
+        withPosition.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var file = JsonSerializer.Deserialize<StandoutsArtifact>(store.Files[LauFile], Web)!;
+        Assert.DoesNotContain(file.Indicators, i => i.IndicatorId == "rate");
+        Assert.Contains(file.Indicators, i => i.IndicatorId == "other");
+        var none = new Dictionary<string, string>();
+        Assert.NotEqual(step.Fingerprint(none, datasets).Spec, withPosition.Fingerprint(none, datasets).Spec);
+    }
+
+    [Fact]
     public void A_level_without_one_of_its_controls_is_not_fitted_and_says_so()
     {
         var (store, step, datasets) = Setup(withWealth: false);
@@ -241,6 +257,8 @@ public class StandoutsStepTests
         public IReadOnlyList<IBoundarySource> Boundaries => [];
 
         public IReadOnlyList<CategoryInfo> Categories => [];
+
+        public IReadOnlyList<LinkFamilyMember> PositionIndicators { get; init; } = [];
 
         /// <summary>A third link control, age, on the rates' "other" indicator (which stays fitted: not a stand-outs control).</summary>
         public bool WithAge { get; init; }

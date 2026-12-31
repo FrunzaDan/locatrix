@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Specs;
 using Microsoft.Extensions.Logging;
@@ -7,7 +8,8 @@ namespace Locatrix.BusinessLogic.Core.Pipeline.Steps;
 
 /// <summary>
 /// A derived dataset (ratios, ADR-0012; point counts, ADR-0045), computed from what is published now: this build's
-/// version of each input, else the previous one; a point count reads a published overlay instead. A dependent of its
+/// version of each input, else the previous one; a point count reads a published overlay instead, and an
+/// <see cref="ICountryFileBuilder"/> a country file beside its datasets (ADR-0146). A dependent of its
 /// inputs (ADR-0034), kept when what it reads of them (<see cref="StepFingerprint.DatasetPart"/>,
 /// <see cref="StepFingerprint.OverlayPart"/>), its code, spec and geography are unchanged (ADR-0038).
 /// </summary>
@@ -24,7 +26,8 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
 
     public string? CodeHash => StepCode.HashOf(builder.GetType());
 
-    public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => builder.InputDatasetIds.ToHashSet(StringComparer.Ordinal);
+    public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) =>
+        builder.InputDatasetIds.Concat(builder is ICountryFileBuilder reader ? [reader.FileStepId] : []).ToHashSet(StringComparer.Ordinal);
 
     public async Task ExecuteAsync(StepContext context, CancellationToken ct)
     {
@@ -40,6 +43,9 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
             Spec = StepFingerprint.SpecHash(Id),
             Datasets = builder.InputDatasetIds.Distinct(StringComparer.Ordinal).ToDictionary(
                 id => id, id => InputPart(context, id), StringComparer.Ordinal),
+            Other = builder is ICountryFileBuilder reader
+                ? new Dictionary<string, string>(StringComparer.Ordinal) { [reader.FilePath] = FilePart(context, reader) }
+                : null,
         };
         var previousEntry = context.PreviousDataset(Id);
         var (kept, reason, runIssue) = await context.Executor.KeepAsync(Id, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath], ct,
@@ -66,6 +72,7 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
             var output = Build(context, geography, issues, ref rowsRead);
             DatasetStep.CheckDeclaredIndicators(Id, builder.IndicatorIds, output.Dataset);
             specChecks.Run(Id, output.Observations, geography, issues);
+            SpecChecks.RegionsBetweenCounties(output.Dataset.Indicators, output.Observations, geography, issues);
             context.Executor.PublishDataset(Id, output, issues, timer, rowsRead, geography);
             return Task.CompletedTask;
         }, ex => context.Logger.LogError(ex, "Derived dataset {DatasetId} failed.", Id), ct);
@@ -85,7 +92,14 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
             ? context.CurrentOverlay(id) is { } overlay ? StepFingerprint.OverlayPart(overlay) : "-"
             : context.CurrentDataset(id) is { } dataset ? StepFingerprint.DatasetPart(dataset) : "-";
 
-    /// <summary>The builder's output from the published overlay it counts, or from its published input datasets.</summary>
+    /// <summary>The hash of the country file a builder reads; "-" when it is not published.</summary>
+    private static string FilePart(StepContext context, ICountryFileBuilder reader) =>
+        context.Publisher.ReadArtifact(reader.FilePath) is { } bytes ? Convert.ToHexStringLower(SHA256.HashData(bytes))[..16] : "-";
+
+    /// <summary>
+    /// The builder's output from the published overlay it counts, or from its published input datasets (and the country
+    /// file it reads beside them).
+    /// </summary>
     private DatasetBuildOutput Build(StepContext context, GeographyReference geography, IssueLog issues, ref int rowsRead)
     {
         if (builder is IOverlayCountBuilder count)
@@ -106,6 +120,13 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
                 rowsRead += observations.Count;
                 inputs[id] = new PublishedDataset(info, observations, place => geography.Matcher.ById(place)?.Level);
             }
+        }
+
+        if (builder is ICountryFileBuilder reader)
+        {
+            var file = context.Publisher.ReadArtifact(reader.FilePath)
+                ?? throw new InvalidDataException($"{reader.FilePath} (step {reader.FileStepId}) is not published; nothing to compute from.");
+            return reader.Build(inputs, file, geography, issues);
         }
 
         return builder.Build(inputs, issues);

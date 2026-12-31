@@ -35,12 +35,16 @@ public sealed record LinkControlValues(string Id, LinkCandidate Indicator);
 /// <param name="MinGroupPlaces">Places with both values a parent place needs for its own r.</param>
 /// <param name="PerDataset">The most kept links one dataset may appear in at a level (the owner, 2026-12-22).</param>
 /// <param name="MaxControlLoss">The most of |ρ| one control may take away, as a share of it (ADR-0144); null: a link is kept whatever its controls leave.</param>
+/// <param name="ChanceLevel">Outside the pack's pairings a link must be stronger than chance alone would make one of all the pairs tested at the
+/// level, with this probability (<see cref="LinkStatistics.ChanceBound"/>, ADR-0145); null: <paramref name="MinRho"/> alone.</param>
+/// <param name="LeaveOutMostlyOneValue">Outside the pack's pairings, leave out a link with a side where over half its places have one value (ADR-0145).</param>
 /// <param name="Budget">Time after which the pair loop stops (reported); null: no limit.</param>
 public sealed record LinkScanOptions(
     int MinPlaces = 30, double MinRho = 0.5, int Cap = 300, int MinGroupPlaces = 8, TimeSpan? Budget = null, double MaxRho = 0.95,
-    int PerCategoryPair = 25, int PerIndicator = 4, int PerDataset = 20, double? MaxControlLoss = null)
+    int PerCategoryPair = 25, int PerIndicator = 4, int PerDataset = 20, double? MaxControlLoss = null,
+    double? ChanceLevel = null, bool LeaveOutMostlyOneValue = false)
 {
-    public static LinkScanOptions Default { get; } = new(MaxControlLoss: 0.5);
+    public static LinkScanOptions Default { get; } = new(MaxControlLoss: 0.5, ChanceLevel: 0.05, LeaveOutMostlyOneValue: true);
 }
 
 /// <summary>A level's scan: the published entry and the counts the build report states.</summary>
@@ -60,8 +64,12 @@ public sealed record LinkScanOptions(
 /// <param name="DatasetCapped">Strong pairs not kept because the dataset of a side already had its most links (category pair and indicators not full).</param>
 /// <param name="NearCopies">Strong pairs not kept because a kept link already joins their two groups of near-copies (ADR-0144).</param>
 /// <param name="Explained">Strong pairs not kept because one control takes away more than <see cref="LinkScanOptions.MaxControlLoss"/> of ρ (ADR-0144).</param>
+/// <param name="WithinChance">Strong pairs outside the pairings left out because chance alone could make a link as strong among so many pairs (ADR-0145).</param>
+/// <param name="MostlyOneValue">Strong pairs outside the pairings left out because over half the places have one value on a side (ADR-0145).</param>
+/// <param name="ChanceBounds">The least |ρ| that rule asked for, for the most and for the fewest places a strong pair had; null when it was not applied.</param>
 /// <param name="BudgetReached">True when the loop stopped at <see cref="LinkScanOptions.Budget"/>: the counts are partial.</param>
 public sealed record LinkScanResult(
     LinkLevel Level, int SameDataset, int Forbidden, int SharedInput, int TooFewPlaces, bool BudgetReached, TimeSpan Elapsed,
     int SameCategory = 0, int SameIndicatorId = 0, int NearIdentical = 0, int CategoryPairCapped = 0, int SameFamily = 0, int IndicatorCapped = 0,
-    int NotPartners = 0, int YearsApart = 0, int Mirrored = 0, int DatasetCapped = 0, int NearCopies = 0, int Explained = 0);
+    int NotPartners = 0, int YearsApart = 0, int Mirrored = 0, int DatasetCapped = 0, int NearCopies = 0, int Explained = 0,
+    int WithinChance = 0, int MostlyOneValue = 0, (double Least, double Most)? ChanceBounds = null);

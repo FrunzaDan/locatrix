@@ -4,8 +4,8 @@ import { expect, param, published, test } from './fixtures';
 // The Analytics "Groups" tab (wave 19, agent G): an example sets every key of the tab, the within-size-band toggle
 // writes `gwithin`, a bad grouping falls back with a notice. Expected groups and counts come from the published data.
 
-const PNDL = 'ro-pndl-allocations/pndl2_allocated';
-const PARTY = 'ro-mayor-party/mayor_party';
+const FUND = 'ro-local-budget-uat-revenue/county_fund';
+const SAME_PARTY = 'ro-mayor-county-council/mayor_and_county_council';
 const TURNOUT = 'ro-turnout-local/turnout';
 
 /** Ids of the municipalities (lau) with a value of an indicator at a period. */
@@ -30,30 +30,30 @@ test('an example sets every key of the tab and draws the groups, largest first',
   await page.goto('analytics?tab=groups');
   const panel = page.locator('lx-groups-panel');
   await panel
-    .getByRole('button', { name: "Does government money follow the mayor's party?" })
+    .getByRole('button', { name: "The county council's fund and the mayor's party" })
     .click();
-  await expect.poll(() => param(page, 'gind')).toBe(PNDL);
+  await expect.poll(() => param(page, 'gind')).toBe(FUND);
   // The choice closes the list of examples.
   await expect(panel.locator('details.examples')).not.toHaveAttribute('open');
   await expect(panel.locator('details.examples > summary')).toBeFocused();
-  expect(param(page, 'gperiod')).toBe('2018-10');
+  expect(param(page, 'gperiod')).toBe('2025');
   expect(param(page, 'glevel')).toBe('lau');
-  expect(param(page, 'gby')).toBe(PARTY);
-  expect(param(page, 'gbyperiod')).toBe('2016');
+  expect(param(page, 'gby')).toBe(SAME_PARTY);
+  expect(param(page, 'gbyperiod')).toBe('2024');
   expect(param(page, 'gvalues')).toBe('capita');
   expect(param(page, 'gwithin')).toBe('1');
   await expect(panel.locator('lx-strip-chart canvas').first()).toBeVisible();
-  await expect(panel.locator('.look-for')).toContainText('PNDL II');
-  // The first group is the party with the most municipalities among those with an allocation.
-  const funded = placesWith('ro-pndl-allocations', 'pndl2_allocated', '2018-10');
+  await expect(panel.locator('.look-for')).toContainText('size band');
+  // The first group is the one with the most municipalities among those with a value of the fund.
+  const funded = placesWith('ro-local-budget-uat-revenue', 'county_fund', '2025');
   const counts = new Map<number, number>();
-  for (const r of published.rows('ro-mayor-party')) {
-    if (r[0] === 'mayor_party' && r[2] === '2016' && funded.has(r[1])) {
+  for (const r of published.rows('ro-mayor-county-council')) {
+    if (r[0] === 'mayor_and_county_council' && r[2] === '2024' && funded.has(r[1])) {
       counts.set(r[3], (counts.get(r[3]) ?? 0) + 1);
     }
   }
   const [largest] = [...counts].sort((a, b) => b[1] - a[1])[0];
-  const categories = published.dataset('ro-mayor-party').indicators[0].categories as {
+  const categories = published.dataset('ro-mayor-county-council').indicators[0].categories as {
     code: number;
     label: string;
   }[];
@@ -65,7 +65,7 @@ test('an example sets every key of the tab and draws the groups, largest first',
     await panel.locator('.groups-table tbody tr').count(),
   );
   await expect(panel.locator('lx-source-attribution')).toContainText(
-    published.attribution('mdlpa-programmes-ogl'),
+    published.attribution('mdlpa-local-budgets'),
   );
   await audit(page);
 });

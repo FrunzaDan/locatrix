@@ -207,11 +207,17 @@ export function linksSelection(): string {
   return $localize`:Under the caveat of the links list and in its download, which links the list leaves out@@links.panel.selectionRule:Two links that say the same thing are listed once, and a link is left out when size, wealth or age alone explains more than half of it.`;
 }
 
+/** How strong a link must be among so many pairs, and which figures are never compared, above the list and in the download (ADR-0145). */
+export function linksChance(): string {
+  return $localize`:Under the caveat of the links list and in its download, how strong a link must be to be listed and which figures are never compared@@links.panel.chanceRule:With so many pairs compared, some look linked by chance alone. The list keeps only links stronger than chance would be likely to give: the fewer the places, the stronger a link has to be. It also leaves out figures that are the same in more than half of the places. Neither rule applies to election figures, which are compared with only a few others. Population density, narrow age groups and counts from a map drawn by volunteers are not compared at all.`;
+}
+
 /** How the verdicts of the controls and of the change test are set, for the download. */
 export function linksMethodNotes(appName: string): string[] {
   return [
     linksYears(),
     linksSelection(),
+    linksChance(),
     $localize`:CSV note, how the control verdicts are set@@links.panel.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, under 0.3 or under half of ρ, not both), vanishes (under both, or under 0.3 with the opposite sign), flips (opposite sign, at least 0.3).`,
     $localize`:CSV note, how the change test is computed and read (ADR-0088)@@links.panel.csv.change:Change test: each side's % change, (b − a) / a × 100, from the year in change_x_from or change_y_from to the link's year, over the longest span of 3 to 10 years with at least 30 places having all four values and every earlier value above 0; change_spearman_rho is Spearman's ρ of the two changes, computed by ${appName}:app:. Verdicts: together (same sign as ρ, at least 0.2), none (under 0.2), opposite (the other sign, at least 0.2). Empty: no span qualified.`,
   ];

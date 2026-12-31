@@ -25,7 +25,7 @@ export function matchNotice(reason: string): string {
 export function referenceNote(parent: string, withParents: boolean): string {
   return withParents
     ? $localize`:Note of the similar-places comparison; parent such as county@@groupsMatch.howParents:Each place is compared with the median of the places in the same ${parent}:parent: and the same population fifth that are in other groups; with fewer than 3 such places it has no difference.`
-    : $localize`:Note of the similar-places comparison; there is no larger place to match within@@groupsMatch.howNoParents:Each place is compared with the median of the places in the same population fifth that are in other groups (this level has no larger place to match within); with fewer than 3 such places it has no difference.`;
+    : $localize`:Note of the similar-places comparison; no larger place has enough places to match within@@groupsMatch.howNoParents:Each place is compared with the median of the places in the same population fifth that are in other groups (this level has no larger place with enough places to match within); with fewer than 3 such places it has no difference.`;
 }
 
 export const MATCH_PLACES_NOTE = $localize`:Note of the similar-places comparison@@groupsMatch.places:The differences describe places, not the people in them, and do not show that the grouping causes them: other things differ between neighbouring places too.`;

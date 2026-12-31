@@ -11,7 +11,7 @@ import { placeCatalog } from './place-fixture';
 /**
  * Stand-outs test data (ADR-0087) of the fictional country "XX": 32 regions (North XX1, South XX2, then Region 3 …
  * Region 32), so a fit has the 30 places it needs; the level's controls (size: density, wealth: income) in a links
- * file; indicators of every kind a picker must refuse (sensitive, categorical, modelled); a published stand-outs file
+ * file, with the age the links hold too and the stand-outs do not (the pack's `StandoutControlIds`); indicators of every kind a picker must refuse (sensitive, categorical, modelled); a published stand-outs file
  * for the place page.
  */
 
@@ -64,6 +64,7 @@ export const STANDOUT_DATASETS: readonly DatasetInfo[] = [
   dataset('income', 'Income per person', { unit: 'EUR', direction: 'higher-is-better' }),
   dataset('doctors', 'Doctors per 1,000', { direction: 'higher-is-better' }, ['2023', '2024']),
   dataset('schools', 'Schools per 1,000', {}),
+  dataset('ageing', 'Ageing index', {}),
   dataset('crime', 'Recorded offences', { sensitivity: 'justice' }),
   dataset('party', 'Mayor’s party', {
     sensitivity: 'civic',
@@ -84,7 +85,7 @@ const side = (id: string, period = '2024') => ({
   period,
 });
 
-/** The level's controls as the links publish them. */
+/** The controls the build fits the stand-outs on, as the stand-outs file publishes them. */
 export const STANDOUT_CONTROLS = [
   { id: 'size', indicator: side('density') },
   { id: 'wealth', indicator: side('income') },
@@ -100,7 +101,8 @@ export const TEST_STANDOUT_LINKS: LinksArtifact = {
       indicatorsTested: 2,
       pairsTested: 1,
       pairsStrong: 0,
-      controls: STANDOUT_CONTROLS,
+      // One more than the stand-outs hold equal.
+      controls: [...STANDOUT_CONTROLS, { id: 'age', indicator: side('ageing') }],
       links: [],
     },
   ],
@@ -122,6 +124,8 @@ function valueOf(indicator: string, i: number, period: string): number | null {
       return ((i * 7) % STANDOUT_REGIONS) + 100;
     case 'doctors':
       return i === 1 ? 90 : i + ((i * 5) % 7) + (period === '2023' ? -1 : 0);
+    case 'ageing':
+      return ((i * 11) % STANDOUT_REGIONS) + 50;
     case 'schools':
       return i === 2 ? 0.5 : STANDOUT_REGIONS - i + (i % 3) + 1;
     case 'heat':
@@ -197,7 +201,9 @@ export class StandoutsData extends FakeDataSource {
   override standouts(countryCode: string, level: GeoLevel): Observable<StandoutsArtifact> {
     return this.standoutsFile && this.standoutsFile.level === level
       ? of(this.standoutsFile)
-      : throwError(() => new Error(`No stand-outs for ${countryCode} ${level}`));
+      : throwError(
+          () => new HttpErrorResponse({ status: 404, url: `standouts/${countryCode}/${level}` }),
+        );
   }
 }
 

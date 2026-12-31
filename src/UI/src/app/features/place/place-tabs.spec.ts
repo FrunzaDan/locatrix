@@ -6,6 +6,8 @@ import {
   tabOfFragment,
   tabQuery,
   targetOfFragment,
+  TWINS_HEADING,
+  twinsTab,
 } from './place-tabs';
 
 describe('place tabs', () => {
@@ -51,6 +53,33 @@ describe('place tabs', () => {
     expect(placeTabs({ hasPlace: false, isCountry: false, sections: [] }).map((t) => t.id)).toEqual(
       ['overview', 'around'],
     );
+  });
+
+  it('has Similar places after Stands out, where the level has them and the place its file', () => {
+    const ids = (page: { hasPlace: boolean; similar: boolean }) =>
+      placeTabs({ isCountry: false, sections, ...page }).map((t) => t.id);
+    expect(ids({ hasPlace: true, similar: true }).slice(0, 4)).toEqual([
+      'overview',
+      'stand-out',
+      'similar',
+      'health',
+    ]);
+    expect(ids({ hasPlace: true, similar: false })).not.toContain('similar');
+    expect(ids({ hasPlace: false, similar: true })).not.toContain('similar');
+  });
+
+  it('opens the places that started alike where they are, also from a link to their old tab', () => {
+    const asked = { twins: true, fragment: null };
+    expect(twinsTab(undefined, asked, true)).toBe('similar');
+    expect(twinsTab('around', asked, true)).toBe('similar');
+    expect(twinsTab(undefined, asked, false)).toBe('around');
+    expect(twinsTab('health', asked, true)).toBe('health');
+    const heading = { twins: false, fragment: TWINS_HEADING };
+    expect(twinsTab('around', heading, true)).toBe('similar');
+    expect(twinsTab('around', heading, false)).toBe('around');
+    // Around itself stays Around.
+    expect(twinsTab('around', { twins: false, fragment: 'place-children' }, true)).toBe('around');
+    expect(twinsTab(undefined, { twins: false, fragment: null }, true)).toBeUndefined();
   });
 
   it('adds the side-by-side tab right after the Overview while the address names another place', () => {

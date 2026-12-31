@@ -1,4 +1,4 @@
-<div class="picker" role="search">
+<div class="picker" role="search" [attr.aria-label]="label()">
   <label [for]="fieldId" class="label">
     <lx-icon name="search" [size]="18" />
     <span>{{ label() }}</span>
@@ -16,7 +16,7 @@
     i18n-placeholder="
       Placeholder of the field that finds a place to add to the
       comparison@@comparePage.picker.placeholder"
-    data-testid="place-picker"
+    [attr.data-testid]="testId()"
   />
   <p class="lx-visually-hidden" aria-live="polite">{{ status() }}</p>
   @if (found().items.length > 0) {

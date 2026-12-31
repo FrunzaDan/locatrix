@@ -9,6 +9,9 @@
     Compare any indicator with every other one published for the same places, or one main indicator
     with several at once. Each pattern is weighed by the same checks.
   </p>
+  @if (cards().length > 0) {
+    <lx-example-gallery [cards]="cards()" [activeId]="shown()?.activeId ?? null" />
+  }
   <div class="controls">
     <div
       class="modes"
@@ -56,6 +59,9 @@
       </mat-form-field>
     }
   </div>
+  @if (shown(); as s) {
+    <lx-example-note [example]="s.template" [back]="!set() ? null : s.back" tab="relations" />
+  }
   @if (failed()) {
     <lx-view-state
       kind="error"

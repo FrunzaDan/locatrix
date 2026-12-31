@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "distance" area (ai_docs/web/i18n.md): ids start with "distance.". The Distance tab of Analytics (ADR-0146). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="distance.analytics.tabDistance">
+      <notes>
+        <note category="description">Analytics tab on one indicator by the distance from the nearest large city (ADR-0146)</note>
+      </notes>
+      <segment>
+        <source>Distance</source>
+        <target>Distanță</target>
+      </segment>
+    </unit>
+    <unit id="distance.chart.cutAxis">
+      <notes>
+        <note category="description">Under the chart of the Distance tab when its vertical axis starts away from
+          0</note>
+      </notes>
+      <segment>
+        <source> The vertical axis does not start at 0, so differences look larger than they are. </source>
+        <target>Axa verticală nu începe de la 0, așa că diferențele par mai mari decât sunt.</target>
+      </segment>
+    </unit>
+    <unit id="distance.map.legendLabel">
+      <notes>
+        <note category="description">Accessible name of the legend of the map of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Map colours</source>
+        <target>Culorile hărții</target>
+      </segment>
+    </unit>
+    <unit id="distance.map.boundariesFailed">
+      <notes>
+        <note category="description">Shown instead of the map of the Distance tab when the boundaries could not be
+      loaded</note>
+      </notes>
+      <segment>
+        <source> The map could not be loaded. The chart and the table do not need it. </source>
+        <target>Harta nu s-a putut încărca. Graficul și tabelul nu au nevoie de ea.</target>
+      </segment>
+    </unit>
+    <unit id="distance.map.label">
+      <notes>
+        <note category="description">Accessible name of the map of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Map of the bands of distance from the nearest large city</source>
+        <target>Harta intervalelor de distanță până la cel mai apropiat oraș mare</target>
+      </segment>
+    </unit>
+    <unit id="distance.map.noBand">
+      <notes>
+        <note category="description">Legend entry of the map of the Distance tab for the large cities and the places left out</note>
+      </notes>
+      <segment>
+        <source>In no band</source>
+        <target>În niciun interval</target>
+      </segment>
+    </unit>
+    <unit id="distance.map.borders">
+      <notes>
+        <note category="description">Under the legend of the map of the Distance tab, beside a sample of the line; PLACES is the level above in the plural, such as counties</note>
+      </notes>
+      <segment>
+        <source>Thicker lines: the borders between <ph id="0" equiv="places"/></source>
+        <target>Linii mai groase: limitele dintre <ph id="0" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.indicatorLegend">
+      <notes>
+        <note category="description">Legend of the indicator controls of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.periodLegend">
+      <notes>
+        <note category="description">Legend of the period controls of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Years</source>
+        <target>Ani</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.from">
+      <notes>
+        <note category="description">Label of the select of the earlier period of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Earlier</source>
+        <target>Mai vechi</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.noFrom">
+      <notes>
+        <note category="description">Option of the select of the earlier period of the Distance
+                tab</note>
+      </notes>
+      <segment>
+        <source>Not shown</source>
+        <target>Fără</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.period">
+      <notes>
+        <note category="description">Label of the select of the later period of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Later</source>
+        <target>Mai nou</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.showAria">
+      <notes>
+        <note category="description">Accessible name of the switch between values and change of the Distance
+          tab</note>
+      </notes>
+      <segment>
+        <source>What the line shows</source>
+        <target>Ce arată linia</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.change">
+      <notes>
+        <note category="description">Option of the switch of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>% change</source>
+        <target>variație %</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.placesLegend">
+      <notes>
+        <note category="description">Legend of the controls of the places of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Places</source>
+        <target>Localități</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.city">
+      <notes>
+        <note category="description">Label of the select of the Distance tab that keeps only the places nearest to one large
+            city</note>
+      </notes>
+      <segment>
+        <source>Pick one city</source>
+        <target>Alegeți un oraș</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.allCities">
+      <notes>
+        <note category="description">Option of the select of one large city of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>All the large cities</source>
+        <target>Toate orașele mari</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.towns">
+      <notes>
+        <note category="description">Switch of the Distance tab; the communes alone are shown without
+            it</note>
+      </notes>
+      <segment>
+        <source>Show the towns too</source>
+        <target>Arătați și orașele mai mici</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.loadError">
+      <notes>
+        <note category="description">Error in the Distance tab</note>
+      </notes>
+      <segment>
+        <source>The values could not be loaded.</source>
+        <target>Valorile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.loading">
+      <notes>
+        <note category="description">Shown while the Distance tab loads</note>
+      </notes>
+      <segment>
+        <source>Loading the values…</source>
+        <target>Se încarcă valorile…</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.empty">
+      <notes>
+        <note category="description">Empty state of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>This indicator has no values for these places. Choose another indicator.</source>
+        <target>Acest indicator nu are valori pentru aceste localități. Alegeți alt indicator.</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.key">
+      <notes>
+        <note category="description">Key under the chart of the Distance tab</note>
+      </notes>
+      <segment>
+        <source> Each point is the middle place of its band (the median): half of the places in the band have a higher value, half a lower one. </source>
+        <target>Fiecare punct este valoarea din mijloc a intervalului (mediana): jumătate dintre localitățile din interval au o valoare mai mare, jumătate una mai mică.</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.noBand">
+      <notes>
+        <note category="description">Shown instead of the chart of the Distance tab when every band has too few
+          places</note>
+      </notes>
+      <segment>
+        <source>No band has enough places with a value to be drawn. Choose all the large cities or another year.</source>
+        <target>Niciun interval nu are destule localități cu o valoare ca să fie desenat. Alegeți toate orașele mari sau alt an.</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.tableHeading">
+      <notes>
+        <note category="description">Heading of the table of the Distance tab</note>
+      </notes>
+      <segment>
+        <source> The same in a table </source>
+        <target>Aceleași valori în tabel</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.unitLine">
+      <notes>
+        <note category="description">Above the table of the Distance tab; the unit of its values, and what the middle half
+        is</note>
+      </notes>
+      <segment>
+        <source> Unit of the values: <ph id="0" equiv="INTERPOLATION"/>. The middle half shows how far apart the places of one band are: a quarter of them are below it, a quarter above. </source>
+        <target>Unitatea valorilor: <ph id="0" equiv="INTERPOLATION"/>. Jumătatea din mijloc arată cât diferă între ele localitățile din același interval: un sfert dintre ele sunt sub ea, un sfert peste.</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.tableRegion">
+      <notes>
+        <note category="description">Accessible name of the scrolling table of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Table of the bands of distance</source>
+        <target>Tabelul intervalelor de distanță</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.bandColumn">
+      <notes>
+        <note category="description">Column of the table of the Distance tab</note>
+      </notes>
+      <segment>
+        <source> Distance </source>
+        <target>Distanță</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.placesColumn">
+      <notes>
+        <note category="description">Column of the table of the Distance tab</note>
+      </notes>
+      <segment>
+        <source> Places </source>
+        <target>Localități</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.medianAlone">
+      <notes>
+        <note category="description">Column of the table of the Distance tab, when it shows one period or one change, which the heading names</note>
+      </notes>
+      <segment>
+        <source> Median </source>
+        <target>Mediana</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.halfAlone">
+      <notes>
+        <note category="description">Column of the table of the Distance tab, first to third quartile, when it shows one period or one change</note>
+      </notes>
+      <segment>
+        <source> Middle half </source>
+        <target>Jumătatea din mijloc</target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.medianColumn">
+      <notes>
+        <note category="description">Column of the table of the Distance tab; the period or the change it is
+                  of</note>
+      </notes>
+      <segment>
+        <source> Median, <ph id="0" equiv="INTERPOLATION"/> </source>
+        <target>Mediana, <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.halfColumn">
+      <notes>
+        <note category="description">Column of the table of the Distance tab, first to third quartile; the period or
+                  the change it is of</note>
+      </notes>
+      <segment>
+        <source> Middle half, <ph id="0" equiv="INTERPOLATION"/> </source>
+        <target>Jumătatea din mijloc, <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.panel.mapHeading">
+      <notes>
+        <note category="description">Heading of the map of the Distance tab</note>
+      </notes>
+      <segment>
+        <source> Where the bands are </source>
+        <target>Unde sunt intervalele</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.indicatorNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s indicator is not available in the Distance tab</note>
+      </notes>
+      <segment>
+        <source>indicator</source>
+        <target>indicator</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.periodNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s later period is not available in the Distance tab</note>
+      </notes>
+      <segment>
+        <source>period</source>
+        <target>perioadă</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.fromNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s earlier period is not available in the Distance tab</note>
+      </notes>
+      <segment>
+        <source>earlier period</source>
+        <target>perioadă mai veche</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.showNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s choice between values and change is not available in the Distance tab</note>
+      </notes>
+      <segment>
+        <source>way to show the values</source>
+        <target>mod de a arăta valorile</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.cityNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s city is not available in the Distance tab</note>
+      </notes>
+      <segment>
+        <source>large city</source>
+        <target>oraș mare</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.townsNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s choice on towns is not available in the Distance tab</note>
+      </notes>
+      <segment>
+        <source>choice about towns</source>
+        <target>opțiune pentru orașele mai mici</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.values">
+      <notes>
+        <note category="description">Option of the switch of the Distance tab, the values of each period</note>
+      </notes>
+      <segment>
+        <source>Values</source>
+        <target>Valori</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.changeNeedsFrom">
+      <notes>
+        <note category="description">Hint under the switch of the Distance tab when no earlier period is chosen</note>
+      </notes>
+      <segment>
+        <source>To see the change, choose an earlier year.</source>
+        <target>Ca să vedeți variația, alegeți un an mai vechi.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.bandOver">
+      <notes>
+        <note category="description">The last band of distances from a large city; from is a number of km</note>
+      </notes>
+      <segment>
+        <source>over <ph id="0" equiv="from"/> km</source>
+        <target>peste <ph id="0" equiv="from"/> km</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.band">
+      <notes>
+        <note category="description">A band of distances from a large city, in km</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> km</source>
+        <target><ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> km</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.titleChange">
+      <notes>
+        <note category="description">Heading of the chart of the Distance tab showing a change; NAME is the indicator, FROM and TO are periods</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name"/>, % change <ph id="1" equiv="from"/>–<ph id="2" equiv="to"/></source>
+        <target><ph id="0" equiv="name"/>, variație % <ph id="1" equiv="from"/>–<ph id="2" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.text.titleTwo">
+      <notes>
+        <note category="description">Heading of the chart of the Distance tab with two periods; NAME is the indicator, FROM and TO are periods</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name"/>, <ph id="1" equiv="from"/> and <ph id="2" equiv="to"/></source>
+        <target><ph id="0" equiv="name"/>, <ph id="1" equiv="from"/> și <ph id="2" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.text.titleOne">
+      <notes>
+        <note category="description">Heading of the chart of the Distance tab with one period; NAME is the indicator</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name"/>, <ph id="1" equiv="period"/></source>
+        <target><ph id="0" equiv="name"/>, <ph id="1" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.text.titleCity">
+      <notes>
+        <note category="description">Heading of the chart of the Distance tab for the places around one city; WHAT is the indicator with its periods</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="what"/>, around <ph id="1" equiv="city"/></source>
+        <target><ph id="0" equiv="what"/>, în jurul orașului <ph id="1" equiv="city"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.text.changeName">
+      <notes>
+        <note category="description">Name of the line of the Distance tab that shows a change; FROM and TO are periods</note>
+      </notes>
+      <segment>
+        <source>% change <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/></source>
+        <target>variație % <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.text.chartLabel">
+      <notes>
+        <note category="description">Accessible name of the chart of the Distance tab; TITLE is its heading</note>
+      </notes>
+      <segment>
+        <source>Line chart of the middle place of each band of distance: <ph id="0" equiv="title"/>. The table below has the same values.</source>
+        <target>Grafic cu linii al valorii din mijloc a fiecărui interval de distanță: <ph id="0" equiv="title"/>. Tabelul de mai jos are aceleași valori.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.xName">
+      <notes>
+        <note category="description">Name of the horizontal axis of the chart of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Km from the nearest large city</source>
+        <target>Km până la cel mai apropiat oraș mare</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.tooFew">
+      <notes>
+        <note category="description">Cell of the table of the Distance tab for a band with too few places</note>
+      </notes>
+      <segment>
+        <source>fewer than <ph id="0" equiv="least"/> places</source>
+        <target>mai puțin de <ph id="0" equiv="least"/> localități</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.noCause">
+      <notes>
+        <note category="description">Note of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Many things change with the distance from a city: roads, jobs, age, the size of the communes. A difference between the bands does not say what brings it about.</source>
+        <target>Multe se schimbă odată cu distanța față de un oraș: drumurile, locurile de muncă, vârsta oamenilor, mărimea comunelor. O diferență între intervale nu spune din ce vine.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.largeNote">
+      <notes>
+        <note category="description">Note of the Distance tab; NAMES are the large cities</note>
+      </notes>
+      <segment>
+        <source>The large cities themselves are in no band: <ph id="0" equiv="names"/>.</source>
+        <target>Orașele mari nu intră în niciun interval: <ph id="0" equiv="names"/>.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.townsNote">
+      <notes>
+        <note category="description">Note of the Distance tab on towns left out; N is how many</note>
+      </notes>
+      <segment>
+        <source>Towns left out, because they differ from communes at any distance: <ph id="0" equiv="n"/>. “Show the towns too” adds them.</source>
+        <target>Orașe mai mici lăsate deoparte, pentru că diferă de comune la orice distanță: <ph id="0" equiv="n"/>. Le adăugați cu „Arătați și orașele mai mici”.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.unplacedNote">
+      <notes>
+        <note category="description">Note of the Distance tab; N is how many places have no published distance</note>
+      </notes>
+      <segment>
+        <source>Places without a distance, in no band: <ph id="0" equiv="n"/>.</source>
+        <target>Localități fără o distanță, în niciun interval: <ph id="0" equiv="n"/>.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.missingNote">
+      <notes>
+        <note category="description">Note of the Distance tab; N is how many places of the bands have no value</note>
+      </notes>
+      <segment>
+        <source>Places of the bands without a value in <ph id="0" equiv="period"/>: <ph id="1" equiv="n"/>.</source>
+        <target>Localități din intervale fără valoare în <ph id="0" equiv="period"/>: <ph id="1" equiv="n"/>.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.gapsNote">
+      <notes>
+        <note category="description">Note of the Distance tab on values left out as coverage gaps; LABELS are the source&apos;s words</note>
+      </notes>
+      <segment>
+        <source>Of these, in <ph id="0" equiv="period"/>, left out because the source&apos;s data are incomplete there (<ph id="1" equiv="labels"/>): <ph id="2" equiv="n"/>.</source>
+        <target>Dintre ele, în <ph id="0" equiv="period"/>, lăsate deoparte pentru că datele sursei sunt incomplete acolo (<ph id="1" equiv="labels"/>): <ph id="2" equiv="n"/>.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.thinNote">
+      <notes>
+        <note category="description">Note of the Distance tab; BANDS lists bands such as 0–10 km (2011)</note>
+      </notes>
+      <segment>
+        <source>Bands with fewer than <ph id="0" equiv="least"/> places with a value are not drawn: <ph id="1" equiv="bands"/>.</source>
+        <target>Intervalele cu mai puțin de <ph id="0" equiv="least"/> localități cu o valoare nu sunt desenate: <ph id="1" equiv="bands"/>.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.formulaNote">
+      <notes>
+        <note category="description">Note of the Distance tab on how the change is computed; FROM and TO are periods</note>
+      </notes>
+      <segment>
+        <source>Computed by Clar for each place from the published values: <ph id="0" equiv="formula"/>, where a is the value of <ph id="1" equiv="from"/> and b that of <ph id="2" equiv="to"/>. The line shows the middle place of each band.</source>
+        <target>Calculat de Clar pentru fiecare localitate din valorile publicate: <ph id="0" equiv="formula"/>, unde a este valoarea din <ph id="1" equiv="from"/>, iar b cea din <ph id="2" equiv="to"/>. Linia arată valoarea din mijloc a fiecărui interval.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.changeLeftOut">
+      <notes>
+        <note category="description">Note of the Distance tab; numbers of places without a change, and why</note>
+      </notes>
+      <segment>
+        <source>Places of the bands without a change. No value in one of the two years: <ph id="0" equiv="missing"/>. An earlier value of 0 or below: <ph id="1" equiv="base"/>. Incomplete data at the source: <ph id="2" equiv="gaps"/>.</source>
+        <target>Localități din intervale fără o variație calculată. Fără valoare într-unul dintre cei doi ani: <ph id="0" equiv="missing"/>. Cu o valoare veche de 0 sau mai mică: <ph id="1" equiv="base"/>. Cu date incomplete la sursă: <ph id="2" equiv="gaps"/>.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.valuesBreak">
+      <notes>
+        <note category="description">Note of the Distance tab when the way of measuring changed between its two lines; LABEL is the source&apos;s words</note>
+      </notes>
+      <segment>
+        <source>The method changed in <ph id="0" equiv="years"/>, so the lines of <ph id="1" equiv="from"/> and <ph id="2" equiv="to"/> cannot be compared with each other. Each can still be read along the distance. Note on the data: <ph id="3" equiv="label"/>.</source>
+        <target>Metoda s-a schimbat în <ph id="0" equiv="years"/>, așa că liniile din <ph id="1" equiv="from"/> și <ph id="2" equiv="to"/> nu se pot compara între ele. Fiecare se poate citi totuși de-a lungul distanței. Notă despre date: <ph id="3" equiv="label"/>.</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.largeCity">
+      <notes>
+        <note category="description">Tooltip of a large city on the map of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Large city, in no band</source>
+        <target>Oraș mare, în niciun interval</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.townLeftOut">
+      <notes>
+        <note category="description">Tooltip of a town left out on the map of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Town, left out</source>
+        <target>Oraș mai mic, lăsat deoparte</target>
+      </segment>
+    </unit>
+    <unit id="distance.text.distanceLine">
+      <notes>
+        <note category="description">Tooltip line of the map of the Distance tab; KM is a distance with its unit</note>
+      </notes>
+      <segment>
+        <source>Distance: <ph id="0" equiv="km"/></source>
+        <target>Distanță: <ph id="0" equiv="km"/></target>
+      </segment>
+    </unit>
+    <unit id="distance.text.nearestLine">
+      <notes>
+        <note category="description">Tooltip line of the map of the Distance tab</note>
+      </notes>
+      <segment>
+        <source>Nearest large city: <ph id="0" equiv="city"/></source>
+        <target>Cel mai apropiat oraș mare: <ph id="0" equiv="city"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

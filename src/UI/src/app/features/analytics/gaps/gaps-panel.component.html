@@ -1,7 +1,7 @@
 @if (cards().length > 0) {
   <lx-gaps-gallery
     [cards]="cards()"
-    [activeId]="activeTemplate()?.id ?? null"
+    [activeId]="shown()?.activeId ?? null"
     [theme]="theme()"
     (themeChange)="setTheme($event)"
   />
@@ -105,32 +105,8 @@
   }
 </div>
 
-@if (activeTemplate(); as t) {
-  <section class="look-for" [attr.aria-labelledby]="'gaps-look-for-' + t.id">
-    <h3 [id]="'gaps-look-for-' + t.id">
-      <lx-icon class="lx-head-icon" name="lightbulb" />
-      <span
-        class="lx-muted"
-        i18n="Before the title of the Gaps example being shown@@gaps.panel.exampleLabel"
-        >Example:</span
-      >
-      {{ t.title }}
-    </h3>
-    <p class="question">{{ t.question }}</p>
-    <p>
-      <strong i18n="Heading of the hint on what to look for in a Gaps example@@gaps.panel.lookFor"
-        >What to look for:</strong
-      >
-      {{ t.lookFor }}
-    </p>
-    @if (t.caveats?.length) {
-      <ul class="template-caveats">
-        @for (c of t.caveats; track c) {
-          <li>{{ c }}</li>
-        }
-      </ul>
-    }
-  </section>
+@if (shown(); as s) {
+  <lx-example-note [example]="s.template" [back]="loading() ? null : s.back" tab="gaps" />
 }
 
 @if (failed()) {

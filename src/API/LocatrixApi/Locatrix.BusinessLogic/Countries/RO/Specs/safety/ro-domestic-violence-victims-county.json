@@ -17,6 +17,16 @@
     "domestic violence",
     "county"
   ],
+  "withheld": [
+    {
+      "places": ["RO11"],
+      "year": 2025,
+      "note": {
+        "en": "Nord-Vest region, 2025: INS gives 41.1 victims per 100,000 inhabitants (62 per 100,000 women, 19.3 per 100,000 men), although the rates of its six counties run from 90.3 to 218.9. The three figures cannot be right, so the region has no value for that year. Its counties keep theirs.",
+        "ro": "Regiunea Nord-Vest, 2025: INS dă 41,1 victime la 100.000 de locuitori (62 la 100.000 de femei și 19,3 la 100.000 de bărbați), deși în cele șase județe ale regiunii ratele sunt între 90,3 și 218,9. Cele trei cifre nu pot fi corecte, așa că regiunea nu are valoare pentru acel an. Județele ei își păstrează valorile."
+      }
+    }
+  ],
   "indicators": [
     {
       "matrix": "TFT0522",

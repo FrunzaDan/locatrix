@@ -31,7 +31,11 @@ import type {
   CorrelationTheme,
   CountryContentArtifact,
   GapsChange,
+  ClustersExample,
+  DistancesExample,
   GapsExample,
+  RelationsExample,
+  StandoutsExample,
   GapsMeasure,
   GroupsExample,
   ContentView,
@@ -284,6 +288,11 @@ export type ContractChecks = [
   Expect<Mirrors<GroupsExample, Published.GroupsExample>>,
   // Wave 21: the optional `gaps` member (ADR-0070).
   Expect<Mirrors<GapsExample, Published.GapsExample>>,
+  // The optional members of the other tabs' examples (ADR-0145).
+  Expect<Mirrors<ClustersExample, Published.ClustersExample>>,
+  Expect<Mirrors<StandoutsExample, Published.StandoutsExample>>,
+  Expect<Mirrors<RelationsExample, Published.RelationsExample>>,
+  Expect<Mirrors<DistancesExample, Published.DistancesExample>>,
   Expect<Fits<Published.GapsMeasure, GapsMeasure>>,
   Expect<Fits<GapsMeasure, Published.GapsMeasure>>,
   Expect<Fits<Published.GapsChange, GapsChange>>,

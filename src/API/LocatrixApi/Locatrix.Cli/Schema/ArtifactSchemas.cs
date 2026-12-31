@@ -51,6 +51,7 @@ public static partial class ArtifactSchemas
     public const string KnowledgeFile = "knowledge.schema.json";
     public const string LinksFile = "links.schema.json";
     public const string TwinsFile = "twins.schema.json";
+    public const string PeersFile = "peers.schema.json";
     public const string ClustersFile = "clusters.schema.json";
     public const string StandoutsFile = "standouts.schema.json";
     public const string RelationsFile = "relations.schema.json";
@@ -144,6 +145,9 @@ public static partial class ArtifactSchemas
             Document(TwinsFile, "Locatrix twins (twins/<CC>/<level>.json, twins/<CC>/<level>/<parentId>.json)",
                 "For every place of a level with every basis value, the places of the same level that started most alike at the start year: the basis indicators with the period used, each place's start values and its nearest places with their distance over percentile ranks (ADR-0066). A large level is split per parent: the level's file is an index of its parts, each part holds one parent's places and the start values of their twins under other parents. Findings about places, never a verdict. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TwinsArtifact))),
+            Document(PeersFile, "Locatrix peers (peers/<CC>/<level>.json)",
+                "What makes the places of a level alike (traits) and what they are compared on (measures), with what the page warns about for some places (checks), as values over one sorted list of places, so the web app finds the places most like one and sets it beside them (ADR-0147). Which indicators: the country's written view similar-places. Findings about places, never a verdict. Nulls left out, but for a place without a value.",
+                omitsNull: true, docs, b => b.Ref(typeof(PeersArtifact))),
             Document(ClustersFile, "Locatrix clusters (clusters/<CC>/<level>.json)",
                 "Which places of a level touch which (queen contiguity, by index into the sorted ids) and the global Moran's I of every tested indicator at its latest period with its z-score and p-value (ADR-0086). The web app computes local clusters from the same neighbours. Findings about places, never causes. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(ClustersArtifact))),
@@ -302,6 +306,23 @@ public static partial class ArtifactSchemas
         [(typeof(GapsExample), nameof(GapsExample.Change))] = Value(b => b.EnumRef("GapsChange", typeof(GapsChanges))),
         [(typeof(GapsExample), nameof(GapsExample.Period))] = Value(Period),
         [(typeof(GapsExample), nameof(GapsExample.From))] = Value(Period),
+        [(typeof(ClustersExample), nameof(ClustersExample.Level))] = Value(GeoLevel),
+        [(typeof(ClustersExample), nameof(ClustersExample.Theme))] = Value(b => b.EnumRef("CorrelationTheme", typeof(CorrelationThemes))),
+        [(typeof(ClustersExample), nameof(ClustersExample.Period))] = Value(Period),
+        [(typeof(StandoutsExample), nameof(StandoutsExample.Level))] = Value(GeoLevel),
+        [(typeof(StandoutsExample), nameof(StandoutsExample.Theme))] = Value(b => b.EnumRef("CorrelationTheme", typeof(CorrelationThemes))),
+        [(typeof(StandoutsExample), nameof(StandoutsExample.Direction))] = Value(b => b.EnumRef("StandoutDirection", typeof(StandoutDirections))),
+        [(typeof(DistancesExample), nameof(DistancesExample.Theme))] = Value(b => b.EnumRef("CorrelationTheme", typeof(CorrelationThemes))),
+        [(typeof(DistancesExample), nameof(DistancesExample.Period))] = Value(Period),
+        [(typeof(DistancesExample), nameof(DistancesExample.From))] = Value(Period),
+        [(typeof(DistancesExample), nameof(DistancesExample.Show))] = Value(b => b.EnumRef("DistanceShow", typeof(DistanceShows))),
+        [(typeof(PeersArtifact), nameof(PeersArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(PeersArtifact), nameof(PeersArtifact.Level))] = Value(GeoLevel),
+        [(typeof(PeerSeries), nameof(PeerSeries.Period))] = Value(Period),
+        [(typeof(PeerSeries), nameof(PeerSeries.FromPeriod))] = Value(Period),
+        [(typeof(RelationsExample), nameof(RelationsExample.Level))] = Value(GeoLevel),
+        [(typeof(RelationsExample), nameof(RelationsExample.Theme))] = Value(b => b.EnumRef("CorrelationTheme", typeof(CorrelationThemes))),
+        [(typeof(RelationsExample), nameof(RelationsExample.Mode))] = Value(b => b.EnumRef("RelationsMode", typeof(RelationsModes))),
         [(typeof(OverlayInfo), nameof(OverlayInfo.Geometry))] = Value(b => b.EnumRef(nameof(OverlayGeometry), typeof(OverlayGeometry))),
         [(typeof(OverlayTime), nameof(OverlayTime.Resolution))] = Value(b => b.EnumRef(nameof(OverlayTimeResolution), typeof(OverlayTimeResolution))),
         [(typeof(OverlayInfo), nameof(OverlayInfo.Status))] = Value(Status),

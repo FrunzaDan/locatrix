@@ -48,6 +48,11 @@ export function inGaps(f: Pick<Figure, 'indicator'>): boolean {
   return isRanked(f.indicator);
 }
 
+/** Distance (ADR-0146): ranked indicators, as Gaps; the bounds of a band not on their own. No page links to it yet. */
+export function inDistance(f: Figure): boolean {
+  return isRanked(f.indicator) && offeredInPickers(f);
+}
+
 /** Clusters: numeric indicators, the bounds of a band not on their own. */
 export function inClusters(f: Figure): boolean {
   return isAxisCandidate(f.indicator) && offeredInPickers(f);
@@ -64,7 +69,7 @@ export interface QuestionLevel {
   readonly values: number;
   /** Whether the maps draw it (`CatalogStore.boundaryLevels`). */
   readonly drawn: boolean;
-  /** Its stand-outs' controls (`links.json`); empty: none, or not read. */
+  /** Its stand-outs' controls (`standouts/<CC>/<level>.json`); empty: none, or not read. */
   readonly controls: readonly LinkControl[];
 }
 

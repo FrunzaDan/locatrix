@@ -58,11 +58,11 @@
     </unit>
     <unit id="groupsMatch.howNoParents">
       <notes>
-        <note category="description">Note of the similar-places comparison; there is no larger place to match within</note>
+        <note category="description">Note of the similar-places comparison; no larger place has enough places to match within</note>
       </notes>
       <segment>
-        <source>Each place is compared with the median of the places in the same population fifth that are in other groups (this level has no larger place to match within); with fewer than 3 such places it has no difference.</source>
-        <target>Fiecare loc este comparat cu mediana locurilor din alte grupuri aflate în aceeași clasă de populație (una din cinci clase cu același număr de locuri); la acest nivel nu există o zonă mai mare în care să căutăm. Dacă sunt mai puțin de 3 astfel de locuri, nu calculăm o diferență.</target>
+        <source>Each place is compared with the median of the places in the same population fifth that are in other groups (this level has no larger place with enough places to match within); with fewer than 3 such places it has no difference.</source>
+        <target>Fiecare loc este comparat cu mediana locurilor din alte grupuri aflate în aceeași clasă de populație (una din cinci clase cu același număr de locuri); la acest nivel nu există o zonă mai mare cu destule locuri în care să căutăm. Dacă sunt mai puțin de 3 astfel de locuri, nu calculăm o diferență.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.places">

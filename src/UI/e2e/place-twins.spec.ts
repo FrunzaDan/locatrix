@@ -6,7 +6,7 @@ import { expect, openPlaceTab, placeTab, published, test } from './fixtures';
 // "Places that started alike" (ADR-0066, `twins/<CC>/<level>.json`) on the place page: the twins with their start values
 // and distance, links to their pages, the paths of one indicator, credits; keyboard and axe. Expected names and
 // distances come from the built file; the tests skip themselves while it is not published. The section is in the
-// page's "Around" tab (2026-12-09).
+// page's "Around" tab (2026-12-09), on a municipality's under "Similar places" (ADR-0147, place-similar.spec.ts).
 
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 

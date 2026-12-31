@@ -24,6 +24,7 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
+import { ExampleNoteComponent } from '../example-gallery/example-note.component';
 import { ExamplesFoldDirective } from '../examples-fold.directive';
 import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
 import { placeLink, AppLink } from '../../../shared/url/app-links';
@@ -40,7 +41,7 @@ import { BandCell, BoxOverlap } from '../../../shared/analytics/groups';
 import {
   availableGroupsTemplates,
   groupsTemplateParams,
-  matchingGroupsTemplate,
+  shownGroupsExample,
 } from './groups-templates';
 import { GroupsUrlState } from '../groups-url-state';
 import { OTHER_GROUP } from '../../../shared/analytics/groups';
@@ -94,6 +95,7 @@ import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     OpenInComponent,
+    ExampleNoteComponent,
     ExamplesFoldDirective,
     ScrollHintDirective,
     IconComponent,
@@ -268,7 +270,7 @@ export class GroupsPanelComponent {
           this.valueState.values(),
           this.valueState.sizeValues(),
           (id) => this.geography.entity(id),
-          this.selection.parentLevel(),
+          this.selection.matchParentLevel(),
         )
       : null,
   );
@@ -283,7 +285,7 @@ export class GroupsPanelComponent {
   }
 
   protected parentsLabel(higher: number, parents: number): string {
-    const level = this.selection.parentLevel();
+    const level = this.selection.matchParentLevel();
     return parentsText(higher, parents, level ? this.catalog.levelCount(level, parents) : '');
   }
 
@@ -304,8 +306,9 @@ export class GroupsPanelComponent {
         this.within()?.banding.missing.length ?? this.match()?.banding.missing.length ?? 0,
       match: this.match()
         ? {
-            parent: lowerFirst(this.catalog.levelName(this.selection.parentLevel())),
-            withParents: this.selection.parentLevel() !== null && this.match()!.result.byParent,
+            parent: lowerFirst(this.catalog.levelName(this.selection.matchParentLevel())),
+            withParents:
+              this.selection.matchParentLevel() !== null && this.match()!.result.byParent,
             without: this.match()!.result.without,
           }
         : null,
@@ -363,9 +366,7 @@ export class GroupsPanelComponent {
     within: this.withinActive(),
     match: this.matchActive(),
   }));
-  protected readonly activeTemplate = computed(() =>
-    matchingGroupsTemplate(this.examples(), this.state()),
-  );
+  protected readonly shown = computed(() => shownGroupsExample(this.examples(), this.state()));
 
   /** The examples' list: open at first, closed once one is chosen (`lxExamplesFold`). */
   protected readonly examplesOpen = signal(true);

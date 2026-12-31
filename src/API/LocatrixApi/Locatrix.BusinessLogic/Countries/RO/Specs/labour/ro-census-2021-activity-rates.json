@@ -315,6 +315,12 @@
       }
     }
   ],
+  "notes": [
+    {
+      "en": "What employed residents work in changes sharply at the borders of the development regions, more than other census figures do. In farming, the seven counties of Sud-Muntenia have between 7.7 and 13.0 %, and those of Oltenia, next to them, between 15.9 and 21.6 %. INS gives no explanation in the table. Compare places inside one region rather than across regions.",
+      "ro": "Domeniile în care lucrează rezidenții ocupați se schimbă brusc la granițele regiunilor de dezvoltare, mai mult decât alte cifre ale recensământului. În agricultură, cele șapte județe din Sud-Muntenia au între 7,7 și 13,0 %, iar cele din Oltenia, aflate lângă ele, între 15,9 și 21,6 %. INS nu dă nicio explicație în tabel. Comparați localități și județe din aceeași regiune, nu din regiuni diferite."
+    }
+  ],
   "checks": {
     "range": [
       { "min": 0, "max": 100 }

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locatrix country content: Distance examples (ADR-0146)",
+  "description": "A country's Countries/<CC>/Content/distances.json: the example questions of Analytics → Distance. Each opens one ranked indicator by distance from the nearest large city, at two periods or as the change between them. Ask and point (ADR-0048 amendment 2026-12-06). Published once per catalog language as the optional distances member of content/<CC>.examples.<language>.json (ADR-0070). Read strictly by ContentFiles; every dataset, indicator, level and period is checked by the content step against the build's catalog, and an entry with a problem is left out and reported as an error (content.invalid). This schema documents the same format for people and editors; ContentStepTests keeps the two in step and validates the committed files against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "distances"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "distances": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/distances"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language, e.g. {\"en\": \"Counties\", \"ro\": \"Județe\"}.",
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "datasetId",
+        "indicatorId"
+      ],
+      "properties": {
+        "datasetId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "A published dataset of the country."
+        },
+        "indicatorId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "description": "One of its indicators."
+        }
+      }
+    },
+    "texts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "distances": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "question",
+        "indicator",
+        "lookFor"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "Stable and unique (keys and test names, never shown)."
+        },
+        "title": {
+          "$ref": "#/$defs/text",
+          "description": "Short title of the card; may be pointed, never states a result."
+        },
+        "question": {
+          "$ref": "#/$defs/text",
+          "description": "The question the view answers, one sentence."
+        },
+        "indicator": {
+          "$ref": "#/$defs/indicator",
+          "description": "A ranked indicator (never sensitive or categorical) at the level the distances have."
+        },
+        "lookFor": {
+          "$ref": "#/$defs/text",
+          "description": "What to look for: patterns, outliers, what would support or contradict the idea. Never a number."
+        },
+        "theme": {
+          "enum": [
+            "people",
+            "health",
+            "education",
+            "economy",
+            "public-money",
+            "housing-environment",
+            "safety-justice",
+            "civic",
+            "two-sources",
+            "hard-questions"
+          ],
+          "description": "What it is about (the correlation examples' themes); absent: Other."
+        },
+        "period": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The later period (diperiod); absent: the latest."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The earlier period drawn beside it (difrom)."
+        },
+        "show": {
+          "enum": [
+            "values",
+            "change"
+          ],
+          "description": "The values at each period, or each place's % change between them (dishow; needs from); absent: the values."
+        },
+        "caveats": {
+          "$ref": "#/$defs/texts",
+          "description": "Caveats of this example (the tab adds the general ones)."
+        }
+      }
+    }
+  }
+}

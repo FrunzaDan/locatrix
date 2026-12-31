@@ -29,8 +29,8 @@ public sealed record LinkPairRules
     public IReadOnlyList<LinkPairing> Pairings { get; init; } = [];
 
     /// <summary>
-    /// Indicators of one kind that are never set against each other (two features of nature), though each is tested against
-    /// everything else (ADR-0144). As <see cref="ICountryPack.LinkFamilies"/>, but read by the links step only.
+    /// Indicators of one kind that are never set against each other (two features of nature, ADR-0144; deaths and life
+    /// expectancy, ADR-0145), though each is tested against everything else. As <see cref="ICountryPack.LinkFamilies"/>, but read by the links step only.
     /// </summary>
     public IReadOnlyList<LinkFamily> NotTogether { get; init; } = [];
 

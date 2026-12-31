@@ -1,7 +1,7 @@
 # Web: stand-outs, Analytics tab and place page (ADR-0087)
 
 Read when: you change the Stand-outs tab or a place's stand-outs.
-Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
+Last verified: 2026-12-31, 6e21b3c9 and the uncommitted work
 
 ## What it is
 
@@ -22,7 +22,9 @@ one-off, a definition, or real.
 - Rank wording (`shared/analytics/standouts-texts.ts`; place page, table, map tooltip, CSV): with a direction "ranks
   above N % of places" (100 − percentile when lower is better); none, or sensitive: "Value percentile (0 = lowest)".
 - Expected ranks are shown clamped to 0–100; z and the CSV have the raw number.
-- Controls from `links.json` `LinkLevel.controls`, never hard-coded; a level without them is not offered, with a reason.
+- Controls from the `controls` of `standouts/<CC>/<level>.json` (`standouts-selection.service.ts`; size and wealth, as the build used), not all of `links.json`, which adds age;
+  a level without them is not offered, with a reason.
+- Examples: `Content/standouts.json` (ADR-0145) in the shared gallery and note (`features/analytics/example-gallery/`); which open and which one the view is: `standouts-templates.ts`. Without a link the first one opens. An example names no period and no place.
 - Picker: not sensitive, categorical, modelled or a band bound; per level not of a control's dataset. No fit below 30
   places, when more than half share one value, or without spread; the reason is said.
 - Tab: chips R², n, residual SD; controls with periods and source chips; z map (±1, ±3, the build's threshold; direction → better green /

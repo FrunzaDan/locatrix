@@ -3,25 +3,29 @@ import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
-import { LinksArtifact } from '../../../interfaces/links';
+import { StandoutsArtifact } from '../../../interfaces/standouts';
 import { FakeDataSource, TEST_CONFIG, testCatalog } from '../../../testing/fake-data-source';
-import { TEST_LINK_DATASETS, TEST_LINKS } from '../../../testing/test-links';
+import { TEST_LINK_DATASETS } from '../../../testing/test-links';
+import { TEST_STANDOUTS } from '../../../testing/test-standouts';
 import { AnalyticsLinksComponent } from './analytics-links.component';
 
-class LinksSource extends FakeDataSource {
+class StandoutsSource extends FakeDataSource {
   reads = 0;
   fails = false;
   constructor() {
     super(testCatalog([...TEST_LINK_DATASETS]));
   }
-  override links(): Observable<LinksArtifact> {
+  controls = TEST_STANDOUTS.controls;
+  override standouts(): Observable<StandoutsArtifact> {
     this.reads++;
-    return this.fails ? throwError(() => new Error('offline')) : of(TEST_LINKS);
+    return this.fails
+      ? throwError(() => new Error('offline'))
+      : of({ ...TEST_STANDOUTS, controls: this.controls });
   }
 }
 
 describe('AnalyticsLinksComponent (ADR-0125)', () => {
-  async function render(inputs: Record<string, unknown> = {}, source = new LinksSource()) {
+  async function render(inputs: Record<string, unknown> = {}, source = new StandoutsSource()) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', children: [] }]),
@@ -70,10 +74,17 @@ describe('AnalyticsLinksComponent (ADR-0125)', () => {
     expect(el.querySelector('[data-question="standouts"]')?.textContent).toContain('North');
   });
 
+  it('leaves it out for a figure of a dataset the build fits on, by the stand-outs file', async () => {
+    const source = new StandoutsSource();
+    const doctors = { datasetId: 'xx-doctors', indicatorId: 'doctors', period: '2024' };
+    source.controls = [{ id: 'wealth', indicator: doctors }];
+    expect((await render({ place: 'XX1' }, source)).hrefs.length).toBe(4);
+  });
+
   it('leaves that question out for a place of another level, or when its file does not load', async () => {
     expect((await render({ place: 'XX' })).hrefs.length).toBe(4);
     TestBed.resetTestingModule();
-    const offline = new LinksSource();
+    const offline = new StandoutsSource();
     offline.fails = true;
     expect((await render({ place: 'XX1' }, offline)).hrefs.length).toBe(4);
   });

@@ -5,6 +5,10 @@
   Which places sit far from what places of their size and wealth usually show?
 </p>
 
+@if (cards().length > 0) {
+  <lx-example-gallery [cards]="cards()" [activeId]="shown()?.activeId ?? null" />
+}
+
 <div class="controls">
   <fieldset class="control">
     <legend>
@@ -115,7 +119,11 @@
   </fieldset>
 </div>
 
-@if (noLinks()) {
+@if (shown(); as s) {
+  <lx-example-note [example]="s.template" [back]="loading() ? null : s.back" tab="standouts" />
+}
+
+@if (noFiles()) {
   <lx-view-state
     kind="empty"
     reason="no-data"

@@ -38,7 +38,7 @@ public sealed record StepCheck(string Level, double MaxFactor, IReadOnlyList<str
 /// The runner of the checks declared in spec files (ADR-0055): after a spec builder (TEMPO, Eurostat, ratio) produced
 /// its observations and before they are published, each declared check is run over them and every failure becomes an
 /// issue of the dataset's step (<c>check.sums</c>, <c>check.range</c>, <c>check.coverage</c>,
-/// <c>check.repeated-period</c>, <c>check.step</c>), naming the indicator, the places and the periods. Values are never changed or dropped.
+/// <c>check.repeated-period</c>, <c>check.step</c>; <c>check.between</c> on every dataset), naming the indicator, the places and the periods. Values are never changed or dropped.
 /// </summary>
 public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declared)
 {
@@ -47,6 +47,7 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
     public const string CoverageCode = "check.coverage";
     public const string RepeatedPeriodCode = "check.repeated-period";
     public const string StepCode = "check.step";
+    public const string BetweenCode = "check.between";
 
     /// <summary>At most this many failing places or periods are named in one issue; the issue counts them all.</summary>
     public const int Examples = 8;
@@ -112,6 +113,53 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
         foreach (var check in checks.Steps ?? [])
         {
             Steps(check, byIndicator, places, issues);
+        }
+    }
+
+    /// <summary>
+    /// Run on every dataset, declared or not: a development region's rate, share or average (aggregation none) is a mix of its counties', so it
+    /// lies between their lowest and highest value. One outside, by more than one unit of the last decimal, is a source error or a definition
+    /// that differs by level: INS gave the Nord-Vest region 41.1 victims of domestic violence per 100,000 in 2025, its counties 90.3 to
+    /// 218.9. A warning; the values are published as built. Regions with a county without a value are not compared.
+    /// </summary>
+    public static void RegionsBetweenCounties(IReadOnlyList<IndicatorDefinition> indicators, IReadOnlyList<Observation> observations, GeographyReference geography, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(indicators);
+        ArgumentNullException.ThrowIfNull(observations);
+        ArgumentNullException.ThrowIfNull(geography);
+        ArgumentNullException.ThrowIfNull(issues);
+        var rates = indicators.Where(i => i.Aggregation == Aggregation.None && i.Categories is null).ToDictionary(i => i.Id, i => i.Decimals, StringComparer.Ordinal);
+        if (rates.Count == 0)
+        {
+            return;
+        }
+
+        var places = new Places(geography);
+        var counties = places.PartsOf(GeoLevels.Nuts3, GeoLevels.Nuts2);
+        foreach (var indicator in observations.Where(o => double.IsFinite(o.Value) && rates.ContainsKey(o.IndicatorId)).GroupBy(o => o.IndicatorId, StringComparer.Ordinal))
+        {
+            var regions = indicator.Where(o => counties.ContainsKey(o.GeoId)).ToList();
+            if (regions.Count == 0)
+            {
+                continue;
+            }
+
+            var values = new Dictionary<(string GeoId, string Period), double>();
+            foreach (var o in indicator)
+            {
+                values.TryAdd((o.GeoId, o.Period), o.Value);
+            }
+
+            var tolerance = Math.Pow(10, -rates[indicator.Key]) * (1 + 1e-9);
+            var failures = regions
+                .Select(o => (Region: o, Values: counties[o.GeoId].Where(c => values.ContainsKey((c, o.Period))).Select(c => values[(c, o.Period)]).ToList()))
+                .Where(r => r.Values.Count == counties[r.Region.GeoId].Count && (r.Region.Value < r.Values.Min() - tolerance || r.Region.Value > r.Values.Max() + tolerance))
+                .Select(r => $"{places.NameOf(r.Region.GeoId)} {r.Region.GeoId} {r.Region.Period} ({Format(r.Region.Value)}, its counties {Format(r.Values.Min())} to {Format(r.Values.Max())})")
+                .ToList();
+            if (failures.Count > 0)
+            {
+                issues.Warning(BetweenCode, $"{indicator.Key}: {failures.Count} region values lie outside the values of their own counties: {List(failures)} (published as the source gives them).", indicator.Key);
+            }
         }
     }
 

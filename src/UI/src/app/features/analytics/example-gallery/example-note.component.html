@@ -1,0 +1,45 @@
+<section #note class="look-for" tabindex="-1" [attr.aria-labelledby]="headingId()">
+  <h3 [id]="headingId()" [attr.aria-level]="headingLevel()">
+    <lx-icon class="lx-head-icon" name="lightbulb" />
+    <span
+      class="lx-muted"
+      i18n="Before the title of the Gaps example being shown@@gaps.panel.exampleLabel"
+      >Example:</span
+    >
+    {{ example().title }}
+  </h3>
+  @if (back(); as params) {
+    <p class="changed">
+      <ng-container
+        i18n="
+          In the note of an example question, once the reader has changed the period, the level or
+          another choice@@gaps.exampleNote.changed"
+        >This view is not exactly the example.</ng-container
+      >
+      <!-- The link goes away with the change: the focus stays in the note. -->
+      <a
+        routerLink="."
+        [queryParams]="params"
+        queryParamsHandling="merge"
+        [replaceUrl]="true"
+        (click)="note.focus({ preventScroll: true })"
+        i18n="Link that opens the example question again as written@@gaps.exampleNote.back"
+        >Back to the example</a
+      >
+    </p>
+  }
+  <p class="question">{{ example().question }}</p>
+  <p>
+    <strong i18n="Heading of the hint on what to look for in a Gaps example@@gaps.panel.lookFor"
+      >What to look for:</strong
+    >
+    {{ example().lookFor }}
+  </p>
+  @if (example().caveats?.length) {
+    <ul class="template-caveats">
+      @for (c of example().caveats; track c) {
+        <li>{{ c }}</li>
+      }
+    </ul>
+  }
+</section>

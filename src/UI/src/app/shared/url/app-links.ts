@@ -38,6 +38,18 @@ export function placeLink(placeId: string, ref?: IndicatorRef | null): AppLink {
     : { commands: ['/places', placeId] };
 }
 
+/** The tab of a place's page with the places most like it (ADR-0147), and the parameter with the traits kept (none: all). */
+export const SIMILAR_TAB = 'similar';
+export const ALIKE_PARAM = 'alike';
+
+/** A place's page at the places most like it, by the same traits as here: `/places/<id>?tab=similar&alike=<trait>,<trait>`. */
+export function similarPlacesLink(placeId: string, alike?: string | null): AppLink {
+  return {
+    commands: ['/places', placeId],
+    queryParams: params({ tab: SIMILAR_TAB, [ALIKE_PARAM]: alike }),
+  };
+}
+
 /** A category's page: `/categories/<id>` (UX wave 3, ADR-0079); a sub-category's id opens its own page. */
 export function categoryLink(categoryId: string): AppLink {
   return { commands: ['/categories', categoryId] };

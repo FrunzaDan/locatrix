@@ -20,6 +20,14 @@ Every indicator names its matrix as `table` (ADR-0084) with the classic interfac
 - The pivot omits zeros: 0 only for listed localities when the county total matches. A dimension without "Total" is
   summed only if named in `SumOver`. A comma in a label comes as a space (SAN102C). An indicator with no national
   value is reported (`source.no_values`).
+- A part of a total (option "Total" read beside it) that was at least 100 and a quarter of the total, and loses its row while the total keeps at
+  least half its level, gets no 0 (`value.zero_not_believed`): GOS118A has no household gas for the town of Tulcea from 2022. The county's
+  figure lacks it too and is `withheld`. Not where a part can really end (`partsCanEnd`: accommodation types, public dwellings).
+- Rows that look swapped or impossible are `withheld`, never swapped back: TAN0131 Brașov/Brăila 2024, Caraș-Severin/Călărași 2021–2022 with
+  their regions; TFT0522 Nord-Vest 2025. `check.between` finds a region outside its counties' values in every dataset.
+- FOM104D by locality: INS moves whole counties by one percentage in some years and changes the split in others (`employees_split_*`).
+  POP206C 2025: deaths moved between causes (Iași; `other_causes_high_2025`). JUS104C 2024: Ilfov under Bucharest. POP210D: Bucharest 2017–2018.
+- AGR110A writes a yield of 0 where nothing was sown (from 2023): `perUnitOf` leaves it out.
 - The pivot can hang for hours or answer an empty 200. Matrix shape is checked; county sums are
   published only when complete. Queries over 20,000 cells are split by category, then year.
 - `firstYear` defaults to 2015. Before 2015 a 0 is set only from the

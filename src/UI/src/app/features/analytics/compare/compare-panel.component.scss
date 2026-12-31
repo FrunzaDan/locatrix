@@ -56,6 +56,13 @@ thead th {
 .num {
   text-align: right;
 }
+/* Under its value, not beside it: the cells don't wrap, so a long flag ran over the next column's number. */
+td lx-value-flag {
+  display: flex;
+  width: max-content;
+  max-width: 150px;
+  margin: 2px 0 0 auto;
+}
 .swatch {
   display: inline-block;
   width: 10px;

@@ -7,6 +7,7 @@ import {
   gapsCards,
   gapsTemplateParams,
   matchingGapsTemplate,
+  shownGapsExample,
 } from './gaps-templates';
 
 const GDP: DatasetInfo = testDataset({
@@ -169,5 +170,24 @@ describe('Gaps examples (wave 21, ADR-0070)', () => {
     expect([card.themeLabel, card.themeIcon !== undefined]).toEqual(['Economy and jobs', true]);
     expect([card.indicatorName, card.levelLabel]).toEqual(['GDP per inhabitant', 'Regions']);
     expect(other.themeLabel).toBe('Other');
+  });
+
+  it('keep their notes while the view is about the same indicator, with the way back', () => {
+    const templates = [SPREAD, CATCH_UP];
+    const catching = state({ catchUp: true, from: '2012', change: 'diff' });
+    expect(shownGapsExample(templates, catching)?.activeId).toBe('catch-up');
+    for (const changed of [
+      { ...catching, change: 'pct' as const },
+      { ...catching, level: 'lau' },
+      { ...catching, weighted: true },
+      state({}),
+    ]) {
+      expect(shownGapsExample(templates, changed)).toEqual({
+        template: CATCH_UP,
+        activeId: null,
+        back: gapsTemplateParams(CATCH_UP),
+      });
+    }
+    expect(shownGapsExample(templates, state({ indicator: 'xx-gdp/other' }))).toBeNull();
   });
 });

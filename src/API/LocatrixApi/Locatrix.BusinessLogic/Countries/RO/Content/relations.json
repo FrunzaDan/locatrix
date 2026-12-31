@@ -1,0 +1,288 @@
+{
+  "$schema": "../../../Products/Content/relations.schema.json",
+  "relations": [
+    {
+      "id": "deaths-hospital-doctors-age-schooling",
+      "theme": "health",
+      "title": {
+        "en": "Where more people die: a far hospital, few doctors, age or schooling?",
+        "ro": "Unde mor mai mulți oameni: spital departe, medici puțini, vârstă sau școală?"
+      },
+      "question": {
+        "en": "Where the death rate is higher, is the hospital far, are there few family doctors, or are the residents older or less schooled?",
+        "ro": "Acolo unde rata deceselor este mai mare, este spitalul departe, sunt puțini medici de familie sau sunt locuitorii mai în vârstă ori cu mai puțină școală?"
+      },
+      "mode": "explain",
+      "indicator": {
+        "datasetId": "ro-vital-rates-uat",
+        "indicatorId": "deaths_per_1000"
+      },
+      "others": [
+        {
+          "datasetId": "ro-osm-health-distance",
+          "indicatorId": "hospital_distance_km"
+        },
+        {
+          "datasetId": "ro-medical-staff-per-capita",
+          "indicatorId": "family_doctors_per_1000"
+        },
+        {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        {
+          "datasetId": "ro-census-education-shares",
+          "indicatorId": "higher_education_share"
+        },
+        {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        }
+      ],
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare each indicator's link alone with the one left when the others are held equal. Look at the hospital, the family doctors, age and schooling: which keeps its link and which loses it? Then remove one from the list: do the answers for the others change?",
+        "ro": "Comparați legătura fiecărui indicator luat singur cu cea care rămâne când ceilalți sunt ținuți egali. Uitați-vă la spital, la medicii de familie, la vârstă și la studii: care rămâne legat și care își pierde legătura? Apoi scoateți unul din listă: se schimbă răspunsul la ceilalți?"
+      },
+      "caveats": [
+        {
+          "en": "This is the ordinary death rate over a year. It does not show whether an emergency was reached in time.",
+          "ro": "Este rata obișnuită a deceselor dintr-un an. Nu arată dacă la o urgență s-a ajuns la timp."
+        },
+        {
+          "en": "The distance to the hospital is in a straight line, not by road. Municipalities without a distance are left out of the table, and come back if you remove that indicator.",
+          "ro": "Distanța până la spital este în linie dreaptă, nu pe drum. Localitățile fără această distanță lipsesc din tabel și revin dacă scoateți indicatorul."
+        },
+        {
+          "en": "At municipal level, schooling is known only from the 2011 census.",
+          "ro": "Pe localități, nivelul de studii se cunoaște doar de la recensământul din 2011."
+        },
+        {
+          "en": "Places, not people: a municipality's value says nothing about any one resident.",
+          "ro": "Comparăm localități, nu oameni: valoarea unei localități nu spune nimic despre un locuitor anume."
+        }
+      ]
+    },
+    {
+      "id": "exam-marks-money-classes-schooling",
+      "theme": "education",
+      "title": {
+        "en": "Exam marks: the town hall's money, the classes or the adults' schooling?",
+        "ro": "Notele la examen: banii primăriei, mărimea claselor sau studiile adulților?"
+      },
+      "question": {
+        "en": "Do marks at the end of 8th grade go with what the town hall spends per pupil, with class size, or with the adults' schooling?",
+        "ro": "Notele de la finalul clasei a VIII-a merg împreună cu banii cheltuiți de primărie pe elev, cu mărimea claselor sau cu nivelul de studii al adulților din localitate?"
+      },
+      "mode": "explain",
+      "indicator": {
+        "datasetId": "ro-national-evaluation",
+        "indicatorId": "en_mean_average"
+      },
+      "others": [
+        {
+          "datasetId": "ro-local-budget-education-per-pupil",
+          "indicatorId": "education_spend_per_pupil"
+        },
+        {
+          "datasetId": "ro-school-classes-uat",
+          "indicatorId": "pupils_per_class_lower_secondary"
+        },
+        {
+          "datasetId": "ro-school-classes-uat",
+          "indicatorId": "classes_grades_together_share"
+        },
+        {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        {
+          "datasetId": "ro-census-education-shares",
+          "indicatorId": "higher_education_share"
+        }
+      ],
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare each indicator's link alone with the one left when the others are held equal. Which ones keep it and which lose it? Then tick “Compare only inside each larger area”, here the county: is the answer the same?",
+        "ro": "Comparați legătura fiecărui indicator luat singur cu cea care rămâne când ceilalți sunt ținuți egali. Care rămân legați de note și care își pierd legătura? Apoi bifați „Comparați doar în interiorul aceluiași județ”: este același răspuns?"
+      },
+      "caveats": [
+        {
+          "en": "The money is what the town hall's own budget spends on schools, repairs included, and it can jump from one year to the next. Since 2018 teachers' pay seems to be outside it, though the source does not say so. The table cannot tell whether money matters in school.",
+          "ro": "Banii sunt cei cheltuiți pentru școli din bugetul primăriei, cu tot cu reparații, și pot sări de la un an la altul. Din 2018, salariile profesorilor par să nu mai fie incluse, deși sursa nu o spune. Tabelul nu poate arăta dacă banii contează în școală."
+        },
+        {
+          "en": "Marks are counted where the school is, and only for the pupils who sat the exam.",
+          "ro": "Notele sunt numărate acolo unde este școala și doar pentru elevii care au dat examenul."
+        },
+        {
+          "en": "At municipal level, schooling is known only from the 2011 census.",
+          "ro": "Pe localități, nivelul de studii se cunoaște doar de la recensământul din 2011."
+        },
+        {
+          "en": "Places, not people: the table says nothing about any one pupil, teacher or school.",
+          "ro": "Comparăm localități, nu oameni: tabelul nu spune nimic despre un elev, un profesor sau o școală anume."
+        }
+      ]
+    },
+    {
+      "id": "own-money-schooling-jobs-firms",
+      "theme": "public-money",
+      "title": {
+        "en": "A town hall's own money: schooling, or jobs and firms?",
+        "ro": "Banii proprii ai primăriei: merg cu studiile oamenilor sau cu locurile de muncă și firmele?"
+      },
+      "question": {
+        "en": "Does a town hall raise more money of its own where residents are better schooled, or where the jobs and the firms are?",
+        "ro": "Strânge primăria mai mulți bani proprii acolo unde oamenii au mai multă școală sau acolo unde sunt locurile de muncă și firmele?"
+      },
+      "mode": "explain",
+      "indicator": {
+        "datasetId": "ro-local-budget-per-capita",
+        "indicatorId": "own_revenue_excl_income_tax_per_capita"
+      },
+      "others": [
+        {
+          "datasetId": "ro-census-education-shares",
+          "indicatorId": "higher_education_share"
+        },
+        {
+          "datasetId": "ro-employees-per-capita",
+          "indicatorId": "employees_per_1000"
+        },
+        {
+          "datasetId": "ro-onrc-firms-per-1000",
+          "indicatorId": "firms_operating_per_1000"
+        },
+        {
+          "datasetId": "ro-population-grid-uat",
+          "indicatorId": "population_weighted_density"
+        }
+      ],
+      "level": "lau",
+      "lookFor": {
+        "en": "Look first at schooling: what link does it have alone, and what is left among municipalities alike in jobs, firms and density? Then do the same for jobs and for firms.",
+        "ro": "Uitați-vă întâi la studii: ce legătură au luate singure și ce rămâne din ea între localități cu locuri de muncă, firme și densitate asemănătoare? Apoi faceți la fel cu locurile de muncă și cu firmele."
+      },
+      "caveats": [
+        {
+          "en": "Firms pay part of the local taxes, so some of the link is built in.",
+          "ro": "Firmele plătesc o parte din taxele și impozitele locale, așa că o parte din legătură vine chiar din felul în care se strâng acești bani."
+        },
+        {
+          "en": "Own money here leaves out the shares of the income tax. It is divided by the registered population, people living abroad included.",
+          "ro": "Banii proprii sunt socotiți aici fără cotele din impozitul pe venit. Se împart la populația după domiciliu, cu tot cu cei plecați în străinătate."
+        },
+        {
+          "en": "Employees are counted where they work and firms where they have their seat.",
+          "ro": "Salariații sunt numărați acolo unde lucrează, iar firmele, acolo unde au sediul."
+        },
+        {
+          "en": "At municipal level, schooling is known only from the 2011 census.",
+          "ro": "Pe localități, nivelul de studii se cunoaște doar de la recensământul din 2011."
+        }
+      ]
+    },
+    {
+      "id": "local-turnout-age-money-jobs",
+      "theme": "civic",
+      "title": {
+        "en": "Local elections: does turnout go with age, density, money or jobs?",
+        "ro": "Alegerile locale: merge prezența la vot cu vârsta, densitatea, banii sau munca?"
+      },
+      "question": {
+        "en": "Does turnout at local elections go with a town hall's money, with jobs and schooling, or with older and sparsely populated places?",
+        "ro": "Prezența la alegerile locale merge împreună cu banii primăriei, cu munca și studiile sau cu localitățile mai îmbătrânite și mai rar populate?"
+      },
+      "mode": "explain",
+      "indicator": {
+        "datasetId": "ro-turnout-local",
+        "indicatorId": "turnout"
+      },
+      "others": [
+        {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_excl_income_tax_per_capita"
+        },
+        {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "employed_share"
+        },
+        {
+          "datasetId": "ro-census-education-shares",
+          "indicatorId": "higher_education_share"
+        },
+        {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        }
+      ],
+      "level": "lau",
+      "lookFor": {
+        "en": "See which indicators keep a link with turnout when the others are held equal and which have none. Then tick “Compare only inside each larger area”, here the county: do the answers stay?",
+        "ro": "Vedeți ce indicatori rămân legați de prezența la vot când ceilalți sunt ținuți egali și care nu au nicio legătură. Apoi bifați „Comparați doar în interiorul aceluiași județ”: rămân răspunsurile?"
+      },
+      "caveats": [
+        {
+          "en": "Turnout is divided by the voters on the lists, people living away included. Where many are away, it comes out lower.",
+          "ro": "Prezența se împarte la alegătorii de pe liste, cu tot cu cei plecați. Unde sunt mulți plecați, iese mai mică."
+        },
+        {
+          "en": "Places, not people: the table does not show who voted, nor whom they voted for.",
+          "ro": "Comparăm localități, nu oameni: tabelul nu arată cine a votat și nici cu cine."
+        },
+        {
+          "en": "The figures are from different years; schooling is from the 2011 census.",
+          "ro": "Cifrele sunt din ani diferiți; nivelul de studii este de la recensământul din 2011."
+        }
+      ]
+    },
+    {
+      "id": "longer-lives-list",
+      "theme": "health",
+      "title": {
+        "en": "What goes with a longer life in the counties?",
+        "ro": "Ce merge împreună cu o viață mai lungă în județe?"
+      },
+      "question": {
+        "en": "In the counties where people live longer, what else is different: schooling, work, housing or the economy?",
+        "ro": "În județele în care oamenii trăiesc mai mult, ce mai este diferit: școala, munca, locuințele sau economia?"
+      },
+      "mode": "with",
+      "indicator": {
+        "datasetId": "ro-life-expectancy-county",
+        "indicatorId": "life_expectancy_birth"
+      },
+      "level": "nuts3",
+      "categories": [
+        "education",
+        "economy",
+        "labour",
+        "housing",
+        "infrastructure"
+      ],
+      "lookFor": {
+        "en": "See which kinds of figures come up near the top, not which one is first: with so few counties, the order of close rows can be chance. Then open the checks of a row: does the link stay among counties alike in size, wealth and age?",
+        "ro": "Vedeți ce fel de cifre apar în partea de sus, nu care este prima: cu atât de puține județe, ordinea rândurilor apropiate poate fi întâmplătoare. Apoi deschideți verificările unui rând: rămâne legătura între județe asemănătoare ca mărime, nivel economic și vârstă?"
+      },
+      "caveats": [
+        {
+          "en": "Health figures are left out of the list, because many of them count the same deaths that life expectancy is made from.",
+          "ro": "Cifrele despre sănătate lipsesc din listă, fiindcă multe dintre ele numără chiar decesele din care se calculează speranța de viață."
+        },
+        {
+          "en": "INS divides by the people registered in the county, those living abroad included.",
+          "ro": "INS îi ia în calcul pe toți cei cu domiciliul în județ, inclusiv pe cei plecați în străinătate."
+        },
+        {
+          "en": "Places, not people: a county's value says nothing about any one resident.",
+          "ro": "Comparăm județe, nu oameni: valoarea unui județ nu spune nimic despre un locuitor anume."
+        }
+      ]
+    }
+  ]
+}

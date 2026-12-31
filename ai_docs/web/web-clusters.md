@@ -1,7 +1,7 @@
 # Web: the Analytics "Clusters" tab (ADR-0086)
 
 Read when: you change the Clusters tab.
-Last verified: 2026-12-25, 1c49b69d
+Last verified: 2026-12-31, 6e21b3c9 and the uncommitted work
 
 ## What it is
 
@@ -17,8 +17,10 @@ list, map), `shared/analytics/morans.ts`, `features/analytics/clusters-url-state
 ## How it works
 
 - URL: `tab=clusters&clind=<ds>/<ind>&cllevel=&clperiod=&clp=0.01` (absent `clp` = 0.05). Bad values → notices.
+- Examples: `Content/clusters.json` (ADR-0145) in the shared gallery and note (`features/analytics/example-gallery/`); which open and which one the view is: `clusters-templates.ts`.
+- The map draws the borders of the level above (`[overlay]`): several examples ask whether areas stop at them.
 - Levels with boundaries and ≥ 30 places. Indicators: numeric, not categorical, band bounds hidden; sensitive included.
-  Default: the file's top entry that is not sensitive (`rankedFirst`), the coarsest eligible level, the tested period.
+  Default: the first example that can open; without examples the file's top entry that is not sensitive (`rankedFirst`), the coarsest eligible level, the tested period.
 - Global I computed in the browser from the file's neighbours; equals the C# step (`MORANS_FIXTURE`, 1e-9).
 - Local Moran: 999 conditional permutations, mulberry32 seeded by FNV-1a of `<ds>/<ind>|<period>|<level>` (a link
   always shows the same map); folded pseudo p as PySAL. The note gives the count expected by chance (2·α·n).

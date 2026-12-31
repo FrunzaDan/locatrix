@@ -116,7 +116,7 @@ public sealed class LinksStep : IPipelineStep
         ArgumentNullException.ThrowIfNull(datasets);
         var countries = _countries.Select(c => c.Code).Order(StringComparer.Ordinal);
         var spec = new StringBuilder()
-            .Append(CultureInfo.InvariantCulture, $"options {_options.MinPlaces} {_options.MinRho} {_options.MaxRho} {_options.Cap} {_options.PerCategoryPair} {_options.PerIndicator} {_options.PerDataset} {_options.MinGroupPlaces} {_options.MaxControlLoss}\n")
+            .Append(CultureInfo.InvariantCulture, $"options {_options.MinPlaces} {_options.MinRho} {_options.MaxRho} {_options.Cap} {_options.PerCategoryPair} {_options.PerIndicator} {_options.PerDataset} {_options.MinGroupPlaces} {_options.MaxControlLoss} {_options.ChanceLevel} {_options.LeaveOutMostlyOneValue}\n")
             .Append(CultureInfo.InvariantCulture, $"change {LinkChanges.MinSpan} {LinkChanges.MaxSpan} {LinkChanges.Percent}\n");
         foreach (var pack in _countries)
         {
@@ -345,7 +345,8 @@ public sealed class LinksStep : IPipelineStep
                 $"{scan.YearsApart} more than {rules.MaxYearsApart ?? 0} years apart; indicators the pack's rules leave out: {ruledOut} never tested, {smallShares} shares of a group too small nationally, {old} whose latest values are older than their dataset's; {scan.NearIdentical} tested with |ρ| ≥ {_options.MaxRho}, one measure twice), " +
                 $"{l.PairsStrong} with {_options.MinRho} ≤ |ρ| < {_options.MaxRho}, {l.Links.Count} kept (at most {_options.PerCategoryPair} per pair of categories: {scan.CategoryPairCapped} strong pairs over it; " +
                 $"at most {_options.PerIndicator} per indicator: {scan.IndicatorCapped} over it; at most {_options.PerDataset} per dataset: {scan.DatasetCapped} over it; cap {_options.Cap}; the pack's pairings counted apart from all four; {scan.Mirrored} repeat a kept link with the sign turned; " +
-                $"{scan.NearCopies} join two groups of near-copies a kept link already joins; {scan.Explained} lose more than {_options.MaxControlLoss * 100 ?? 100:0} % of ρ to one control); " +
+                $"{scan.NearCopies} join two groups of near-copies a kept link already joins; {scan.Explained} lose more than {_options.MaxControlLoss * 100 ?? 100:0} % of ρ to one control; outside the pairings " +
+                $"{scan.WithinChance} no stronger than chance could make among so many pairs (|ρ| under {scan.ChanceBounds?.Least ?? 0:0.000} to {scan.ChanceBounds?.Most ?? 0:0.000}, by the number of places) and {scan.MostlyOneValue} with one value in over half the places); " +
                 $"years between the two sides, each pair at its closest years: {YearsApart(l.Links)}; " +
                 $"controls {(l.Controls.Count == 0 ? "none" : string.Join(", ", l.Controls.Select(c => c.Id)))}; " +
                 $"within {groupLevel ?? "none"}; {scan.Elapsed.TotalSeconds:0.0} s."), $"{pack.Code}/{level}");

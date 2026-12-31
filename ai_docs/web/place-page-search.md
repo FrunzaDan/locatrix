@@ -1,7 +1,7 @@
 # Web: place page, search, position words
 
 Read when: you change the place page, the search palette or category pages.
-Last verified: 2026-12-28, 2b2a11c8 and the uncommitted work
+Last verified: 2026-12-31, 6e21b3c9 and the uncommitted work
 
 ## What it is
 
@@ -13,7 +13,7 @@ old place ids and position words. Pipeline side: [place-files](../pipeline/place
 - Place files (`PlaceStore.place()`, ADR-0037): read by the place page, the God's Eye dossier
   (`shared/analytics/place-file-profile.ts`), Compare and Explore's trend; a dataset loads only where the file can't say.
   Downloads → JSON reads the datasets' credits entries when pressed and saves the whole place.
-- Place page (`features/place`): tabs in `?tab=`, on a wide window by theme (`place-tabs.ts` `THEMES`; a category no theme names stands alone; ADR-0139) (ADR-0078: Overview, Stands out, each category, Around, Data and
+- Place page (`features/place`): tabs in `?tab=`, on a wide window by theme (`place-tabs.ts` `THEMES`; a category no theme names stands alone; ADR-0139) (ADR-0078: Overview, Stands out, Similar places (municipalities, [similar](web-similar.md)), each category, Around, Data and
   sources), shared `lx-tab-bar`; a panel is built on first open and
   waits for the catalog and content (`loading`). "What is here" comes before the map if the page opens at 600 px or less. Breadcrumbs from `GeographyStore` parents.
 - What stands out here (`overview/known-for/`): up to three facts open the Overview, picked from the stand-outs: recent rates on the high side,
@@ -34,7 +34,8 @@ old place ids and position words. Pipeline side: [place-files](../pipeline/place
 - Around: neighbours, small maps of the places inside, points nearby (nothing loads until a layer is ticked; a ticked layer says what it lacks, view `map-gaps`).
 - Side by side (`?vs=<id>`, `features/place/versus/README.md`): same level only; nothing computed; "Add a third place"
   opens [web-compare](web-compare.md).
-- Twins: [twins](../pipeline/twins.md). Sources: `lx-source-chip` under every value block; links onward via `shared/url/app-links.ts`.
+- Similar places (`similar/`, `?tab=similar`): [similar](web-similar.md). Ways in: Compare's start, the link under "Among all places".
+- Twins: [twins](../pipeline/twins.md), under Similar places, on Around where the level has none; `twinsTab()` sends old links there. Sources: `lx-source-chip` under every value block; links onward via `shared/url/app-links.ts`.
 - Print: the Overview, or the header's "Print a summary" from any tab, prints `lx-place-sheet`, built on `beforeprint` from the
   place's file with no request; another tab prints itself, with its sources (`printedSources`) and a `.print-only` colophon. Everything about a place is in its downloads.
 - Search palette (ADR-0079, `shell/global-search/README.md`): `/`, Ctrl+K / ⌘K; groups On this page, places,

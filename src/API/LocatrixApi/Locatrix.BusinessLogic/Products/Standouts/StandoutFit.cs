@@ -33,19 +33,7 @@ public static class StandoutFit
     /// <paramref name="values"/> (owner, 2026-12-11): ranks of mostly tied values (shares that are 0 almost everywhere)
     /// make every other place look far from its fit, so such an indicator is not fitted. Exactly half is fitted.
     /// </summary>
-    public static bool MostlyOneValue(IReadOnlyList<double> values)
-    {
-        ArgumentNullException.ThrowIfNull(values);
-        var counts = new Dictionary<double, int>();
-        var most = 0;
-        foreach (var value in values)
-        {
-            var count = counts[value] = counts.GetValueOrDefault(value) + 1;
-            most = Math.Max(most, count);
-        }
-
-        return most * 2 > values.Count;
-    }
+    public static bool MostlyOneValue(IReadOnlyList<double> values) => LinkStatistics.MostlyOneValue(values);
 
     /// <summary>
     /// Fits the indicator's ranks on the controls' ranks over places that have every value (the caller passes only

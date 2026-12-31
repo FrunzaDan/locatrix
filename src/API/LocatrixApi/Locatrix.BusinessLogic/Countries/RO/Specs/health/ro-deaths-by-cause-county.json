@@ -39,6 +39,30 @@
         "en": "too few deaths seem to be recorded in Vâlcea county in 2011–2024; the reason is not known",
         "ro": "în județul Vâlcea par să fie înregistrate prea puține decese în 2011–2024; motivul nu este cunoscut"
       }
+    },
+    {
+      "places": ["RO122", "RO114", "RO124", "RO212", "RO213", "RO311", "RO313", "RO415"],
+      "indicators": ["deaths_other_causes"],
+      "years": [
+        { "from": 2025, "to": 2025 }
+      ],
+      "code": "other_causes_high_2025",
+      "label": {
+        "en": "in 2025 this county has at least twice as many deaths from “other causes” as in 2024; the reason is not known",
+        "ro": "în 2025, județul are de cel puțin două ori mai multe decese din „alte cauze” decât în 2024; motivul nu este cunoscut"
+      }
+    },
+    {
+      "places": ["RO213"],
+      "indicators": ["deaths_neoplasms"],
+      "years": [
+        { "from": 2025, "to": 2025 }
+      ],
+      "code": "neoplasms_low_2025",
+      "label": {
+        "en": "in 2025 most deaths from neoplasms in Iași county seem to be counted under other causes; the reason is not known",
+        "ro": "în 2025, cele mai multe decese prin tumori din județul Iași par să fie trecute la alte cauze; motivul nu este cunoscut"
+      }
     }
   ],
   "indicators": [
@@ -318,6 +342,10 @@
     {
       "en": "Vâlcea county: in every year from 2011 to 2024 its share of Romania's deaths was lower than in any year from 1994 to 2010 (1.8–2.1 %), down to 1.2 % in 2023. In 2025 it was 1.9 % again: INS counts 4,661 deaths there, after 3,301 in 2024, while the national total fell. The publisher neither marks nor explains this, and the reason is not known. The values are published unchanged; those the county's deaths enter carry a note for these years. The totals of its region and of the country include the same deaths.",
       "ro": "Județul Vâlcea: în fiecare an din 2011 până în 2024, ponderea sa în decesele din România a fost mai mică decât în oricare an din 1994–2010 (1,8–2,1 %) și a coborât până la 1,2 % în 2023. În 2025 a revenit la 1,9 %: INS numără acolo 4.661 de decese, după 3.301 în 2024, deși totalul pe țară a scăzut. Instituția care publică datele nu semnalează și nu explică acest lucru, iar motivul nu este cunoscut. Valorile sunt publicate neschimbate; cele în care intră decesele județului au o notă pentru acești ani. Totalurile regiunii și ale țării cuprind aceleași decese."
+    },
+    {
+      "en": "Causes of death in 2025: deaths seem to have moved between causes. In Iași county deaths from neoplasms fall from 1,881 (2024) to 275, while “other causes” rise from 264 to 1,177. “Other causes” at least double in seven more counties (Argeș, Botoșani, Brașov, Dâmbovița, Harghita, Maramureș, Vâlcea) and rise from 6,323 to 9,741 in the whole country. INS does not explain it and has not revised 2025 yet, so use 2024 or earlier to compare causes. Deaths from all causes together are not affected.",
+      "ro": "Cauzele de deces în 2025: unele decese par să fi trecut de la o cauză la alta. În județul Iași, decesele prin tumori scad de la 1.881 (2024) la 275, iar „alte cauze” cresc de la 264 la 1.177. „Alte cauze” cel puțin se dublează în alte șapte județe (Argeș, Botoșani, Brașov, Dâmbovița, Harghita, Maramureș, Vâlcea) și cresc de la 6.323 la 9.741 în toată țara. INS nu dă o explicație și nu a revizuit încă anul 2025, așa că pentru a compara cauzele folosiți 2024 sau un an anterior. Decesele din toate cauzele la un loc nu sunt afectate."
     }
   ],
   "checks": {

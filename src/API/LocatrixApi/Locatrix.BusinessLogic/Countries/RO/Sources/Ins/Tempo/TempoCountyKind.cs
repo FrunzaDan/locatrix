@@ -57,12 +57,9 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
         }
 
         check.That(file.Unplaced is null || !string.IsNullOrWhiteSpace(file.Unplaced.Label), "'unplaced' has no 'label'.");
-        check.That(file.Withheld is null || file.Withheld.Count > 0, "'withheld' is empty.");
-        foreach (var w in file.Withheld ?? [])
+        foreach (var i in file.Indicators.Where(i => i.PerUnitOf is not null))
         {
-            check.That(w.Places is { Count: > 0 } && w.Places.All(p => PlaceIdRegex().IsMatch(p)), "a 'withheld' entry needs place ids.");
-            check.That(w.Year is >= 1900 and <= 2100, $"'withheld' year {w.Year} is not a plausible year.");
-            check.That(w.ToYear is null || (w.ToYear > w.Year && w.ToYear <= 2100), $"'withheld' toYear {w.ToYear} is not after {w.Year}.");
+            check.That(i.Aggregation == "none" && i.PerUnitOf != i.Id && file.Indicators.Any(o => o.Id == i.PerUnitOf), $"indicator {i.Id}: 'perUnitOf' names another indicator of the file, for an average (aggregation none).");
         }
 
         check.That(file.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {file.FirstYear} is not a plausible year.");
@@ -89,7 +86,7 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags,
             [
                 .. file.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) }, i.Fixed, TempoLocalityKind.Breaks(check, i.SeriesBreaks, $"indicator {i.Id} "), i.UnitOption, i.ContinuedBy)),
+                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) }, i.Fixed, TempoLocalityKind.Breaks(check, i.SeriesBreaks, $"indicator {i.Id} "), i.UnitOption, i.ContinuedBy, i.PerUnitOf)),
             ],
             [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))],
             file.FirstYear,
@@ -99,8 +96,23 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             PlaceFlags.Read(check, file.PlaceFlags, TempoLocalityKind.BreakCodes(file.SeriesBreaks, file.Indicators), file.Indicators.Select(i => i.Id)),
             file.SumMonths,
             file.Unplaced is { } unplaced ? new TempoUnplaced(unplaced.Label.Trim(), check.Text(unplaced.Note, "unplaced note")) : null,
-            file.Withheld?.Select(w => new TempoWithheld(w.Places, w.Year, check.Text(w.Note, "withheld note"), w.ToYear)).ToList());
+            ReadWithheld(check, file.Withheld, file.Indicators));
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
+    }
+
+    /// <summary>Checks and reads <c>withheld</c>, for <c>tempo-locality</c> too; null when the file has none.</summary>
+    internal static List<TempoWithheld>? ReadWithheld(SpecFileChecker check, IReadOnlyList<TempoWithheldSpecFile>? withheld, IReadOnlyList<TempoIndicatorSpecFile> indicators)
+    {
+        check.That(withheld is null || withheld.Count > 0, "'withheld' is empty.");
+        foreach (var w in withheld ?? [])
+        {
+            check.That(w.Places is { Count: > 0 } && w.Places.All(p => PlaceIdRegex().IsMatch(p)), "a 'withheld' entry needs place ids.");
+            check.That(w.Year is >= 1900 and <= 2100, $"'withheld' year {w.Year} is not a plausible year.");
+            check.That(w.ToYear is null || (w.ToYear > w.Year && w.ToYear <= 2100), $"'withheld' toYear {w.ToYear} is not after {w.Year}.");
+            check.That(w.Indicators is null || (w.Indicators.Count > 0 && w.Indicators.All(id => indicators.Any(i => i.Id == id))), $"'withheld' {w.Year}: 'indicators' names indicators of the file.");
+        }
+
+        return withheld?.Select(w => new TempoWithheld(w.Places, w.Year, check.Text(w.Note, "withheld note"), w.ToYear, w.Indicators)).ToList();
     }
 
     protected override void AddBuilders(IServiceCollection services, IReadOnlyList<TempoCountySpec> specs)
@@ -156,7 +168,8 @@ public sealed record TempoCountySpecFile(
 
 /// <param name="Places">Places whose values are left out: the wrong one and the sums INS made with it.</param>
 /// <param name="Note">Published in the dataset's notes: what was wrong and how it shows.</param>
-public sealed record TempoWithheldSpecFile(IReadOnlyList<string> Places, int Year, LocalisedText Note, int? ToYear = null);
+/// <param name="Indicators">The indicators concerned; absent: every one of the file.</param>
+public sealed record TempoWithheldSpecFile(IReadOnlyList<string> Places, int Year, LocalisedText Note, int? ToYear = null, IReadOnlyList<string>? Indicators = null);
 
 /// <param name="Label">The label as the matrix writes it.</param>
 /// <param name="Note">Published in the dataset's notes.</param>

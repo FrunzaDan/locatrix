@@ -178,11 +178,11 @@ describe('LineChartComponent source flags', () => {
     expect(option.series[0].markLine?.data).toEqual([
       {
         xAxis: '2023',
-        name: 'Break in series: North',
+        name: 'Break in series',
         label: { position: 'insideEndBottom' },
       },
     ]);
-    expect(lines()).toEqual({ XX1: ['Break in series: North'] });
+    expect(lines()).toEqual({ XX1: ['Break in series'] });
     expect(chart.breakLines().series[0].markLine?.data[0]).toHaveProperty('label', {
       position: 'insideEndBottom',
     });

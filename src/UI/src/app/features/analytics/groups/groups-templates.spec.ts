@@ -4,6 +4,7 @@ import {
   availableGroupsTemplates,
   groupsTemplateParams,
   matchingGroupsTemplate,
+  shownGroupsExample,
 } from './groups-templates';
 import { parseGroups } from '../groups-url-state';
 
@@ -96,5 +97,30 @@ describe('groups templates (wave 19, agent G)', () => {
     expect(matchingGroupsTemplate([BY_REGION, BY_PARTY], state)?.id).toBe('money-by-party');
     expect(matchingGroupsTemplate([BY_PARTY], { ...state, within: false })).toBeUndefined();
     expect(matchingGroupsTemplate([BY_PARTY], { ...state, byPeriod: '2016' })).toBeUndefined();
+  });
+
+  it('keep their notes while the view splits the same indicator by the same grouping', () => {
+    const all = [BY_PARTY, BY_REGION];
+    const state = parseGroups(groupsTemplateParams(BY_REGION) as Record<string, string>);
+    expect(shownGroupsExample(all, state)).toEqual({
+      template: BY_REGION,
+      activeId: 'money-by-region',
+      back: null,
+    });
+    for (const changed of [
+      { ...state, period: '2020' },
+      { ...state, level: 'nuts3' },
+      { ...state, values: 'capita' },
+      { ...state, within: true },
+    ]) {
+      expect(shownGroupsExample(all, changed)).toEqual({
+        template: BY_REGION,
+        activeId: null,
+        back: groupsTemplateParams(BY_REGION),
+      });
+    }
+    // Another grouping or indicator asks something else.
+    expect(shownGroupsExample(all, { ...state, by: 'size' })).toBeNull();
+    expect(shownGroupsExample(all, { ...state, indicator: 'xx-money/other' })).toBeNull();
   });
 });

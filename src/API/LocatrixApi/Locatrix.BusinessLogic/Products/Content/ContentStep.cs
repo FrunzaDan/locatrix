@@ -20,7 +20,7 @@ namespace Locatrix.BusinessLogic.Products.Content;
 
 /// <summary>
 /// Country content as published data (ADR-0063): each pack's <see cref="ICountryPack.ContentFolder"/>
-/// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>, <c>gaps.json</c>, <c>events.json</c>, <c>views/*.json</c>), every id checked against this build's catalog
+/// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>, <c>gaps.json</c>, <c>clusters.json</c>, <c>standouts.json</c>, <c>relations.json</c>, <c>distances.json</c>, <c>events.json</c>, <c>views/*.json</c>), every id checked against this build's catalog
 /// as scenes are (ADR-0043; the views' map layers against the overlays and live layers, ADR-0117), written to <c>content/&lt;CC&gt;.json</c> and, per catalog language,
 /// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c> (ADR-0065: plain texts, so a tab reads its language only); the
 /// catalog's country entry names the first, the first names the others. An entry with a problem (an unknown dataset, indicator, level or period, a
@@ -168,7 +168,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
             var catalog = new ContentCatalog(
                 code, [.. pack.Levels(new Dictionary<string, string>()).Select(l => l.Id)], datasets, _languages,
                 [.. (overlays ?? []).Where(o => o.CountryCode == code && o.Status != DatasetStatus.Failed).Select(o => o.Id)],
-                [.. pack.LiveLayers.Select(l => l.Id)]);
+                [.. pack.LiveLayers.Select(l => l.Id)], PlaceLevels(code));
             var countLayers = new CountLayers(
                 _store, datasets, [.. (overlays ?? []).Where(o => o.CountryCode == code && o.Status != DatasetStatus.Failed)]);
             var (content, examples, entries, kept) = Build(code, catalog, countLayers, issues);
@@ -200,6 +200,10 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         var correlations = Load<CorrelationsContentFile>(files, ContentFiles.Correlations, issues);
         var groups = Load<GroupsContentFile>(files, ContentFiles.Groups, issues);
         var gaps = Load<GapsContentFile>(files, ContentFiles.Gaps, issues);
+        var clusters = Load<ClustersContentFile>(files, ContentFiles.Clusters, issues);
+        var standouts = Load<StandoutsContentFile>(files, ContentFiles.Standouts, issues);
+        var relations = Load<RelationsContentFile>(files, ContentFiles.Relations, issues);
+        var distances = Load<DistancesContentFile>(files, ContentFiles.Distances, issues);
         var events = Load<EventsContentFile>(files, ContentFiles.Events, issues);
         var dashboardPath = $"{files[0].Path[..files[0].Path.LastIndexOf('/')]}/{ContentFiles.Dashboard}";
 
@@ -212,7 +216,8 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
             collation = null;
         }
 
-        var hasExamples = correlations is not null || groups is not null || gaps is not null;
+        var hasExamples = correlations is not null || groups is not null || gaps is not null
+            || clusters is not null || standouts is not null || relations is not null || distances is not null;
         var content = new CountryContentArtifact(
             CountryContentArtifact.CurrentSchemaVersion, "", code, collation, plurals, coverage.Count == 0 ? null : coverage,
             counter.Keep(dashboardPath, "KPI", dashboard?.Kpis, (k, i) => $"{i + 1} ({k.Ref.DatasetId}/{k.Ref.IndicatorId})", k => ContentChecks.Problems(k, catalog)),
@@ -233,13 +238,36 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         var keptGroups = counter.KeepExamples(files, ContentFiles.Groups, groups?.Groups, e => e.Id, e => ContentChecks.Problems(e, catalog));
         var keptGaps = counter.KeepExamples(files, ContentFiles.Gaps, gaps?.Gaps, e => e.Id, e => ContentChecks.Problems(e, catalog));
 
-        // The Gaps list is an additive optional member of contract v4 (ADR-0070): written when the country has a Gaps
-        // file, left out otherwise, so a country without one publishes the examples file as before.
+        var keptClusters = counter.KeepExamples(files, ContentFiles.Clusters, clusters?.Clusters, e => e.Id, e => ContentChecks.Problems(e, catalog));
+        var keptStandouts = counter.KeepExamples(files, ContentFiles.Standouts, standouts?.Standouts, e => e.Id, e => ContentChecks.Problems(e, catalog));
+        var keptRelations = counter.KeepExamples(files, ContentFiles.Relations, relations?.Relations, e => e.Id, e => ContentChecks.Problems(e, catalog));
+        var keptDistances = counter.KeepExamples(files, ContentFiles.Distances, distances?.Distances, e => e.Id, e => ContentChecks.Problems(e, catalog));
+
+        // The lists from Gaps on are additive optional members (ADR-0070): each is written when the country has its file,
+        // left out otherwise, so a country without one publishes the examples file as before.
         var examples = _languages.Select(language => new ContentExamplesArtifact(
             ContentExamplesArtifact.CurrentSchemaVersion, "", code, language,
             [.. keptCorrelations.Select(e => e.In(language))], [.. keptGroups.Select(e => e.In(language))],
-            gaps is null ? null : [.. keptGaps.Select(e => e.In(language))])).ToList();
+            gaps is null ? null : [.. keptGaps.Select(e => e.In(language))],
+            clusters is null ? null : [.. keptClusters.Select(e => e.In(language))],
+            standouts is null ? null : [.. keptStandouts.Select(e => e.In(language))],
+            relations is null ? null : [.. keptRelations.Select(e => e.In(language))],
+            distances is null ? null : [.. keptDistances.Select(e => e.In(language))])).ToList();
         return (content, examples, counter.Read, counter.Published);
+    }
+
+    /// <summary>The level of each published place, read only when a view names places (ADR-0145); null: no view does.</summary>
+    private Dictionary<string, string>? PlaceLevels(string code)
+    {
+        if (!_files.Any(f => f.CountryCode == code && ContentFiles.ViewIdOf(f) is not null && f.Json.Contains("\"places\"", StringComparison.Ordinal))
+            || _store.Read($"geo/{code}/entities.json") is not { } stored)
+        {
+            return null;
+        }
+
+        using var document = JsonDocument.Parse(stored);
+        return document.RootElement.GetProperty("entities").EnumerateArray()
+            .ToDictionary(e => e.GetProperty("id").GetString()!, e => e.GetProperty("level").GetString()!, StringComparer.Ordinal);
     }
 
     /// <summary>The written views (ADR-0104) without a problem; one with a problem is left out whole. Null without view files.</summary>
@@ -336,7 +364,8 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     }
 
     private bool HasExamples(string code) =>
-        _files.Any(f => f.CountryCode == code && ContentFiles.NameOf(f) is ContentFiles.Correlations or ContentFiles.Groups or ContentFiles.Gaps);
+        _files.Any(f => f.CountryCode == code && ContentFiles.NameOf(f) is ContentFiles.Correlations or ContentFiles.Groups or ContentFiles.Gaps
+            or ContentFiles.Clusters or ContentFiles.Standouts or ContentFiles.Relations or ContentFiles.Distances);
 
     /// <summary>Every map layer a view names, or the view <paramref name="viewId"/> alone.</summary>
     private HashSet<string> InputLayerIds(string? viewId = null)
@@ -386,6 +415,19 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
                         break;
                     case ContentFiles.Gaps:
                         ids.UnionWith(ContentFiles.Read<GapsContentFile>(file).Gaps.Select(e => e.Indicator.DatasetId));
+                        break;
+                    case ContentFiles.Clusters:
+                        ids.UnionWith(ContentFiles.Read<ClustersContentFile>(file).Clusters.Select(e => e.Indicator.DatasetId));
+                        break;
+                    case ContentFiles.Standouts:
+                        ids.UnionWith(ContentFiles.Read<StandoutsContentFile>(file).Standouts.Select(e => e.Indicator.DatasetId));
+                        break;
+                    case ContentFiles.Distances:
+                        ids.UnionWith(ContentFiles.Read<DistancesContentFile>(file).Distances.Select(e => e.Indicator.DatasetId));
+                        break;
+                    case ContentFiles.Relations:
+                        ids.UnionWith(ContentFiles.Read<RelationsContentFile>(file).Relations
+                            .SelectMany(e => (e.Others ?? []).Prepend(e.Indicator)).Select(i => i.DatasetId));
                         break;
                     default:
                         break;

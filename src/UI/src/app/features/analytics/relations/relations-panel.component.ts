@@ -19,6 +19,7 @@ import { isNotPublished } from '../../../core/data/catalog-files';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { formatNumber } from '../../../core/i18n/format';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { ContentStore } from '../../../core/stores/content-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
 import { parseIndicatorKey } from '../../../interfaces/catalog';
@@ -30,6 +31,9 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { MIN_PAIR_PLACES } from '../../../shared/analytics/analytics-questions';
 import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-state';
+import { exampleCards } from '../example-gallery/example-cards';
+import { ExampleGalleryComponent } from '../example-gallery/example-gallery.component';
+import { ExampleNoteComponent } from '../example-gallery/example-note.component';
 import {
   MAX_EXPLAIN,
   parseRelations,
@@ -45,6 +49,11 @@ import {
   relationForbidden,
 } from './relations-data';
 import { RelationsExplainComponent } from './relations-explain.component';
+import {
+  availableRelationsTemplates,
+  shownRelationsExample,
+  relationsTemplateParams,
+} from './relations-templates';
 import { RelationsWithComponent } from './relations-with.component';
 
 /** What the panel resolved from the URL and the file: the state written back and the notices. */
@@ -68,6 +77,8 @@ interface Resolved {
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [FORM_FIELD_DEFAULTS],
   imports: [
+    ExampleGalleryComponent,
+    ExampleNoteComponent,
     IconComponent,
     MatButton,
     MatFormFieldModule,
@@ -82,6 +93,7 @@ interface Resolved {
 export class RelationsPanelComponent {
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
   private readonly geography = inject(GeographyStore);
   private readonly config = inject(APP_CONFIG);
 
@@ -176,7 +188,40 @@ export class RelationsPanelComponent {
   protected readonly categories = computed(() => this.resolved().categories);
   protected readonly grades = computed(() => this.resolved().grades);
 
+  // ---- Examples (ADR-0145) ----
+
+  /** The country's examples the tab can open, judged by the file of the level on screen where they are of that level. */
+  private readonly examples = computed(() =>
+    availableRelationsTemplates(
+      this.content.relationsTemplates() ?? [],
+      this.catalog.indicatorOptions(),
+      this.levels(),
+      this.set(),
+    ),
+  );
+  protected readonly cards = computed(() =>
+    exampleCards(
+      this.examples(),
+      relationsTemplateParams,
+      (t) => this.catalog.indicatorOption(t.indicator)?.indicator,
+      (l) => this.catalog.levelPlural(l),
+    ),
+  );
+  /** The example the view is or was changed from, also from a shared link; the level is the one on screen, even where the link has none. */
+  protected readonly shown = computed(() =>
+    shownRelationsExample(this.examples(), {
+      ...this.requested(),
+      mode: this.mode(),
+      level: this.level(),
+      indicator: this.indicator(),
+      categories: this.categories(),
+      y: this.y(),
+      xs: this.xs(),
+    }),
+  );
+
   constructor() {
+    this.content.loadExamples();
     effect(() => {
       if (!this.ready()) {
         return;

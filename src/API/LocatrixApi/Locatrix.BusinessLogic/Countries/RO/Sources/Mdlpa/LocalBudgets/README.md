@@ -41,13 +41,23 @@ They mean "local-budget spending only": what the money pays for is not verified.
   side by column number (rows must match one to one, or the year fails); column 22 is in two parts and compared; the
   subtotal sheets become per-county summaries checked against the UAT sheets. No "total TARA" or "total CJ" rows.
 - 2025 columns are the 2024 table's (layout `2025` = `Columns2024`): same numbers 1-50, codes and meaning. 42 "Cultua, recreere si religie" is misspelt (read by codes 57 and 67.02,
-  reported once). No column changed meaning, so no series break flag.
+  reported once). No column changed meaning.
 - 2025 column 12 (11.02.07) is "X" (not applicable) on every row: no value is published for that line in 2025, while sums and identity checks read it as 0 (reported).
 - 2025 rows give the town hall's fiscal code ("4562923 - MUNICIPIUL ALBA IULIA"), not SIRUTA: matched by name.
 - The county council's fund (04.02.05) has a line from 2019, but it is almost empty until 2022 (89 UATs in 2019, none in 2022) and
   full from 2023 (3,106 UATs), when own revenue without the income-tax lines falls: the median UAT has 279 lei per inhabitant in 2018, 393 in
-  2019, 571 in 2022, 460 in 2023. The fund most likely stayed in own revenue. Flagged as breaks in 2019 and 2023 (`CountyFundBreaks`), UAT headline
-  dataset only; the per-inhabitant ratio inherits them. A comparison of 2018 with 2024 is refused too, though the two may be alike.
+  2019, 571 in 2022, 460 in 2023. The fund most likely stayed in own revenue. Flagged as breaks in 2019 and 2023, UAT headline
+  dataset only. A comparison of 2018 with 2024 is refused too, though the two may be alike.
+- All breaks are in `LocalBudgetBuilder.Breaks` (line ids, level, year); ratios inherit them. Labels say what the tables show, never why.
+  - 2018, UATs: education 15.7 to 4.0 bn lei, personnel 20.3 to 10.4, VAT 11.02.02 17.1 to 5.0, and the two totals. No source for the reason is on disk.
+    County councils: education only (1.1 to 0.4).
+  - 2025, both levels: own revenue with income tax, and the VAT equalisation line.
+    Equalisation money is more on 04.02.04 (own revenue), less on 11.02.06 (UATs 9.4 to 2.3 bn).
+  - 11.02.02 dips in 2019 (5.0, 1.6, 5.1 bn): a note, no flag.
+- Capital 2024 (title 70, UATs 14.2 to 27.3 bn) rises while title 58 falls to a tenth: a note, no flag.
+- 2022, sheet 17 (Dolj): the 104 communes repeat own revenue, 04.02.01 and 04.02.04 of four towns (26 each), total revenue is added up from them.
+  `LocalBudgetCopies` withholds those lines for the communes, Dolj and the country (`value.copied_rows`). It looks at every year: three places of a county with
+  the same three amounts, one on a line of their own taxes, staff or purchases (grants do repeat by rule: Olt 2014, Mureș 2023); a new case keeps no row until its original is added to `Originals` by hand.
 - A year whose workbook cannot be read (damaged, not a workbook, cut-off) is warned (`source.missing_resource`) and
   left out; the other years are built.
 - A year with no layout is `source.edition_not_read`; a month other than

@@ -86,6 +86,27 @@ public sealed partial class TempoCountyBuilder
         return [.. earlier.Where(o => !Replaced(o))];
     }
 
+    /// <summary>
+    /// The values without the averages over nothing: an indicator with <see cref="TempoIndicator.PerUnitOf"/> has no value where that one is 0
+    /// (INS writes a yield of 0 for a crop nobody sowed).
+    /// </summary>
+    public static List<Observation> WithoutUnits(IReadOnlyList<Observation> observations, IReadOnlyList<TempoIndicator> indicators, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(observations);
+        ArgumentNullException.ThrowIfNull(indicators);
+        ArgumentNullException.ThrowIfNull(issues);
+        var unitOf = indicators.Where(i => i.PerUnitOf is not null).ToDictionary(i => i.Definition.Id, i => i.PerUnitOf!, StringComparer.Ordinal);
+        var none = observations.Where(o => o.Value == 0).Select(o => (o.IndicatorId, o.GeoId, o.Period)).ToHashSet();
+        bool OverNothing(Observation o) => unitOf.TryGetValue(o.IndicatorId, out var unit) && none.Contains((unit, o.GeoId, o.Period));
+        var left = observations.Where(OverNothing).ToList();
+        if (left.Count > 0)
+        {
+            issues.Info("value.over_nothing", $"{left.Count} averages have no value because what they are measured over is 0 (a yield without an area): {string.Join(", ", left.Take(10).Select(o => $"{o.IndicatorId} {o.GeoId} {o.Period}"))}{(left.Count > 10 ? ", …" : "")}.");
+        }
+
+        return [.. observations.Where(o => !OverNothing(o))];
+    }
+
     /// <summary>The values without those the spec withholds; each one left out is named, and an entry that matches nothing is reported.</summary>
     public static List<Observation> Withhold(IReadOnlyList<Observation> observations, IReadOnlyList<TempoWithheld>? withheld, IssueLog issues)
     {
@@ -96,7 +117,7 @@ public sealed partial class TempoCountyBuilder
         {
             var period = w.ToYear is { } to ? string.Create(CultureInfo.InvariantCulture, $"{w.Year}–{to}") : w.Year.ToString(CultureInfo.InvariantCulture);
             var periods = Enumerable.Range(w.Year, (w.ToYear ?? w.Year) - w.Year + 1).Select(y => y.ToString(CultureInfo.InvariantCulture)).ToHashSet(StringComparer.Ordinal);
-            var found = result.Where(o => periods.Contains(o.Period) && w.Places.Contains(o.GeoId, StringComparer.Ordinal)).ToList();
+            var found = result.Where(o => periods.Contains(o.Period) && w.Places.Contains(o.GeoId, StringComparer.Ordinal) && w.Indicators?.Contains(o.IndicatorId, StringComparer.Ordinal) != false).ToList();
             if (found.Count == 0)
             {
                 issues.Warning("source.value_withheld", $"Nothing to withhold for {string.Join(", ", w.Places)} in {period}: check the spec against the source.", period);

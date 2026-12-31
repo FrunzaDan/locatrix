@@ -31,6 +31,10 @@
     {
       "en": "Population is a 1 January figure, so the twelve months of a year are divided by the same number; a month of a year whose population is not published yet has no value, never an estimate.",
       "ro": "Populația este cea de la 1 ianuarie, așa că toate cele douăsprezece luni ale unui an se împart la aceeași cifră. Lunile unui an pentru care populația nu este încă publicată nu au valoare; nu punem niciodată o estimare."
+    },
+    {
+      "en": "Values per resident divide by Eurostat's resident population, which follows the 2021 census from 2022 on: some counties jump between 2021 and 2022: Ilfov +8.3 %, Bistrița-Năsăud +6.9 %, Timiș and Caraș-Severin −7.5 % (Romania −0.8 %). Part of the change of a value between these two years comes from this.",
+      "ro": "Valorile pe rezident se împart la populația rezidentă Eurostat, care din 2022 urmează recensământul din 2021: unele județe fac un salt între 2021 și 2022: Ilfov +8,3 %, Bistrița-Năsăud +6,9 %, Timiș și Caraș-Severin −7,5 % (România −0,8 %). O parte din schimbarea unei valori între acești doi ani vine de aici."
     }
   ],
   "ratios": [
