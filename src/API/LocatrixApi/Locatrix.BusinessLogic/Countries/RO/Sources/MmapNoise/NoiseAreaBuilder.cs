@@ -1,4 +1,5 @@
 using System.Globalization;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
@@ -14,7 +15,8 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.MmapNoise;
 /// <c>ro-noise-area</c>: km² of every UAT, county and the country inside the bands of the strategic noise maps. A UAT no band
 /// touches has no value, not 0: most roads and all city streets are not mapped, so nothing says it is quiet.
 /// </summary>
-public sealed class NoiseAreaBuilder : IDatasetBuilder, IDeclaresChecks, IRomaniaSpecific, IRareStep
+/// <param name="cache">Keeps the measured areas between builds (<see cref="NoiseAreaMeasure"/>); null: measured every time.</param>
+public sealed class NoiseAreaBuilder(IComputeCache? cache = null) : IDatasetBuilder, IDeclaresChecks, IRomaniaSpecific, IRareStep
 {
     public const string AnyId = "noise_area_km2";
     public const string LoudId = "noise_area_65_km2";
@@ -57,25 +59,23 @@ public sealed class NoiseAreaBuilder : IDatasetBuilder, IDeclaresChecks, IRomani
     {
         ArgumentNullException.ThrowIfNull(context);
         var (polygons, source) = await PlacePolygons.LoadAllAsync(context, ct);
-        var places = PlacePolygons.ToLaea(polygons);
+        var files = await NoiseSource.FilesAsync(context.Raw, ct);
+        var measure = ReducedCache.GetOrCompute(cache, DatasetId, NoiseAreaMeasure.CacheKey(files.Files, polygons),
+            () => NoiseAreaMeasure.Compute(files.Files, polygons, context.Issues, ct), context.Issues);
+
         var observations = new List<Observation>();
-        var day = await NoiseSource.LoadAsync(context.Raw, context.Issues, NoiseMetric.WholeDay, ct);
-        void Add(string id, NoiseBands bands, Func<NoisePiece, bool> of)
+        foreach (var bands in new[] { measure.Day, measure.Night })
         {
-            var pieces = bands.Pieces.Where(of).Select(p => p.Area).ToList();
-            var inside = PlacePolygons.SquareKmInside(pieces, places, ct);
-            context.Issues.Info("value.totals", string.Create(CultureInfo.InvariantCulture,
-                $"{id}: {inside.Values.Sum():0.0} km² in {inside.Count} UATs, from {pieces.Count} pieces that add up to {pieces.Sum(p => p.Area) / 1_000_000:0.0} km² with overlaps."));
-            observations.AddRange(PlaceSums.Observations(id, NoiseSource.Period, inside, context.Geography, 4));
+            context.Issues.Replay(bands.Issues);
+            foreach (var (id, pieces, piecesKm2, inside) in bands.Areas)
+            {
+                context.Issues.Info("value.totals", string.Create(CultureInfo.InvariantCulture,
+                    $"{id}: {inside.Values.Sum():0.0} km² in {inside.Count} UATs, from {pieces} pieces that add up to {piecesKm2:0.0} km² with overlaps."));
+                observations.AddRange(PlaceSums.Observations(id, NoiseSource.Period, inside, context.Geography, 4));
+            }
         }
 
-        Add(AnyId, day, _ => true);
-        Add(LoudId, day, p => p.From >= 65);
-        Add(RoadId, day, p => p.Origin == NoiseSource.Road);
-        Add(RailId, day, p => p.Origin == NoiseSource.Rail);
-        var night = await NoiseSource.LoadAsync(context.Raw, context.Issues, NoiseMetric.Night, ct);
-        Add(NightId, night, _ => true);
-        context.RowsRead = day.Rows + night.Rows;
+        context.RowsRead = measure.Day.Rows + measure.Night.Rows;
 
         var draft = new DatasetDraft(
             DatasetId,
@@ -83,7 +83,7 @@ public sealed class NoiseAreaBuilder : IDatasetBuilder, IDeclaresChecks, IRomani
             "How many km² of every municipality, town and commune, of every county and of the country hear main roads, main railways or Otopeni airport loudly. Computed by Clar from the EU's strategic noise maps for the traffic of 2021 (Ministry of Environment) and ANCPI's boundaries.",
             Categories.Environment, ["noise", "roads", "railways", "airport", "uat", "county"],
             [SourceRegistry.MmapNoiseMaps.Id, .. source.SourceIds], TemporalResolution.Snapshot, "Every five years, with the new strategic noise maps",
-            Indicators, [.. day.SourceUrls, source.SourceUrl], day.RetrievedAt, day.SourceUpdatedAt is { Length: >= 10 } u ? u[..10] : null,
+            Indicators, [.. files.Files.Select(f => f.Url), source.SourceUrl], files.RetrievedAt, files.SourceUpdatedAt is { Length: >= 10 } u ? u[..10] : null,
             [
                 "A place without a value is not a quiet place: no mapped road, railway or airport is heard there, or none was mapped.",
                 NoiseNotes.WhatIsMissing,

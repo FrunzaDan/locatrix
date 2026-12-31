@@ -119,18 +119,20 @@ export function countOf(artifact: Pick<ObservationsArtifact, 'rows'>): number {
   return TABLES.get(artifact)?.reduce((sum, t) => sum + t.count, 0) ?? artifact.rows.length;
 }
 
-/** `head` with the values of `tables`: its rows are built when first asked for. */
+/**
+ * `head` with the values of `tables`. Its `rows` are built at every read and not kept, as they take many times the
+ * memory of the tables: read them once, and use `countOf` for their number.
+ */
 export function withTables<T extends object>(
   head: T,
   columns: ObservationsArtifact['columns'],
   tables: readonly ObservationTable[],
 ): T & Pick<ObservationsArtifact, 'columns' | 'rows'> {
-  let rows: readonly ObservationRow[] | undefined;
   const artifact = {
     ...head,
     columns,
     get rows() {
-      return (rows ??= tables.flatMap((t) => t.rows(columns.length === FLAGGED.length)));
+      return tables.flatMap((t) => t.rows(columns.length === FLAGGED.length));
     },
   };
   TABLES.set(artifact, tables);

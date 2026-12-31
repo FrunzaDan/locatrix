@@ -27,9 +27,16 @@ public sealed record AnarFloodArea(int Id, FloodScenario Scenario, FloodCause Ca
 /// <summary>An area whose shape the source's server cannot give: what is known of it, and the middle of its box.</summary>
 public sealed record MissingFloodArea(int Id, FloodScenario Scenario, FloodCause Cause, Point Middle);
 
-/// <param name="Climate">Areas left out: the source's second set for the 1 % flood (<see cref="AnarFloodZones.ClimateCategory"/>).</param>
+/// <param name="Repaired">How many areas were invalid as given and were repaired.</param>
 /// <param name="LoadedOn">The day the source loaded the areas (<c>beginLifespanVersion</c>, latest).</param>
-public sealed record AnarFloodAreas(IReadOnlyList<AnarFloodArea> Areas, IReadOnlyList<MissingFloodArea> Missing, int Climate, string LoadedOn, DateTimeOffset RetrievedAt);
+public sealed record AnarFloodAreas(IReadOnlyList<AnarFloodArea> Areas, IReadOnlyList<MissingFloodArea> Missing, int Repaired, string LoadedOn);
+
+/// <summary>The answer that holds the shapes of these areas; for one area whose shape the server cannot give, the two answers that describe it.</summary>
+public sealed record AnarFloodFile(IReadOnlyList<int> Ids, RawFile? Shapes, RawFile? Facts = null, RawFile? Extent = null);
+
+/// <summary>The service's answers for every flood area, asked for and not yet read.</summary>
+/// <param name="RetrievedAt">When the list of the areas was downloaded.</param>
+public sealed record AnarFloodSource(IReadOnlyList<AnarFloodFile> Files, DateTimeOffset RetrievedAt);
 
 /// <summary>
 /// ANAR's flood hazard areas (INSPIRE natural risk zones), from the public map service: the floods of the layer "Hazard Area", their
@@ -64,8 +71,11 @@ public static class AnarFloodZones
     /// <summary>Areas per request: a page with a shape that fails costs the server half a minute, so pages stay small.</summary>
     public const int PageSize = 20;
 
-    /// <summary>Requests at a time: the service is slow and not ours.</summary>
+    /// <summary>Requests at a time: the service is slow and not ours. Also answers read at a time: the largest have 26 MB.</summary>
     private const int Parallelism = 3;
+
+    /// <summary>The service's errors have about 80 bytes; a file above this size holds shapes, and is not opened to look for one.</summary>
+    private const long LargestError = 64 * 1024;
 
     /// <summary>More areas without a shape than this share fail the step: the map would no longer be the source's.</summary>
     private const double MostMissing = 0.005;
@@ -94,7 +104,11 @@ public static class AnarFloodZones
         new("flood between rivers", "Interfluvial"),
     ];
 
-    public static async Task<AnarFloodAreas> LoadAsync(IRawStore raw, IssueLog issues, CancellationToken ct)
+    /// <summary>
+    /// Asks for every area (from the raw cache, or from the service) without reading the shapes, so that a result kept from an earlier
+    /// build still names every file it was made from (<see cref="AnarFloodCut"/>).
+    /// </summary>
+    public static async Task<AnarFloodSource> RequestAsync(IRawStore raw, IssueLog issues, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(raw);
         ArgumentNullException.ThrowIfNull(issues);
@@ -109,40 +123,47 @@ public static class AnarFloodZones
 
         issues.Info("source.excluded", $"Not published: {climate} areas of the once in 100 years flood with climate change ({ClimateCategory}), a scenario for the future.", LayerUrl);
         var pages = ids.Chunk(PageSize).ToList();
-        var results = new List<AnarFloodPage>[pages.Count];
+        var results = new List<AnarFloodFile>[pages.Count];
         await Parallel.ForAsync(0, pages.Count, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Parallelism },
             async (i, token) => results[i] = await PageAsync(raw, pages[i], token));
-
-        var all = results.SelectMany(r => r).ToList();
-        var areas = all.SelectMany(p => p.Areas).OrderBy(a => a.Id).ToList();
-        var missing = all.SelectMany(p => p.Missing).OrderBy(a => a.Id).ToList();
-        if (missing.Count > ids.Length * MostMissing)
-        {
-            throw new InvalidDataException($"The flood service could not give {missing.Count} of its {ids.Length} shapes.");
-        }
-
-        if (areas.Count + missing.Count != ids.Length)
-        {
-            throw new InvalidDataException($"The flood service lists {ids.Length} areas and gave {areas.Count + missing.Count}.");
-        }
-
-        var repaired = all.Sum(p => p.Repaired);
-        if (repaired > 0)
-        {
-            issues.Info("geo.invalid", $"{repaired} flood areas were invalid as simplified by the server and were repaired.", LayerUrl);
-        }
-
-        var loaded = all.Max(p => p.LoadedOn);
-        return new AnarFloodAreas(areas, missing, climate, DateTimeOffset.FromUnixTimeMilliseconds(loaded).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), idFile.RetrievedAt);
+        return new AnarFloodSource([.. results.SelectMany(r => r)], idFile.RetrievedAt);
     }
 
-    /// <summary>The areas of a page; when the server cannot answer for it, of its halves, down to the areas that cannot be given.</summary>
-    private static async Task<List<AnarFloodPage>> PageAsync(IRawStore raw, int[] ids, CancellationToken ct)
+    /// <summary>Reads the areas out of the service's answers.</summary>
+    public static async Task<AnarFloodAreas> LoadAsync(AnarFloodSource source, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var all = new AnarFloodPage[source.Files.Count];
+        await Parallel.ForAsync(0, all.Length, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Parallelism }, (i, _) =>
+        {
+            all[i] = Read(source.Files[i]);
+            return ValueTask.CompletedTask;
+        });
+
+        var expected = source.Files.Sum(f => f.Ids.Count);
+        var areas = all.SelectMany(p => p.Areas).OrderBy(a => a.Id).ToList();
+        var missing = all.SelectMany(p => p.Missing).OrderBy(a => a.Id).ToList();
+        if (missing.Count > expected * MostMissing)
+        {
+            throw new InvalidDataException($"The flood service could not give {missing.Count} of its {expected} shapes.");
+        }
+
+        if (areas.Count + missing.Count != expected)
+        {
+            throw new InvalidDataException($"The flood service lists {expected} areas and gave {areas.Count + missing.Count}.");
+        }
+
+        var loaded = DateTimeOffset.FromUnixTimeMilliseconds(all.Max(p => p.LoadedOn));
+        return new AnarFloodAreas(areas, missing, all.Sum(p => p.Repaired), loaded.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>The answers for a page; when the server cannot answer for it, for its halves, down to the areas that cannot be given.</summary>
+    private static async Task<List<AnarFloodFile>> PageAsync(IRawStore raw, int[] ids, CancellationToken ct)
     {
         var file = await raw.GetAsync(SourceId, ShapesUrl(ids), ct);
-        if (Read(file.ReadAllBytes(), ids.Length) is { } page)
+        if (!IsError(file))
         {
-            return [page];
+            return [new AnarFloodFile(ids, file)];
         }
 
         if (ids.Length > 1)
@@ -151,9 +172,26 @@ public static class AnarFloodZones
         }
 
         var facts = await raw.GetAsync(SourceId, FactsUrl(ids[0]), ct);
-        var extent = await raw.GetAsync(SourceId, ExtentUrl(ids[0]), ct);
-        return [ReadMissing(facts.ReadAllBytes(), extent.ReadAllBytes())];
+        return [new AnarFloodFile(ids, null, facts, await raw.GetAsync(SourceId, ExtentUrl(ids[0]), ct))];
     }
+
+    private static bool IsError(RawFile file)
+    {
+        if (new FileInfo(file.Path).Length > LargestError)
+        {
+            return false;
+        }
+
+        using var document = JsonDocument.Parse(file.ReadAllBytes());
+        return document.RootElement.TryGetProperty("error", out _);
+    }
+
+    private static AnarFloodPage Read(AnarFloodFile file) => file switch
+    {
+        { Shapes: { } shapes } => Read(shapes.ReadAllBytes(), file.Ids.Count) ?? throw new InvalidDataException($"The flood service gave an error of more than {LargestError} bytes: {shapes.Url}"),
+        { Facts: { } facts, Extent: { } extent } => ReadMissing(facts.ReadAllBytes(), extent.ReadAllBytes()),
+        _ => throw new InvalidDataException($"No answer of the flood service for the areas {string.Join(", ", file.Ids)}."),
+    };
 
     private static int[] Ids(byte[] json)
     {

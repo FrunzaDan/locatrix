@@ -1,10 +1,13 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideEchartsCore } from 'ngx-echarts';
+import { Observable, of } from 'rxjs';
 import { ABOVE_SAME, RATING, SEQUENTIAL_NEUTRAL } from '../../../core/theme/palette';
 import { ClustersArtifact } from '../../../interfaces/clusters';
 import { ClustersExample } from '../../../interfaces/content';
+import { GeographyArtifact } from '../../../interfaces/geography';
+import { ObservationsArtifact } from '../../../interfaces/observations';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { TEST_EXAMPLES } from '../../../testing/fake-data-source';
 import { moransI } from '../../../shared/analytics/morans';
@@ -56,16 +59,17 @@ async function open(
   inputs: Record<string, string>,
   clusters: ClustersArtifact | null = TEST_CLUSTERS,
   examples?: readonly ClustersExample[],
+  data = new ClustersDataSource(clusters),
 ) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: '**', children: [] }]),
       ...provideClusters(clusters),
+      { provide: LocatrixDataSource, useValue: data },
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
     ],
   });
-  const source = TestBed.inject(LocatrixDataSource) as ClustersDataSource;
-  source.examplesValue = { ...TEST_EXAMPLES, clusters: examples };
+  data.examplesValue = { ...TEST_EXAMPLES, clusters: examples };
   const fixture = TestBed.createComponent(ClustersPanelComponent);
   const reports: PanelUrlReport<ClustersUrlState>[] = [];
   fixture.componentInstance.stateChange.subscribe((r) => reports.push(r));
@@ -80,6 +84,62 @@ async function open(
   const legend = (): readonly SwatchEntry[] =>
     fixture.debugElement.query(By.directive(ClustersMapComponent)).componentInstance.legend();
   return { fixture, panel, legend, reports, element: fixture.nativeElement as HTMLElement };
+}
+
+/** 120 regions in a row, each touching the next: more than the table draws at once. */
+const LONG_IDS = Array.from({ length: 120 }, (_, i) => `XX${String(i + 1).padStart(3, '0')}`);
+const LONG_CLUSTERS: ClustersArtifact = {
+  ...TEST_CLUSTERS,
+  ids: LONG_IDS,
+  neighbours: LONG_IDS.map((_, i) => [i - 1, i + 1].filter((n) => n >= 0 && n < LONG_IDS.length)),
+  islands: 0,
+};
+class LongClustersData extends ClustersDataSource {
+  constructor() {
+    super(LONG_CLUSTERS);
+  }
+
+  override geography(countryCode: string): Observable<GeographyArtifact> {
+    return of({
+      countryCode,
+      edition: 'test',
+      source: 'test',
+      entities: [
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
+        ...LONG_IDS.map((id) => ({
+          id,
+          countryCode,
+          name: `Region ${id}`,
+          level: 'nuts3' as const,
+          parentId: 'XX',
+        })),
+      ],
+    });
+  }
+
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    const name = datasetId.replace(/^xx-/, '');
+    return of({
+      datasetId,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value'],
+      rows: LONG_IDS.flatMap((id, i) => [
+        [name, id, '2023', i] as const,
+        [name, id, '2024', i + (i % 3)] as const,
+      ]),
+    });
+  }
+}
+
+/** Opens (or closes) the table under the results, as a click on its summary does. */
+async function toggleTable(
+  { fixture, element }: { fixture: ComponentFixture<unknown>; element: HTMLElement },
+  open = true,
+): Promise<void> {
+  const details = element.querySelector<HTMLDetailsElement>('details.table-details')!;
+  details.open = open;
+  details.dispatchEvent(new Event('toggle'));
+  await fixture.whenStable();
 }
 
 /** Clicks the table's CSV button and returns the downloaded file's lines. */
@@ -125,7 +185,9 @@ describe('ClustersPanelComponent (ADR-0086)', () => {
   });
 
   it('heads the table’s place column with the level name as written, not in lower case', async () => {
-    const { element } = await open({});
+    const view = await open({});
+    await toggleTable(view);
+    const { element } = view;
     expect(element.querySelector('.table-scroll thead th')?.textContent?.trim()).toBe('Region');
   });
 
@@ -257,6 +319,93 @@ describe('ClustersPanelComponent (ADR-0086)', () => {
     expect(lines.some((l) => l.includes("Moran's I ="))).toBe(true);
     expect(lines.some((l) => l.includes('999'))).toBe(true);
     expect(lines.some((l) => l.includes('Test office'))).toBe(true);
+  });
+
+  describe('with more places than the table draws at once', () => {
+    const openLong = () =>
+      open({ clind: INCOME }, LONG_CLUSTERS, undefined, new LongClustersData());
+    const rowsOf = (el: HTMLElement) => [
+      ...el.querySelectorAll<HTMLElement>('.table-details tbody tr'),
+    ];
+    const more = (el: HTMLElement) =>
+      el.querySelector<HTMLButtonElement>('.table-details lx-more-rows button');
+
+    it('draws no row while closed, the first 50 once opened, and more on request', async () => {
+      const view = await openLong();
+      const { element, fixture, panel } = view;
+      expect(panel.rows()).toHaveLength(120);
+      expect(rowsOf(element)).toHaveLength(0);
+      expect(more(element)).toBeNull();
+
+      await toggleTable(view);
+      expect(rowsOf(element)).toHaveLength(50);
+      expect(more(element)!.textContent).toContain('Show 50 more');
+      more(element)!.click();
+      await fixture.whenStable();
+      expect(rowsOf(element)).toHaveLength(100);
+      expect(more(element)!.textContent).toContain('Show 20 more');
+      more(element)!.click();
+      await fixture.whenStable();
+      expect(rowsOf(element).map((r) => r.querySelector('a')!.textContent!.trim())).toEqual(
+        panel.rows().map((r) => r.name),
+      );
+      expect(more(element)).toBeNull();
+
+      await toggleTable(view, false);
+      expect(rowsOf(element)).toHaveLength(0);
+    });
+
+    it('moves the focus to the table when the button goes with the last rows', async () => {
+      const view = await openLong();
+      const { element, fixture } = view;
+      document.body.append(element);
+      try {
+        await toggleTable(view);
+        more(element)!.focus();
+        more(element)!.click();
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(more(element));
+        more(element)!.click();
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(element.querySelector('.table-details .table-scroll'));
+      } finally {
+        element.remove();
+      }
+    });
+
+    it('goes back to 50 rows when the values change', async () => {
+      const view = await openLong();
+      const { element, fixture, panel } = view;
+      await toggleTable(view);
+      more(element)!.click();
+      await fixture.whenStable();
+      expect(rowsOf(element)).toHaveLength(100);
+      const before = panel.rows();
+      fixture.componentRef.setInput('clperiod', '2023');
+      for (let i = 0; i < 4; i++) {
+        await fixture.whenStable();
+      }
+      expect(panel.rows()).not.toBe(before);
+      await toggleTable(view);
+      expect(rowsOf(element)).toHaveLength(50);
+    });
+
+    it('downloads every place, whatever is drawn', async () => {
+      const { element } = await openLong();
+      const lines = await csvOf(element);
+      expect(lines.filter((l) => l.startsWith('XX'))).toHaveLength(120);
+    });
+
+    it('keeps the links as they are while the pointer moves over the page', async () => {
+      const view = await openLong();
+      await toggleTable(view);
+      const rows = (view.panel as unknown as { tableRows: () => unknown }).tableRows;
+      const before = rows();
+      rowsOf(view.element)[3].dispatchEvent(new Event('mouseenter'));
+      await view.fixture.whenStable();
+      expect(rowsOf(view.element)[3].classList).toContain('lx-pointed');
+      expect(rows()).toBe(before);
+    });
   });
 
   it('puts the places on the Moran scatter in standard deviations, coloured by category', async () => {

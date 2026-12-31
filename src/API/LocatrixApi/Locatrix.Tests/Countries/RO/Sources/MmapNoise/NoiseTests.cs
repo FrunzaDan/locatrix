@@ -57,7 +57,7 @@ public class NoiseTests
     public void Draws_overlapping_sections_once_in_the_louder_class()
     {
         // Two sections of one road: the second's 65 dB square lies on the first's 55 dB square. A railway keeps its own.
-        var features = NoiseOverlayBuilder.Features(
+        var features = NoiseMapCut.Draw(
             [Square("road", 55, 0, 1000), Square("road", 60, 0, 400), Square("road", 65, 500, 1000), Square("railway", 55, 0, 1000)], NoiseMetric.WholeDay, 0, TestContext.Current.CancellationToken);
 
         (string, string, double)[] expected = [("railway", "from-55", 1), ("road", "from-55", 0.5), ("road", "from-65", 1)];
@@ -65,6 +65,17 @@ public class NoiseTests
         Assert.Equal("from-65", features[^1].Properties["level"]); // the loudest is drawn last
         Assert.Equal("65–74 dB", features[^1].Name);
         Assert.InRange(features[0].Geometry.Centroid.X, 20, 30); // longitude, not metres
+    }
+
+    [Fact]
+    public void Cuts_every_louder_class_out_of_a_quieter_one()
+    {
+        // 75 dB inside 65 dB inside 55 dB, and a 75 dB square of its own on the 55 dB one: all louder ground is cut out once.
+        var features = NoiseMapCut.Draw(
+            [Square("road", 55, 0, 2000), Square("road", 65, 0, 1000), Square("road", 75, 0, 500), Square("road", 75, 1500, 500)], NoiseMetric.WholeDay, 0, TestContext.Current.CancellationToken);
+
+        (string, double)[] expected = [("from-55", 2.75), ("from-65", 0.75), ("from-75", 0.25), ("from-75", 0.25)];
+        Assert.Equal(expected, features.Select(f => ((string)f.Properties["level"]!, (double)f.Properties["areaKm2"]!)));
     }
 
     [Fact]

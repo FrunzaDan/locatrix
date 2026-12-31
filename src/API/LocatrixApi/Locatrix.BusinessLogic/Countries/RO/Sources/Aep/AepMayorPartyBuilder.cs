@@ -1,4 +1,5 @@
 using System.Globalization;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Text;
@@ -58,10 +59,43 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
         { Sensitivity = IndicatorSensitivity.Civic, Categories = categories };
 
     /// <summary>The party of the elected mayor per election year and UAT, as AEP writes it, and where it was read.</summary>
-    internal sealed record Mayors(Dictionary<string, IReadOnlyDictionary<string, string>> ByYear, List<string> Urls, DateTimeOffset Retrieved);
+    internal sealed record Mayors(IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ByYear, IReadOnlyList<string> Urls, DateTimeOffset Retrieved);
 
-    /// <summary>Reads the four elections' files; <see cref="AepMayorMajorityBuilder"/> reads them this way too.</summary>
+    /// <summary>The four elections as read (a party per UAT and year), shared by the three steps of a run that need them.</summary>
+    private static readonly RunMemo<Loaded> Memo = new();
+
+    private sealed record Loaded(IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ByYear, int Rows);
+
+    /// <summary>The four elections' files, each list in the order it is read.</summary>
+    private sealed record MayorFiles(
+        RawFile Locals2020, IReadOnlyList<(string Name, RawFile File)> Locals2012, RawFile Mandates2016, RawFile FinalMandates2016,
+        RawFile National2024, IReadOnlyList<(string Code, RawFile File)> Counties2024, RawFile GeneralMayor2024)
+    {
+        public IEnumerable<RawFile> All =>
+            [Locals2020, .. Locals2012.Select(f => f.File), Mandates2016, FinalMandates2016, National2024, .. Counties2024.Select(f => f.File), GeneralMayor2024];
+    }
+
+    /// <summary>How many times the mayors' files were read in this process (not reused).</summary>
+    public static int WinnersLoads => Memo.Loads;
+
+    /// <summary>
+    /// The four elections' mayors; <see cref="AepMayorMajorityBuilder"/> and <see cref="AepMayorCountyCouncilBuilder"/> read
+    /// them this way too. The files are requested on every call, so each step records them (ADR-0038); they are read once
+    /// per run (<see cref="RunMemo{T}"/>), the issues and the row count given again to each caller. The result is shared and
+    /// must not be changed.
+    /// </summary>
     internal static async Task<Mayors> WinnersAsync(BuildContext context, UatLocalities localities, CancellationToken ct)
+    {
+        var urls = new List<string>();
+        var files = await MayorFilesAsync(context, urls, ct);
+        var loaded = await Memo.GetAsync(AepCouncils.ReadKey(context.Geography, files.All), context.Issues,
+            (log, _) => Task.FromResult(ReadWinners(files, new BuildContext(context.Raw, context.Geography, log), localities)), ct);
+        context.RowsRead += loaded.Rows;
+        return new Mayors(loaded.ByYear, urls, files.Counties2024.Select(f => f.File.RetrievedAt).Append(files.Locals2020.RetrievedAt).Max());
+    }
+
+    /// <summary>Requests the files, their packages' licences checked, and adds their URLs to <paramref name="urls"/>.</summary>
+    private static async Task<MayorFiles> MayorFilesAsync(BuildContext context, List<string> urls, CancellationToken ct)
     {
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
         var package = await ckan.PackageShowAsync(Local2020Package, ct);
@@ -69,72 +103,89 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
         var resource = package.Resources.FirstOrDefault(r => Uri.UnescapeDataString(r.Url).EndsWith("/" + Local2020File, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidDataException($"{Local2020Package} has no resource '{Local2020File}'.");
         var file2020 = await context.Raw.GetAsync(SourceRegistry.AepCcBy.Id, resource.Url, ct);
-        var winners = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal)
-        {
-            ["2020"] = Winners2020(AepTurnout.Rows(file2020.OpenRead, xls: false), context, localities),
-        };
-        var urls = new List<string> { resource.Url };
-        var retrieved = file2020.RetrievedAt;
+        urls.Add(resource.Url);
 
         var package2012 = await ckan.PackageShowAsync(AepElections.Local2012Package, ct);
         CountySeries.RequireLicence(package2012, SourceRegistry.CkanOglRou10);
-        var by2012 = new Dictionary<string, string>(StringComparer.Ordinal);
+        var files2012 = new List<(string, RawFile)>();
         foreach (var name in AepElections.Local2012Files)
         {
             var url = package2012.Resources.Select(r => r.Url).FirstOrDefault(u => Uri.UnescapeDataString(u).EndsWith("/" + name, StringComparison.OrdinalIgnoreCase))
                 ?? throw new InvalidDataException($"{AepElections.Local2012Package} has no resource '{name}'.");
             url = url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? "https://" + url["http://".Length..] : url;
-            var file = await context.Raw.GetAsync(SourceRegistry.AepOgl.Id, url, ct);
+            files2012.Add((name, await context.Raw.GetAsync(SourceRegistry.AepOgl.Id, url, ct)));
             urls.Add(url);
-            foreach (var (uat, party) in Winners2012(AepTurnout.Rows(file.OpenRead, xls: false), context, name, localities))
+        }
+
+        // 2016: AEP's list of the competitors who won a mandate on 5 June, and the same list after the rounds of 19 June
+        // (read only to name the mayoralties run again, which are not merged).
+        var mandates2016 = await MandatesFile2016Async(ckan, AepElections.Local2016Package, Local2016MandatesFile, context, urls, ct);
+        var final2016 = await MandatesFile2016Async(ckan, AepElections.Local2016RerunPackage, Local2016FinalMandatesFile, context, urls, ct);
+
+        var national = await context.Raw.GetAsync(SourceRegistry.AepPrezenta.Id, Local2024Base + "pv_final_cntry_p.csv", ct);
+        urls.Add(national.Url);
+        var counties = new List<(string, RawFile)>();
+        foreach (var code in CountyCodes)
+        {
+            var file = await context.Raw.GetAsync(SourceRegistry.AepPrezenta.Id, $"{Local2024Base}pv_final_cnty_p_{code}.csv", ct);
+            counties.Add((code, file));
+            urls.Add(file.Url);
+        }
+
+        // The general mayor's ballot is in the file of the county councils' presidents, a row per station.
+        var general = await context.Raw.GetAsync(SourceRegistry.AepPrezenta.Id, Local2024Base + "pv_final_cnty_pcj_b.csv", ct);
+        urls.Add(general.Url);
+        return new MayorFiles(file2020, files2012, mandates2016, final2016, national, counties, general);
+    }
+
+    private static Loaded ReadWinners(MayorFiles files, BuildContext context, UatLocalities localities)
+    {
+        static IEnumerable<string[]> Rows(RawFile file) => AepTurnout.Rows(file.OpenRead, xls: false);
+        var winners = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal)
+        {
+            ["2020"] = Winners2020(Rows(files.Locals2020), context, localities),
+        };
+        var by2012 = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (name, file) in files.Locals2012)
+        {
+            foreach (var (uat, party) in Winners2012(Rows(file), context, name, localities))
             {
                 by2012[uat] = party;
             }
         }
 
         winners["2012"] = by2012;
-
-        // 2016: AEP's list of the competitors who won a mandate on 5 June, and the same list after the rounds of 19 June
-        // (read only to name the mayoralties run again, which are not merged).
-        var mayors2016 = await Mayors2016FileAsync(ckan, AepElections.Local2016Package, Local2016MandatesFile, context, urls, ct);
-        var final2016 = await Mayors2016FileAsync(ckan, AepElections.Local2016RerunPackage, Local2016FinalMandatesFile, context, urls, ct);
+        var mayors2016 = Mayors2016(Rows(files.Mandates2016), Local2016MandatesFile);
+        var final2016 = Mayors2016(Rows(files.FinalMandates2016), Local2016FinalMandatesFile);
         winners["2016"] = Winners2016(mayors2016, context, localities);
         ReportReruns2016(mayors2016, final2016, context);
 
-        var national = await context.Raw.GetAsync(SourceRegistry.AepPrezenta.Id, Local2024Base + "pv_final_cntry_p.csv", ct);
-        var parties = PartiesOfNationalFile([.. AepTurnout.Rows(national.OpenRead, xls: false).Take(1)]);
-        urls.Add(national.Url);
+        var parties = PartiesOfNationalFile([.. Rows(files.National2024).Take(1)]);
         var by2024 = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var code in CountyCodes)
+        foreach (var (code, file) in files.Counties2024)
         {
-            var file = await context.Raw.GetAsync(SourceRegistry.AepPrezenta.Id, $"{Local2024Base}pv_final_cnty_p_{code}.csv", ct);
-            retrieved = file.RetrievedAt > retrieved ? file.RetrievedAt : retrieved;
-            urls.Add(file.Url);
-            foreach (var (uat, party) in Winners2024([.. AepTurnout.Rows(file.OpenRead, xls: false)], parties, context, code))
+            foreach (var (uat, party) in Winners2024([.. Rows(file)], parties, context, code))
             {
                 by2024[uat] = party;
             }
         }
 
-        CompareWithMandates([.. AepTurnout.Rows(national.OpenRead, xls: false)], by2024, context);
-
-        // The general mayor's ballot is in the file of the county councils' presidents, a row per station.
-        var general = await context.Raw.GetAsync(SourceRegistry.AepPrezenta.Id, Local2024Base + "pv_final_cnty_pcj_b.csv", ct);
-        urls.Add(general.Url);
-        foreach (var (uat, party) in GeneralMayor2024([.. AepTurnout.Rows(general.OpenRead, xls: false)], parties, context))
+        CompareWithMandates([.. Rows(files.National2024)], by2024, context);
+        foreach (var (uat, party) in GeneralMayor2024([.. Rows(files.GeneralMayor2024)], parties, context))
         {
             by2024[uat] = party;
         }
 
         winners["2024"] = by2024;
-        return new Mayors(winners, urls, retrieved);
+        return new Loaded(winners, context.RowsRead);
     }
 
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(context);
         var localities = await UatLocalities.LoadAsync(context.Raw, context.Geography, ct);
-        var (winners, urls, retrieved) = await WinnersAsync(context, localities, ct);
+        var (byYear, urls, retrieved) = await WinnersAsync(context, localities, ct);
+        var winners = new Dictionary<string, IReadOnlyDictionary<string, string>>(byYear, StringComparer.Ordinal);
 
         // A registered party name that contains a person's name is shown by the party's own abbreviation (owner,
         // 2026-12-04: no person is named except members of parliament and, since 2026-12-21, presidential candidates; ADR-0048).

@@ -54,8 +54,11 @@ describe('what the pointer tells the page and opens', () => {
     let feature: MapFeatureRef | null = null;
     let group = false;
     let covered = false;
+    /** What the spots were asked, in order. */
+    const asked: string[] = [];
     const spots = {
-      at: (_: unknown, point: { lng?: number; lat?: number }) => {
+      at: (_: unknown, point: { lng?: number; lat?: number }, chosen?: boolean) => {
+        asked.push(chosen ? 'chosen' : 'pointed');
         refreshing = point.lng === undefined ? null : `${point.lng},${point.lat}`;
         return { element: document.createElement('div'), text: '', key: '', feature };
       },
@@ -65,6 +68,7 @@ describe('what the pointer tells the page and opens', () => {
         ...(group ? { group: { id: 1, count: 2, position: [25, 45] } } : {}),
       }),
       placeAt: () => undefined,
+      leave: () => asked.push('left'),
     } as unknown as MapSpots;
     const log: string[] = [];
     const popup = {
@@ -106,6 +110,7 @@ describe('what the pointer tells the page and opens', () => {
     return {
       told,
       log,
+      asked,
       fire: (type: string) => handlers.get(type)!(event),
       over: (featureId: string | null) => {
         feature = featureId === null ? null : { layerId: 'l', featureId };
@@ -164,10 +169,20 @@ describe('what the pointer tells the page and opens', () => {
     expect(log.at(-1)).toBe('no tooltip');
   });
 
+  it('leaves the place when the pointer does, and takes a tap for a choice', () => {
+    const { asked, over, fire } = setup();
+    over('a');
+    fire('mouseout');
+    fire('touchstart');
+    over('a');
+    expect(asked).toEqual(['pointed', 'left', 'chosen']);
+  });
+
   it('shows no tooltip beside the list of a group', () => {
-    const { log, over, cover } = setup();
+    const { log, asked, over, cover } = setup();
     cover();
     over('a');
     expect(log).toEqual(['no tooltip']);
+    expect(asked).toEqual(['left']);
   });
 });

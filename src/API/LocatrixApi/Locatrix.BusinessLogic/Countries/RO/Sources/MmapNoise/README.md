@@ -14,6 +14,9 @@ classes of 10 dB, `NoiseAreaBuilder` measures km² per UAT (`Core/Geography/Plac
 
 Overlays `ro-noise-day` (Lden, from 55 dB), `ro-noise-night` (Lnight, from 50 dB); dataset `ro-noise-area` (ratio `ro-noise-area-share`).
 
+The overlays' merged areas and vector tiles are kept on disk (`NoiseMapCut`, `_computed/ro-noise-day` and `ro-noise-night`, ADR-0071): bump
+`NoiseMapCut.AnalysisVersion` with any change to them.
+
 A UAT no band touches has **no value, not 0**: city streets and most roads are not mapped (ADR-0141).
 
 ## Known source defects

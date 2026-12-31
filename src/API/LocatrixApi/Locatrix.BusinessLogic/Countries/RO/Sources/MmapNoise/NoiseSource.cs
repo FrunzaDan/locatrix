@@ -39,6 +39,12 @@ public sealed record NoisePiece(string Origin, int From, Geometry Area);
 
 public sealed record NoiseBands(IReadOnlyList<NoisePiece> Pieces, IReadOnlyList<string> SourceUrls, DateTimeOffset RetrievedAt, string? SourceUpdatedAt, int Rows);
 
+/// <summary>One of the source's GeoPackages: what makes its noise, its address and the downloaded file.</summary>
+public sealed record NoiseFile(string Origin, string Url, RawFile Raw);
+
+/// <summary>The source's files in the order of <see cref="NoiseSource.Packages"/>, with their newest dates; nothing is read yet.</summary>
+public sealed record NoiseFiles(IReadOnlyList<NoiseFile> Files, DateTimeOffset RetrievedAt, string? SourceUpdatedAt);
+
 /// <summary>
 /// The strategic noise maps of stage IV (Directive 2002/49/EC, Law 121/2019) on data.gov.ro, CC BY 4.0: one GeoPackage each
 /// for the main roads outside cities, the main railways and Henri Coandă airport, with one polygon table per indicator in
@@ -65,13 +71,19 @@ public static partial class NoiseSource
 
     public static async Task<NoiseBands> LoadAsync(IRawStore raw, IssueLog issues, NoiseMetric metric, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(raw);
-        ArgumentNullException.ThrowIfNull(issues);
-        ArgumentNullException.ThrowIfNull(metric);
-        var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");
+        var files = await FilesAsync(raw, ct);
         var pieces = new List<NoisePiece>();
-        var urls = new List<string>();
-        var (retrieved, updated, rows) = (DateTimeOffset.MinValue, (string?)null, 0);
+        var rows = files.Files.Sum(f => Read(f.Raw.Path, f.Origin, metric, pieces, issues, f.Url, ct));
+        return new NoiseBands(pieces, [.. files.Files.Select(f => f.Url)], files.RetrievedAt, files.SourceUpdatedAt, rows);
+    }
+
+    /// <summary>Requests the source's files and checks their licence, without reading them.</summary>
+    public static async Task<NoiseFiles> FilesAsync(IRawStore raw, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(raw);
+        var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");
+        var files = new List<NoiseFile>();
+        var (retrieved, updated) = (DateTimeOffset.MinValue, (string?)null);
         foreach (var (origin, name) in Packages)
         {
             var package = await ckan.PackageShowAsync(name, ct);
@@ -79,14 +91,13 @@ public static partial class NoiseSource
             var resource = package.Resources.Where(r => r.Url.EndsWith(".gpkg", StringComparison.OrdinalIgnoreCase)).ToList() is [var one]
                 ? one : throw new InvalidDataException($"{name}: expected one GeoPackage.");
             var file = await raw.GetAsync("data-gov-ro", resource.Url, ct);
-            rows += Read(file.Path, origin, metric, pieces, issues, resource.Url, ct);
-            urls.Add(resource.Url);
+            files.Add(new NoiseFile(origin, resource.Url, file));
             retrieved = file.RetrievedAt > retrieved ? file.RetrievedAt : retrieved;
             var changed = resource.LastModified ?? package.MetadataModified;
             updated = string.CompareOrdinal(changed, updated) > 0 ? changed : updated;
         }
 
-        return new NoiseBands(pieces, urls, retrieved, updated, rows);
+        return new NoiseFiles(files, retrieved, updated);
     }
 
     /// <summary>Adds the pieces of the metric's table from <see cref="NoiseMetric.From"/> up; the rows read. Public for tests.</summary>

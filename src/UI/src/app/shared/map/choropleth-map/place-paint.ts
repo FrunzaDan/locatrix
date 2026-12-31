@@ -40,6 +40,14 @@ export function fillOpacityPaint(
   ] as ExpressionSpecification;
 }
 
+/**
+ * A paint value for the place under the pointer only (feature-state `hover`), 0 for all others. Never a filter instead:
+ * `setFilter` makes MapLibre parse every tile of the source again, and the pointer crosses many places a second.
+ */
+export function onlyHovered(value: number): ExpressionSpecification {
+  return ['case', ['boolean', ['feature-state', 'hover'], false], value, 0];
+}
+
 /** More places than this and their outlines are a net over the whole map when the country is in view. */
 const MANY_OUTLINES = 200;
 

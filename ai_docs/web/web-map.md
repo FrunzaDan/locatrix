@@ -23,7 +23,7 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   clickable (`?feature=`), polygons hover-only; tiled overlays drawn from `pmtiles://`, card from tile properties,
   except when the year shown is the GeoJSON's own (`filePeriod`): then the file is drawn (`drawsFile`,
   `shared/map/overlay-time.ts`), and the tiles only if it fails to load. Property `bands` → `STATUS` colours + icon;
-  else quantiles on `SEQUENTIAL_ORANGE`. Every point carries `uat`/`municipality`; the card links the place page.
+  else quantiles on `SEQUENTIAL`. Every point carries `uat`/`municipality`; the card links the place page.
 - Icons (ADR-0109): `MapFeatureLayer.icon` (one, or one per value of a property), `iconZoom`, `headingBy` (moving points: an arrow).
   Dots far out; closer in every point grows by `ICON_GROWTH` and shows its icon (sizes: `choropleth-map/marker-style.ts`). `overlayFeatureIcons()` says which: the catalog's
   `style.icon` / `categories[].icon`, else `THING_ICONS` (`shared/indicators/thing-icons.ts`). In lists `overlayIcon()`, in legends
@@ -42,6 +42,9 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   them, removing first what was drawn.
 - Own licence (ADR-0018): `mapAttribution()` adds "© OpenStreetMap contributors" for ODbL data. Credits are compact:
   on a map under 1,200 px they show on load, then fold to (i) after 6 s or the first pointer move (`createMap`).
+- Hover: the glow, outline and circle ring are drawn by feature-state (`onlyHovered`), never `setFilter`: that parses every tile
+  again. The card's trend is asked for after `PREVIEW_DELAY_MS` on one place (it can be the place's whole file), at once for a tap or
+  the keyboard; `MapSpots.leave()` cancels it.
 - Hover: `place-text` `card()` → `shared/hover-card` (bar, rank, parent, trend); `MapHoverLink` links a map with the
   page's rows and charts through `PointedPlace` (ADR-0123). Legend entries count their places and `highlight` dims the others.
 - An open card is made anew when the values change under a resting pointer or after a tap (`map-pointer.ts`).

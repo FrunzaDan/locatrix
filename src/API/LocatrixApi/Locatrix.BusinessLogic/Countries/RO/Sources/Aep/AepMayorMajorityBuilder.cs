@@ -14,7 +14,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 /// <summary>
 /// Whether the party the mayor stood for also won the local council (ADR-0131, sensitivity civic): AEP's mayors
 /// (<see cref="AepMayorPartyBuilder.WinnersAsync"/>) against the council's seats (<see cref="AepCouncils"/>), both as elected on
-/// the same day. It reads the files again instead of the two published datasets, because those add the small parties up:
+/// the same day. It uses the files' reading (shared in a run) instead of the two published datasets, because those add the small parties up:
 /// here a mayor of any local alliance is compared with that alliance's own seats. Parties are compared, never persons.
 /// </summary>
 public sealed class AepMayorMajorityBuilder : IDatasetBuilder, IDeclaresChecks, IRomaniaSpecific

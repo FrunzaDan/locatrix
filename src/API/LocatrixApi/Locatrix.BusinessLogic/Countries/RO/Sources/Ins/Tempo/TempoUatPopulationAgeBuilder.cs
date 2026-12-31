@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Geography;
@@ -18,9 +19,15 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// (all ages), 1–18 the 5-year groups 0–4 … 80–84 and 85 and over; index 0 of <see cref="Sexes"/> is "Total", 1 male, 2
 /// female. Read from the matrix metadata and checked: a matrix whose groups are not exactly these fails the build.
 /// </summary>
-public sealed record PopulationAgeLayout(
-    IReadOnlyList<TempoOption> Ages, IReadOnlyList<TempoOption> Sexes)
+public sealed class PopulationAgeLayout(IReadOnlyList<TempoOption> ages, IReadOnlyList<TempoOption> sexes)
 {
+    private readonly LabelIndex _ages = new(ages);
+    private readonly LabelIndex _sexes = new(sexes);
+
+    public IReadOnlyList<TempoOption> Ages => ages;
+
+    public IReadOnlyList<TempoOption> Sexes => sexes;
+
     public const int AgeCells = 1 + TempoUatPopulationAgeBuilder.AgeGroups;
     public const int SexCells = 3;
 
@@ -41,28 +48,26 @@ public sealed record PopulationAgeLayout(
     }
 
     /// <summary>The age cell (0 = all ages, 1–18 = groups) of a pivot label, or -1 for anything else.</summary>
-    public int AgeIndex(string label) => IndexOf(Ages, label);
+    public int AgeIndex(string label) => _ages.Of(label);
 
     /// <summary>The sex cell (0 = both, 1 = male, 2 = female) of a pivot label, or -1 for anything else.</summary>
-    public int SexIndex(string label) => IndexOf(Sexes, label);
-
-    private static int IndexOf(IReadOnlyList<TempoOption> options, string label)
-    {
-        var key = NameNormalizer.Key(label);
-        for (var i = 0; i < options.Count; i++)
-        {
-            if (NameNormalizer.Key(options[i].Label) == key)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
+    public int SexIndex(string label) => _sexes.Of(label);
 
     private static TempoOption Find(TempoDimension dim, string key) =>
         dim.Options.FirstOrDefault(o => NameNormalizer.Key(o.Label) == key)
         ?? throw new InvalidDataException($"POP107D: option '{key}' not found in '{dim.Label.Trim()}'.");
+
+    /// <summary>
+    /// The index of the option with a label's key. The matrix has 6 million rows with 22 labels, so each label as written is
+    /// normalised once.
+    /// </summary>
+    private sealed class LabelIndex(IReadOnlyList<TempoOption> options)
+    {
+        private readonly string[] _keys = [.. options.Select(o => NameNormalizer.Key(o.Label))];
+        private readonly ConcurrentDictionary<string, int> _found = new(StringComparer.Ordinal);
+
+        public int Of(string label) => _found.GetOrAdd(label, static (l, keys) => Array.IndexOf(keys, NameNormalizer.Key(l)), _keys);
+    }
 }
 
 /// <summary>

@@ -57,7 +57,8 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
     public byte[]? ReadArtifact(string relativePath) => store.Read(relativePath);
 
     /// <inheritdoc cref="ObservationsReader.Read"/>
-    public IReadOnlyList<Observation> ReadObservations(DatasetInfo dataset) => _observations.Read(dataset);
+    public IReadOnlyList<Observation> ReadObservations(DatasetInfo dataset, IReadOnlySet<string>? indicators = null) =>
+        _observations.Read(dataset, indicators);
 
     /// <inheritdoc cref="KeptDatasetCheck.Problem"/>
     public string? PublishedProblem(DatasetInfo dataset) => _kept.Problem(dataset);

@@ -60,11 +60,11 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import { placeLink, AppLink } from '../../../shared/url/app-links';
 import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-state';
 import { CorrelationStatComponent } from '../correlation/correlation-stat.component';
 import { STAT_ICONS } from '../correlation/correlation-icons';
 import { ClustersUrlState } from '../clusters-url-state';
+import { MoreRowsComponent, openedDetails, rowsShown } from '../more-rows.component';
 import { ExampleGalleryComponent } from '../example-gallery/example-gallery.component';
 import { ExampleNoteComponent } from '../example-gallery/example-note.component';
 import { navigationDone, pText, ClustersListComponent } from './clusters-list.component';
@@ -76,6 +76,7 @@ import {
   expectedByChance,
 } from './clusters-model';
 import { ClustersMapComponent } from './clusters-map.component';
+import { clusterTableRows } from './clusters-table';
 import { ClustersSelection } from './clusters-selection.service';
 import {
   categoryLabel,
@@ -122,6 +123,7 @@ import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
     MatButtonToggleModule,
     MatFormFieldModule,
     MatSelectModule,
+    MoreRowsComponent,
     RouterLink,
     ScatterChartComponent,
     ScrollHintDirective,
@@ -468,23 +470,23 @@ export class ClustersPanelComponent {
 
   // ---- Table and formatting ----
 
-  protected formatValue(value: number): string {
+  private formatValue(value: number): string {
     return formatValue(value, this.unit(), this.indicator()?.decimals ?? 0);
   }
 
-  protected rowLabel(r: ClusterRow): string {
-    const c = this.classOf(r.category);
-    return c ? classLabel(c.category, c.sense) : categoryLabel(r.category);
-  }
-
-  protected pseudoP(r: ClusterRow): string {
-    return formatNumber(r.pseudoP, 3);
-  }
-
-  /** A place's page, at its value of the indicator. */
-  protected placeLink(id: string): AppLink {
-    return placeLink(id, this.option()?.ref);
-  }
+  private readonly tableDetails = viewChild<ElementRef<HTMLDetailsElement>>('tableDetails');
+  /** The table is drawn only once opened (thousands of rows); it starts closed each time the results come back. */
+  protected readonly tableOpen = openedDetails(this.tableDetails);
+  /** How many rows are drawn; back to one page when the rows change. */
+  protected readonly rowsShown = rowsShown(this.rows);
+  /** The rows drawn, as written. */
+  protected readonly tableRows = computed(() =>
+    clusterTableRows(this.rows().slice(0, this.rowsShown()), {
+      ref: this.option()?.ref,
+      classes: this.classes(),
+      format: (value) => this.formatValue(value),
+    }),
+  );
 
   /** A place's tooltip lines on the map. */
   protected readonly placeLinesOf = (r: ClusterRow, c: ClusterClass | undefined): string[] =>

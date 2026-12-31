@@ -45,7 +45,8 @@ public sealed class RailTrafficOverlayBuilder(OsmRailSource railways) : IOverlay
         var graph = OsmRailSource.MainGraph(railway);
         var trains = Trains(network);
         var runs = trains.Select(t => new RailRun(t.Id, t.Points)).ToList();
-        var pieces = Pieces(graph, trains, RailPlaces.Find(graph, runs, network.Positions!, railway.Stations));
+        var extract = await context.Raw.GetAsync(OsmPoiSource.RawSource, railways.ExtractUrl(context.Geography.CountryCode), ct);
+        var pieces = Pieces(graph, trains, await RailPlaces.FindOnceAsync(extract.Sha256, railway, graph, runs, network.Positions!, ct));
         var found = pieces.Where(p => p.Track.Published).ToList();
         var lines = new RailLines(graph, found.Select(p => p.Track.Route!), RailTrackLegs.LineTolerance);
         var names = network.Stations.ToDictionary(s => s.Code, s => s.Name, StringComparer.Ordinal);

@@ -21,7 +21,7 @@ read from the place files ([place-files](../pipeline/place-files.md)). Not Analy
 
 - The address holds the places; unknown ids, repeats, the country, another level than the first place's and a fourth
   place are left out (a notice for each but repeats) and the address is rewritten.
-- One rxResource loads every chosen place's file through `PlaceStore` (cached per place); a failed file shows on its
+- One rxResource loads every chosen place's file through `PlaceStore` (it keeps the last 30 used); a failed file shows on its
   card and its column says "No value".
 - No place chosen: pairs of the reader's pinned places of one level (the first pinned with each other one, three at most); without
   such a pair, the two highest of up to three featured indicators, each with its figure, period and source. Never a figure whose

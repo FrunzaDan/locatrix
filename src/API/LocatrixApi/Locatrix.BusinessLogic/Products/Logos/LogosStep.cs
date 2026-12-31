@@ -36,8 +36,11 @@ public sealed class LogosStep(IArtifactStore store) : IPipelineStep
     /// <summary>Warning: a request failed, so the source may have a logo we could not read.</summary>
     public const string UnavailableCode = "logo.unavailable";
 
-    /// <summary>How long one request may take: a logo never holds up a build for long.</summary>
-    public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
+    /// <summary>
+    /// How long one request may take, its repeats included: a logo never holds up a build for long. The slowest of the 258
+    /// answers cached by 2026-12-31 took at most 7 s; an address that never answers costs this on every run.
+    /// </summary>
+    public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
 
     public string Id => StepId;
 

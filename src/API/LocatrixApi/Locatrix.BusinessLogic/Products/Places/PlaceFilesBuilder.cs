@@ -141,10 +141,11 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
             return null;
         }
 
-        // Per place: its datasets' entries (serialized as they come, in catalog order) and their credits.
+        // The entries, a dataset at a time: the recomputed ones wait on disk, the copied ones in the published files, until
+        // the files are composed. Per place, the datasets with an entry.
         var entriesTime = timer.Elapsed;
-        var entries = places.Select(_ => new List<byte[]>()).ToArray();
-        var withValues = places.Select(_ => new HashSet<string>(StringComparer.Ordinal)).ToArray();
+        using var spool = new PlaceEntrySpool();
+        var withValues = places.Select((_, i) => previous?.Files[i].Datasets ?? new HashSet<string>(StringComparer.Ordinal)).ToArray();
         var datasetStates = new List<PlaceFilesState.DatasetState>();
         var recomputed = new List<string>();
         var valuesRead = 0;
@@ -155,15 +156,6 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
             {
                 var kept = previous.State.Datasets.First(d => d.Id == dataset.Id);
                 Repeat(issues, kept.Issues);
-                for (var i = 0; i < places.Count; i++)
-                {
-                    if (previous.Files[i].Entries.TryGetValue(dataset.Id, out var entry))
-                    {
-                        entries[i].Add(entry.Bytes);
-                        withValues[i].Add(dataset.Id);
-                    }
-                }
-
                 datasetStates.Add(kept);
                 continue;
             }
@@ -194,7 +186,15 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
 
             Repeat(issues, readIssues.Issues);
             datasetStates.Add(new PlaceFilesState.DatasetState(dataset.Id, keys[dataset.Id], readIssues.Issues));
-            PlaceDatasetEntries.Add(dataset, values, places, levelOf, country, bands, entries, withValues, input.BuildTime.Year);
+            var entries = PlaceDatasetEntries.Of(dataset, values, levelOf, country, bands, input.BuildTime.Year, ct);
+            spool.Append(dataset.Id, entries);
+            for (var i = 0; i < places.Count; i++)
+            {
+                if (entries[i] is not null)
+                {
+                    withValues[i].Add(dataset.Id);
+                }
+            }
         }
 
         // The credits entry of every dataset with a value for a place, once for all places.
@@ -217,17 +217,21 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
         for (var from = 0; from < places.Count; from += Chunk)
         {
             var to = Math.Min(places.Count, from + Chunk);
+            spool.Load(from, to);
             Parallel.For(from, to, new ParallelOptions { CancellationToken = ct }, i =>
             {
                 var place = places[i];
                 var missing = datasets.Where(d => d.GeoLevels.Contains(place.Level) && !withValues[i].Contains(d.Id)).Select(d => d.Id).ToList();
-                var credits = PlaceCredits.Of([.. datasets.Where(d => withValues[i].Contains(d.Id)).Select(d => contents[d.Id])], registry);
+                var own = datasets.Where(d => withValues[i].Contains(d.Id)).Select(d => d.Id).ToList();
+                var credits = PlaceCredits.Of([.. own.Select(id => contents[id])], registry);
+                // The published file is read here, before the loop below writes the new one in its place.
+                var copied = previous?.EntriesOf(store, paths[i], i);
+                var entries = own.ConvertAll(id => previous?.Copy.Contains(id) == true ? copied![id].Bytes : spool.Entry(id, i));
                 var peers = new PlacePeers(peersAt[place.Level], bands.Band(i));
-                var content = PlaceFileJson.Write(place, credits, PlaceSharedFiles.ContentsPathOf(cc), peers, neighbours[i], entries[i], missing, out var versionAt);
+                var content = PlaceFileJson.Write(place, credits, PlaceSharedFiles.ContentsPathOf(cc), peers, neighbours[i], entries, missing, out var versionAt);
                 var hash = Convert.ToHexStringLower(SHA256.HashData(content))[..8];
                 var previousVersion = previous is not null ? previous.Files[i].Version : store.Read(paths[i]) is { } old ? PlaceFileJson.VersionOf(old) : null;
                 composed[i - from] = (content, versionAt, hash, previousVersion);
-                entries[i] = [];
             });
 
             for (var i = from; i < to; i++)

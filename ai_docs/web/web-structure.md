@@ -38,7 +38,7 @@ folders (ADR-0062). It reads only the published artifacts.
   descriptions load on first need. A file of another build is refetched once with `?reload=`, then refused.
 - Observations per year (ADR-0009): `years()`/`request()` load only the years shown; `forPlace()` the dossier's;
   `ObservationIndex.holds(p)` tells "not loaded" from "no value". Specs use `PerYearDataSource`. Files hold one series
-  per indicator and period; only `core/data/observation-table.ts` decodes them (`rows` is built when first read).
+  per indicator and period; only `core/data/observation-table.ts` decodes them (`rows` is built at each read, never kept).
 - Levels: `CatalogStore.boundaryLevels()`, `levelName()`, `levelPlural()`. Country content (ADR-0063, ADR-0065):
   `ContentStore` reads `content/<CC>.json`, examples per language on `loadExamples()`; `CatalogStore.featured()`.
 - UI kit: Angular Material + CDK (ADR-0010); never PrimeNG (commercial key). Charts: ngx-echarts tree-shaken in

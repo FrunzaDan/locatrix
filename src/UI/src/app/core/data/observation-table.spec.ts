@@ -50,7 +50,9 @@ describe('observation table', () => {
     const artifact = read(FILE);
     expect(artifact.columns).toEqual(['indicator', 'geo', 'period', 'value', 'flag']);
     expect(artifact.rows).toEqual(ROWS);
-    expect(artifact.rows).toBe(artifact.rows);
+    // Built again at each read, not kept in memory with the artifact.
+    expect(artifact.rows).toEqual(artifact.rows);
+    expect(artifact.rows).not.toBe(artifact.rows);
     expect(countOf(artifact)).toBe(12);
     expect(Object.keys(artifact)).toEqual([
       'schemaVersion',

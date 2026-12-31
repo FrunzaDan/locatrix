@@ -2,11 +2,13 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Products.Logos;
 using Locatrix.DataAccess.Configuration;
 using Locatrix.DataAccess.Remote;
 using Microsoft.Extensions.Logging;
@@ -138,7 +140,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
             for (var attempt = 1; ; attempt++)
             {
                 var from = part.Length;
-                using var response = await SendAsync(url, () => Request(url, content, part, from, conditional && from == 0 ? known : null), retry: content is null, ct);
+                using var response = await SendAsync(url, () => Request(url, content, part, from, conditional && from == 0 ? known : null), retry: content is null, optional: sourceId == LogoFinder.RawSourceId, ct);
                 if (response.StatusCode == HttpStatusCode.NotModified && conditional && from == 0)
                 {
                     if (known!.IsConfirmedBy(response))
@@ -252,9 +254,11 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     /// that asks for longer than <see cref="RawStoreOptions.MaxRetryWait"/> is left alone and the request fails. A host
     /// that failed every attempt gets one attempt per request until it answers, so a dead host costs its waits once.
     /// Never tried again here: a post (TEMPO's client retries its own; senat.ro refuses a stale form with an error), a
-    /// timeout (it already waited minutes; TEMPO can hang for hours), a refused certificate.
+    /// timeout (it already waited minutes; TEMPO can hang for hours), a refused certificate. Nor, for an
+    /// <paramref name="optional"/> file (a publisher's logo, which a build does without), a host name that does not resolve;
+    /// for a source's data that may be our own network failing for a moment, so it is tried again.
     /// </summary>
-    private async Task<HttpResponseMessage> SendAsync(string url, Func<HttpRequestMessage> build, bool retry, CancellationToken ct)
+    private async Task<HttpResponseMessage> SendAsync(string url, Func<HttpRequestMessage> build, bool retry, bool optional, CancellationToken ct)
     {
         var host = new Uri(url).Host;
         var attempts = retry && !_failingHosts.ContainsKey(host) ? options.RequestAttempts : 1;
@@ -294,6 +298,11 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
             }
             catch (HttpRequestException ex)
             {
+                if (optional && ex.InnerException is SocketException { SocketErrorCode: SocketError.HostNotFound })
+                {
+                    throw; // not marked as failing: a source's data on that host keeps its attempts
+                }
+
                 if (attempt >= attempts || ex.InnerException is AuthenticationException)
                 {
                     MarkFailing(host, retry);
@@ -310,7 +319,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
             }
             catch (OperationCanceledException)
             {
-                // A caller with a time limit of its own (the logos: 30 s an address) gave up while waiting: the host failed all the same.
+                // A caller with a time limit of its own (the logos: 10 s an address) gave up while waiting: the host failed all the same.
                 MarkFailing(host, retry);
                 throw;
             }

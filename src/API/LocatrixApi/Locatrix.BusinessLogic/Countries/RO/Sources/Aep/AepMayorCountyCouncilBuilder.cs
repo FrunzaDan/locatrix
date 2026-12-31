@@ -15,7 +15,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 /// <summary>
 /// Whether the party the mayor stood for also came first in the election of the county council (ADR-0145, sensitivity civic):
 /// AEP's mayors (<see cref="AepMayorPartyBuilder.WinnersAsync"/>) against the first list of the county's votes
-/// (<see cref="AepCouncils"/>), both of the same day. Like <see cref="AepMayorMajorityBuilder"/> it reads the files again and
+/// (<see cref="AepCouncils"/>), both of the same day. Like <see cref="AepMayorMajorityBuilder"/> it uses the files' reading and
 /// compares by <see cref="AepCompetitors.CouncilParty"/>. Parties are compared, never persons, and none is named.
 /// </summary>
 public sealed class AepMayorCountyCouncilBuilder : IDatasetBuilder, IRomaniaSpecific

@@ -20,6 +20,7 @@ import { firstValueFrom } from 'rxjs';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { FreshnessStore } from '../../../core/stores/freshness-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { countOf } from '../../../core/data/observation-table';
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-link.component';
@@ -407,7 +408,7 @@ export class DatasetDetailComponent {
   /** One Excel-sized part of the CSV, with the part's note and all the credits (`csvParts`). */
   protected async downloadCsvPart(planned: CsvPart): Promise<void> {
     await this.writeCsv((d, index, notes) => {
-      const rows = index.artifact.rows.length;
+      const rows = countOf(index.artifact);
       const p = csvParts(rows, notes.length, this.excelRowLimit)[planned.part - 1];
       if (!p || p.parts !== planned.parts) {
         // The catalog's count planned other parts than the loaded rows give: say so instead of a wrong file.

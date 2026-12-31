@@ -62,7 +62,15 @@
 </div>
 <p class="counts lx-muted lx-num" role="status">{{ counts() }}</p>
 
-@if (!scan()) {
+@if (scanning()) {
+  <div class="scanning">
+    <lx-view-state
+      kind="loading"
+      message="Loading the values of every indicator…"
+      i18n-message="Shown while the relations file loads@@relations.panel.loading"
+    />
+  </div>
+} @else if (!scan()) {
   <lx-view-state
     kind="empty"
     reason="choose"
@@ -167,7 +175,7 @@
           <tbody>
             @for (row of rows(); track row.key) {
               <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: row, copy: false }" />
-              @for (copy of row.copies; track copy.key) {
+              @for (copy of copiesOf(row); track copy.key) {
                 <ng-container
                   *ngTemplateOutlet="rowTpl; context: { $implicit: copy, copy: true }"
                 />
@@ -298,6 +306,7 @@
 </div>
 
 <ng-template #rowTpl let-row let-copy="copy">
+  @let evidence = evidenceOf(row);
   <tr [class.copy]="copy">
     <th scope="row" class="name">
       @if (copy) {
@@ -340,9 +349,9 @@
       </ul>
     </td>
     <td>
-      @if (row.evidence) {
+      @if (evidence) {
         <lx-evidence-ladder
-          [evidence]="row.evidence"
+          [evidence]="evidence"
           [compact]="true"
           [xName]="pickedName()"
           [yName]="row.name"
@@ -370,9 +379,9 @@
     <tr class="detail">
       <td colspan="7">
         <div class="detail-body">
-          @if (row.evidence) {
+          @if (evidence) {
             <lx-evidence-ladder
-              [evidence]="row.evidence"
+              [evidence]="evidence"
               [xName]="pickedName()"
               [yName]="row.name"
               [controlNames]="controlNames()"

@@ -184,10 +184,19 @@ test('counts the counties inside which r keeps its sign, at municipality level',
     );
   }
 
-  // The municipality map is drawn from the tiles; every municipality with both values is in the table.
+  // The municipality map is drawn from the tiles; the table draws 50 rows at a time.
   const section = await openSection(page);
   await expect(section.locator('lx-choropleth-map canvas')).toBeVisible();
-  await expect(section.locator('tbody tr')).toHaveCount(ids.length);
+  expect(ids.length).toBeGreaterThan(100);
+  await expect(section.locator('tbody tr')).toHaveCount(50);
+  await section.getByRole('button', { name: 'Show 50 more' }).click();
+  await expect(section.locator('tbody tr')).toHaveCount(100);
+  // Every municipality with both values is in the download.
+  const download = page.waitForEvent('download');
+  await section.locator('.table-head button').click();
+  const csv = await text(await download);
+  const listed = new Set(csv.split('\r\n').map((line) => line.split(',')[0]));
+  expect(ids.filter((id) => !listed.has(id))).toEqual([]);
   // More deaths per 1,000 is worse (ADR-0097): better / worse than the trend predicts, never above / below.
   const legend = section.locator('.legend li');
   await expect(legend.filter({ hasText: /than the trend predicts/ }).first()).toBeVisible();

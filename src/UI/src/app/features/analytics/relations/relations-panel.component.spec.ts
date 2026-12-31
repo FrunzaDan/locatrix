@@ -1,22 +1,46 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { throwError } from 'rxjs';
+import { map, of, throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { GeoLevel } from '../../../interfaces/geography';
 import { RelationsExample } from '../../../interfaces/content';
+import { weighEvidence } from '../../../shared/analytics/evidence';
 import { TEST_CONFIG, TEST_EXAMPLES } from '../../../testing/fake-data-source';
 import { RelationsData, relationsCatalog, testRelations } from '../../../testing/test-relations';
 import { PanelUrlReport } from '../analytics-url-state';
 import { RelationsUrlState } from '../relations-url-state';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
-import { prepareRelations } from './relations-data';
+import {
+  GRADE_ORDER,
+  prepareRelations,
+  PreparedRelations,
+  rowEvidenceInput,
+  scanWith,
+} from './relations-data';
 import { RelationsPanelComponent } from './relations-panel.component';
 import { RelationsWithComponent } from './relations-with.component';
+import { SLICE_MS } from './slices';
 
-async function open(inputs: Record<string, string>, data = new RelationsData()) {
+const LOADING = 'Loading the values of every indicator';
+
+/** Waits for the timers of the slices (12 ms each) until `done`. */
+async function until(fixture: ComponentFixture<unknown>, done: () => boolean) {
+  for (let i = 0; i < 1000 && !done(); i++) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+  }
+  expect(done()).toBe(true);
+}
+
+/** Opens the panel; `wait: false` leaves it while its calculations still run. */
+async function open(
+  inputs: Record<string, string>,
+  data = new RelationsData(),
+  { wait = true } = {},
+) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -35,6 +59,9 @@ async function open(inputs: Record<string, string>, data = new RelationsData()) 
     fixture.detectChanges();
   }
   const element = fixture.nativeElement as HTMLElement;
+  if (wait) {
+    await until(fixture, () => !element.textContent!.includes(LOADING));
+  }
   const settle = async () => {
     // The evidence is weighed in slices on timers; let them run.
     for (let i = 0; i < 20; i++) {
@@ -54,6 +81,8 @@ const rowNames = (element: HTMLElement) =>
   ].map((th) => th.textContent!.trim());
 
 describe('RelationsPanelComponent', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('opens What goes with… on the finest level and lists every allowed pair', async () => {
     const { element, last, settle } = await open({ rind: 'xx-jobs/jobs' });
     await settle();
@@ -189,6 +218,8 @@ describe('RelationsPanelComponent', () => {
   });
 
   it('says the evidence is still weighed, not that nothing matches the grade chosen', () => {
+    // A clock that stands still: the scan is done in the first slice, the evidence starts on a timer after it.
+    vi.spyOn(performance, 'now').mockReturnValue(0);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -399,5 +430,266 @@ describe('RelationsPanelComponent', () => {
     expect(opened.element.querySelector('lx-example-note')?.textContent).toContain('Look at jobs.');
     expect(opened.element.querySelector('[aria-current="true"]')).not.toBeNull();
     expect(opened.element.querySelector('lx-example-note .changed')).toBeNull();
+  });
+});
+
+/** A slow device: every look at the clock is a slice later, so each slice runs one step. */
+function slowClock() {
+  let now = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => (now += SLICE_MS));
+}
+
+/** Counts the reads of an array's items. */
+function counted<T>(items: readonly T[]) {
+  const count = { reads: 0 };
+  const proxy = new Proxy(items as T[], {
+    get(target, name, receiver) {
+      if (typeof name === 'string' && /^\d+$/.test(name)) {
+        count.reads++;
+      }
+      return Reflect.get(target, name, receiver) as unknown;
+    },
+  });
+  return { proxy, count };
+}
+
+const pause = async (timers: number) => {
+  for (let i = 0; i < timers; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+};
+
+describe('RelationsPanelComponent on a slow device', () => {
+  beforeEach(() => slowClock());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the address of a link, and says it loads, until the level is prepared', async () => {
+    const { fixture, element, reports } = await open(
+      { rind: 'xx-jobs/jobs', rcat: 'economy', rgrade: 'fragile', rsort: 'grade', ry: 'xx-nope/n' },
+      new RelationsData(),
+      { wait: false },
+    );
+    expect(reports).toEqual([]);
+    let loading = 0;
+    await until(fixture, () => {
+      if (reports.length === 0) {
+        loading++;
+        expect(element.textContent).toContain(LOADING);
+        expect(element.textContent).not.toContain('No relations were computed');
+      }
+      return reports.length > 0;
+    });
+    expect(loading).toBeGreaterThan(2);
+    await until(fixture, () => !element.textContent!.includes(LOADING));
+    for (const { state, notices } of reports) {
+      expect(state.indicator).toBe('xx-jobs/jobs');
+      expect(state.categories).toEqual(['economy']);
+      expect(state.grades).toEqual(['fragile']);
+      expect(state.sort).toBe('grade');
+      expect(notices.some((n) => n.includes('xx-nope/n'))).toBe(true);
+    }
+  });
+
+  it('a level chosen while another is prepared is the only one shown', async () => {
+    class TwoLevels extends RelationsData {
+      override relations(country: string, level: GeoLevel) {
+        const file = testRelations();
+        return level === 'nuts3'
+          ? of({ ...file, level, indicators: file.indicators.slice(0, 5) })
+          : super.relations(country, level);
+      }
+      override geography(country: string) {
+        return super.geography(country).pipe(
+          map((g) => ({
+            ...g,
+            entities: [
+              ...g.entities,
+              ...g.entities
+                .filter((e) => e.level === 'lau')
+                .map((e) => ({ ...e, id: `N${e.id}`, level: 'nuts3' as GeoLevel, parentId: 'XX' })),
+            ],
+          })),
+        );
+      }
+    }
+    const { fixture, element, reports } = await open(
+      { rlevel: 'nuts3', rind: 'xx-jobs/jobs' },
+      new TwoLevels(),
+      { wait: false },
+    );
+    expect(reports).toEqual([]);
+    fixture.componentRef.setInput('rlevel', 'lau');
+    fixture.detectChanges();
+    const counts = () => element.querySelector('.counts')?.textContent ?? '';
+    await until(fixture, () => counts() !== '');
+    expect(counts()).toContain('11 pairs computed');
+    expect(reports.every((r) => r.state.level === 'lau')).toBe(true);
+    fixture.componentRef.setInput('rlevel', 'nuts3');
+    fixture.detectChanges();
+    expect(rowNames(element)).toEqual([]);
+    expect(element.textContent).toContain(LOADING);
+    await until(fixture, () => counts() !== '');
+    expect(counts()).toContain('4 pairs computed');
+  });
+
+  it('prepares nothing more once the page is left', async () => {
+    const file = testRelations();
+    const { proxy, count } = counted(file.indicators);
+    const data = new RelationsData(relationsCatalog(file), { ...file, indicators: proxy });
+    const { fixture, reports } = await open({ rind: 'xx-jobs/jobs' }, data, { wait: false });
+    expect(count.reads).toBeGreaterThan(0);
+    fixture.destroy();
+    const before = count.reads;
+    await pause(40);
+    expect(count.reads).toBe(before);
+    expect(reports).toEqual([]);
+  });
+});
+
+describe('RelationsWithComponent on a slow device', () => {
+  beforeEach(() => slowClock());
+  afterEach(() => vi.restoreAllMocks());
+
+  async function openWith(
+    indicator: string,
+    set: PreparedRelations = prepareRelations(testRelations()),
+    inputs: Record<string, unknown> = {},
+  ) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: APP_CONFIG, useValue: TEST_CONFIG },
+        { provide: LocatrixDataSource, useValue: new RelationsData() },
+      ],
+    });
+    const fixture = TestBed.createComponent(RelationsWithComponent);
+    for (const [name, value] of Object.entries({ set, indicator, ...inputs })) {
+      fixture.componentRef.setInput(name, value);
+    }
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const component = fixture.componentInstance;
+    return {
+      fixture,
+      element,
+      component,
+      set,
+      keys: () => component['rows']().map((r) => r.key),
+      listed: () => until(fixture, () => !!element.querySelector('table')),
+      weighed: () =>
+        until(fixture, () => component['weighed']() === component['scan']()?.rows.length),
+    };
+  }
+
+  /** The keys listed for an indicator, computed at once: heads by |ρ|. */
+  const heads = (set: PreparedRelations, key: string) =>
+    scanWith(set, key)!.rows.filter((r) => !r.definition && !r.copyOf);
+
+  it('says it loads, then lists the rows', async () => {
+    const { element, listed, keys, set } = await openWith('xx-jobs/jobs');
+    expect(element.textContent).toContain(LOADING);
+    expect(element.textContent).not.toContain('Choose an indicator');
+    expect(element.textContent).not.toContain('No indicator matches');
+    await listed();
+    expect(element.textContent).not.toContain(LOADING);
+    expect(keys()).toEqual(heads(set, 'xx-jobs/jobs').map((r) => r.key));
+  });
+
+  it('shows only the indicator chosen last, never the old list under its name', async () => {
+    const { fixture, element, set, keys, listed } = await openWith('xx-jobs/jobs');
+    await pause(4);
+    fixture.componentRef.setInput('indicator', 'xx-roads/roads');
+    fixture.detectChanges();
+    await until(fixture, () => {
+      const table = element.querySelector('.card-title');
+      if (table) {
+        expect(table.textContent).toContain('What goes with Roads per inhabitant');
+      }
+      return !!table;
+    });
+    expect(keys()).toEqual(heads(set, 'xx-roads/roads').map((r) => r.key));
+
+    const chips = element.querySelectorAll('.chips-row').length;
+    fixture.componentRef.setInput('indicator', 'xx-doctors/doctors');
+    fixture.detectChanges();
+    expect(element.querySelector('table')).toBeNull();
+    expect(element.querySelector('.counts')!.textContent).toBe('');
+    expect(element.textContent).toContain(LOADING);
+    expect(element.querySelectorAll('.chips-row').length).toBe(chips);
+    await listed();
+    expect(keys()).toEqual(heads(set, 'xx-doctors/doctors').map((r) => r.key));
+
+    // Back before the next scan is done: the list that was there, at once.
+    fixture.componentRef.setInput('indicator', 'xx-jobs/jobs');
+    fixture.detectChanges();
+    await pause(3);
+    fixture.componentRef.setInput('indicator', 'xx-doctors/doctors');
+    fixture.detectChanges();
+    await pause(60);
+    fixture.detectChanges();
+    expect(element.querySelector('.card-title')!.textContent).toContain('Doctors per 1,000');
+    expect(keys()).toEqual(heads(set, 'xx-doctors/doctors').map((r) => r.key));
+  });
+
+  it('computes nothing more once it is left, in the scan or in the evidence', async () => {
+    const prepared = prepareRelations(testRelations());
+    const scanned = counted(prepared.indicators);
+    const first = await openWith('xx-jobs/jobs', { ...prepared, indicators: scanned.proxy });
+    await pause(3);
+    expect(first.element.querySelector('table')).toBeNull();
+    first.fixture.destroy();
+    const scans = scanned.count.reads;
+    expect(scans).toBeGreaterThan(0);
+    await pause(40);
+    expect(scanned.count.reads).toBe(scans);
+    TestBed.resetTestingModule();
+
+    const places = counted(prepared.artifact.population);
+    const artifact = { ...prepared.artifact, population: places.proxy };
+    const second = await openWith('xx-jobs/jobs', { ...prepared, artifact });
+    await second.listed();
+    await until(second.fixture, () => places.count.reads > 0);
+    second.fixture.destroy();
+    const weighed = places.count.reads;
+    await pause(40);
+    expect(places.count.reads).toBe(weighed);
+    expect(weighed).toBeLessThan(prepared.artifact.places.length * 11);
+  });
+
+  it('fills the badges in without making the rows again', async () => {
+    const { element, component, listed, weighed } = await openWith('xx-jobs/jobs');
+    await listed();
+    const rows = component['rows']();
+    expect(rows.length).toBeGreaterThan(5);
+    expect(element.querySelectorAll('td .grade').length).toBeLessThan(rows.length);
+    await weighed();
+    expect(element.querySelectorAll('td .grade').length).toBe(rows.length);
+    expect(component['rows']()).toBe(rows);
+    expect(element.querySelector('.counts')!.textContent).toContain('evidence weighed for 11');
+  });
+
+  it('lists by grade what the evidence of each row says, once it is weighed', async () => {
+    const { fixture, component, set, keys, weighed } = await openWith('xx-jobs/jobs', undefined, {
+      sort: 'grade',
+    });
+    await weighed();
+    const scan = scanWith(set, 'xx-jobs/jobs')!;
+    const grades = new Map(
+      scan.rows.map((r) => [
+        r.key,
+        weighEvidence(rowEvidenceInput(set, scan, r), { skip: ['denominator'] }).grade,
+      ]),
+    );
+    const listed = heads(set, 'xx-jobs/jobs').map((r) => r.key);
+    const sorted = GRADE_ORDER.flatMap((g) => listed.filter((k) => grades.get(k) === g));
+    expect(new Set(grades.values()).size).toBeGreaterThan(1);
+    expect(keys()).toEqual(sorted);
+
+    const before = new Map(component['rows']().map((r) => [r.key, r]));
+    fixture.componentRef.setInput('sort', 'rho');
+    fixture.componentRef.setInput('grades', ['fragile']);
+    fixture.detectChanges();
+    expect(keys()).toEqual(listed.filter((k) => grades.get(k) === 'fragile'));
+    expect(component['rows']().every((r) => before.get(r.key) === r)).toBe(true);
   });
 });

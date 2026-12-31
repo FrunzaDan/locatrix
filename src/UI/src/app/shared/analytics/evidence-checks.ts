@@ -29,8 +29,11 @@ import {
 import {
   excludesZero,
   fastRanks,
-  fastSpearman,
+  partOf,
   pearsonOf,
+  PlacePart,
+  RankedSide,
+  ranksOfPart,
   rhoInterval,
   rhoPValue,
   seeded,
@@ -38,6 +41,24 @@ import {
 import { median, medianOrNull, partialCorrelation } from './stats';
 
 /** The checks of the evidence ladder (ADR-0091), each from its inputs; `weighEvidence` (evidence.ts) runs them in order. */
+
+/** The two sides over all the points, each sorted once for every check. */
+export interface RankedPair {
+  readonly x: RankedSide;
+  readonly y: RankedSide;
+}
+
+/** One number per point (`Float64Array.from` with a callback, several times faster). */
+export function valuesOf(
+  points: readonly EvidencePoint[],
+  of: (p: EvidencePoint) => number,
+): Float64Array {
+  const values = new Float64Array(points.length);
+  for (let i = 0; i < points.length; i++) {
+    values[i] = of(points[i]);
+  }
+  return values;
+}
 
 export function check(
   id: EvidenceCheckId,
@@ -72,20 +93,22 @@ export function linearCheck(r: number | null, rho: number | null): EvidenceCheck
   return check('linear', gap >= LINEAR_GAP ? 'warn' : 'pass', { r, rho, gap });
 }
 
+/** A place's exact rank once a place of rank `left` is out: one above it moves down 1, one tied with it 0.5. */
+function rankWithout(rank: number, left: number): number {
+  return rank - (rank > left ? 1 : rank === left ? 0.5 : 0);
+}
+
 export function onePlaceCheck(
-  xs: Float64Array,
-  ys: Float64Array,
-  ids: readonly string[],
+  points: readonly EvidencePoint[],
+  { x: { ranks: rx }, y: { ranks: ry } }: RankedPair,
   rho: number,
   sensitive: boolean,
 ): EvidenceCheck {
-  const n = xs.length;
+  const n = points.length;
   if (n < MIN_EVIDENCE_PLACES + 1) {
     return check('one-place', 'na');
   }
   // Approximate ρ without each place: Pearson of the full ranks without it (the other ranks move by at most 1).
-  const rx = fastRanks(xs);
-  const ry = fastRanks(ys);
   let sx = 0;
   let sy = 0;
   let sxx = 0;
@@ -99,7 +122,8 @@ export function onePlaceCheck(
     sxy += rx[i] * ry[i];
   }
   const m = n - 1;
-  const approx: { at: number; shift: number }[] = [];
+  // The places that move it most, largest shift first (the earlier place first on a tie).
+  const candidates: { at: number; shift: number }[] = [];
   for (let i = 0; i < n; i++) {
     const ax = sx - rx[i];
     const ay = sy - ry[i];
@@ -107,21 +131,44 @@ export function onePlaceCheck(
     const cxx = sxx - rx[i] * rx[i] - (ax * ax) / m;
     const cyy = syy - ry[i] * ry[i] - (ay * ay) / m;
     if (cxx > 0 && cyy > 0) {
-      approx.push({ at: i, shift: Math.abs(cxy / Math.sqrt(cxx * cyy) - rho) });
+      const shift = Math.abs(cxy / Math.sqrt(cxx * cyy) - rho);
+      if (candidates.length < ONE_PLACE_CANDIDATES || shift > candidates.at(-1)!.shift) {
+        let k = candidates.length;
+        while (k > 0 && candidates[k - 1].shift < shift) k--;
+        candidates.splice(k, 0, { at: i, shift });
+        candidates.length = Math.min(candidates.length, ONE_PLACE_CANDIDATES);
+      }
     }
   }
-  approx.sort((a, b) => b.shift - a.shift);
+  // ρ without each of them, first from sums in one pass; the ones within rounding of the furthest then get the exact ρ.
+  const mean = (m + 1) / 2;
+  const near = candidates.map(({ at }) => {
+    let xx = -((rx[at] - 0.5) ** 2);
+    let yy = -((ry[at] - 0.5) ** 2);
+    let xy = -(rx[at] - 0.5) * (ry[at] - 0.5);
+    for (let i = 0; i < n; i++) {
+      const x = rankWithout(rx[i], rx[at]);
+      const y = rankWithout(ry[i], ry[at]);
+      xx += x * x;
+      yy += y * y;
+      xy += x * y;
+    }
+    const square = m * mean * mean;
+    const spread = (xx - square) * (yy - square);
+    return spread > 0 ? Math.abs((xy - square) / Math.sqrt(spread) - rho) : -1;
+  });
+  const furthest = near.reduce((a, b) => Math.max(a, b), 0) - 1e-9;
   let best: { at: number; without: number } | null = null;
   const keepX = new Float64Array(m);
   const keepY = new Float64Array(m);
-  for (const { at } of approx.slice(0, ONE_PLACE_CANDIDATES)) {
-    // The exact ranks without the place: each value above it moves down 1, each tied with it 0.5.
-    const x0 = xs[at];
-    const y0 = ys[at];
+  for (const [c, { at }] of candidates.entries()) {
+    if (near[c] < furthest) {
+      continue;
+    }
     for (let i = 0, j = 0; i < n; i++) {
       if (i !== at) {
-        keepX[j] = rx[i] - (xs[i] > x0 ? 1 : xs[i] === x0 ? 0.5 : 0);
-        keepY[j++] = ry[i] - (ys[i] > y0 ? 1 : ys[i] === y0 ? 0.5 : 0);
+        keepX[j] = rankWithout(rx[i], rx[at]);
+        keepY[j++] = rankWithout(ry[i], ry[at]);
       }
     }
     const without = pearsonOf(keepX, keepY);
@@ -142,7 +189,7 @@ export function onePlaceCheck(
     'one-place',
     carries ? 'fail' : Math.abs(shift) >= ONE_PLACE_SHIFT ? 'warn' : 'pass',
     {
-      place: sensitive ? null : ids[best.at],
+      place: sensitive ? null : points[best.at].id,
       rho,
       rhoWithout: best.without,
       shift,
@@ -153,25 +200,22 @@ export function onePlaceCheck(
 export function controlChecks(
   input: EvidenceInput,
   points: readonly EvidencePoint[],
+  { x, y }: RankedPair,
 ): EvidenceCheck[] {
   const notApplicable = new Set(input.controlsNotApplicable ?? []);
   return (input.controlIds ?? []).map((id) => {
     if (notApplicable.has(id)) {
       return check('control', 'na', {}, id);
     }
-    const at: number[] = [];
-    points.forEach((p, i) => {
-      const v = p.controls?.[id];
-      if (v !== undefined && Number.isFinite(v)) {
-        at.push(i);
-      }
-    });
-    if (at.length < MIN_EVIDENCE_PLACES) {
-      return check('control', 'na', { n: at.length }, id);
+    const values = valuesOf(points, (p) => p.controls?.[id] ?? NaN);
+    const part = partOf(points.length, (i) => Number.isFinite(values[i]));
+    const n = part.count;
+    if (n < MIN_EVIDENCE_PLACES) {
+      return check('control', 'na', { n }, id);
     }
-    const rx = fastRanks(at.map((i) => points[i].x));
-    const ry = fastRanks(at.map((i) => points[i].y));
-    const rz = fastRanks(at.map((i) => points[i].controls![id]));
+    const rx = ranksOfPart(x, part);
+    const ry = ranksOfPart(y, part);
+    const rz = fastRanks(n === points.length ? values : values.filter((v) => Number.isFinite(v)));
     const rxy = pearsonOf(rx, ry);
     const rxz = pearsonOf(rx, rz);
     const ryz = pearsonOf(ry, rz);
@@ -182,77 +226,114 @@ export function controlChecks(
       return check('control', 'na', {}, id);
     }
     const verdict = evidenceControlVerdict(rxy, partial);
-    return check(
-      'control',
-      CONTROL_STATUS[verdict],
-      { rho: rxy, partial, n: at.length, verdict },
-      id,
-    );
+    return check('control', CONTROL_STATUS[verdict], { rho: rxy, partial, n, verdict }, id);
   });
 }
 
-/** The share of the rank variance of `values` lying between the groups (η² of a one-way analysis on ranks). */
-function betweenShare(values: ArrayLike<number>, groups: readonly string[]): number | null {
-  const r = fastRanks(values);
+/** The places by parent: the group of each place (in order of first appearance; −1 without a parent), and its size. */
+interface Groups {
+  readonly of: Int32Array;
+  readonly sizes: readonly number[];
+}
+
+function groupByParent(points: readonly EvidencePoint[]): Groups {
+  const of = new Int32Array(points.length);
+  const sizes: number[] = [];
+  const numbers = new Map<string, number>();
+  points.forEach(({ parent }, i) => {
+    if (parent === undefined || parent === null) {
+      of[i] = -1;
+      return;
+    }
+    let g = numbers.get(parent);
+    if (g === undefined) {
+      g = sizes.length;
+      numbers.set(parent, g);
+      sizes.push(0);
+    }
+    sizes[g]++;
+    of[i] = g;
+  });
+  return { of, sizes };
+}
+
+/** The share of the rank variance lying between the groups (η² of a one-way analysis on ranks). */
+function betweenShare(side: RankedSide, part: PlacePart, groups: Groups): number | null {
+  const r = ranksOfPart(side, part);
   const n = r.length;
   let mean = 0;
   for (let i = 0; i < n; i++) mean += r[i];
   mean /= n;
-  const sums = new Map<string, { s: number; c: number }>();
+  const sums = new Float64Array(groups.sizes.length);
   let total = 0;
-  for (let i = 0; i < n; i++) {
-    total += (r[i] - mean) ** 2;
-    const g = sums.get(groups[i]) ?? { s: 0, c: 0 };
-    g.s += r[i];
-    g.c++;
-    sums.set(groups[i], g);
+  for (let i = 0; i < groups.of.length; i++) {
+    if (groups.of[i] >= 0) {
+      const rank = r[part.seat[i]];
+      total += (rank - mean) ** 2;
+      sums[groups.of[i]] += rank;
+    }
   }
   if (total <= 0) {
     return null;
   }
   let between = 0;
-  for (const { s, c } of sums.values()) {
-    between += c * (s / c - mean) ** 2;
-  }
+  groups.sizes.forEach((c, g) => {
+    between += c * (sums[g] / c - mean) ** 2;
+  });
   return between / total;
 }
 
-export function withinCheck(points: readonly EvidencePoint[], rho: number): EvidenceCheck {
-  const withParent = points.filter((p) => p.parent !== undefined && p.parent !== null);
-  if (withParent.length < MIN_EVIDENCE_PLACES) {
-    return check('within', 'na');
+/** Each place's rank among the places of its group, the groups one after the other and in place order inside each. */
+function ranksInGroups({ ranks, order }: RankedSide, { of, sizes }: Groups): Float64Array[] {
+  const sorted = sizes.map((size) => new Uint32Array(size));
+  const filled = new Uint32Array(sizes.length);
+  for (const place of order) {
+    const g = of[place];
+    if (g >= 0) sorted[g][filled[g]++] = place;
   }
-  const members = new Map<string, EvidencePoint[]>();
-  for (const p of withParent) {
-    const list = members.get(p.parent!);
-    if (list) list.push(p);
-    else members.set(p.parent!, [p]);
-  }
-  const rhos: number[] = [];
-  for (const list of members.values()) {
-    if (list.length >= MIN_PARENT_PLACES) {
-      const r = fastSpearman(
-        list.map((p) => p.x),
-        list.map((p) => p.y),
-      );
-      if (r !== null) {
-        rhos.push(r);
-      }
+  const inGroup = new Float64Array(of.length);
+  for (const places of sorted) {
+    for (let i = 0; i < places.length;) {
+      let j = i;
+      while (j + 1 < places.length && ranks[places[j + 1]] === ranks[places[i]]) j++;
+      const rank = (i + j) / 2 + 1;
+      for (; i <= j; i++) inGroup[places[i]] = rank;
     }
   }
-  const parents = withParent.map((p) => p.parent!);
+  const result = sizes.map((size) => new Float64Array(size));
+  filled.fill(0);
+  for (let i = 0; i < of.length; i++) {
+    const g = of[i];
+    if (g >= 0) result[g][filled[g]++] = inGroup[i];
+  }
+  return result;
+}
+
+export function withinCheck(
+  points: readonly EvidencePoint[],
+  { x, y }: RankedPair,
+  rho: number,
+): EvidenceCheck {
+  const groups = groupByParent(points);
+  const part = partOf(points.length, (i) => groups.of[i] >= 0);
+  if (part.count < MIN_EVIDENCE_PLACES) {
+    return check('within', 'na');
+  }
+  const rhos: number[] = [];
+  const inX = ranksInGroups(x, groups);
+  const inY = ranksInGroups(y, groups);
+  groups.sizes.forEach((size, g) => {
+    const r = size >= MIN_PARENT_PLACES ? pearsonOf(inX[g], inY[g]) : null;
+    if (r !== null) {
+      rhos.push(r);
+    }
+  });
   const values = {
-    betweenX: betweenShare(
-      withParent.map((p) => p.x),
-      parents,
-    ),
-    betweenY: betweenShare(
-      withParent.map((p) => p.y),
-      parents,
-    ),
+    betweenX: betweenShare(x, part, groups),
+    betweenY: betweenShare(y, part, groups),
   };
   if (rhos.length < 2) {
-    return check('within', rhos.length === 0 && members.size < 2 ? 'na' : 'info', {
+    return check('within', rhos.length === 0 && groups.sizes.length < 2 ? 'na' : 'info', {
       ...values,
       groups: rhos.length,
     });
@@ -260,22 +341,19 @@ export function withinCheck(points: readonly EvidencePoint[], rho: number): Evid
   const sign = Math.sign(rho);
   const same = rhos.filter((r) => Math.sign(r) === sign).length;
   const opposite = rhos.filter((r) => Math.sign(r) === -sign).length;
-  const groups = rhos.length;
-  const all = { ...values, same, opposite, groups, medianRho: median(rhos) };
+  const read = rhos.length;
+  const all = { ...values, same, opposite, groups: read, medianRho: median(rhos) };
   if (Math.abs(rho) < EVIDENCE_SIGN_FLOOR) {
     return check('within', 'info', all);
   }
   const status: EvidenceStatus =
-    opposite * 2 > groups
-      ? 'fail'
-      : same > opposite && same >= WITHIN_SHARE * groups
-        ? 'pass'
-        : 'warn';
+    opposite * 2 > read ? 'fail' : same > opposite && same >= WITHIN_SHARE * read ? 'pass' : 'warn';
   return check('within', status, all);
 }
 
 export function denominatorCheck(
   points: readonly EvidencePoint[],
+  { x, y }: RankedPair,
   rho: number,
   perInhabitant: EvidenceInput['perInhabitant'],
   permutations: number,
@@ -283,26 +361,21 @@ export function denominatorCheck(
   if (!perInhabitant?.x || !perInhabitant.y) {
     return check('denominator', 'na');
   }
-  const kept = points.filter(
-    (p) => p.population !== undefined && Number.isFinite(p.population) && p.population > 0,
-  );
+  const hasPopulation = ({ population }: EvidencePoint) =>
+    population !== undefined && Number.isFinite(population) && population > 0;
+  const kept = points.filter(hasPopulation);
   if (kept.length < MIN_EVIDENCE_PLACES || permutations < 20) {
     return check('denominator', 'na');
   }
   const n = kept.length;
-  const pop = Float64Array.from(kept, (p) => p.population!);
-  const rx = fastRanks(Float64Array.from(kept, (p) => p.x));
-  const seen =
-    kept.length === points.length
-      ? rho
-      : fastSpearman(
-          rx,
-          Float64Array.from(kept, (p) => p.y),
-        );
+  const pop = valuesOf(kept, (p) => p.population!);
+  const populated = partOf(points.length, (i) => hasPopulation(points[i]));
+  const rx = ranksOfPart(x, populated);
+  const seen = n === points.length ? rho : pearsonOf(rx, ranksOfPart(y, populated));
   if (seen === null) {
     return check('denominator', 'na');
   }
-  const numerators = Float64Array.from(kept, (p, i) => p.y * pop[i]);
+  const numerators = valuesOf(kept, (p) => p.y * p.population!);
   const shuffled = new Float64Array(n);
   const ratios = new Float64Array(n);
   const next = seeded(DENOMINATOR_SEED);
@@ -359,6 +432,7 @@ export function definitionCheck(definition: EvidenceInput['definition']): Eviden
 
 export function registerCheck(
   points: readonly EvidencePoint[],
+  { x, y }: RankedPair,
   rho: number,
   perInhabitant: EvidenceInput['perInhabitant'],
 ): EvidenceCheck {
@@ -368,25 +442,22 @@ export function registerCheck(
   if (!points.some((p) => p.registerRatio !== undefined && Number.isFinite(p.registerRatio))) {
     return check('register', 'na');
   }
-  const far = points.filter((p) => (p.registerRatio ?? 0) >= REGISTER_RATIO);
-  if (far.length === 0) {
+  const far = points.filter((p) => (p.registerRatio ?? 0) >= REGISTER_RATIO).length;
+  if (far === 0) {
     return check('register', 'pass', { ratio: REGISTER_RATIO, count: 0, rho });
   }
-  const rest = points.filter((p) => (p.registerRatio ?? 0) < REGISTER_RATIO);
+  const rest = partOf(points.length, (i) => (points[i].registerRatio ?? 0) < REGISTER_RATIO);
   const without =
-    rest.length >= MIN_EVIDENCE_PLACES
-      ? fastSpearman(
-          rest.map((p) => p.x),
-          rest.map((p) => p.y),
-        )
+    rest.count >= MIN_EVIDENCE_PLACES
+      ? pearsonOf(ranksOfPart(x, rest), ranksOfPart(y, rest))
       : null;
   if (without === null) {
-    return check('register', 'na', { ratio: REGISTER_RATIO, count: far.length });
+    return check('register', 'na', { ratio: REGISTER_RATIO, count: far });
   }
   const shift = without - rho;
   return check('register', Math.abs(shift) >= REGISTER_SHIFT ? 'warn' : 'pass', {
     ratio: REGISTER_RATIO,
-    count: far.length,
+    count: far,
     rho,
     rhoWithout: without,
     shift,
@@ -468,27 +539,30 @@ export function coverageCheck(
   );
 }
 
-/** The share of `values` equal to 0, and the share holding the most common value. */
-function valueShares(values: readonly number[]): { zeros: number; oneValue: number } {
-  const counts = new Map<number, number>();
+/** The share of a side's values equal to 0, and the share holding the most common value. */
+function valueShares(
+  { ranks, order }: RankedSide,
+  valueAt: (place: number) => number,
+): { zeros: number; oneValue: number } {
+  const n = order.length;
   let most = 0;
   let zeros = 0;
-  for (const v of values) {
-    const c = (counts.get(v) ?? 0) + 1;
-    counts.set(v, c);
-    most = Math.max(most, c);
-    if (v === 0) zeros++;
+  for (let i = 0; i < n;) {
+    let end = i + 1;
+    while (end < n && ranks[order[end]] === ranks[order[i]]) end++;
+    most = Math.max(most, end - i);
+    if (valueAt(order[i]) === 0) zeros = end - i;
+    i = end;
   }
-  const n = values.length || 1;
   return { zeros: zeros / n, oneValue: most / n };
 }
 
-export function zerosCheck(points: readonly EvidencePoint[]): EvidenceCheck {
+export function zerosCheck(points: readonly EvidencePoint[], sides: RankedPair): EvidenceCheck {
   if (points.length === 0) {
     return check('zeros', 'na');
   }
-  const x = valueShares(points.map((p) => p.x));
-  const y = valueShares(points.map((p) => p.y));
+  const x = valueShares(sides.x, (i) => points[i].x);
+  const y = valueShares(sides.y, (i) => points[i].y);
   const top = Math.max(x.oneValue, y.oneValue, x.zeros, y.zeros);
   return check(
     'zeros',

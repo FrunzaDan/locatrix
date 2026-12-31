@@ -2,12 +2,25 @@ using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Places;
 
 namespace Locatrix.BusinessLogic.Products.Places;
 
+/// <summary>What an incremental run keeps in memory of a published place file: all but the entries, and which datasets to copy it has one of.</summary>
+internal sealed record PreviousPlace(string Version, PopulationBand? Band, IReadOnlyList<string> Neighbours, HashSet<string> Datasets);
+
 /// <summary>What an incremental run copies: the state, every place's published file (in the geography's order) and the datasets to copy.</summary>
-internal sealed record PreviousPlaceFiles(PlaceFilesState State, PreviousPlaceFile[] Files, HashSet<string> Copy)
+internal sealed record PreviousPlaceFiles(PlaceFilesState State, PreviousPlace[] Files, HashSet<string> Copy)
 {
+    /// <summary>
+    /// The entries to copy of a place, read from its published file again: all places' together are too much to keep
+    /// (1.2 GB). A file that is no longer the one checked throws.
+    /// </summary>
+    public IReadOnlyDictionary<string, PreviousEntry> EntriesOf(IArtifactStore store, string path, int place) =>
+        store.Read(path) is { } bytes && PreviousPlaceFile.Read(bytes, Copy) is { } file && file.Version == Files[place].Version
+            ? file.Entries
+            : throw new IOException($"{path} changed while the place files were being made from it.");
+
     /// <summary>
     /// The published files to copy from, or null (with the reason) when the run must recompute everything: no list of
     /// rebuilt datasets, no state, a changed format, geography or bands' input, nothing to copy, or files that are not the
@@ -51,12 +64,18 @@ internal sealed record PreviousPlaceFiles(PlaceFilesState State, PreviousPlaceFi
         }
 
         var versionOf = datasets.Where(d => copy.Contains(d.Id)).ToDictionary(d => d.Id, d => d.Version, StringComparer.Ordinal);
-        var read = new PreviousPlaceFile?[places.Count];
-        Parallel.For(0, places.Count, i => read[i] = store.Read(paths[i]) is { } bytes ? PreviousPlaceFile.Read(bytes, copy) : null);
-        var files = new PreviousPlaceFile[places.Count];
+        var read = new PreviousPlace?[places.Count];
+        Parallel.For(0, places.Count, i =>
+        {
+            if (store.Read(paths[i]) is { } bytes && PreviousPlaceFile.Read(bytes, copy) is { } file && file.Entries.All(e => e.Value.Version == versionOf[e.Key]))
+            {
+                read[i] = new PreviousPlace(file.Version, file.Band, file.Neighbours, copy.Where(file.Entries.ContainsKey).ToHashSet(StringComparer.Ordinal));
+            }
+        });
+        var files = new PreviousPlace[places.Count];
         for (var i = 0; i < places.Count; i++)
         {
-            if (read[i] is not { } file || file.Entries.Any(e => e.Value.Version != versionOf[e.Key]))
+            if (read[i] is not { } file)
             {
                 reason = $"{paths[i]} cannot be read or does not match its state";
                 return null;

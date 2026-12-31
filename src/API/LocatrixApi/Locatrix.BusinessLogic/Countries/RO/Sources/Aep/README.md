@@ -24,6 +24,8 @@ lines (1 % of the country in one election, on the ballot of two counties). `larg
 `ro-mayor-council-majority` (`AepMayorMajorityBuilder`) reads the same files with `AepMayorPartyBuilder.WinnersAsync`.
 `ro-mayor-county-council` (`AepMayorCountyCouncilBuilder`, ADR-0145), read the same way: the mayor's party came first in the county council's votes /
 another party or alliance / independent. Same party = same name after `AepCompetitors.CouncilParty`; an alliance is its own competitor (USL in 2012).
+The mayors (`WinnersAsync`) and each council election (`AepCouncils.ReadAsync`) are read once a run (`RunMemo`): every step still requests the files
+and gets the same issues and row count. The results are shared: never change them.
 
 `ro-vote-{presidential,parliamentary,senate,european}` (`AepVoteChoiceBuilder`): valid votes, votes and share per competitor.
 Presidential 2009-2025 by round (`r1_`, `r2_`); Chamber of Deputies and Senate 2012-2024; European 2009-2024. `AepVoteElections` = files and columns,

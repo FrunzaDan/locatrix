@@ -1,10 +1,23 @@
 import { Location, ViewportScroller } from '@angular/common';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NavigationEnd, NavigationSkipped, provideRouter, Router, Scroll } from '@angular/router';
+import {
+  NavigationEnd,
+  NavigationSkipped,
+  NavigationStart,
+  provideRouter,
+  Router,
+  Scroll,
+} from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Subject } from 'rxjs';
-import { OPENS_PAGE, PageScrollService, pathOf, RESTORE_WAIT_MS } from './page-scroll.service';
+import {
+  LEFT_KEPT,
+  OPENS_PAGE,
+  PageScrollService,
+  pathOf,
+  RESTORE_WAIT_MS,
+} from './page-scroll.service';
 
 @Component({ template: '' })
 class Page {}
@@ -198,6 +211,68 @@ describe('PageScrollService, Back and Forward', () => {
     expect(y).toBe(400);
     await go(-1);
     expect(y).toBe(6000);
+  });
+
+  /** How many left positions the service holds. */
+  const kept = () =>
+    (TestBed.inject(PageScrollService) as unknown as { left: ReadonlyMap<number, unknown> }).left
+      .size;
+
+  it('returns past a page that rewrote its own address many times, keeping nothing of those', async () => {
+    const { router, go } = await leaveList();
+    const before = kept();
+    for (let i = 0; i < LEFT_KEPT + 20; i++) {
+      await router.navigateByUrl(`/datasets/a?step=${i}`, { replaceUrl: true });
+    }
+    expect(kept()).toBeLessThanOrEqual(before + 1);
+    y = 300;
+    await go(-1);
+    expect(y).toBe(6000);
+    await go(1);
+    expect(y).toBe(300);
+  });
+
+  it('keeps nothing more for going back and forward', async () => {
+    const { go } = await leaveList();
+    for (let i = 0; i < 5; i++) {
+      await go(-1);
+      await go(1);
+    }
+    expect(kept()).toBeLessThanOrEqual(3);
+    await go(-1);
+    expect(y).toBe(6000);
+  });
+
+  it('keeps the page left when a rewrite of its address overtakes Back', async () => {
+    const { router, go } = await leaveList();
+    y = 300;
+    // Back is on its way when the page shown writes its address, over the entry the browser is already at.
+    let overtake = true;
+    router.events.subscribe((e) => {
+      if (overtake && e instanceof NavigationStart && e.navigationTrigger === 'popstate') {
+        overtake = false;
+        void router.navigateByUrl('/datasets/a?step=1', { replaceUrl: true });
+      }
+    });
+    await go(-1);
+    expect(router.url).toBe('/datasets/a?step=1');
+    y = 700;
+    await go(1);
+    expect(router.url).toBe('/datasets/a');
+    expect(y).toBe(300);
+  });
+
+  it('keeps only the positions left last, and returns to those', async () => {
+    const { router, go } = await leaveList();
+    for (let i = 0; i < LEFT_KEPT + 20; i++) {
+      y = 1000 + i;
+      await router.navigateByUrl(`/datasets/a?step=${i}`);
+    }
+    expect(kept()).toBe(LEFT_KEPT);
+    for (let i = LEFT_KEPT + 19; i > LEFT_KEPT + 9; i--) {
+      await go(-1);
+      expect(y).toBe(1000 + i);
+    }
   });
 
   it('undoes a jump to a section: back to the link pressed, forward to where it was read', async () => {

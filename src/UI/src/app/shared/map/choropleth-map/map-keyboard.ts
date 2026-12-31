@@ -81,7 +81,7 @@ export class MapKeyboard {
     let centreSaid: string | null = null;
     // Shows the tooltip of what is under the centre mark; says it when asked to or when it changed.
     const showCentre = (speak: boolean) => {
-      const spot = this.host.spots.at(map, map.project(map.getCenter()));
+      const spot = this.host.spots.at(map, map.project(map.getCenter()), true);
       if (spot) {
         popup.setLngLat(map.getCenter()).setDOMContent(spot.element).addTo(map);
       } else {
@@ -111,6 +111,7 @@ export class MapKeyboard {
     });
     canvas.addEventListener('blur', () => {
       this.keyboard.set(false);
+      this.host.spots.leave();
       popup.remove();
     });
     canvas.addEventListener('pointerdown', () => this.keyboard.set(false));
@@ -180,6 +181,7 @@ export class MapKeyboard {
         return true;
       case 'close': {
         const open = !!popup?.isOpen();
+        this.host.spots.leave();
         popup?.remove();
         return open;
       }

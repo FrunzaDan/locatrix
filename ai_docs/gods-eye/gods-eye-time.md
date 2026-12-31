@@ -22,7 +22,8 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
   `TransitTrips.cs`, unpacked on load by `core/data/transit-feed.ts` (also reads a kept version 4 file, one list per
   trip). Blank station times are interpolated by stop order (owner) and reported; implausible trips (< 5 or > 150 km/h),
   `frequencies.txt` trips and expired feeds left out. Feeds without a stated licence credited "licence not stated".
-- One clock: `TimetableClock` (date + seconds) for trains and transit; `tdate`/`ttime` written on pause. A link's `tdate` outside
+- One clock: `TimetableClock` (date + seconds) for trains and transit; `tdate`/`ttime` written on pause, and so is `view` while
+  a vehicle is followed (`GodsEyeUrl.writeState`); another change meanwhile writes them too. A link's `tdate` outside
   the timetable moves to its nearest day and says so once the file is loaded (`checkClockDate`).
 - A clock step covers at most 1.5 s of real time, so a hidden tab goes on where it was. `refreshNow` sets "now" again when a list of
   departures opens; `chooseDate` takes only whole dates within the timetable.

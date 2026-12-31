@@ -223,9 +223,16 @@ internal sealed class PlaceMemoryStore : IArtifactStore
     /// <summary>The write after which the store fails, as a run killed half-way; null: never.</summary>
     public int? FailAfter { get; set; }
 
+    /// <summary>Called with the path before each read; null: nothing.</summary>
+    public Action<string>? Reading { get; set; }
+
     public bool Exists(string relativePath) => Files.ContainsKey(relativePath);
 
-    public byte[]? Read(string relativePath) => Files.GetValueOrDefault(relativePath);
+    public byte[]? Read(string relativePath)
+    {
+        Reading?.Invoke(relativePath);
+        return Files.GetValueOrDefault(relativePath);
+    }
 
     public void Write(string relativePath, byte[] bytes)
     {

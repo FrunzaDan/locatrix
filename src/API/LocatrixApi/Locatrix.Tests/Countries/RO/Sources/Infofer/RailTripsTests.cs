@@ -181,6 +181,26 @@ public sealed class RailTripsTests
         Assert.Contains("the register names no seat of its county: 1: Municipiul București (București)", coverage[1], StringComparison.Ordinal);
     }
 
+    /// <summary>Every weekday has another fastest train, so each is a group of its own: 50, 20, 40, 10 and 30 minutes.</summary>
+    [Fact]
+    public void Each_group_of_dates_counts_with_its_own_trips_and_a_cancelled_search_stops()
+    {
+        var geography = TestGeography.Create();
+        var seats = new CountySeats("RO_179132", new Dictionary<string, string> { ["RO121"] = "RO_1017" }, ["RO422"]);
+        int[] minutes = [50, 20, 40, 10, 30];
+        var timetable = Timetable(
+            new Dictionary<string, string?> { ["alba"] = "RO_1017", ["aiud"] = "RO_1213" },
+            [.. minutes.Select((m, day) => Train(1 << day, ("aiud", "", "10:00"), ("alba", $"10:{m}", "")))]);
+        var trips = new RailTrips(timetable);
+        Assert.Equal(5, trips.SameTrains(trips.Weekdays).Count);
+
+        var (values, _) = RailTravelTimeBuilder.PerUat(timetable, seats, geography, new IssueLog(), ct: TestContext.Current.CancellationToken);
+
+        Assert.Equal(30, Assert.Single(values).Value);
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            RailTravelTimeBuilder.PerUat(timetable, seats, geography, new IssueLog(), ct: new CancellationToken(canceled: true)));
+    }
+
     /// <summary>
     /// Alba Iulia is reached from Aiud's own station (30 minutes) and from a halt whose position is doubtful (10 minutes), and
     /// Bucharest only at a doubtful station: both ends mark the value, and no value changes.

@@ -6,9 +6,10 @@ using Locatrix.Domain.Observations;
 namespace Locatrix.BusinessLogic.Core.Publishing;
 
 /// <summary>
-/// The observations a dataset publishes: only finite values, one per indicator, place and period, sorted; and as rows,
-/// with the <c>flag</c> column only when a value has a flag (ADR-0009, 2026-12-02 amendment). The files held these rows
-/// until contract 5 (<see cref="ObservationLayout"/> since); the dataset's version is still their hash.
+/// The observations a dataset publishes: only finite values, one per indicator, place and period, sorted; and the columns
+/// of their rows, with <c>flag</c> only when a value has a flag (ADR-0009, 2026-12-02 amendment). The files held these rows
+/// until contract 5 (<see cref="ObservationLayout"/> since); the dataset's version is still their hash
+/// (<see cref="ArtifactVersion.ContentHash"/>), so a new file layout is no new version.
 /// </summary>
 public static class ObservationRows
 {
@@ -51,13 +52,13 @@ public static class ObservationRows
         ArgumentNullException.ThrowIfNull(observations);
         ArgumentNullException.ThrowIfNull(issues);
         var result = new List<Observation>(observations.Count);
-        var seen = new HashSet<(string, string, string)>();
         foreach (var o in observations
                      .OrderBy(o => o.IndicatorId, StringComparer.Ordinal)
                      .ThenBy(o => o.GeoId, StringComparer.Ordinal)
                      .ThenBy(o => o.Period, StringComparer.Ordinal))
         {
-            if (!seen.Add((o.IndicatorId, o.GeoId, o.Period)))
+            // Sorted, so a repeated one follows the one kept; the sort is stable, so that is the first given.
+            if (result.Count > 0 && result[^1] is var kept && kept.Period == o.Period && kept.GeoId == o.GeoId && kept.IndicatorId == o.IndicatorId)
             {
                 issues.Warning(IssueCodes.DuplicateObservation, $"Duplicate observation {o.IndicatorId}/{o.GeoId}/{o.Period}; first kept.");
                 continue;
@@ -70,21 +71,12 @@ public static class ObservationRows
     }
 
     /// <summary>The columns of the observations' rows: four, or five with the <c>flag</c> column when a value has a flag.</summary>
-    public static IReadOnlyList<string> ColumnsOf(IReadOnlyList<Observation> observations)
+    public static IReadOnlyList<string> ColumnsOf(IReadOnlyList<Observation> observations) => HasFlags(observations) ? FlaggedColumns : Columns;
+
+    /// <summary>Whether a value has a flag.</summary>
+    internal static bool HasFlags(IReadOnlyList<Observation> observations)
     {
         ArgumentNullException.ThrowIfNull(observations);
-        return observations.Any(o => o.Flag is not null) ? FlaggedColumns : Columns;
-    }
-
-    /// <summary>
-    /// The observations as rows, in their order: what a dataset's version is hashed from (<see cref="ArtifactVersion.ContentHash"/>),
-    /// so a new file layout is no new version.
-    /// </summary>
-    public static IReadOnlyList<object?[]> Rows(IReadOnlyList<Observation> observations)
-    {
-        var flagged = ColumnsOf(observations).Count > Columns.Length;
-        return [.. observations.Select(o => flagged
-            ? new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value, o.Flag }
-            : new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value })];
+        return observations.Any(o => o.Flag is not null);
     }
 }

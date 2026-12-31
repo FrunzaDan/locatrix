@@ -1,4 +1,9 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Sources.OsmRail;
+using Locatrix.Domain.Build;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Infofer;
 
@@ -50,6 +55,9 @@ public sealed class RailPlaces
     private const double WorstError = 10_000;
 
     private const int MaxRounds = 50;
+
+    /// <summary>The places last found, shared by the steps of a run that ask for the same trains (<see cref="FindOnceAsync"/>).</summary>
+    private static readonly RunMemo<RailStationPlaces> Memo = new();
 
     private readonly RailRouter _router;
     private readonly Dictionary<string, RailStopPoint> _positions;
@@ -114,6 +122,44 @@ public sealed class RailPlaces
     {
         var line = name.IndexOf('(', StringComparison.Ordinal) is >= 0 and var at ? name[at..].Trim() : "";
         return RailStationsOverlayBuilder.OsmBaseName(name) + line;
+    }
+
+    /// <summary>
+    /// <see cref="Find"/> with the trains in the order of their ids, once a run (<see cref="RunMemo{T}"/>) for the same
+    /// extract, positions and trains: the travel time, the traffic, the timetable and its tracks ask the same. The key is
+    /// what the search reads, not the timetable files, so a step that takes other trains from them gets its own answer. The
+    /// callers read the files themselves, so each records its requests (ADR-0038); the result must not be changed.
+    /// </summary>
+    /// <param name="extractSha256">The SHA-256 of the extract <paramref name="railway"/> was read from.</param>
+    /// <param name="graph">The <see cref="OsmRailSource.MainGraph"/> of <paramref name="railway"/>; null: made here when it is needed.</param>
+    public static Task<RailStationPlaces> FindOnceAsync(
+        string extractSha256, OsmRailNetwork railway, RailGraph? graph, IReadOnlyList<RailRun> runs,
+        IReadOnlyDictionary<string, RailStopPoint> positions, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(railway);
+        ArgumentNullException.ThrowIfNull(runs);
+        ArgumentNullException.ThrowIfNull(positions);
+        List<RailRun> ordered = [.. runs.OrderBy(r => r.Id, StringComparer.Ordinal)];
+        return Memo.GetAsync(KeyOf(extractSha256, ordered, positions), new IssueLog(),
+            (_, _) => Task.FromResult(Find(graph ?? OsmRailSource.MainGraph(railway), ordered, positions, railway.Stations)), ct);
+    }
+
+    private static string KeyOf(string extractSha256, IReadOnlyList<RailRun> runs, IReadOnlyDictionary<string, RailStopPoint> positions)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        void Add(string line) => hash.AppendData(Encoding.UTF8.GetBytes(line + "\n"));
+        Add(extractSha256);
+        foreach (var p in positions.Values)
+        {
+            Add(string.Create(CultureInfo.InvariantCulture, $"{p.Code}\t{p.Name}\t{p.Type}\t{p.Longitude:R}\t{p.Latitude:R}"));
+        }
+
+        foreach (var run in runs)
+        {
+            Add(string.Join('\t', run.Points.Select(p => string.Create(CultureInfo.InvariantCulture, $"{p.Code} {p.Metres}"))));
+        }
+
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
     /// <summary>The positions to route with.</summary>

@@ -4,7 +4,7 @@ import {
   AnalystOverlay,
   closestNames,
   CommandPlace,
-  matchRank,
+  matcher,
   overlayWords,
   ranked,
 } from './command-match';
@@ -204,41 +204,50 @@ function wholeTitle(text: Tokens, context: AnalystContext): boolean {
 const HOLDS_WORDS = 3;
 
 /**
- * The indicators the words name, best first. When the best is not published at all of `levels` (those asked about), the
- * ones that are and whose name holds the typed words come first: of the same concept ("population" where only another
- * population is published), then the best named. With none, the best stays first and its answer says where it is.
+ * The indicators the words name, best first, for the levels asked about. When the best is not published at all of
+ * them, the ones that are and whose name holds the typed words come first: of the same concept ("population" where only
+ * another population is published), then the best named. With none, the best stays first and its answer says where it
+ * is. The names are searched once, however many places are then asked about.
  */
-function indicators(
+function indicatorsNamed(
   text: Tokens,
   context: AnalystContext,
   words: AnalystWords,
-  levels: readonly (string | undefined)[] = [],
-): AnalystIndicator[] {
-  const query = folded(withoutArticle(text, words));
+): (...levels: (string | undefined)[]) => readonly AnalystIndicator[] {
+  const rankOf = matcher(folded(withoutArticle(text, words)));
   const found = ranked(
     context.indicators,
-    query,
+    rankOf,
     (i) => i.label,
     (i) => i.group,
     OPTIONS,
   );
-  const published = (i: AnalystIndicator) =>
-    levels.every((l) => !l || !i.levels || i.levels.includes(l));
   const best = found[0];
-  if (!best || published(best)) {
-    return found;
-  }
-  const { concept } = best;
-  const family = concept?.split('.')[0];
-  const conceptRank = (i: AnalystIndicator) =>
-    !concept || i.concept?.split('.')[0] !== family ? 2 : i.concept === concept ? 0 : 1;
-  const there = context.indicators
-    .filter(published)
-    .map((item) => ({ item, rank: matchRank(query, item.label) ?? Infinity }))
-    .filter((m) => m.rank <= HOLDS_WORDS)
-    .sort((a, b) => conceptRank(a.item) - conceptRank(b.item) || a.rank - b.rank)
-    .map((m) => m.item);
-  return [...there, ...found.filter((i) => !there.includes(i))].slice(0, OPTIONS);
+  const known = new Map<string, readonly AnalystIndicator[]>();
+  return (...levels) => {
+    const published = (i: AnalystIndicator) =>
+      levels.every((l) => !l || !i.levels || i.levels.includes(l));
+    if (!best || published(best)) {
+      return found;
+    }
+    const asked = levels.join(' ');
+    let list = known.get(asked);
+    if (!list) {
+      const { concept } = best;
+      const family = concept?.split('.')[0];
+      const conceptRank = (i: AnalystIndicator) =>
+        !concept || i.concept?.split('.')[0] !== family ? 2 : i.concept === concept ? 0 : 1;
+      const there = context.indicators
+        .filter(published)
+        .map((item) => ({ item, rank: rankOf(item.label) ?? Infinity }))
+        .filter((m) => m.rank <= HOLDS_WORDS)
+        .sort((a, b) => conceptRank(a.item) - conceptRank(b.item) || a.rank - b.rank)
+        .map((m) => m.item);
+      list = [...there, ...found.filter((i) => !there.includes(i))].slice(0, OPTIONS);
+      known.set(asked, list);
+    }
+    return list;
+  };
 }
 
 function noLayer(text: Tokens, context: AnalystContext): QuestionResult {
@@ -403,7 +412,7 @@ function parseRank(
       });
     }
   }
-  const found = indicators(indicatorText, context, words, [level?.id]);
+  const found = indicatorsNamed(indicatorText, context, words)(level?.id);
   if (found.length === 0) {
     return noIndicator(indicatorText, context);
   }
@@ -427,7 +436,8 @@ function parseValue(
 ): QuestionResult | null {
   const { rest, year } = takeYear(t);
   for (const { left, right } of splits(rest, words.of)) {
-    const places = indicators(left, context, words).length > 0 ? context.places(typed(right)) : [];
+    const named = indicatorsNamed(left, context, words);
+    const places = named().length > 0 ? context.places(typed(right)) : [];
     if (places.length > 0) {
       const make = (indicator: AnalystIndicator, place: CommandPlace) => ({
         kind: 'value' as const,
@@ -435,11 +445,10 @@ function parseValue(
         place,
         year,
       });
-      const at = (place: CommandPlace) => indicators(left, context, words, [place.level]);
       return {
         questions: [
-          ...at(places[0]).map((indicator) => make(indicator, places[0])),
-          ...places.slice(1, OPTIONS - 1).map((place) => make(at(place)[0], place)),
+          ...named(places[0].level).map((indicator) => make(indicator, places[0])),
+          ...places.slice(1, OPTIONS - 1).map((place) => make(named(place.level)[0], place)),
         ],
         problem: null,
       };
@@ -456,11 +465,11 @@ function valueProblem(t: Tokens, context: AnalystContext, words: AnalystWords): 
   }
   const split = splits(rest, words.of)[0];
   if (!split) {
-    return indicators(rest, context, words).length > 0
+    return indicatorsNamed(rest, context, words)().length > 0
       ? expecting('value')
       : noIndicator(rest, context);
   }
-  return indicators(split.left, context, words).length === 0
+  return indicatorsNamed(split.left, context, words)().length === 0
     ? noIndicator(split.left, context)
     : noPlace(split.right);
 }
@@ -511,7 +520,8 @@ function parseCompare(t: Tokens, context: AnalystContext, words: AnalystWords): 
   if (!split) {
     return expecting('compare');
   }
-  if (indicators(split.right, context, words).length === 0) {
+  const named = indicatorsNamed(split.right, context, words);
+  if (named().length === 0) {
     return noIndicator(split.right, context);
   }
   const pairs = splits(split.left, words.and);
@@ -522,8 +532,7 @@ function parseCompare(t: Tokens, context: AnalystContext, words: AnalystWords): 
     const a = context.places(typed(left));
     const b = context.places(typed(right));
     if (a.length > 0 && b.length > 0) {
-      const at = (first: CommandPlace, second: CommandPlace) =>
-        indicators(split.right, context, words, [first.level, second.level]);
+      const at = (first: CommandPlace, second: CommandPlace) => named(first.level, second.level);
       const make = (indicator: AnalystIndicator, first: CommandPlace, second: CommandPlace) => ({
         kind: 'compare' as const,
         places: [first, second] as const,

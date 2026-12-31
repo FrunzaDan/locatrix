@@ -1,13 +1,9 @@
 using System.Globalization;
-using Locatrix.BusinessLogic.Core.Geography;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.Domain.Catalog;
-using NetTopologySuite.Geometries;
-using NetTopologySuite.Operation.Overlay;
-using NetTopologySuite.Operation.OverlayNG;
-using NetTopologySuite.Simplify;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.MmapNoise;
 
@@ -16,12 +12,10 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.MmapNoise;
 /// classes of 10 dB. The source has one shape per road section and 5 dB band; those of one origin are merged, and where
 /// two sections overlap the louder class counts.
 /// </summary>
-public sealed class NoiseOverlayBuilder(NoiseMetric metric) : IOverlayBuilder, IRomaniaSpecific, IRareStep
+/// <param name="cache">Keeps the merged areas and the tiles between builds (<see cref="NoiseMapCut"/>); null: made every time.</param>
+public sealed class NoiseOverlayBuilder(NoiseMetric metric, IComputeCache? cache = null) : IOverlayBuilder, IRomaniaSpecific, IRareStep
 {
     public const int MaxTileZoom = 12;
-
-    /// <summary>Pieces smaller than this (m²) are crumbs of the merging, not drawn.</summary>
-    public const double SmallestPiece = 1000;
 
     public string OverlayId => metric.OverlayId;
 
@@ -31,13 +25,7 @@ public sealed class NoiseOverlayBuilder(NoiseMetric metric) : IOverlayBuilder, I
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var bands = await NoiseSource.LoadAsync(context.Raw, context.Issues, metric, ct);
-        context.RowsRead = bands.Rows;
-        var features = Features(bands.Pieces, metric, ToleranceDegrees, ct);
-        context.Issues.Info("overlay.groups", string.Join(", ", features
-            .GroupBy(f => (Origin: (string)f.Properties["origin"]!, Level: (string)f.Properties["level"]!)).OrderBy(g => g.Key)
-            .Select(g => string.Create(CultureInfo.InvariantCulture, $"{g.Key.Origin} {g.Key.Level}: {g.Count()} areas, {g.Sum(f => (double)f.Properties["areaKm2"]!):0.0} km²"))));
-
+        var files = await NoiseSource.FilesAsync(context.Raw, ct);
         var night = metric == NoiseMetric.Night;
         var draft = new OverlayDraft(
             OverlayId,
@@ -55,9 +43,9 @@ public sealed class NoiseOverlayBuilder(NoiseMetric metric) : IOverlayBuilder, I
                 new OverlayProperty("areaKm2", "Area", OverlayPropertyKind.Number, "km²", 2),
             ],
             new OverlayStyle(ColorBy: "level", Categories: metric.Categories),
-            bands.SourceUrls,
-            bands.RetrievedAt,
-            bands.SourceUpdatedAt,
+            [.. files.Files.Select(f => f.Url)],
+            files.RetrievedAt,
+            files.SourceUpdatedAt,
             [
                 night
                     ? "The level is the average of all the nights of a year (Lnight, from 23:00 to 7:00). EU law (Directive 2002/49/EC) asks for maps from 50 dB."
@@ -69,53 +57,13 @@ public sealed class NoiseOverlayBuilder(NoiseMetric metric) : IOverlayBuilder, I
             ],
             Decimals: 4,
             Tiles: new OverlayTileSpec(MinZoom: 0, MaxZoom: MaxTileZoom));
-        return new OverlayBuildOutput(draft, features);
+        var cut = NoiseMapCut.GetOrCompute(cache, draft, files, metric, ToleranceDegrees, context.Issues, ct);
+        context.RowsRead = cut.Rows;
+        context.Issues.Info("overlay.groups", string.Join(", ", cut.Features
+            .GroupBy(f => (Origin: (string)f.Properties["origin"]!, Level: (string)f.Properties["level"]!)).OrderBy(g => g.Key)
+            .Select(g => string.Create(CultureInfo.InvariantCulture, $"{g.Key.Origin} {g.Key.Level}: {g.Count()} areas, {g.Sum(f => (double)f.Properties["areaKm2"]!):0.0} km²"))));
+        return cut.Output(draft);
     }
-
-    /// <summary>The areas to draw: per origin and class, what is in that class and in no louder one, piece by piece. Public for tests.</summary>
-    public static List<OverlayFeature> Features(IReadOnlyList<NoisePiece> pieces, NoiseMetric metric, double toleranceDegrees, CancellationToken ct = default)
-    {
-        ArgumentNullException.ThrowIfNull(pieces);
-        ArgumentNullException.ThrowIfNull(metric);
-        var labels = metric.Categories.ToDictionary(c => c.Value, c => c.Label, StringComparer.Ordinal);
-        var features = new List<OverlayFeature>();
-        foreach (var origin in pieces.GroupBy(p => p.Origin).OrderBy(g => g.Key, StringComparer.Ordinal))
-        {
-            Geometry? louder = null;
-            foreach (var from in metric.Classes.Reverse())
-            {
-                ct.ThrowIfCancellationRequested();
-                var here = origin.Where(p => p.From >= from && p.From < from + 10 || from == metric.Classes[^1] && p.From >= from).SelectMany(p => PlacePolygons.Areas(p.Area)).ToList();
-                if (here.Count == 0)
-                {
-                    continue;
-                }
-
-                var merged = PlacePolygons.Merge(here);
-                var only = louder is null ? merged : OverlayNGRobust.Overlay(merged, louder, SpatialFunction.Difference);
-                louder = louder is null ? merged : PlacePolygons.Merge([.. PlacePolygons.Areas(louder), .. PlacePolygons.Areas(merged)]);
-                var n = 0;
-                foreach (var area in PlacePolygons.Areas(only).Where(p => p.Area >= SmallestPiece).OrderByDescending(p => p.Area).ThenBy(p => p.EnvelopeInternal.MinX).ThenBy(p => p.EnvelopeInternal.MinY))
-                {
-                    var shape = Laea3035.Unproject(area);
-                    var level = NoiseMetric.ClassId(from);
-                    features.Add(new OverlayFeature($"{origin.Key}-{from}-{++n}", labels[level], Simplify(shape, toleranceDegrees),
-                        new Dictionary<string, object?>
-                        {
-                            ["level"] = level,
-                            ["origin"] = origin.Key,
-                            ["areaKm2"] = Math.Round(area.Area / 1_000_000, 3, MidpointRounding.AwayFromZero),
-                        }, DetailGeometry: shape));
-                }
-            }
-        }
-
-        // Quiet classes first, so the loud ones are drawn on top.
-        return [.. features.OrderBy(f => (string)f.Properties["level"]!, StringComparer.Ordinal)];
-    }
-
-    private static Geometry Simplify(Geometry shape, double toleranceDegrees) =>
-        toleranceDegrees > 0 && TopologyPreservingSimplifier.Simplify(shape, toleranceDegrees) is Polygon { IsEmpty: false, IsValid: true } simple ? simple : shape;
 }
 
 /// <summary>What the noise layers and the dataset both have to say.</summary>

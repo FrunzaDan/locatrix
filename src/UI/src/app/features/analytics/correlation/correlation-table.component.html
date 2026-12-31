@@ -1,6 +1,6 @@
 @if (!holding()) {
   <div class="table-head">
-    <h3>
+    <h3 id="correlation-table-heading">
       <lx-icon class="lx-head-icon" name="table_rows" /><ng-container
         i18n="Heading of the table below the correlation chart@@data.correlationPanel.tableView"
       >
@@ -11,41 +11,55 @@
       <lx-icon name="download" matButtonIcon /> CSV
     </button>
   </div>
-  <div class="table-scroll" lxScrollHint>
+  <div
+    #scroller
+    class="table-scroll"
+    lxScrollHint
+    tabindex="-1"
+    role="region"
+    aria-labelledby="correlation-table-heading"
+  >
     <table
       mat-table
-      [dataSource]="tableSource"
+      [dataSource]="tableRows()"
+      [trackBy]="rowId"
       matSort
       matSortActive="name"
       matSortDirection="asc"
+      (matSortChange)="order.set($event)"
       class="lx-table"
     >
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ levelName(chosenLevel()) }}</th>
         <td mat-cell *matCellDef="let p">
-          <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+          <a [routerLink]="p.link.commands">{{ p.name }}</a>
         </td>
       </ng-container>
       <ng-container matColumnDef="x">
         <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
           {{ xAxis().label }}
         </th>
-        <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatX(p.x) }}</td>
+        <td mat-cell *matCellDef="let p" class="num lx-num">{{ p.x }}</td>
       </ng-container>
       <ng-container matColumnDef="y">
         <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
           {{ yAxis().label }}
         </th>
-        <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatY(p.y) }}</td>
+        <td mat-cell *matCellDef="let p" class="num lx-num">{{ p.y }}</td>
       </ng-container>
       <ng-container matColumnDef="z">
         <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
           {{ zAxis().label }}
         </th>
-        <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatZ(p.z) }}</td>
+        <td mat-cell *matCellDef="let p" class="num lx-num">{{ p.z }}</td>
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="tableColumns(); sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: tableColumns()"></tr>
     </table>
   </div>
+  <lx-more-rows
+    [left]="sorted().length - tableRows().length"
+    [(shown)]="rowsShown"
+    [scroller]="scroller"
+  />
 }

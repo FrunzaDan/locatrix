@@ -25,6 +25,7 @@ describe('map drawing mode', () => {
     const { map, handlers, canvas } = fakeMap();
     const spots = {
       at: () => null,
+      leave: () => undefined,
       cardFeatureAt: () => null,
       placeAt: () => 'XX1',
     } as unknown as MapSpots;

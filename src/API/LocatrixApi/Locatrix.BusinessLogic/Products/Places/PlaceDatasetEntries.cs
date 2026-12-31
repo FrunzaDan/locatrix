@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.Domain.Catalog;
-using Locatrix.Domain.Geography;
 using Locatrix.Domain.Places;
 
 namespace Locatrix.BusinessLogic.Products.Places;
@@ -10,20 +9,21 @@ namespace Locatrix.BusinessLogic.Products.Places;
 internal static class PlaceDatasetEntries
 {
     /// <summary>
-    /// Adds one dataset to every place with a value: its periods, each indicator's values and flags lined up with them, and
-    /// the latest value's rank among the level's places in that period.
+    /// One dataset's entry for each place, serialised; null for a place without a value: its periods, each indicator's values
+    /// and flags lined up with them, and the latest value's rank among the level's places in that period.
     /// </summary>
-    internal static void Add(
-        DatasetInfo dataset, PublishedValues values, List<GeoEntity> places, string[] levelOf, int country, BandIndex bands,
-        List<byte[]>[] entries, HashSet<string>[] withValues, int buildYear)
+    internal static byte[]?[] Of(
+        DatasetInfo dataset, PublishedValues values, string[] levelOf, int country, BandIndex bands, int buildYear, CancellationToken ct)
     {
         var n = values.Count;
+        var placeCount = levelOf.Length;
+        var entries = new byte[]?[placeCount];
         if (n == 0)
         {
-            return;
+            return entries;
         }
 
-        var placeCount = places.Count;
+        var options = new ParallelOptions { CancellationToken = ct };
         var periodCount = values.Periods.Count;
         var indicatorCount = dataset.Indicators.Count;
         var gapCodes = (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal);
@@ -62,19 +62,18 @@ internal static class PlaceDatasetEntries
             }
         }
 
-        // Ranks: rows grouped by indicator and period; within a group, the peers are the places of the same level.
+        // Ranks: rows grouped by indicator and period; within a group, the peers are the places of the same level. A place
+        // and indicator have one latest period, so no two groups write the same element.
         var latest = new PlaceLatest?[indicatorCount * placeCount];
-        var byPeriod = SortedRows(n, r => ((long)values.Indicator(r) * periodCount) + values.Period(r));
-        foreach (var (start, end) in Groups(byPeriod, r => ((long)values.Indicator(r) * periodCount) + values.Period(r)))
+        var (byPeriod, periodStarts) = Grouped([.. Enumerable.Range(0, n)], indicatorCount * periodCount, r => (values.Indicator(r) * periodCount) + values.Period(r));
+        Parallel.For(0, indicatorCount * periodCount, options, group =>
         {
-            var first = byPeriod[start];
-            var indicatorIndex = values.Indicator(first);
-            var period = values.Period(first);
+            var (indicatorIndex, period) = Math.DivRem(group, periodCount);
             var indicator = dataset.Indicators[indicatorIndex];
-            var rows = byPeriod[start..end];
+            var rows = byPeriod[periodStarts[group]..periodStarts[group + 1]];
             if (!rows.Any(r => latestPeriod[(indicatorIndex * placeCount) + values.Place(r)] == period))
             {
-                continue;
+                return;
             }
 
             var countryAt = country < 0 ? -1 : Array.FindIndex(rows, r => values.Place(r) == country);
@@ -113,14 +112,18 @@ internal static class PlaceDatasetEntries
                         average);
                 }
             }
-        }
+        });
 
-        // Series: rows grouped by place, then indicator, periods ascending.
-        var byPlace = SortedRows(n, r => (((long)values.Place(r) * indicatorCount) + values.Indicator(r)) * periodCount + values.Period(r));
-        foreach (var (start, end) in Groups(byPlace, r => values.Place(r)))
+        // Series: rows grouped by place; within a place they stay by indicator, then period, as grouped above.
+        var (byPlace, placeStarts) = Grouped(byPeriod, placeCount, values.Place);
+        Parallel.For(0, placeCount, options, place =>
         {
-            var place = values.Place(byPlace[start]);
-            var rows = byPlace[start..end];
+            var rows = byPlace[placeStarts[place]..placeStarts[place + 1]];
+            if (rows.Length == 0)
+            {
+                return;
+            }
+
             var periods = rows.Select(values.Period).Distinct().Order().ToArray();
             var column = new Dictionary<int, int>();
             for (var i = 0; i < periods.Length; i++)
@@ -145,31 +148,34 @@ internal static class PlaceDatasetEntries
             }
 
             var entry = new PlaceDataset(dataset.Id, dataset.Version, [.. periods.Select(p => values.Periods[p])], indicators);
-            entries[place].Add(JsonSerializer.SerializeToUtf8Bytes(entry, PlaceFileJson.Compact));
-            withValues[place].Add(dataset.Id);
-        }
+            entries[place] = JsonSerializer.SerializeToUtf8Bytes(entry, PlaceFileJson.Compact);
+        });
+        return entries;
     }
 
-    /// <summary>Row numbers 0…n−1 sorted by a key (stable for equal keys).</summary>
-    private static int[] SortedRows(int n, Func<int, long> key)
+    /// <summary>
+    /// The rows put group by group, in the order they come within each: group g is at [Starts[g], Starts[g + 1]) of Rows.
+    /// </summary>
+    private static (int[] Rows, int[] Starts) Grouped(int[] rows, int groups, Func<int, int> groupOf)
     {
-        var rows = Enumerable.Range(0, n).ToArray();
-        var keys = rows.Select(key).ToArray();
-        Array.Sort(keys, rows);
-        return rows;
-    }
-
-    /// <summary>The runs of equal keys in sorted rows, as [start, end).</summary>
-    private static IEnumerable<(int Start, int End)> Groups(int[] sorted, Func<int, long> key)
-    {
-        var start = 0;
-        for (var i = 1; i <= sorted.Length; i++)
+        var starts = new int[groups + 1];
+        foreach (var r in rows)
         {
-            if (i == sorted.Length || key(sorted[i]) != key(sorted[start]))
-            {
-                yield return (start, i);
-                start = i;
-            }
+            starts[groupOf(r) + 1]++;
         }
+
+        for (var g = 0; g < groups; g++)
+        {
+            starts[g + 1] += starts[g];
+        }
+
+        var next = starts[..groups];
+        var grouped = new int[rows.Length];
+        foreach (var r in rows)
+        {
+            grouped[next[groupOf(r)]++] = r;
+        }
+
+        return (grouped, starts);
     }
 }

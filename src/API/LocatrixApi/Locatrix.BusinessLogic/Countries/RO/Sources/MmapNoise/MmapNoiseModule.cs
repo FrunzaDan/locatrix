@@ -1,3 +1,4 @@
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
@@ -17,8 +18,8 @@ public sealed class MmapNoiseModule : IPipelineModule
 
     public void Register(IServiceCollection services, DatasetSpecs specs)
     {
-        services.AddSingleton<IOverlayBuilder>(new NoiseOverlayBuilder(NoiseMetric.WholeDay));
-        services.AddSingleton<IOverlayBuilder>(new NoiseOverlayBuilder(NoiseMetric.Night));
+        services.AddSingleton<IOverlayBuilder>(sp => new NoiseOverlayBuilder(NoiseMetric.WholeDay, sp.GetService<IComputeCache>()));
+        services.AddSingleton<IOverlayBuilder>(sp => new NoiseOverlayBuilder(NoiseMetric.Night, sp.GetService<IComputeCache>()));
         services.AddSingleton<IDatasetBuilder, NoiseAreaBuilder>();
     }
 }

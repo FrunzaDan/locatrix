@@ -39,6 +39,10 @@
     font-weight: 600;
   }
 }
+/* As tall as the window: while a new list is computed the page never gets too short to stay where the reader is. */
+.scanning {
+  min-height: 100vh;
+}
 .counts {
   margin: 8px 0;
   font-size: var(--lx-fs-md);

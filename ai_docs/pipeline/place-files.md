@@ -12,7 +12,7 @@ the God's Eye dossier and compare ([place-page-search](../web/place-page-search.
 
 - `Products/Places/`: `PlaceFilesBuilder` (step `places`, a dependent of every dataset and boundary level),
   `PublishedValues`, `RankTable`/`PopulationBands`, `PlaceNeighbours`, `PlaceCredits`, `PlaceFileJson`,
-  `PlaceSharedFiles`; records in `Domain/Places/PlaceModels.cs`. Population indicators:
+  `PlaceSharedFiles`, `PlaceEntrySpool`; records in `Domain/Places/PlaceModels.cs`. Population indicators:
   `ICountryPack.PopulationIndicators`. Web: `core/data/place-parts.ts`.
 - `PlaceRankPolicy.IsRanked`: sensitive or categorical indicators (and band bounds) get no rank, percentile or band rank.
   Nor does a small group (flag `smallGroup`, `Core/Publishing/SmallGroups.cs`, ADR-0103); it is not counted in `of` or the mean.
@@ -35,7 +35,9 @@ the God's Eye dossier and compare ([place-page-search](../web/place-page-search.
   there, then an error the user sees; the download has the shape of a contract 4 file.
 - Incremental (ADR-0037 amendment): `places/<CC>/.state.json` records what files were written from; only datasets
   rebuilt or whose key (version, direction, decimals, gap and small-group flags) changed are recomputed, the rest copied as bytes.
-- Full rebuild: `--only places` (~40–75 s; incremental ~3 s), no/unreadable state, a changed format, geography or
+- The entries are never all in memory (1.2 GB): recomputed ones wait in an unnamed file in the temp folder, which needs that much free
+  disk; copied ones are read again from the old file when its chunk of 256 places is composed, before the new file replaces it.
+- Full rebuild: `--only places` (15–40 s, by load; incremental ~3 s), no/unreadable state, a changed format, geography or
   population input. Bump `PlaceFilesState.FormatVersion` when a computation changes without changing the records.
 - Report `places.mode`: incremental or full and why, datasets recomputed/copied/dropped.
 - Web specs: `testing/place-fixture.ts`, `testing/place-file-builder.ts`.

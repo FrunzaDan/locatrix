@@ -25,6 +25,7 @@ import {
 import { placeLink } from '../../../shared/url/app-links';
 import { mapAttribution } from '../../../shared/map/attribution';
 import { ColorScale } from '../../../shared/colour/color-scale';
+import { MoreRowsComponent, rowsShown } from '../more-rows.component';
 import type { ReadingPoint } from './correlation-reading';
 import {
   PlaceResidual,
@@ -80,6 +81,7 @@ import { PointsAtDirective } from '../../../shared/pointed-place/points-at.direc
     ChoroplethMapComponent,
     IconComponent,
     MatButton,
+    MoreRowsComponent,
     RouterLink,
     SourceAttributionComponent,
     SwatchLegendComponent,
@@ -272,24 +274,38 @@ export class CorrelationResidualsComponent {
       : [];
   });
   protected readonly ratio = computed(() => this.residuals()?.ratio ?? false);
+  /** How many rows are drawn; back to one page when the rows change. */
+  protected readonly rowsShown = rowsShown(this.rows);
+  /** The rows drawn, as written. */
+  protected readonly tableRows = computed(() =>
+    this.rows()
+      .slice(0, this.rowsShown())
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        link: placeLink(p.id),
+        x: this.formatX(p.x),
+        y: this.formatY(p.y),
+        expected: this.formatY(p.expected),
+        difference: this.formatDifference(p),
+        sd: signed(p.sd, 1),
+        side: residualSideText(p.sd > 0 ? 'above' : 'below'),
+      })),
+  );
 
   protected toggled(event: Event): void {
     this.open.set((event.target as HTMLDetailsElement).open);
   }
 
-  protected placeCommands(id: string): readonly string[] {
-    return placeLink(id).commands;
-  }
-
-  protected formatX(value: number): string {
+  private formatX(value: number): string {
     return formatValue(value, this.x().unit, this.x().decimals);
   }
 
-  protected formatY(value: number): string {
+  private formatY(value: number): string {
     return formatValue(value, this.y().unit, this.y().decimals);
   }
 
-  protected formatDifference(p: PlaceResidual): string {
+  private formatDifference(p: PlaceResidual): string {
     if (this.ratio()) {
       return signed(p.difference * 100, 0, (v) => `${formatNumber(v, 0)} %`);
     }
@@ -302,14 +318,6 @@ export class CorrelationResidualsComponent {
           differenceDecimals(y.unit, y.decimals),
         )
       : signed(p.difference, y.decimals, (v) => this.formatY(v));
-  }
-
-  protected formatSd(p: PlaceResidual): string {
-    return signed(p.sd, 1);
-  }
-
-  protected side(p: PlaceResidual): string {
-    return residualSideText(p.sd > 0 ? 'above' : 'below');
   }
 
   protected classOf(p: PlaceResidual): ResidualClass | undefined {

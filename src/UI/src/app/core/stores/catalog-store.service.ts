@@ -257,6 +257,17 @@ export class CatalogStore {
     ),
   );
 
+  /** The first option of each key. */
+  private readonly optionsByKey = computed(() => {
+    const byKey = new Map<string, IndicatorOption>();
+    for (const option of this.indicatorOptions()) {
+      if (!byKey.has(option.key)) {
+        byKey.set(option.key, option);
+      }
+    }
+    return byKey;
+  });
+
   private readonly sourcesById = computed(
     () => new Map((this.catalog()?.sources ?? []).map((s) => [s.id, s] as const)),
   );
@@ -266,11 +277,7 @@ export class CatalogStore {
   }
 
   indicatorOption(ref: IndicatorRef | null | undefined): IndicatorOption | undefined {
-    return ref
-      ? this.indicatorOptions().find(
-          (o) => o.ref.datasetId === ref.datasetId && o.ref.indicatorId === ref.indicatorId,
-        )
-      : undefined;
+    return ref ? this.optionsByKey().get(indicatorKey(ref)) : undefined;
   }
 
   /** Source of the boundary polygons published for a level, when the catalog names one. */

@@ -300,7 +300,7 @@
           </section>
         </div>
 
-        <details class="table-details">
+        <details #tableDetails class="table-details" (toggle)="tableOpen.set(tableDetails.open)">
           <summary>
             <lx-icon name="table_rows" [size]="16" />
             <ng-container
@@ -324,71 +324,78 @@
               <lx-icon name="download" matButtonIcon /> CSV
             </button>
           </div>
-          <div
-            class="table-scroll"
-            lxScrollHint
-            tabindex="0"
-            role="region"
-            aria-label="Places and their clusters"
-            i18n-aria-label="
-              Accessible name of the scrolling table of the Clusters tab@@clusters.panel.tableRegion"
-          >
-            <table class="lx-table">
-              <thead>
-                <tr>
-                  <th scope="col">{{ levelHeading() }}</th>
-                  <th
-                    scope="col"
-                    class="num"
-                    i18n="Column of the clusters table@@clusters.panel.valueColumn"
-                  >
-                    Value
-                  </th>
-                  <th
-                    scope="col"
-                    class="num"
-                    i18n="
-                      Column of the clusters table: the mean of the neighbours'
-                      values@@clusters.panel.lagColumn"
-                  >
-                    Neighbours' mean
-                  </th>
-                  <th
-                    scope="col"
-                    i18n="Column of the clusters table@@clusters.panel.categoryColumn"
-                  >
-                    Category
-                  </th>
-                  <th
-                    scope="col"
-                    class="num"
-                    i18n="
-                      Column of the clusters table: the pseudo p-value of the local
-                      test@@clusters.panel.pColumn"
-                  >
-                    Pseudo p
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (r of rows(); track r.id) {
-                  <tr [lxPointsAt]="r.id">
-                    <th scope="row">
-                      <a
-                        [routerLink]="placeLink(r.id).commands"
-                        [fragment]="placeLink(r.id).fragment"
-                        >{{ r.name }}</a
-                      >
+          @if (tableOpen()) {
+            <div
+              #scroller
+              class="table-scroll"
+              lxScrollHint
+              tabindex="0"
+              role="region"
+              aria-label="Places and their clusters"
+              i18n-aria-label="
+                Accessible name of the scrolling table of the Clusters
+                tab@@clusters.panel.tableRegion"
+            >
+              <table class="lx-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ levelHeading() }}</th>
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="Column of the clusters table@@clusters.panel.valueColumn"
+                    >
+                      Value
                     </th>
-                    <td class="num lx-num">{{ formatValue(r.value) }}</td>
-                    <td class="num lx-num">{{ formatValue(r.neighboursMean) }}</td>
-                    <td>{{ rowLabel(r) }}</td>
-                    <td class="num lx-num">{{ pseudoP(r) }}</td>
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="
+                        Column of the clusters table: the mean of the neighbours'
+                        values@@clusters.panel.lagColumn"
+                    >
+                      Neighbours' mean
+                    </th>
+                    <th
+                      scope="col"
+                      i18n="Column of the clusters table@@clusters.panel.categoryColumn"
+                    >
+                      Category
+                    </th>
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="
+                        Column of the clusters table: the pseudo p-value of the local
+                        test@@clusters.panel.pColumn"
+                    >
+                      Pseudo p
+                    </th>
                   </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  @for (r of tableRows(); track r.id) {
+                    <tr [lxPointsAt]="r.id">
+                      <th scope="row">
+                        <a [routerLink]="r.link.commands" [fragment]="r.link.fragment">{{
+                          r.name
+                        }}</a>
+                      </th>
+                      <td class="num lx-num">{{ r.value }}</td>
+                      <td class="num lx-num">{{ r.neighboursMean }}</td>
+                      <td>{{ r.category }}</td>
+                      <td class="num lx-num">{{ r.pseudoP }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <lx-more-rows
+              [left]="rows().length - tableRows().length"
+              [(shown)]="rowsShown"
+              [scroller]="scroller"
+            />
+          }
         </details>
       }
 

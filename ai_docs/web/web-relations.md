@@ -16,7 +16,9 @@ or a main indicator against up to six at once ("Several at once…", `explain` i
   `rgrade` takes the four grades a listed row can have (`FILTER_GRADES`); any other gets a notice.
 - `relations/relations-panel.component.*`: level (boundary levels with ≥ 30 places, default the finest), the file,
   URL resolution and notices (unknown ids, forbidden pairs, more than six X's).
-- `relations/relations-data.ts`: the pair maths (pure). `relations/explain-model.ts`: Explain's least squares (pure).
+- `relations/relations-data.ts`, `relations-ranks.ts`: the pair maths (pure). `relations/explain-model.ts`: Explain's least squares (pure).
+- `relations/slices.ts`: `Steps`, `runInSlices` (≈ 12 ms a slice, on timers), for every calculation of the tab over a few ms.
+- `relations/relations-rows.ts`: what a row shows (`RowView`) and `weighSteps`.
 - `relations/relations-with.component.*`, `relations/relations-explain.component.*`: the two modes, CSV, PNG.
 - `relations/relations-texts.ts`: control, definition and verdict labels; the notes. Grade names come from
   `evidence-texts.ts`. i18n area `relations`.
@@ -25,17 +27,26 @@ or a main indicator against up to six at once ("Several at once…", `explain` i
 ## How it works
 
 - Examples: `Content/relations.json` (ADR-0145) in the shared gallery and note (`features/analytics/example-gallery/`); which open and which one the view is: `relations-templates.ts`.
-- `prepareRelations` sorts each indicator once; the ranks of any subset of places then come from one pass over that
-  order (`maskedRanks`, ties share their mean rank), so a pair costs a few passes, not sorts. Spearman ρ on the places
-  with both values (n ≥ 30), Pearson r on values, a rank partial ρ per control on the places with all three.
+- `rankValues` (`relations-ranks.ts`) sorts each indicator once; the ranks of any subset of places come from counting places per
+  distinct value (`ranksAt`, ties share their mean rank) and are reused when the places are all of a side's own. Spearman ρ on the
+  places with both values (n ≥ 30), Pearson r on values, a rank partial ρ per control on the places with all three.
 - A control does not apply when a side is of its dataset or of its family: `isMeasuredByControl`
   (`shared/analytics/evidence-relations.ts`), the one rule of this tab and the 2D ladder. A shared input is not enough.
 - Pairs true by definition (same dataset, same family, a shared input) go to a folded group ("Linked by how they are made"), never ranked; one dataset has its own grade (ADR-0128). Justice × civic or identity is never computed (`relationForbidden` → `isForbiddenPair`).
 - Near-copies: in |ρ| order, a row with |ρ| ≥ 0.95 to a row listed above folds under it ("+3 near-copies"); when a
   filter hides the row above, its matching near-copies are listed as rows. A bound
-  on ρ with the picked indicator and a 256-place screen of rank r (≥ 0.8) skip most exact checks.
-- Evidence: `weighEvidence` per row in ≈ 12 ms slices on timers (`scanned` = pairs computed), without the
-  shared-denominator shuffles; opening a row ("Checks") weighs it in full. Grade filter and sort wait for the slices.
+  on ρ with the picked indicator and a 256-place screen of rank r (≥ 0.8) skip most exact checks; each pair is checked once per level (`PreparedRelations.copies`).
+- Nothing holds the page: sorting the level (`prepareSteps`), the scan (`scanSteps`) and the evidence run in slices, stopped by
+  a new choice, another level or leaving. The first slice of the first two runs at once: a level done in it (few places)
+  never flashes a loading state. Until the level is sorted the panel's `set` is null and nothing is written to the
+  address; until the scan is done `scan` is null: the loading state, never the old list under the new name. The category
+  chips stay meanwhile.
+- Evidence: `weighEvidence` per row, those on screen first (`scanned` = pairs computed), without the
+  shared-denominator shuffles; opening a row ("Checks") weighs it in full. The page gets the grades every 150 ms and at the
+  end. Grade filter and sort follow them; without either, new grades change only the badges (`evidenceOf`), never `rows()`.
+- `weighEvidence` sorts each side once; a check over part of the places derives its ranks from that order (`ranksOfPart`): 1-2 ms a row
+  for municipalities (M2), about 20 ms with the shuffles.
+- Several at once is computed in one go: under 10 ms with six indicators and the controls (M2, municipalities).
 - Opening a row replaces its badge with the full grade; filter, sort and CSV keep the scan's, so an opened row never moves.
 - Pairs where one side never varies are counted apart from pairs with too few places.
 - Controls verdict chips, their CSV columns and the ladder use one rule and one wording (`evidenceControlVerdict`,
@@ -55,3 +66,4 @@ or a main indicator against up to six at once ("Several at once…", `explain` i
 ## Gotchas
 
 - `weighEvidence` is called through a typed alias with `{ skip: ['denominator'] }`.
+- Specs: the list comes on timers; wait for it (`until`). `slowClock()` gives each slice one step, to look at what shows meanwhile.

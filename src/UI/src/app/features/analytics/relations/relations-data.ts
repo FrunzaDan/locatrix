@@ -6,15 +6,26 @@ import { partialCorrelation, spearman } from '../../../shared/analytics/stats';
 import { isMeasuredByControl } from '../../../shared/analytics/evidence-relations';
 import { EvidenceGrade, EvidenceInput, EvidencePoint } from '../../../shared/analytics/evidence';
 import { isForbiddenPair } from '../../../shared/indicators/indicator-traits';
+import {
+  commonPlaces,
+  mayBeCopies,
+  pearsonAt,
+  placesWith,
+  rankCorrelation,
+  RankedValues,
+  ranksIn,
+  RankScratch,
+  rankValues,
+} from './relations-ranks';
+import { finish, Steps } from './slices';
 
 /**
  * Pure maths of the Analytics "Relations" tab (ADR-0090): one indicator of a level's relations file against every other
  * one (Spearman ρ on the places with both values, Pearson r, a partial ρ per control), pairs true by definition, near-copies
  * and the inputs of the evidence ladder (ADR-0091). Places, never people; nothing here says better or worse.
  *
- * Speed: each indicator is sorted once ({@link prepareRelations}); the ranks of any subset of places then come from one
- * pass over that order, so a pair costs a few passes over the places instead of sorts (the real lau file: 208
- * indicators × 3,181 places).
+ * Speed: each indicator is sorted once ({@link prepareRelations}), so a pair costs a few passes over the places instead of
+ * sorts (`relations-ranks.ts`; the real lau file: 460 indicators × 3,181 places).
  */
 
 /** |ρ| from which a row is a near-copy of a row listed above it. */
@@ -29,16 +40,10 @@ export function relationKey(i: {
 }
 
 /** An indicator of the file, ready for rank correlations on any subset of places. */
-export interface PreparedIndicator {
+export interface PreparedIndicator extends RankedValues {
   readonly key: string;
   readonly index: number;
   readonly indicator: RelationIndicator;
-  /** One value per place; NaN where none. */
-  readonly values: Float64Array;
-  /** The places with a value, smallest value first. */
-  readonly order: Int32Array;
-  /** Each place's rank among the places with a value, ÷ their count (NaN where none): a quick near-copy screen. */
-  readonly spread: Float64Array;
 }
 
 /** A control of the level and its indicator in the file (null when the file lacks it). */
@@ -53,157 +58,37 @@ export interface PreparedRelations {
   readonly indicators: readonly PreparedIndicator[];
   readonly byKey: ReadonlyMap<string, PreparedIndicator>;
   readonly controls: readonly PreparedControl[];
-}
-
-function prepareIndicator(indicator: RelationIndicator, index: number): PreparedIndicator {
-  const n = indicator.values.length;
-  const values = new Float64Array(n);
-  const present: number[] = [];
-  for (let i = 0; i < n; i++) {
-    const v = indicator.values[i];
-    if (v === null || v === undefined || !Number.isFinite(v)) {
-      values[i] = NaN;
-    } else {
-      values[i] = v;
-      present.push(i);
-    }
-  }
-  present.sort((a, b) => values[a] - values[b]);
-  const order = Int32Array.from(present);
-  const spread = new Float64Array(n).fill(NaN);
-  const all = new Uint8Array(n).fill(1);
-  maskedRanks({ values, order }, all, spread);
-  for (const i of present) {
-    spread[i] /= present.length;
-  }
-  return { key: relationKey(indicator), index, indicator, values, order, spread };
+  /** What {@link areCopies} found, whichever indicator is picked, per pair of indexes: 0 not looked at, 1 no, 2 yes. */
+  readonly copies: Uint8Array;
 }
 
 /** Whether an indicator has one same value at every place that has a value. */
-export function isConstant({ values, order }: PreparedIndicator): boolean {
-  return order.length > 0 && values[order[0]] === values[order[order.length - 1]];
+export function isConstant({ distinct }: PreparedIndicator): boolean {
+  return distinct === 1;
 }
 
 /** Sorts every indicator once and finds the controls among them. */
 export function prepareRelations(artifact: RelationsArtifact): PreparedRelations {
-  const indicators = artifact.indicators.map(prepareIndicator);
+  return finish(prepareSteps(artifact));
+}
+
+/** {@link prepareRelations} in steps of one indicator (`runInSlices`). */
+export function* prepareSteps(artifact: RelationsArtifact): Steps<PreparedRelations> {
+  const indicators: PreparedIndicator[] = [];
+  const everywhere = Int32Array.from(artifact.places, (_, i) => i);
+  for (const [index, indicator] of artifact.indicators.entries()) {
+    const ranked = rankValues(indicator.values, everywhere);
+    indicators.push({ key: relationKey(indicator), index, indicator, ...ranked });
+    yield;
+  }
   const byKey = new Map(indicators.map((p) => [p.key, p] as const));
   const controls = artifact.controls.map((control): PreparedControl => ({
     id: control.id,
     control,
     prepared: byKey.get(relationKey(control.indicator)) ?? null,
   }));
-  return { artifact, indicators, byKey, controls };
-}
-
-/** Reusable buffers of one level (one allocation per scan, not per pair). */
-export class RankScratch {
-  readonly mask: Uint8Array;
-  readonly index: Int32Array;
-  readonly a: Float64Array;
-  readonly b: Float64Array;
-  readonly c: Float64Array;
-  constructor(readonly places: number) {
-    this.mask = new Uint8Array(places);
-    this.index = new Int32Array(places);
-    this.a = new Float64Array(places);
-    this.b = new Float64Array(places);
-    this.c = new Float64Array(places);
-  }
-}
-
-/** Ranks (1 = smallest, ties share their mean rank) of the places in `mask`, written to `out` at each place. */
-export function maskedRanks(
-  p: Pick<PreparedIndicator, 'values' | 'order'>,
-  mask: Uint8Array,
-  out: Float64Array,
-): void {
-  const order = p.order;
-  const values = p.values;
-  let rank = 0;
-  let i = 0;
-  while (i < order.length) {
-    const value = values[order[i]];
-    let end = i;
-    let count = 0;
-    while (end < order.length && values[order[end]] === value) {
-      if (mask[order[end]]) {
-        count++;
-      }
-      end++;
-    }
-    if (count > 0) {
-      const shared = rank + (count + 1) / 2;
-      for (let t = i; t < end; t++) {
-        if (mask[order[t]]) {
-          out[order[t]] = shared;
-        }
-      }
-      rank += count;
-    }
-    i = end;
-  }
-}
-
-/** Pearson's r of `a` and `b` at the first `n` places of `index`; NaN without variation. */
-function pearsonAt(a: Float64Array, b: Float64Array, index: Int32Array, n: number): number {
-  if (n < 3) {
-    return NaN;
-  }
-  let sa = 0;
-  let sb = 0;
-  for (let k = 0; k < n; k++) {
-    sa += a[index[k]];
-    sb += b[index[k]];
-  }
-  const ma = sa / n;
-  const mb = sb / n;
-  let sab = 0;
-  let saa = 0;
-  let sbb = 0;
-  for (let k = 0; k < n; k++) {
-    const da = a[index[k]] - ma;
-    const db = b[index[k]] - mb;
-    sab += da * db;
-    saa += da * da;
-    sbb += db * db;
-  }
-  return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : NaN;
-}
-
-/** Marks the places where every one of `sides` has a value; returns how many, their indices in `scratch.index`. */
-function fillMask(scratch: RankScratch, sides: readonly PreparedIndicator[]): number {
-  const { mask, index } = scratch;
-  let n = 0;
-  for (let i = 0; i < scratch.places; i++) {
-    let all = 1;
-    for (const s of sides) {
-      if (Number.isNaN(s.values[i])) {
-        all = 0;
-        break;
-      }
-    }
-    mask[i] = all;
-    if (all) {
-      index[n++] = i;
-    }
-  }
-  return n;
-}
-
-/** Spearman's ρ of two indicators on the places with both values, and n; ρ NaN without variation. */
-export function rankCorrelation(
-  a: PreparedIndicator,
-  b: PreparedIndicator,
-  scratch: RankScratch,
-): { readonly rho: number; readonly n: number } {
-  const n = fillMask(scratch, [a, b]);
-  if (n < 3) {
-    return { rho: NaN, n };
-  }
-  maskedRanks(a, scratch.mask, scratch.a);
-  maskedRanks(b, scratch.mask, scratch.b);
-  return { rho: pearsonAt(scratch.a, scratch.b, scratch.index, n), n };
+  const copies = new Uint8Array(indicators.length ** 2);
+  return { artifact, indicators, byKey, controls, copies };
 }
 
 /** A pair's partial ρ holding one control, over the places with all three values. */
@@ -233,14 +118,15 @@ export function pairStats(
   controls: readonly PreparedControl[],
   scratch: RankScratch,
 ): PairStats | null {
-  const n = fillMask(scratch, [a, b]);
+  const places = commonPlaces(a, b, scratch);
+  const n = places.length;
   if (n < MIN_PAIR_PLACES) {
     return null;
   }
-  maskedRanks(a, scratch.mask, scratch.a);
-  maskedRanks(b, scratch.mask, scratch.b);
-  const rho = pearsonAt(scratch.a, scratch.b, scratch.index, n);
-  const r = pearsonAt(a.values, b.values, scratch.index, n);
+  const ra = ranksIn(a, places, scratch, scratch.a);
+  const rb = ranksIn(b, places, scratch, scratch.b);
+  const rho = pearsonAt(ra, rb, places);
+  const r = pearsonAt(a.values, b.values, places);
   if (!Number.isFinite(rho)) {
     return null;
   }
@@ -249,16 +135,20 @@ export function pairStats(
     if (!applicable || !c.prepared) {
       return { id: c.id, applicable, partial: null, n: 0 };
     }
-    const m = fillMask(scratch, [a, b, c.prepared]);
+    // The same places as the pair's when the control has no gap there: then only its own ranks are new.
+    const shared = placesWith(places, c.prepared, scratch);
+    const m = shared.length;
     if (m < MIN_PAIR_PLACES) {
       return { id: c.id, applicable, partial: null, n: m };
     }
-    maskedRanks(a, scratch.mask, scratch.a);
-    maskedRanks(b, scratch.mask, scratch.b);
-    maskedRanks(c.prepared, scratch.mask, scratch.c);
-    const rab = pearsonAt(scratch.a, scratch.b, scratch.index, m);
-    const rac = pearsonAt(scratch.a, scratch.c, scratch.index, m);
-    const rbc = pearsonAt(scratch.b, scratch.c, scratch.index, m);
+    const same = m === n;
+    const pa = same ? ra : ranksIn(a, shared, scratch, new Float64Array(a.values.length));
+    const pb = same ? rb : ranksIn(b, shared, scratch, new Float64Array(b.values.length));
+    const held = m === a.own.length ? scratch.controlOver(a, c.prepared) : null;
+    const pc = held?.ranks ?? ranksIn(c.prepared, shared, scratch, scratch.c);
+    const rab = same ? rho : pearsonAt(pa, pb, shared);
+    const rac = held?.r ?? pearsonAt(pa, pc, shared);
+    const rbc = pearsonAt(pb, pc, shared);
     const partial =
       Number.isFinite(rab) && Number.isFinite(rac) && Number.isFinite(rbc)
         ? partialCorrelation(rab, rac, rbc)
@@ -337,45 +227,27 @@ export interface WithScan {
   readonly constant: number;
 }
 
-/** Places the near-copy screen looks at (every k-th place). */
-const SCREEN_PLACES = 256;
-/** Under this |r| of the spread ranks at the screened places, two indicators are not near-copies. */
-const SCREEN_FLOOR = 0.8;
-
-/**
- * A quick screen before the exact ρ: r of the two indicators' ranks (each among its own places) at about 256 places
- * spread over the list. Near-copies (|ρ| ≥ 0.95) pass it; most pairs do not, so few exact ρ are computed.
- */
-function mayBeCopies(a: PreparedIndicator, b: PreparedIndicator): boolean {
-  const n = a.values.length;
-  const step = Math.max(1, Math.floor(n / SCREEN_PLACES));
-  let k = 0;
-  let sa = 0;
-  let sb = 0;
-  let saa = 0;
-  let sbb = 0;
-  let sab = 0;
-  for (let i = 0; i < n; i += step) {
-    const x = a.spread[i];
-    const y = b.spread[i];
-    if (Number.isNaN(x) || Number.isNaN(y)) {
-      continue;
+/** Whether two indicators nearly copy each other (|ρ| ≥ 0.95 on enough places); computed once per pair of the level. */
+function areCopies(
+  set: PreparedRelations,
+  a: PreparedIndicator,
+  b: PreparedIndicator,
+  scratch: RankScratch,
+): boolean {
+  const pair = Math.min(a.index, b.index) * set.indicators.length + Math.max(a.index, b.index);
+  if (set.copies[pair] === 0) {
+    let copies = false;
+    if (mayBeCopies(a, b)) {
+      const { rho, n } = rankCorrelation(a, b, scratch);
+      copies = n >= MIN_PAIR_PLACES && Math.abs(rho) >= NEAR_COPY_RHO;
     }
-    k++;
-    sa += x;
-    sb += y;
-    saa += x * x;
-    sbb += y * y;
-    sab += x * y;
+    set.copies[pair] = copies ? 2 : 1;
   }
-  if (k < MIN_PAIR_PLACES) {
-    return true;
-  }
-  const cov = sab - (sa * sb) / k;
-  const va = saa - (sa * sa) / k;
-  const vb = sbb - (sb * sb) / k;
-  return va > 0 && vb > 0 && Math.abs(cov / Math.sqrt(va * vb)) >= SCREEN_FLOOR;
+  return set.copies[pair] === 2;
 }
+
+/** The most rows listed above that one step compares a row with. */
+const STEP_HEADS = 32;
 
 /** The smallest |ρ| a near-copy of a row with |ρ| = x can have with the picked indicator (minus a margin). */
 function copyFloor(x: number): number {
@@ -389,6 +261,11 @@ function copyFloor(x: number): number {
  * definition are neither heads nor copies.
  */
 export function scanWith(set: PreparedRelations, pickedKey: string): WithScan | null {
+  return finish(scanSteps(set, pickedKey));
+}
+
+/** {@link scanWith} in steps of one pair, then of some near-copy checks (`runInSlices`). */
+export function* scanSteps(set: PreparedRelations, pickedKey: string): Steps<WithScan | null> {
   const picked = set.byKey.get(pickedKey);
   if (!picked) {
     return null;
@@ -399,6 +276,7 @@ export function scanWith(set: PreparedRelations, pickedKey: string): WithScan | 
   let constant = 0;
   const computed: Omit<RelationRow, 'copyOf'>[] = [];
   for (const other of set.indicators) {
+    yield;
     if (other === picked) {
       continue;
     }
@@ -408,7 +286,7 @@ export function scanWith(set: PreparedRelations, pickedKey: string): WithScan | 
     }
     const stats = pairStats(picked, other, set.controls, scratch);
     if (!stats) {
-      if (rankCorrelation(picked, other, scratch).n < MIN_PAIR_PLACES) {
+      if (commonPlaces(picked, other, scratch).length < MIN_PAIR_PLACES) {
         tooFew++;
       } else {
         constant++;
@@ -426,27 +304,32 @@ export function scanWith(set: PreparedRelations, pickedKey: string): WithScan | 
     (a, b) => Math.abs(b.stats.rho) - Math.abs(a.stats.rho) || a.prepared.index - b.prepared.index,
   );
   const heads: { key: string; prepared: PreparedIndicator; size: number }[] = [];
-  const rows = computed.map((row): RelationRow => {
+  function* headOf(row: Omit<RelationRow, 'copyOf'>): Steps<string | null> {
     if (row.definition) {
-      return { ...row, copyOf: null };
+      return null;
     }
     const size = Math.abs(row.stats.rho);
-    for (const head of heads) {
-      if (
-        size < copyFloor(head.size) ||
-        head.size < copyFloor(size) ||
-        !mayBeCopies(head.prepared, row.prepared)
-      ) {
-        continue;
+    for (let h = 0; h < heads.length; h++) {
+      if (h % STEP_HEADS === STEP_HEADS - 1) {
+        yield;
       }
-      const { rho, n } = rankCorrelation(head.prepared, row.prepared, scratch);
-      if (n >= MIN_PAIR_PLACES && Math.abs(rho) >= NEAR_COPY_RHO) {
-        return { ...row, copyOf: head.key };
+      const head = heads[h];
+      if (
+        size >= copyFloor(head.size) &&
+        head.size >= copyFloor(size) &&
+        areCopies(set, head.prepared, row.prepared, scratch)
+      ) {
+        return head.key;
       }
     }
     heads.push({ key: row.key, prepared: row.prepared, size });
-    return { ...row, copyOf: null };
-  });
+    return null;
+  }
+  const rows: RelationRow[] = [];
+  for (const row of computed) {
+    yield;
+    rows.push({ ...row, copyOf: yield* headOf(row) });
+  }
   return { picked, rows, scanned: computed.length, forbidden, tooFew, constant };
 }
 

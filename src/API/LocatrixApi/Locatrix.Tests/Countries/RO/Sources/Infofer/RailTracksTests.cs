@@ -102,6 +102,25 @@ public sealed class RailTracksTests
     }
 
     [Fact]
+    public async Task The_places_are_found_once_for_the_same_trains_and_again_when_anything_they_rest_on_changes()
+    {
+        var railway = new RailSample().Node("a", 0, 0).Node("b", 5000, 0).Node("c", 10000, 0).Track("a b c").Network();
+        var positions = Places(("A", 0, 0), ("B", 7000, 0), ("C", 10000, 0));
+        RailRun there = Run("1", "A 5000 B 5000 C"), back = Run("2", "C 5000 B 5000 A");
+        Task<RailStationPlaces> Once(string extract, Dictionary<string, RailStopPoint> at, params RailRun[] runs) =>
+            RailPlaces.FindOnceAsync(extract, railway, null, runs, at, TestContext.Current.CancellationToken);
+
+        var first = await Once("x", positions, there, back);
+        Assert.Equal(RailPlaces.Find(OsmRailSource.MainGraph(railway), [there, back], positions, []).Moved, first.Moved);
+        Assert.Same(first, await Once("x", Places(("A", 0, 0), ("B", 7000, 0), ("C", 10000, 0)), back, there));
+
+        Assert.NotSame(first, await Once("y", positions, there, back));
+        Assert.Empty((await Once("x", Places(("A", 0, 0), ("B", 5000, 0), ("C", 10000, 0)), there, back)).Moved);
+        var metres = await Once("x", positions, Run("1", "A 4000 B 6000 C"), Run("2", "C 6000 B 4000 A"));
+        Assert.Equal(Longitude(4000), metres.Positions["B"].Longitude, 0.00001);
+    }
+
+    [Fact]
     public void Two_misplaced_stations_in_a_row_are_placed_together()
     {
         // Both 2 km too far on: the metres between them agree, so neither move alone would help.

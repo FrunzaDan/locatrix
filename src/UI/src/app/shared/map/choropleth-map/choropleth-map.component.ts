@@ -341,7 +341,10 @@ export class ChoroplethMapComponent implements ImageTarget {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.hoverLink.end());
+    destroyRef.onDestroy(() => {
+      this.hoverLink.end();
+      this.spots.leave();
+    });
 
     afterNextRender(() => {
       let map: MapLibreMap;

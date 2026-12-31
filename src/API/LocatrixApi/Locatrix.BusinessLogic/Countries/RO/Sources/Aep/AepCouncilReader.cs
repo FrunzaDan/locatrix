@@ -115,27 +115,34 @@ public static partial class AepCouncilReader
     /// <summary>
     /// The 2012 regional files, first round (TUR 1): TIPPV 2 = local council, 3 = county council. Local councils: the
     /// circumscription's total rows (SV 0) with the seats of the four steps (MAN_1–4). County councils: the stations' rows
-    /// (SV above 0), or the county's total rows with the seats when <paramref name="countySeats"/>. Independents can share a
-    /// code (CODU), so the place on the ballot paper (NPOZ) tells them apart.
+    /// (SV above 0), and in the same pass the county's total rows with the seats (none for local councils). Independents can
+    /// share a code (CODU), so the place on the ballot paper (NPOZ) tells them apart.
     /// </summary>
-    public static List<AepCouncilBallot> Regional2012(IEnumerable<string[]> rows, bool local, bool countySeats, string label)
+    public static (List<AepCouncilBallot> Ballots, List<AepCouncilBallot> CountySeats) Regional2012(IEnumerable<string[]> rows, bool local, string label)
     {
         using var table = new Table(rows, label);
         int tur = table.Column("TUR"), county = table.Column("DEN_JUD"), circ = table.Column("CIRC"), uat = table.Column("DEN_CIRC"), sv = table.Column("SV"),
             ballot = table.Column("TIPPV"), valid = table.Column("TVVE"), code = table.Column("CODU"), position = table.Column("NPOZ"), votes = table.Column("VVE"), party = table.Column("DENP");
         int[] seats = [table.Column("MAN_1"), table.Column("MAN_2"), table.Column("MAN_3"), table.Column("MAN_4")];
         var kind = local ? "2" : "3";
-        var totals = local || countySeats;
-        var collected = new Collected();
+        var names = new AepNames();
+        var ballots = new Collected();
+        var countySeats = new Collected();
         foreach (var row in table.Rows())
         {
             string Cell(int i) => i < row.Length ? row[i].Trim() : "";
-            if (Cell(tur) != "1" || Cell(ballot) != kind || Cell(sv) == "0" != totals)
+            if (Cell(tur) != "1" || Cell(ballot) != kind)
             {
                 continue;
             }
 
-            var report = collected.Of(Cell(county), totals ? Cell(circ) : $"{Cell(circ)}/{Cell(sv)}", "", Cell(uat));
+            var totals = Cell(sv) == "0";
+            if (local && !totals)
+            {
+                continue;
+            }
+
+            var report = (totals && !local ? countySeats : ballots).Of(Cell(county), totals ? Cell(circ) : $"{Cell(circ)}/{Cell(sv)}", "", Cell(uat));
             if (Cell(code) == "0")
             {
                 report.Valid = Number(Cell(valid), label);
@@ -143,10 +150,10 @@ public static partial class AepCouncilReader
             }
 
             var name = Cell(party);
-            report.Add(NameNormalizer.Key(name) == IndependentKey ? null : name, Cell(position), Number(Cell(votes), label), seats.Sum(s => Cell(s).Length > 0 ? Number(Cell(s), label) : 0));
+            report.Add(names.Key(name) == IndependentKey ? null : name, Cell(position), Number(Cell(votes), label), seats.Sum(s => Cell(s).Length > 0 ? Number(Cell(s), label) : 0));
         }
 
-        return collected.Ballots();
+        return (ballots.Ballots(), countySeats.Ballots());
     }
 
     /// <summary>
@@ -160,6 +167,7 @@ public static partial class AepCouncilReader
         int level = table.Column("Nivel"), ballot = table.Column("Alegeri"), county = table.Column("NumeJudet"), circ = table.Column("NrCircumscriptie"), siruta = table.Column("Siruta"),
             uat = table.Column("Localitate"), station = table.Column("NrSectie"), valid = table.Column("c"), position = table.Column("PozitieBuletin"),
             party = table.Column("Candidatura"), type = table.Column("TipCompetitor"), votes = table.Column("NrVoturiValabile");
+        var names = new AepNames();
         var collected = new Collected();
         foreach (var row in table.Rows())
         {
@@ -171,7 +179,7 @@ public static partial class AepCouncilReader
 
             var report = collected.Of(Cell(county), local ? Cell(circ) : $"{Cell(circ)}/{Cell(station)}", Cell(siruta), Cell(uat));
             report.Valid = Number(Cell(valid), label);
-            report.Add(NameNormalizer.Key(Cell(type)) == IndependentKey ? null : Cell(party), Cell(position), Number(Cell(votes), label),
+            report.Add(names.Key(Cell(type)) == IndependentKey ? null : Cell(party), Cell(position), Number(Cell(votes), label),
                 local ? seats.GetValueOrDefault((Cell(county), Cell(circ), Cell(position))) : 0);
         }
 
@@ -218,6 +226,7 @@ public static partial class AepCouncilReader
         using var table = new Table(rows, label);
         int ballot = table.Column("Tip"), county = table.Column("county_name"), station = table.Column("nr_sv"), uat = table.Column("uat_name"), siruta = table.Column("uat_siruta"),
             valid = table.Column("c"), competitor = table.Column("Competitor"), votes = table.Column("VVE");
+        var names = new AepNames();
         var collected = new Collected();
         foreach (var row in table.Rows())
         {
@@ -230,7 +239,7 @@ public static partial class AepCouncilReader
             var report = collected.Of(Cell(county), Cell(station), Cell(siruta), Cell(uat));
             report.Valid = Number(Cell(valid), label);
             var name = Cell(competitor);
-            report.Add(NameNormalizer.Key(name).StartsWith(IndependentKey, StringComparison.Ordinal) ? null : name, name, Number(Cell(votes), label), 0);
+            report.Add(names.Key(name).StartsWith(IndependentKey, StringComparison.Ordinal) ? null : name, name, Number(Cell(votes), label), 0);
         }
 
         return collected.Ballots();

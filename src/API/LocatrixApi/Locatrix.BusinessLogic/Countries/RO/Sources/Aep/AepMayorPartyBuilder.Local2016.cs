@@ -1,4 +1,5 @@
 using System.Globalization;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Text;
@@ -14,8 +15,8 @@ public sealed record AepMayor2016(string Ballot, string County, string Siruta, s
 /// <summary>The 2016 mandates lists: the mayors, their UATs and the rounds run again.</summary>
 public sealed partial class AepMayorPartyBuilder
 {
-    /// <summary>Reads one 2016 mandates file of a package (its licence checked) and adds its URL to <paramref name="urls"/>.</summary>
-    private static async Task<List<AepMayor2016>> Mayors2016FileAsync(CkanClient ckan, string packageId, string fileName, BuildContext context, List<string> urls, CancellationToken ct)
+    /// <summary>Requests one 2016 mandates file of a package (its licence checked) and adds its URL to <paramref name="urls"/>.</summary>
+    private static async Task<RawFile> MandatesFile2016Async(CkanClient ckan, string packageId, string fileName, BuildContext context, List<string> urls, CancellationToken ct)
     {
         var package = await ckan.PackageShowAsync(packageId, ct);
         CountySeries.RequireLicence(package, SourceRegistry.CkanOglRou10);
@@ -24,7 +25,7 @@ public sealed partial class AepMayorPartyBuilder
         url = url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? "https://" + url["http://".Length..] : url;
         var file = await context.Raw.GetAsync(SourceRegistry.AepOgl.Id, url, ct);
         urls.Add(url);
-        return Mayors2016(AepTurnout.Rows(file.OpenRead, xls: false), fileName);
+        return file;
     }
 
     /// <summary>

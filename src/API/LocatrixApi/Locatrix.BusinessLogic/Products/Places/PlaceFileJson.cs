@@ -20,7 +20,7 @@ public static class PlaceFileJson
     /// </summary>
     internal static byte[] Write(
         GeoEntity place, (string Attribution, LicenceRef? Licence, IReadOnlyList<CreditSource> Sources, string Disclaimer) credits, string contentsPath, PlacePeers peers, IReadOnlyList<string> neighbours,
-        List<byte[]> datasets, List<string> missing, out int versionAt)
+        List<ReadOnlyMemory<byte>> datasets, List<string> missing, out int versionAt)
     {
         using var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = Compact.Encoder }))
@@ -56,7 +56,7 @@ public static class PlaceFileJson
             writer.WriteStartArray("datasets");
             foreach (var entry in datasets)
             {
-                writer.WriteRawValue(entry, skipInputValidation: true);
+                writer.WriteRawValue(entry.Span, skipInputValidation: true);
             }
 
             writer.WriteEndArray();

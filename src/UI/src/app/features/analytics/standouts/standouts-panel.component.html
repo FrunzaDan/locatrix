@@ -250,11 +250,9 @@
                         [style.background]="colorOf(r)"
                         aria-hidden="true"
                       ></span>
-                      <a
-                        [routerLink]="placeLink(r.id).commands"
-                        [fragment]="placeLink(r.id).fragment"
-                        >{{ r.name }}</a
-                      >
+                      <a [routerLink]="r.link.commands" [fragment]="r.link.fragment">{{
+                        r.name
+                      }}</a>
                       <button
                         type="button"
                         class="pick"
@@ -292,7 +290,7 @@
     places, furthest from what is expected first.
   </p>
 
-  <details class="lx-details all">
+  <details #tableDetails class="lx-details all" (toggle)="tableOpen.set(tableDetails.open)">
     <summary>
       <lx-icon name="table_rows" [size]="16" /><ng-container
         i18n="
@@ -305,64 +303,70 @@
         <lx-icon name="download" matButtonIcon /> CSV
       </button>
     </div>
-    <div
-      class="table-scroll tall"
-      lxScrollHint
-      tabindex="0"
-      role="region"
-      aria-label="Every place compared"
-      i18n-aria-label="
-        Accessible name of the scrolling table of every fitted place@@standouts.panel.allRegion"
-    >
-      <table class="lx-table" data-testid="standouts-table">
-        <thead>
-          <tr>
-            <th scope="col">{{ levelHeading() }}</th>
-            <th
-              scope="col"
-              class="num"
-              i18n="Column of a place's value@@standouts.panel.valueColumn"
-            >
-              Value
-            </th>
-            @for (c of controls(); track c.id; let i = $index) {
-              <th scope="col" class="num">{{ c.label }}</th>
-            }
-            <th scope="col" class="num">{{ wording().rankLabel }}</th>
-            <th scope="col" class="num">{{ wording().expectedLabel }}</th>
-            <th scope="col" class="num">z</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (r of rows(); track r.id) {
-            <tr [class.selected]="place.selected() === r.id" [lxPointsAt]="r.id">
-              <th scope="row">
-                <a [routerLink]="placeLink(r.id).commands" [fragment]="placeLink(r.id).fragment">{{
-                  r.name
-                }}</a>
-                <button
-                  type="button"
-                  class="pick"
-                  [attr.aria-pressed]="place.selected() === r.id"
-                  [attr.aria-label]="pickLabel(r.name)"
-                  [title]="pickLabel(r.name)"
-                  (click)="place.toggle(r.id)"
-                >
-                  <lx-icon name="my_location" [size]="16" />
-                </button>
+    @if (tableOpen()) {
+      <div
+        #scroller
+        class="table-scroll tall"
+        lxScrollHint
+        tabindex="0"
+        role="region"
+        aria-label="Every place compared"
+        i18n-aria-label="
+          Accessible name of the scrolling table of every fitted place@@standouts.panel.allRegion"
+      >
+        <table class="lx-table" data-testid="standouts-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ levelHeading() }}</th>
+              <th
+                scope="col"
+                class="num"
+                i18n="Column of a place's value@@standouts.panel.valueColumn"
+              >
+                Value
               </th>
-              <td class="num lx-num">{{ formatValue(r.value) }}</td>
-              @for (v of r.controls; track $index; let i = $index) {
-                <td class="num lx-num">{{ formatControl(v, i) }}</td>
+              @for (c of controls(); track c.id; let i = $index) {
+                <th scope="col" class="num">{{ c.label }}</th>
               }
-              <td class="num lx-num">{{ rank(r.rank) }}</td>
-              <td class="num lx-num">{{ rank(r.expectedRank) }}</td>
-              <td class="num lx-num">{{ z(r.z) }}</td>
+              <th scope="col" class="num">{{ wording().rankLabel }}</th>
+              <th scope="col" class="num">{{ wording().expectedLabel }}</th>
+              <th scope="col" class="num">z</th>
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            @for (r of tableRows(); track r.id) {
+              <tr [class.selected]="place.selected() === r.id" [lxPointsAt]="r.id">
+                <th scope="row">
+                  <a [routerLink]="r.link.commands" [fragment]="r.link.fragment">{{ r.name }}</a>
+                  <button
+                    type="button"
+                    class="pick"
+                    [attr.aria-pressed]="place.selected() === r.id"
+                    [attr.aria-label]="pickLabel(r.name)"
+                    [title]="pickLabel(r.name)"
+                    (click)="place.toggle(r.id)"
+                  >
+                    <lx-icon name="my_location" [size]="16" />
+                  </button>
+                </th>
+                <td class="num lx-num">{{ r.value }}</td>
+                @for (v of r.controls; track $index) {
+                  <td class="num lx-num">{{ v }}</td>
+                }
+                <td class="num lx-num">{{ r.rank }}</td>
+                <td class="num lx-num">{{ r.expectedRank }}</td>
+                <td class="num lx-num">{{ r.z }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <lx-more-rows
+        [left]="rows().length - tableRows().length"
+        [(shown)]="rowsShown"
+        [scroller]="scroller"
+      />
+    }
   </details>
 
   <ul class="notes lx-muted">

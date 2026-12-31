@@ -10,7 +10,7 @@ import { chartInk, ColorTheme, MAP_INK, themedColor } from '../../../core/theme/
 import { DIMMED_OUTLINE } from '../map-highlight';
 import { MapCircles, MIN_RADIUS, RADIUS_GROWTH } from '../people-circles/people-circles';
 import { firstSymbolLayer } from './map-sources';
-import { fillOpacityPaint } from './place-paint';
+import { fillOpacityPaint, onlyHovered } from './place-paint';
 
 /**
  * The places as circles sized by their people (ADR-0134), in the colours of the fill, from a point source of their own
@@ -131,17 +131,10 @@ export class PlaceCircles {
     );
   }
 
-  /** Sets a circle's colour and value, or its hover (feature-state). */
+  /** Sets a circle's colour and value, or its hover, which rings it (feature-state). */
   setState(map: MapLibreMap, id: string, state: Readonly<Record<string, unknown>>): void {
     if (this.drawn) {
       map.setFeatureState({ source: SOURCE, id }, state);
-    }
-  }
-
-  /** Rings the place under the pointer, or the one another view points at. */
-  setHovered(map: MapLibreMap, id: string | null): void {
-    if (this.drawn) {
-      map.setFilter(HOVER_LAYER, ['==', ['get', 'id'], id ?? '']);
     }
   }
 
@@ -184,10 +177,9 @@ export class PlaceCircles {
       },
       firstSymbolLayer(map),
     );
-    const ring = (id: string, width: number): CircleLayerSpecification => ({
+    const ring = (id: string, width: number | ExpressionSpecification) => ({
       ...base,
       id,
-      filter: ['==', ['get', 'id'], ''],
       paint: {
         'circle-radius': radius,
         'circle-opacity': 0,
@@ -195,7 +187,7 @@ export class PlaceCircles {
         'circle-stroke-width': width,
       },
     });
-    map.addLayer(ring(HOVER_LAYER, 1.5));
-    map.addLayer(ring(SELECTED_LAYER, 2.5));
+    map.addLayer(ring(HOVER_LAYER, onlyHovered(1.5)));
+    map.addLayer({ ...ring(SELECTED_LAYER, 2.5), filter: ['==', ['get', 'id'], ''] });
   }
 }

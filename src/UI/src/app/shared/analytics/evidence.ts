@@ -9,11 +9,12 @@ import {
   linearCheck,
   onePlaceCheck,
   registerCheck,
+  valuesOf,
   withinCheck,
   zerosCheck,
 } from './evidence-checks';
 import { DENOMINATOR_PERMUTATIONS, gradeEvidence, MIN_EVIDENCE_PLACES } from './evidence-rules';
-import { excludesZero, fastSpearman, pearsonOf, rhoInterval } from './evidence-stats';
+import { excludesZero, pearsonOf, rankSide, rhoInterval } from './evidence-stats';
 
 export * from './evidence-rules';
 export { fastRanks, fastSpearman, rhoInterval, rhoPValue } from './evidence-stats';
@@ -206,19 +207,21 @@ export interface Evidence {
 
 /**
  * Weighs a pattern: every check in ladder order (one `control` check per control id) and the grade. Points with a
- * value that is not finite are left out first. About 3 ms at 3,181 places without `denominator`, about 30 ms with it
- * (measured in `evidence.spec.ts`); a scan can skip checks with `options.skip`.
+ * value that is not finite are left out first. Each side is sorted once; a check over part of the points takes its ranks
+ * from that order (`ranksOfPart`). About 1.5 ms at 3,181 places without `denominator`, about 20 ms with it (measured on
+ * the lau relations file, 2026-12-31, M2); a scan can skip checks with `options.skip`.
  */
 export function weighEvidence(input: EvidenceInput, options: EvidenceOptions = {}): Evidence {
   const skip = new Set(options.skip ?? []);
   const points = input.points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
   const n = points.length;
-  const xs = Float64Array.from(points, (p) => p.x);
-  const ys = Float64Array.from(points, (p) => p.y);
+  const xs = valuesOf(points, (p) => p.x);
+  const ys = valuesOf(points, (p) => p.y);
   const logX = !!input.log?.x && xs.every((v) => v > 0);
   const logY = !!input.log?.y && ys.every((v) => v > 0);
   const r = pearsonOf(logX ? xs.map(Math.log10) : xs, logY ? ys.map(Math.log10) : ys);
-  const rho = fastSpearman(xs, ys);
+  const sides = { x: rankSide(xs), y: rankSide(ys) };
+  const rho = pearsonOf(sides.x.ranks, sides.y.ranks);
   const interval = rho === null ? null : rhoInterval(rho, n);
   const enough = n >= MIN_EVIDENCE_PLACES && rho !== null;
   const strength = check(
@@ -230,36 +233,29 @@ export function weighEvidence(input: EvidenceInput, options: EvidenceOptions = {
     enough && !skip.has(id) ? make() : check(id, 'na');
   const controls =
     enough && !skip.has('control')
-      ? controlChecks(input, points)
+      ? controlChecks(input, points, sides)
       : (input.controlIds ?? []).map((id) => check('control', 'na', {}, id));
   const checks: EvidenceCheck[] = [
     strength,
     run('chance', () => chanceCheck(rho, n, input.scanned)),
     run('linear', () => linearCheck(r, rho)),
-    run('one-place', () =>
-      onePlaceCheck(
-        xs,
-        ys,
-        points.map((p) => p.id),
-        rho!,
-        !!input.sensitive,
-      ),
-    ),
+    run('one-place', () => onePlaceCheck(points, sides, rho!, !!input.sensitive)),
     ...controls,
-    run('within', () => withinCheck(points, rho!)),
+    run('within', () => withinCheck(points, sides, rho!)),
     run('denominator', () =>
       denominatorCheck(
         points,
+        sides,
         rho!,
         input.perInhabitant,
         options.permutations ?? DENOMINATOR_PERMUTATIONS,
       ),
     ),
     skip.has('definition') ? check('definition', 'na') : definitionCheck(input.definition),
-    run('register', () => registerCheck(points, rho!, input.perInhabitant)),
+    run('register', () => registerCheck(points, sides, rho!, input.perInhabitant)),
     run('earlier', () => earlierCheck(rho!, input.earlier, input.earlierNotLoaded)),
     skip.has('coverage') ? check('coverage', 'na') : coverageCheck(input, points),
-    skip.has('zeros') ? check('zeros', 'na') : zerosCheck(points),
+    skip.has('zeros') ? check('zeros', 'na') : zerosCheck(points, sides),
   ];
   const graded = gradeEvidence(n, rho, checks);
   return {

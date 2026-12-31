@@ -115,6 +115,7 @@
         </div>
         @if (rows().length > 0) {
           <div
+            #scroller
             class="table-scroll"
             lxScrollHint
             tabindex="0"
@@ -180,25 +181,30 @@
                 </tr>
               </thead>
               <tbody>
-                @for (p of rows(); track p.id) {
+                @for (p of tableRows(); track p.id) {
                   <tr [lxPointsAt]="p.id">
                     <th scope="row">
-                      <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+                      <a [routerLink]="p.link.commands">{{ p.name }}</a>
                     </th>
-                    <td class="num lx-num">{{ formatX(p.x) }}</td>
-                    <td class="num lx-num">{{ formatY(p.y) }}</td>
-                    <td class="num lx-num">{{ formatY(p.expected) }}</td>
-                    <td class="num lx-num">{{ formatDifference(p) }}</td>
+                    <td class="num lx-num">{{ p.x }}</td>
+                    <td class="num lx-num">{{ p.y }}</td>
+                    <td class="num lx-num">{{ p.expected }}</td>
+                    <td class="num lx-num">{{ p.difference }}</td>
                     @if (sensitive()) {
-                      <td>{{ side(p) }}</td>
+                      <td>{{ p.side }}</td>
                     } @else {
-                      <td class="num lx-num">{{ formatSd(p) }}</td>
+                      <td class="num lx-num">{{ p.sd }}</td>
                     }
                   </tr>
                 }
               </tbody>
             </table>
           </div>
+          <lx-more-rows
+            [left]="rows().length - tableRows().length"
+            [(shown)]="rowsShown"
+            [scroller]="scroller"
+          />
         } @else {
           <p
             class="lx-muted"

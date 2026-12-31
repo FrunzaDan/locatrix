@@ -15,6 +15,7 @@ import {
   rhoPValue,
   weighEvidence,
 } from './evidence';
+import { partOf, rankSide, ranksOfPart } from './evidence-stats';
 import { definitionOf, earlierFilesOf, EvidenceSide, evidenceContext } from './evidence-relations';
 import { ranks, spearman } from './stats';
 import {
@@ -59,6 +60,37 @@ describe('evidence: small statistics', () => {
   it('ranks as stats.ranks does, ties averaged', () => {
     const values = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5];
     expect(Array.from(fastRanks(values))).toEqual(ranks(values));
+  });
+
+  it('ranks long lists as stats.ranks does: ties, both zeros, values a 32-bit float cannot tell apart', () => {
+    const next = generator(3);
+    const lists = [
+      () => next() * 200 - 100,
+      () => Math.floor(next() * 5),
+      () => (next() < 0.5 ? 0 : next() < 0.5 ? -0 : next() - 0.5),
+      () => 1e6 + Math.floor(next() * 300) * 1e-6,
+      () => (next() - 0.5) * 1e-60,
+      () => (next() - 0.5) * 1e300,
+    ].map((make) => Array.from({ length: 700 }, make));
+    for (const values of lists) {
+      expect(Array.from(fastRanks(values))).toEqual(ranks(values));
+    }
+  });
+
+  it('gives the ranks of part of the places from the order of all of them', () => {
+    const next = generator(17);
+    for (const n of [12, 400]) {
+      const values = Array.from({ length: n }, () => Math.round(next() * 40));
+      const keep = values.map(() => next() < 0.7);
+      expect(
+        Array.from(
+          ranksOfPart(
+            rankSide(values),
+            partOf(n, (i) => keep[i]),
+          ),
+        ),
+      ).toEqual(ranks(values.filter((_, i) => keep[i])));
+    }
   });
 
   it('gives Spearman ρ as stats.spearman does', () => {
@@ -320,6 +352,43 @@ describe('evidence: hand-made cases', () => {
         rest.map((p) => p.x),
         rest.map((p) => p.y),
       )!,
+      12,
+    );
+  });
+
+  it('reads each check over its own places: those with the control, with a parent, not far above the census', () => {
+    const next = generator(53);
+    const points: EvidencePoint[] = Array.from({ length: 300 }, (_, i) => {
+      const x = Math.round(next() * 30);
+      return {
+        id: `P${i}`,
+        x,
+        y: x + Math.round(next() * 40),
+        ...(i % 7 ? { parent: `G${i % 5}` } : {}),
+        ...(i % 4 ? { controls: { size: next() } } : {}),
+        registerRatio: i % 9 ? 1 : 2,
+      };
+    });
+    const e = weighEvidence({
+      points,
+      controlIds: ['size'],
+      perInhabitant: { x: true, y: false },
+    });
+    const rhoOf = (part: readonly EvidencePoint[]) =>
+      spearman(
+        part.map((p) => p.x),
+        part.map((p) => p.y),
+      )!;
+    const control = find(e, 'control', 'size').values;
+    expect(control['n']).toBe(225);
+    expect(Number(control['rho'])).toBeCloseTo(rhoOf(points.filter((_, i) => i % 4)), 12);
+    const register = find(e, 'register').values;
+    expect(register['count']).toBe(34);
+    expect(Number(register['rhoWithout'])).toBeCloseTo(rhoOf(points.filter((_, i) => i % 9)), 12);
+    const within = [0, 1, 2, 3, 4].map((g) => rhoOf(points.filter((p) => p.parent === `G${g}`)));
+    expect(find(e, 'within').values['groups']).toBe(5);
+    expect(Number(find(e, 'within').values['medianRho'])).toBeCloseTo(
+      within.sort((a, b) => a - b)[2],
       12,
     );
   });

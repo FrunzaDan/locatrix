@@ -9,6 +9,7 @@ import { BoundaryOverlay } from './boundary-overlay';
 import { MapBoundaries, MapOverlay } from './map-types';
 import { circleFeatures } from './place-circles';
 import { PlaceLayers } from './place-layers';
+import { onlyHovered } from './place-paint';
 
 const LABELS = 'basemap-labels';
 
@@ -176,7 +177,9 @@ describe('places as circles (ADR-0134)', () => {
   it('rings the hovered and the selected place, and dims what the legend does not point at', () => {
     const { places, map, filters, states, paint, selectedId, highlight, sync } = setup();
     places.setHovered(map, 'b');
-    expect(filters.get('lx-circle-hover')).toEqual(['==', ['get', 'id'], 'b']);
+    // The ring is on every circle and shows by the hover state alone.
+    expect(paint.get('lx-circle-hover/circle-stroke-width')).toEqual(onlyHovered(1.5));
+    expect(filters.get('lx-circle-hover')).toBeUndefined();
     expect(states.get('lx-circles/b')!['hover']).toBe(true);
     places.setHovered(map, null);
     expect(states.get('lx-circles/b')!['hover']).toBe(false);
@@ -185,6 +188,38 @@ describe('places as circles (ADR-0134)', () => {
     sync();
     expect(filters.get('lx-circle-selected')).toEqual(['==', ['get', 'id'], 'a']);
     expect(paint.get('lx-circle/circle-stroke-opacity')).toContain(0.2);
+  });
+
+  it('marks the hovered place by its state alone: a filter would have every tile parsed again', () => {
+    for (const drawn of [null, circles()]) {
+      const { places, map, paint, filters, states } = setup(drawn);
+      expect(paint.get('lx-hover/line-opacity')).toEqual(onlyHovered(0.6));
+      expect(paint.get('lx-hover-glow/line-opacity')).toEqual(onlyHovered(0.35));
+      expect(filters.get('lx-hover')).toBeUndefined();
+      expect(filters.get('lx-hover-glow')).toBeUndefined();
+      const setFilter = vi.spyOn(map, 'setFilter');
+      const hovered = () =>
+        ['a', 'b', 'c'].filter((id) => states.get(`lx-boundaries/${id}`)!['hover'] === true);
+      places.setHovered(map, 'a');
+      expect(hovered()).toEqual(['a']);
+      places.setHovered(map, 'c');
+      expect(hovered()).toEqual(['c']);
+      places.setHovered(map, null);
+      expect(hovered()).toEqual([]);
+      expect(setFilter).not.toHaveBeenCalled();
+    }
+  });
+
+  it('keeps the hover while the colours change, and drops it with the layers', () => {
+    const { places, map, states, values, sync } = setup(null);
+    places.setHovered(map, 'a');
+    values.set(new Map([['a', 2]]));
+    sync();
+    expect(states.get('lx-boundaries/a')).toMatchObject({ value: 2, hover: true });
+    // Other polygons in the same source: it keeps its states, so the hover is taken off by hand.
+    places.addLayers(map, boundaries);
+    expect(states.get('lx-boundaries/a')!['hover']).toBe(false);
+    expect(places.pointed()).toBeNull();
   });
 
   it('stays above county borders that arrive later', () => {

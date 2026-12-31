@@ -515,6 +515,15 @@ describe('StaticDataSource: places and their credits entries (contract 5)', () =
     http.expectNone(CONTENTS);
   });
 
+  it('keeps no place file: a place asked for again is requested again, its version checked', async () => {
+    expect(await open('XX1', north)).toEqual(north);
+    expect(await open('XX1', north)).toEqual(north);
+    await expect(
+      open('XX1', { ...north, schemaVersion: CONTRACT_VERSION + 1 }),
+    ).rejects.toBeInstanceOf(DataVersionError);
+    expect(versions.problem()?.file).toBe('places/XX/nuts3/XX1.json');
+  });
+
   it('asks for the contents when the whole place is wanted, once per session', async () => {
     const first = firstValueFrom(source.wholePlace(await open('XX1', north)));
     http.expectOne(CONTENTS).flush(contents);

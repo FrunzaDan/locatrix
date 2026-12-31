@@ -4,8 +4,8 @@ using Locatrix.Domain.Places;
 
 namespace Locatrix.BusinessLogic.Products.Places;
 
-/// <summary>One dataset's entry in a published place file: its version and its exact bytes.</summary>
-public sealed record PreviousEntry(string Version, byte[] Bytes);
+/// <summary>One dataset's entry in a published place file: its version and its exact bytes, a part of the file's own.</summary>
+public sealed record PreviousEntry(string Version, ReadOnlyMemory<byte> Bytes);
 
 /// <summary>
 /// What an incremental run takes from a published place file (ADR-0037, incremental amendment): its version, population
@@ -127,7 +127,7 @@ public sealed record PreviousPlaceFile(string Version, PopulationBand? Band, IRe
 
             if (keep.Contains(id))
             {
-                entries[id] = new PreviousEntry(version, file[start..(int)reader.BytesConsumed]);
+                entries[id] = new PreviousEntry(version, file.AsMemory(start, (int)reader.BytesConsumed - start));
             }
         }
 

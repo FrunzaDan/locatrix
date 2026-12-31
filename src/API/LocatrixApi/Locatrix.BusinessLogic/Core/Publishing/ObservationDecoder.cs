@@ -119,7 +119,8 @@ public static class ObservationDecoder
     /// Adds a file's observations to <paramref name="into"/>, sorted by indicator, place and period, and returns what the
     /// file says besides them.
     /// </summary>
-    public static ObservationFile ReadObservations(byte[] bytes, string file, List<Observation> into)
+    /// <param name="indicators">The indicators to read; the others are skipped unread. Null for all.</param>
+    public static ObservationFile ReadObservations(byte[] bytes, string file, List<Observation> into, IReadOnlySet<string>? indicators = null)
     {
         ArgumentNullException.ThrowIfNull(into);
         // Series come by indicator, then period: one indicator's values are put back in place order at a time.
@@ -133,7 +134,7 @@ public static class ObservationDecoder
             indicator.Clear();
         }
 
-        var read = Read(bytes, file, null, block =>
+        var read = Read(bytes, file, indicators is null ? null : (id, _) => indicators.Contains(id), block =>
         {
             if (current != block.Indicator)
             {

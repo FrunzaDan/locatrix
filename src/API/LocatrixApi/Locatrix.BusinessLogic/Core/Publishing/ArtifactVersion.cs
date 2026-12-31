@@ -1,8 +1,10 @@
+using System.Buffers;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Core.Publishing;
 
@@ -18,22 +20,68 @@ public static class ArtifactVersion
             ? previous
             : $"{buildTime.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{hash}";
 
+    /// <summary>Rows go to the hash in pieces of about this many bytes, so a large dataset is never held as one JSON text.</summary>
+    private const int HashPiece = 64 * 1024;
+
     /// <summary>
     /// A dataset's hash: the credits and then the rows, each as compact JSON (ADR-0009; credits since the ADR-0025
     /// amendment of 2026-12-04). How the rows are split into files plays no part.
     /// </summary>
+    /// <param name="observations">In the order of <see cref="ObservationRows.Deduplicate"/>.</param>
     /// <param name="items">The dataset's records as compact JSON (ADR-0083), appended when it has any; null keeps the hash it had without them.</param>
-    public static string ContentHash(ArtifactCredits credits, IReadOnlyList<object?[]> rows, byte[]? items = null)
+    public static string ContentHash(ArtifactCredits credits, IReadOnlyList<Observation> observations, byte[]? items = null)
     {
+        ArgumentNullException.ThrowIfNull(observations);
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         sha.AppendData(JsonSerializer.SerializeToUtf8Bytes(credits, PublishedJson.Compact));
-        sha.AppendData(JsonSerializer.SerializeToUtf8Bytes(rows, PublishedJson.Compact));
+        AppendRows(sha, observations);
         if (items is not null)
         {
             sha.AppendData(items);
         }
 
         return Short(sha);
+    }
+
+    /// <summary>
+    /// Adds the observations as one JSON list of rows, <c>[indicator, geo, period, value]</c>, each with its flag or null
+    /// after the value when any has one. These bytes are the versions: another number or text format is a new version of
+    /// every dataset.
+    /// </summary>
+    private static void AppendRows(IncrementalHash sha, IReadOnlyList<Observation> observations)
+    {
+        var flagged = ObservationRows.HasFlags(observations);
+        var buffer = new ArrayBufferWriter<byte>(2 * HashPiece);
+        using var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = PublishedJson.Compact.Encoder });
+        writer.WriteStartArray();
+        foreach (var o in observations)
+        {
+            writer.WriteStartArray();
+            writer.WriteStringValue(o.IndicatorId);
+            writer.WriteStringValue(o.GeoId);
+            writer.WriteStringValue(o.Period);
+            writer.WriteNumberValue(o.Value);
+            if (flagged)
+            {
+                writer.WriteStringValue(o.Flag);
+            }
+
+            writer.WriteEndArray();
+            if (writer.BytesPending >= HashPiece)
+            {
+                Flush();
+            }
+        }
+
+        writer.WriteEndArray();
+        Flush();
+
+        void Flush()
+        {
+            writer.Flush();
+            sha.AppendData(buffer.WrittenSpan);
+            buffer.ResetWrittenCount();
+        }
     }
 
     /// <summary>

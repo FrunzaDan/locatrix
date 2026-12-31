@@ -21,6 +21,7 @@ import {
   fadeWanted,
   fillOpacityPaint,
   hatchImage,
+  onlyHovered,
   outlinePaint,
   PlaceStates,
   sameStates,
@@ -115,6 +116,8 @@ export class PlaceLayers {
   addLayers(map: MapLibreMap, boundaries: MapBoundaries): void {
     const theme = this.inputs.theme();
     const attribution = this.inputs.attribution();
+    // A GeoJSON source is kept below, with its feature-state: the hover must not outlive the layers.
+    this.setHovered(map, null);
     this.hoveredId = null;
     this.pointedId.set(null);
     this.circles.remove(map);
@@ -194,13 +197,21 @@ export class PlaceLayers {
       firstSymbol,
     );
     map.addLayer({ id: LINE_LAYER, type: 'line', ...from, paint: this.outlines() }, firstSymbol);
+    // Both hold every place and show the hovered one. With the layout the outlines get in `sync` they share the outlines'
+    // geometry; any other layout would have every tile build and keep it twice.
+    const layout = { visibility: 'visible' } as const;
     map.addLayer(
       {
         id: HOVER_GLOW_LAYER,
         type: 'line',
         ...from,
-        filter: ['==', ['get', 'id'], ''],
-        paint: { 'line-color': primary, 'line-width': 7, 'line-blur': 5, 'line-opacity': 0.35 },
+        layout,
+        paint: {
+          'line-color': primary,
+          'line-width': 7,
+          'line-blur': 5,
+          'line-opacity': onlyHovered(0.35),
+        },
       },
       firstSymbol,
     );
@@ -209,8 +220,8 @@ export class PlaceLayers {
         id: HOVER_LAYER,
         type: 'line',
         ...from,
-        filter: ['==', ['get', 'id'], ''],
-        paint: { 'line-color': primary, 'line-width': 1.5, 'line-opacity': 0.6 },
+        layout,
+        paint: { 'line-color': primary, 'line-width': 1.5, 'line-opacity': onlyHovered(0.6) },
       },
       firstSymbol,
     );
@@ -334,7 +345,7 @@ export class PlaceLayers {
       : undefined;
   }
 
-  /** Marks the place under the pointer: feature-state for the fill, a filter for the outline. */
+  /** Marks the place under the pointer: feature-state for the fill, the glow, the outline and the circle's ring. */
   setHovered(map: MapLibreMap, id: string | null): void {
     if (id === this.hoveredId || !map.getLayer(HOVER_LAYER)) {
       return;
@@ -348,9 +359,6 @@ export class PlaceLayers {
       map.setFeatureState({ source: SOURCE_ID, sourceLayer, id }, { hover: true });
       this.circles.setState(map, id, { hover: true });
     }
-    this.circles.setHovered(map, id);
-    map.setFilter(HOVER_LAYER, ['==', ['get', 'id'], id ?? '']);
-    map.setFilter(HOVER_GLOW_LAYER, ['==', ['get', 'id'], id ?? '']);
     this.hoveredId = id;
     this.pointedId.set(id);
   }

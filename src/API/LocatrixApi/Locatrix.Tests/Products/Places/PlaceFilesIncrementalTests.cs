@@ -201,6 +201,31 @@ public class PlaceFilesIncrementalTests
     }
 
     [Fact]
+    public void A_file_that_changes_after_it_was_checked_stops_the_run_before_it_is_replaced()
+    {
+        const string path = "places/XX/lau/XX_7.json";
+        var world = PlaceWorld.Create();
+        world.Build(Day1);
+        world.Publish(PlaceWorld.Waits(bump: 10));
+        var reads = 0;
+        world.Store.Reading = p =>
+        {
+            if (p == path && ++reads == 2)
+            {
+                world.Store.Files[path] = [1, 2, 3];
+            }
+        };
+
+        var error = Assert.ThrowsAny<Exception>(() => world.Run(Day2, new HashSet<string> { "xx-waits" }));
+
+        Assert.Contains($"{path} changed", error.ToString(), StringComparison.Ordinal);
+        Assert.Equal([1, 2, 3], world.Store.Files[path]);
+        // The next run finds it out and makes every file again.
+        world.Store.Reading = null;
+        Assert.False(IncrementalEqualsFull(world).Incremental);
+    }
+
+    [Fact]
     public void The_places_code_hash_is_part_of_the_format_so_a_code_change_rebuilds_everything() =>
         Assert.NotEqual(PlaceFilesState.FormatOf("code-a"), PlaceFilesState.FormatOf("code-b"));
 
@@ -227,8 +252,8 @@ public class PlaceFilesIncrementalTests
         var entry = Assert.Single(file.Entries).Value;
         Assert.Equal(world.Datasets.Single(d => d.Id == "xx-pharmacies").Version, entry.Version);
         var text = System.Text.Encoding.UTF8.GetString(bytes);
-        Assert.Contains(System.Text.Encoding.UTF8.GetString(entry.Bytes), text, StringComparison.Ordinal);
-        Assert.StartsWith("{\"id\":\"xx-pharmacies\"", System.Text.Encoding.UTF8.GetString(entry.Bytes), StringComparison.Ordinal);
+        Assert.Contains(System.Text.Encoding.UTF8.GetString(entry.Bytes.Span), text, StringComparison.Ordinal);
+        Assert.StartsWith("{\"id\":\"xx-pharmacies\"", System.Text.Encoding.UTF8.GetString(entry.Bytes.Span), StringComparison.Ordinal);
         Assert.Equal(world.Place("lau", "XX_2").Peers.Band, file.Band);
         Assert.Null(PreviousPlaceFile.Read("{\"id\":\"X\"}"u8.ToArray(), new HashSet<string>()));
     }

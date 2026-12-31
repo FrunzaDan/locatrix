@@ -4,6 +4,7 @@ import { placeSummary } from '../map-places';
 import { groupTooltip } from './feature-groups';
 import { FeatureHit, FeatureLayers } from './feature-layers';
 import { appendTrend, HoverTrend, renderHoverCard } from '../../hover-card/hover-card';
+import { PREVIEW_DELAY_MS } from '../../place-preview/place-preview';
 import { MapFeaturePick, MapFeatureRef, nameIn } from './map-types';
 import { PlaceLayers } from './place-layers';
 import { PlaceText } from './place-text';
@@ -25,10 +26,22 @@ export interface MapSpot {
 /** A place's trend for its hover card (idea 1): the page's, from the place's file; null when it has none. */
 export type HoverTrendOf = (id: string) => Promise<HoverTrend | null> | null;
 
+/** A place's card, and whether its trend was asked for. */
+interface PlaceCard {
+  readonly id: string;
+  readonly values: unknown;
+  readonly spot: MapSpot;
+  asked: boolean;
+}
+
 /** Looks up what is at a screen point of one map. */
 export class MapSpots {
-  /** The last spot built, kept while the pointer stays on it so its card (and the trend it waits for) stays. */
-  private last: { key: string; values: unknown; spot: MapSpot } | null = null;
+  /** The last place's card, kept while the pointer stays on it so the card (and the trend it waits for) stays. */
+  private last: PlaceCard | null = null;
+  /** The place pointed at, whose card is {@link last}; null when none is. */
+  private restingOn: string | null = null;
+  /** Runs until the pointer has rested on {@link restingOn}; undefined once it has. */
+  private restTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly places: PlaceLayers,
@@ -38,17 +51,23 @@ export class MapSpots {
     private readonly values: () => unknown = () => null,
   ) {}
 
-  /** The tooltip at a screen point: the top-most feature-layer feature and/or the place under it. */
-  at(map: MapLibreMap, point: { x: number; y: number }): MapSpot | null {
+  /**
+   * The tooltip at a screen point: the top-most feature-layer feature and/or the place under it. A place's trend is asked
+   * for once the pointer has rested on it, or at once when the point was `chosen` (a tap, the keyboard).
+   */
+  at(map: MapLibreMap, point: { x: number; y: number }, chosen = false): MapSpot | null {
     const hit = this.features.featureAt(map, point);
     const place = this.places.featureAt(map, point);
+    if (!hit && place) {
+      const id = String(place.properties?.['id'] ?? place.id);
+      const spot = this.placeCard(id, place.properties?.['name'] as string | undefined);
+      this.restOn(id, chosen);
+      return spot;
+    }
+    this.leave();
     if (!hit && !place) {
       this.last = null;
       return null;
-    }
-    if (!hit && place) {
-      const id = String(place.properties?.['id'] ?? place.id);
-      return this.placeCard(id, place.properties?.['name'] as string | undefined);
     }
     const element = document.createElement('div');
     const said: string[] = [];
@@ -81,9 +100,8 @@ export class MapSpots {
 
   /** A place alone under the point: its hover card, kept while the pointer stays and the values do not change. */
   private placeCard(id: string, featureName: string | undefined): MapSpot {
-    const key = `|${id}`;
     const values = this.values();
-    if (this.last?.key === key && this.last.values === values) {
+    if (this.last?.id === id && this.last.values === values) {
       return this.last.spot;
     }
     const card = this.text.card(id, featureName);
@@ -91,16 +109,55 @@ export class MapSpots {
     const spot = {
       element,
       text: placeSummary(this.text.spokenName(id, featureName), card.lines, this.text.rankOf(id)),
-      key,
+      key: `|${id}`,
       feature: null,
     };
-    this.last = { key, values, spot };
-    void this.trendOf()?.(id)?.then((trend) => {
+    this.last = { id, values, spot, asked: false };
+    return spot;
+  }
+
+  /** No place is pointed at any more, or its card is gone: a trend not asked for yet is not asked for. */
+  leave(): void {
+    clearTimeout(this.restTimer);
+    this.restTimer = undefined;
+    this.restingOn = null;
+  }
+
+  /**
+   * Asks for the trend of the place's card after {@link PREVIEW_DELAY_MS} on the place: it can be the place's whole file, too
+   * much to download for each place the pointer crosses. A card made anew meanwhile (a play's next period) does not start
+   * the wait again.
+   */
+  private restOn(id: string, chosen: boolean): void {
+    if (this.restingOn !== id) {
+      this.leave();
+      this.restingOn = id;
+      this.restTimer = setTimeout(() => {
+        this.restTimer = undefined;
+        this.askTrend();
+      }, PREVIEW_DELAY_MS);
+    }
+    if (chosen) {
+      clearTimeout(this.restTimer);
+      this.restTimer = undefined;
+    }
+    if (this.restTimer === undefined) {
+      this.askTrend();
+    }
+  }
+
+  /** Asks for the trend of the card shown, once per card, and adds it to that card when it comes. */
+  private askTrend(): void {
+    const card = this.last;
+    if (!card || card.asked) {
+      return;
+    }
+    card.asked = true;
+    void this.trendOf()?.(card.id)?.then((trend) => {
       if (trend) {
-        appendTrend(element, trend);
+        appendTrend(card.spot.element, trend);
       }
     });
-    return spot;
   }
 
   /**

@@ -8,6 +8,7 @@ import {
   input,
   linkedSignal,
   output,
+  signal,
   untracked,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -44,8 +45,8 @@ import {
 import {
   FILTER_GRADES,
   hasParents,
-  prepareRelations,
   PreparedRelations,
+  prepareSteps,
   relationForbidden,
 } from './relations-data';
 import { RelationsExplainComponent } from './relations-explain.component';
@@ -55,6 +56,7 @@ import {
   relationsTemplateParams,
 } from './relations-templates';
 import { RelationsWithComponent } from './relations-with.component';
+import { runInSlices } from './slices';
 
 /** What the panel resolved from the URL and the file: the state written back and the notices. */
 interface Resolved {
@@ -170,10 +172,17 @@ export class RelationsPanelComponent {
       !isNotPublished(this.relations.error()),
   );
 
-  /** The file, sorted once per level (the real lau file: about a tenth of a second). */
-  protected readonly set = computed<PreparedRelations | null>(() => {
+  /** The file of the level on screen; null while it loads. */
+  private readonly artifact = computed(() => {
     const artifact = valueOf(this.relations);
-    return artifact && artifact.level === this.level() ? prepareRelations(artifact) : null;
+    return artifact && artifact.level === this.level() ? artifact : null;
+  });
+  /** The last file sorted, in slices (the real lau file: about a fifth of a second). */
+  private readonly prepared = signal<PreparedRelations | null>(null);
+  /** The level's file, sorted; null while it loads or is being sorted, never another level's. */
+  protected readonly set = computed<PreparedRelations | null>(() => {
+    const prepared = this.prepared();
+    return prepared && prepared.artifact === this.artifact() ? prepared : null;
   });
 
   private readonly ready = computed(
@@ -222,6 +231,12 @@ export class RelationsPanelComponent {
 
   constructor() {
     this.content.loadExamples();
+    effect((onCleanup) => {
+      const artifact = this.artifact();
+      if (artifact && untracked(this.prepared)?.artifact !== artifact) {
+        onCleanup(runInSlices(prepareSteps(artifact), (set) => this.prepared.set(set), true));
+      }
+    });
     effect(() => {
       if (!this.ready()) {
         return;

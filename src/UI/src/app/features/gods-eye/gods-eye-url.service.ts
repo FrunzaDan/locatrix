@@ -27,6 +27,7 @@ import { GodsEyeTrip } from './trip/gods-eye-trip.service';
 import { GodsEyeStop } from './transit/stop/gods-eye-stop.service';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
+import { TimetableClock } from './timetable/timetable-clock.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { GodsEyeValues } from './gods-eye-values.service';
@@ -72,6 +73,7 @@ export class GodsEyeUrl {
   private readonly scenes = inject(GodsEyeSceneState);
   private readonly camera = inject(GodsEyeCamera);
   private readonly follow = inject(GodsEyeFollow);
+  private readonly clock = inject(TimetableClock);
 
   /** All data needed before the URL may be rewritten, so a deep link is not cut short while loading. */
   readonly ready = computed(() => {
@@ -116,7 +118,10 @@ export class GodsEyeUrl {
     if (!this.ready()) {
       return;
     }
-    const view = this.levels.currentView();
+    // While the playing clock moves the camera after a vehicle, the link keeps the view it had, as it keeps the clock's
+    // time: both are written once, when the clock pauses or the following stops, or with another change meanwhile.
+    const riding = this.follow.following() && this.clock.playing();
+    const view = riding ? untracked(this.levels.currentView) : this.levels.currentView();
     const layerKey = this.choice.layerKey();
     const active = this.overlays.activeOverlayIds();
     const liveIds = this.live.liveIds();

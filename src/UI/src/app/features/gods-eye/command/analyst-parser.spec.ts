@@ -535,6 +535,26 @@ describe('wave C commands in the command box', () => {
   });
 });
 
+describe('the cost of a question', () => {
+  it('searches the indicators once, however many places it may mean', () => {
+    let searches = 0;
+    const counted = {
+      key: 'x/other',
+      label: 'Other',
+      get group() {
+        searches++;
+        return 'Other';
+      },
+    };
+    const c = context({ indicators: [...PUBLISHED, counted] });
+    expect(ask('value', 'population of Cluj', c).questions.length).toBeGreaterThan(1);
+    expect(searches).toBe(1);
+    searches = 0;
+    expect(ask('compare', 'Cluj and Iasi by population', c).questions.length).toBeGreaterThan(1);
+    expect(searches).toBe(1);
+  });
+});
+
 describe('closest names', () => {
   it('lists the names nearest to a typed one', () => {
     expect(closestNames('unemploymnt', ['Population', 'Unemployment rate', 'Density'], 1)).toEqual([

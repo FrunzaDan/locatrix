@@ -78,9 +78,9 @@ import { checkContract, DataVersionError, DataVersionState } from './contract-ve
 import { readWholePlace } from './place-parts';
 
 /**
- * Reads the static artifacts produced by the .NET pipeline (ADR-0001, ADR-0009). Responses are cached per URL. Every
- * file's `schemaVersion` is checked (ADR-0063): another than the current contract's is refused with a
- * `DataVersionError`, reported to `DataVersionState` for the views.
+ * Reads the static artifacts produced by the .NET pipeline (ADR-0001, ADR-0009). Responses are cached per URL, but
+ * for place files (`place`). Every file's `schemaVersion` is checked (ADR-0063): another than the current contract's is
+ * refused with a `DataVersionError`, reported to `DataVersionState` for the views.
  */
 @Injectable()
 export class StaticDataSource extends LocatrixDataSource {
@@ -501,11 +501,14 @@ export class StaticDataSource extends LocatrixDataSource {
     );
   }
 
+  /** Not kept here: `PlaceStore`, the one caller, shares each file and keeps the most recently used ones. */
   override place(countryCode: string, level: GeoLevel, placeId: string): Observable<PlaceArtifact> {
     return this.country(countryCode).pipe(
       switchMap((c) =>
         c.places?.levels.includes(level)
-          ? this.get<PlaceArtifact>(`${c.places.path}/${level}/${encodeURIComponent(placeId)}.json`)
+          ? this.read<PlaceArtifact>(
+              `${c.places.path}/${level}/${encodeURIComponent(placeId)}.json`,
+            )
           : throwError(() => new Error(`No place files for ${level} in ${countryCode}`)),
       ),
     );
@@ -571,26 +574,22 @@ export class StaticDataSource extends LocatrixDataSource {
     }
   }
 
-  /**
-   * A published file, cached per URL, its contract version checked and, when given, mapped by `read` to what the app
-   * reads.
-   */
+  /** A published file, its contract version checked and, when given, mapped by `read` to what the app reads. */
+  private read<T, TFile = T>(relativePath: string, read?: (file: TFile) => T): Observable<T> {
+    return this.http.get<TFile>(this.artifactUrl(relativePath)).pipe(
+      map((file) => {
+        this.contract(relativePath, file);
+        return read ? read(file) : (file as unknown as T);
+      }),
+    );
+  }
+
+  /** A published file as `read` gives it, cached per URL. */
   private get<T, TFile = T>(relativePath: string, read?: (file: TFile) => T): Observable<T> {
     const url = this.artifactUrl(relativePath);
     let cached = this.cache.get(url) as Observable<T> | undefined;
     if (!cached) {
-      cached = this.http.get<TFile>(url).pipe(
-        map((file) => {
-          this.contract(relativePath, file);
-          return read ? read(file) : (file as unknown as T);
-        }),
-        // A failed request must not stay cached: evict it so a later subscription retries.
-        catchError((error: unknown) => {
-          this.cache.delete(url);
-          return throwError(() => error);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
+      cached = this.once(this.read(relativePath, read), () => this.cache.delete(url));
       this.cache.set(url, cached);
     }
     return cached;

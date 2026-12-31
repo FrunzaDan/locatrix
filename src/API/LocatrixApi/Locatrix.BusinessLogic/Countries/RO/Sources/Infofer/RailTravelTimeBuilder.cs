@@ -4,6 +4,7 @@ using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
+using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.BusinessLogic.Sources.OsmRail;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
@@ -61,7 +62,8 @@ public sealed class RailTravelTimeBuilder(LowestLevelPlacing placing, OsmRailSou
         // What the file leaves out is reported by the step that writes it (timetables), not again here.
         var railway = await railways.LoadAsync(context.Geography.CountryCode, context.Raw, context.Issues, ct);
         var runs = RailTrafficOverlayBuilder.Trains(network).Select(t => new RailRun(t.Id, t.Points)).ToList();
-        var places = RailPlaces.Find(OsmRailSource.MainGraph(railway), runs, network.Positions!, railway.Stations);
+        var extract = await context.Raw.GetAsync(OsmPoiSource.RawSource, railways.ExtractUrl(context.Geography.CountryCode), ct);
+        var places = await RailPlaces.FindOnceAsync(extract.Sha256, railway, graph: null, runs, network.Positions!, ct);
         var timetable = RailTimetableSource.ToArtifact(network, context.Geography.CountryCode, RailTimetableSource.TimeZone,
             (lon, lat) => locator.Find(factory.CreatePoint(new Coordinate(lon, lat)))?.Id, new IssueLog(), places.Moved);
         var polygons = await CountryPacks.LowestLevelPolygonsOf(context.Country).LoadAsync(context.Geography, new IssueLog(), ct);
@@ -173,16 +175,13 @@ public sealed class RailTravelTimeBuilder(LowestLevelPlacing placing, OsmRailSou
         var trips = new RailTrips(timetable);
         var groups = trips.SameTrains(trips.Weekdays);
         string[] destinations = [seats.Capital, .. seats.ByCounty.Values];
+        // The groups do not depend on each other and the search only reads the timetable; each result has the place of its group.
         List<(IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Shortest, int Dates)> Days(RailTrips of)
         {
-            var found = new List<(IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Shortest, int Dates)>();
-            foreach (var dates in groups)
-            {
-                ct.ThrowIfCancellationRequested();
-                found.Add((of.Shortest(dates[0], destinations), dates.Count));
-            }
-
-            return found;
+            var found = new (IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Shortest, int Dates)[groups.Count];
+            Parallel.For(0, groups.Count, new ParallelOptions { CancellationToken = ct },
+                i => found[i] = (of.Shortest(groups[i][0], destinations), groups[i].Count));
+            return [.. found];
         }
 
         var days = Days(trips);

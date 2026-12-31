@@ -2,19 +2,20 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
+  linkedSignal,
   viewChild,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
 import { ContentStore } from '../../../core/stores/content-store.service';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { placeLink } from '../../../shared/url/app-links';
 import { formatValue } from '../../../core/i18n/format';
 import { GeoLevel } from '../../../interfaces/geography';
+import { MoreRowsComponent, rowsShown } from '../more-rows.component';
 import { CorrelationPoint } from './correlation-model';
 import { CorrelationSelection } from './correlation-selection.service';
 import { CorrelationData } from './correlation-data.service';
@@ -35,6 +36,7 @@ import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.
     MatSort,
     MatSortHeader,
     MatTableModule,
+    MoreRowsComponent,
     RouterLink,
     IconComponent,
   ],
@@ -55,33 +57,46 @@ export class CorrelationTableComponent {
   protected readonly tableColumns = computed(() =>
     this.selection.is3d() ? ['name', 'x', 'y', 'z'] : ['name', 'x', 'y'],
   );
-  protected readonly tableSource = new MatTableDataSource<CorrelationPoint>([]);
   private readonly sort = viewChild(MatSort);
-
-  constructor() {
-    // Names compare in the country's collation (the default sort compares code units: "Ș" after "Z").
-    this.tableSource.sortData = (data, sort) => {
-      const column = sort.active;
-      if (!column || sort.direction === '') {
-        return data;
-      }
-      const sign = sort.direction === 'asc' ? 1 : -1;
-      const byName = this.byName();
-      return data.sort(
-        (a, b) =>
-          sign *
-          (column === 'x' || column === 'y' || column === 'z'
-            ? a[column] - b[column]
-            : byName(a.name, b.name)),
-      );
-    };
-    effect(() => {
-      this.tableSource.data = this.data.points();
-    });
-    effect(() => {
-      this.tableSource.sort = this.sort() ?? null;
-    });
-  }
+  /** The order chosen in the headings; by name again with each new table. */
+  protected readonly order = linkedSignal<MatSort | undefined, Sort>({
+    source: this.sort,
+    computation: () => ({ active: 'name', direction: 'asc' }),
+  });
+  /** Every place in that order. Names compare in the country's collation (by code units "Ș" comes after "Z"). */
+  protected readonly sorted = computed<readonly CorrelationPoint[]>(() => {
+    const points = this.data.points();
+    const { active, direction } = this.order();
+    if (!active || direction === '') {
+      return points;
+    }
+    const sign = direction === 'asc' ? 1 : -1;
+    const byName = this.byName();
+    return [...points].sort(
+      (a, b) =>
+        sign *
+        (active === 'x' || active === 'y' || active === 'z'
+          ? a[active] - b[active]
+          : byName(a.name, b.name)),
+    );
+  });
+  /** How many rows are drawn; back to one page when the places or their values change. */
+  protected readonly rowsShown = rowsShown(this.data.points);
+  /** The rows drawn, as written. */
+  protected readonly tableRows = computed(() => {
+    const [x, y, z] = [this.xAxis(), this.yAxis(), this.zAxis()];
+    return this.sorted()
+      .slice(0, this.rowsShown())
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        link: placeLink(p.id),
+        x: formatValue(p.x, x.unit, x.decimals),
+        y: formatValue(p.y, y.unit, y.decimals),
+        z: formatValue(p.z, z.unit, z.decimals),
+      }));
+  });
+  protected readonly rowId = (_: number, row: { readonly id: string }): string => row.id;
 
   protected exportCsv(): void {
     this.downloads.exportCsv();
@@ -89,21 +104,5 @@ export class CorrelationTableComponent {
 
   protected levelName(level: GeoLevel | null): string {
     return this.selection.levelName(level);
-  }
-
-  protected placeCommands(id: string): readonly string[] {
-    return placeLink(id).commands;
-  }
-
-  protected formatX(value: number): string {
-    return formatValue(value, this.xAxis().unit, this.xAxis().decimals);
-  }
-
-  protected formatY(value: number): string {
-    return formatValue(value, this.yAxis().unit, this.yAxis().decimals);
-  }
-
-  protected formatZ(value: number): string {
-    return formatValue(value, this.zAxis().unit, this.zAxis().decimals);
   }
 }

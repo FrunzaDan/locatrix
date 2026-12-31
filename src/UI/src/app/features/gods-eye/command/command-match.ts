@@ -67,18 +67,19 @@ export function wordList(message: string): WordList {
   return Object.assign(shown.map(fold), { shown });
 }
 
-/** The items whose text matches the query, best first (stable within a rank), at most `limit`. */
+/** The items whose text matches the query (or its `matcher`), best first (stable within a rank), at most `limit`. */
 export function ranked<T>(
   items: readonly T[],
-  query: string,
+  query: string | ReturnType<typeof matcher>,
   text: (item: T) => string,
   other?: (item: T) => string,
   limit = MAX_ACTIONS,
 ): T[] {
+  const rankOf = typeof query === 'string' ? matcher(query) : query;
   return items
     .map((item, index) => {
-      const own = matchRank(query, text(item));
-      const second = other ? matchRank(query, other(item)) : null;
+      const own = rankOf(text(item));
+      const second = other ? rankOf(other(item)) : null;
       const rank = own ?? (second === null ? null : second + 10);
       return { item, index, rank };
     })
@@ -88,43 +89,77 @@ export function ranked<T>(
     .map((m) => m.item);
 }
 
+const wordsOf = (text: string): string[] => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** An answer per text, each worked out once: for one ranking or one parse, never longer. */
+function remembered<R>(answer: (text: string) => R): (text: string) => R {
+  const known = new Map<string, R>();
+  return (text) => {
+    if (known.has(text)) {
+      return known.get(text)!;
+    }
+    const result = answer(text);
+    known.set(text, result);
+    return result;
+  };
+}
+
 /**
  * How well a folded query matches a text (lower is better), or null: the same, the start, a word's start, inside,
  * every word starting a word, then every word within a typo or two (one per four letters) of a word.
  */
 export function matchRank(query: string, text: string): number | null {
+  return matcher(query)(text);
+}
+
+/**
+ * `matchRank` of one query for many texts. Thousands of names share a few words and groups, so what a text or a word
+ * gave is remembered as long as the matcher is held.
+ */
+export function matcher(query: string): (text: string) => number | null {
   const q = fold(query).trim();
-  const t = fold(text).trim();
   if (!q) {
-    return 5;
+    return () => 5;
   }
-  if (t === q) {
-    return 0;
+  const queryWords = wordsOf(q);
+  const near = queryWords.every((qw) => qw.length >= 4)
+    ? queryWords.map((qw) => remembered((word) => withinTypos(qw, word)))
+    : null;
+  return remembered((text) => {
+    const t = fold(text).trim();
+    if (t === q) {
+      return 0;
+    }
+    if (t.startsWith(q)) {
+      return 1;
+    }
+    const textWords = wordsOf(t);
+    if (textWords.some((w) => w.startsWith(q))) {
+      return 2;
+    }
+    if (t.includes(q)) {
+      return 3;
+    }
+    if (queryWords.length === 0) {
+      return null;
+    }
+    if (queryWords.every((qw) => textWords.some((w) => w.startsWith(qw)))) {
+      return 4;
+    }
+    return near?.every((isNear) => textWords.some(isNear)) ? 6 : null;
+  });
+}
+
+/**
+ * Whether a word, or its start as long as the typed word, is within one typo per four letters typed. Two words are at
+ * least their difference in length apart, so most are told apart without counting edits.
+ */
+function withinTypos(typed: string, word: string): boolean {
+  const allowed = Math.floor(typed.length / 4);
+  if (Math.abs(word.length - typed.length) <= allowed && editDistance(typed, word) <= allowed) {
+    return true;
   }
-  if (t.startsWith(q)) {
-    return 1;
-  }
-  const textWords = t.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  if (textWords.some((w) => w.startsWith(q))) {
-    return 2;
-  }
-  if (t.includes(q)) {
-    return 3;
-  }
-  const queryWords = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  if (queryWords.length === 0) {
-    return null;
-  }
-  if (queryWords.every((qw) => textWords.some((w) => w.startsWith(qw)))) {
-    return 4;
-  }
-  const near = (qw: string) =>
-    textWords.some(
-      (w) =>
-        editDistance(qw, w) <= Math.floor(qw.length / 4) ||
-        editDistance(qw, w.slice(0, qw.length)) <= Math.floor(qw.length / 4),
-    );
-  return queryWords.every((qw) => qw.length >= 4 && near(qw)) ? 6 : null;
+  return word.length > typed.length && editDistance(typed, word.slice(0, typed.length)) <= allowed;
 }
 
 /**
@@ -136,15 +171,13 @@ export function closestNames(query: string, names: readonly string[], limit = 3)
   if (!q) {
     return [];
   }
+  const edits = remembered((part) => editDistance(q, part));
   return [...new Set(names)]
     .map((name, index) => {
       const t = fold(name);
-      const words = t.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-      const distance = Math.min(
-        editDistance(q, t),
-        editDistance(q, t.slice(0, q.length)),
-        ...words.map((w) => editDistance(q, w)),
-      );
+      const near = Math.min(edits(t.slice(0, q.length)), ...wordsOf(t).map(edits));
+      // A name longer than the query by `near` letters or more is at least as many edits away.
+      const distance = t.length - q.length < near ? Math.min(near, editDistance(q, t)) : near;
       return { name, index, distance };
     })
     .sort((a, b) => a.distance - b.distance || a.index - b.index)
@@ -154,17 +187,20 @@ export function closestNames(query: string, names: readonly string[], limit = 3)
 
 /** Edits between two words: insertions, deletions, substitutions and swaps of two neighbours ("tabel" → "table": 1). */
 export function editDistance(a: string, b: string): number {
-  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) =>
-    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
-  );
+  // Three rows of the table of edits: the row before last (for a swap), the last and the one being filled.
+  let beforeLast: number[] = [];
+  let last = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let row: number[] = [];
   for (let i = 1; i <= a.length; i++) {
+    row[0] = i;
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + cost);
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        row[j] = Math.min(row[j], beforeLast[j - 2] + 1);
       }
     }
+    [beforeLast, last, row] = [last, row, beforeLast];
   }
-  return d[a.length][b.length];
+  return last[b.length];
 }

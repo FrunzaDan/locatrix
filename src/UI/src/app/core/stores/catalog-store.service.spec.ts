@@ -216,3 +216,30 @@ describe('CatalogStore: details on first need (ADR-0044)', () => {
     expect(store.indicatorDescription('unknown', 'population')).toBeUndefined();
   });
 });
+
+describe('CatalogStore: an indicator by its reference', () => {
+  it('finds each option, and nothing for an unknown one or none', async () => {
+    const catalog = testCatalog();
+    const other = { ...catalog.datasets[0], id: 'other' };
+    const store = await loadedStore({ ...catalog, datasets: [...catalog.datasets, other] });
+    const options = store.indicatorOptions();
+    expect(options).toHaveLength(2);
+    for (const option of options) {
+      expect(store.indicatorOption({ ...option.ref })).toBe(option);
+    }
+    const { datasetId } = options[0].ref;
+    expect(store.indicatorOption({ datasetId, indicatorId: 'none' })).toBeUndefined();
+    expect(store.indicatorOption({ datasetId: 'none', indicatorId: 'none' })).toBeUndefined();
+    expect(store.indicatorOption(null)).toBeUndefined();
+    expect(store.indicatorOption(undefined)).toBeUndefined();
+  });
+
+  it('gives the first of two options with one key', async () => {
+    const catalog = testCatalog();
+    const [first, ...rest] = catalog.datasets;
+    const twice = { ...first, indicators: [...first.indicators, { ...first.indicators[0] }] };
+    const store = await loadedStore({ ...catalog, datasets: [twice, ...rest] });
+    const option = store.indicatorOptions()[0];
+    expect(store.indicatorOption(option.ref)).toBe(option);
+  });
+});

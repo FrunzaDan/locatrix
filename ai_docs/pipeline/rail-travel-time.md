@@ -19,7 +19,10 @@ year. Scheduled, never live. Lower is better, no county or national value.
 ## How it works
 
 - Trains and places are those of `RailTimetableSource.ToArtifact`, the content of `timetables/<CC>.json`.
-- `SameTrains` groups the dates on which the same trains run (the day before and after included); each group is computed once.
+- `SameTrains` groups the dates on which the same trains run (the day before and after included); each group is computed once,
+  the groups in parallel, each into its own slot.
+- `RailPlaces.FindOnceAsync` finds the stations' places once a run for the same extract, positions and trains (sorted by id): travel
+  time, traffic, timetables and tracks share it.
 - `ShortestTo` is a profile connection scan: all rides between two stops, the last to leave first; per station the departures
   that lead to the destination, per train the earliest arrival by staying on it.
 - A date's rides include the trains that started the day before and those of the next day.

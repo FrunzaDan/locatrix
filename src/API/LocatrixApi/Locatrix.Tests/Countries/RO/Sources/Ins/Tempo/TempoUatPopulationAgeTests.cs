@@ -101,6 +101,21 @@ public class TempoUatPopulationAgeTests
     }
 
     [Fact]
+    public void Finds_a_label_however_it_is_written_and_never_an_unknown_one()
+    {
+        var layout = Layout();
+        for (var time = 0; time < 2; time++) // the second answer is the one remembered
+        {
+            Assert.Equal((0, 0), (layout.AgeIndex("Total"), layout.SexIndex(" TOTAL ")));
+            Assert.Equal((2, 2, 2), (layout.AgeIndex("5- 9 ani"), layout.AgeIndex("   5-9 ANI"), layout.SexIndex("feminin")));
+            Assert.Equal((-1, -1, -1), (layout.AgeIndex("7 ani"), layout.AgeIndex("Masculin"), layout.SexIndex("5- 9 ani")));
+        }
+
+        var row = "7 ani, Total, Alba, TOTAL, Anul 2024, Numar persoane, 3";
+        Assert.Equal($"POP107D: unexpected row '{row}'.", Assert.Throws<InvalidDataException>(() => Read(row)).Message);
+    }
+
+    [Fact]
     public void Publishes_INS_rows_and_writes_zero_for_missing_groups_when_the_place_adds_up()
     {
         var result = Read(Alba2024);

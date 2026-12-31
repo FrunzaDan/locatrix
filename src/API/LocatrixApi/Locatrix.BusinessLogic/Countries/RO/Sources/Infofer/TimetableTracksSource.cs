@@ -3,6 +3,7 @@ using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
+using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.BusinessLogic.Sources.OsmRail;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Timetables;
@@ -45,7 +46,8 @@ public sealed class RailTracksSource(OsmRailSource railways) : ITimetableTracksS
             SourceRegistry.OpenStreetMap.Url);
         var graph = OsmRailSource.MainGraph(railway);
         var runs = RunsOf(timetable, network);
-        var places = RailPlaces.Find(graph, runs, network.Positions!, railway.Stations);
+        var extract = await raw.GetAsync(OsmPoiSource.RawSource, railways.ExtractUrl(CountryCode), ct);
+        var places = await RailPlaces.FindOnceAsync(extract.Sha256, railway, graph, runs, network.Positions!, ct);
         var tracks = RailTracks.Find(graph, runs, places);
         var legs = RailTrackLegs.Of(graph, tracks);
         Report(issues, tracks, legs, network, places);

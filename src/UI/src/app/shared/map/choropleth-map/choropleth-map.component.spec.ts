@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import type { Map as MapLibreMap } from 'maplibre-gl';
 import { BoundaryCollection } from '../../../interfaces/geography';
 import { quantileScale, referenceScale } from '../../colour/color-scale';
+import { PARENT_NAME } from '../../hover-card/parent-name';
+import { PREVIEW_DELAY_MS } from '../../place-preview/place-preview';
 import { ChoroplethMapComponent } from './choropleth-map.component';
 
 describe('map keyboard and screen reader use', () => {
@@ -46,6 +49,35 @@ describe('map keyboard and screen reader use', () => {
       },
     };
   }
+
+  it('asks for no trend once it is destroyed', async () => {
+    TestBed.overrideProvider(PARENT_NAME, { useValue: () => null });
+    const { fixture, map } = await render();
+    const asked: string[] = [];
+    fixture.componentRef.setInput('hoverTrend', (id: string) => {
+      asked.push(id);
+      return null;
+    });
+    await fixture.whenStable();
+    const drawn = {
+      getLayer: () => ({}),
+      queryRenderedFeatures: () => [{ properties: { id: 'XX1' } }],
+    } as unknown as MapLibreMap;
+    vi.useFakeTimers();
+    try {
+      expect(map['spots'].at(drawn, { x: 0, y: 0 })!.text).toContain('North');
+      vi.advanceTimersByTime(PREVIEW_DELAY_MS);
+      expect(asked).toEqual(['XX1']);
+      map['spots'].leave();
+      fixture.componentRef.setInput('values', new Map([['XX1', 300]])); // a new card, still without its trend
+      map['spots'].at(drawn, { x: 0, y: 0 });
+      fixture.destroy();
+      vi.advanceTimersByTime(PREVIEW_DELAY_MS);
+      expect(asked).toEqual(['XX1']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it('says which place was selected, with its value, flag and rank in words', async () => {
     const { said, select } = await render();

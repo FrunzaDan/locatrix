@@ -5,14 +5,15 @@ import {
   definitionOf,
   earlierRho,
   isConstant,
-  maskedRanks,
   prepareRelations,
-  RankScratch,
+  prepareSteps,
   relationForbidden,
   rowEvidenceInput,
+  scanSteps,
   scanWith,
   strongestControl,
 } from './relations-data';
+import { ranksAt, RankScratch } from './relations-ranks';
 
 const key = (id: string) => `xx-${id}/${id}`;
 
@@ -51,10 +52,87 @@ describe('relations-data', () => {
       }),
     );
     const scratch = new RankScratch(6);
-    const mask = Uint8Array.from([1, 1, 1, 0, 0, 1]);
-    maskedRanks(set.indicators[0], mask, scratch.a);
+    ranksAt(set.indicators[0], Int32Array.from([0, 1, 2, 5]), scratch.a);
     // Places 0, 1, 2, 5 hold 5, 1, 5, 1: ranks 3.5, 1.5, 3.5, 1.5 (as stats.ranks).
     expect([0, 1, 2, 5].map((i) => scratch.a[i])).toEqual(ranks([5, 1, 5, 1]));
+  });
+
+  it('ranks negative, tiny, huge and equal values (−0 and 0 too) as a sort by value does', () => {
+    const jobs = artifact.indicators.find((i) => i.indicatorId === 'jobs')!;
+    const odd = [3, -2, 0, -0, 1e-310, -1e300, 1e300, null, -2, 0.1 + 0.2, 0.3, -1e-310, 256, 255];
+    const set = prepareRelations(testRelations({ indicators: [{ ...jobs, values: odd }] }));
+    const present = odd.flatMap((v, i) => (v === null ? [] : [i]));
+    const [p] = set.indicators;
+    expect(present.map((i) => p.ranks[i])).toEqual(ranks(present.map((i) => odd[i]!)));
+    expect(p.ranks[7]).toBeNaN();
+    expect([...p.own]).toEqual(present);
+    expect(p.distinct).toBe(11);
+  });
+
+  it('gives each control its own places when the controls have gaps', () => {
+    const gaps: Record<string, (i: number) => boolean> = {
+      jobs: (i) => i === 2,
+      ageing: (i) => i % 9 === 4,
+      income: (i) => i === 2,
+    };
+    const file = testRelations({
+      indicators: artifact.indicators.map((x) => ({
+        ...x,
+        values: x.values.map((v, i) => (gaps[x.indicatorId]?.(i) ? null : v)),
+      })),
+    });
+    const valuesOf = (k: string) =>
+      file.indicators.find((i) => `${i.datasetId}/${i.indicatorId}` === k)!.values;
+    const set = prepareRelations(file);
+    let checked = 0;
+    for (const picked of ['jobs', 'doctors', 'turnout']) {
+      for (const row of scanWith(set, key(picked))!.rows) {
+        for (const partial of row.stats.partials.filter((p) => p.applicable)) {
+          const { indicator } = file.controls.find((c) => c.id === partial.id)!;
+          const sides = [key(picked), row.key, `${indicator.datasetId}/${indicator.indicatorId}`];
+          const all = sides.map(valuesOf);
+          const at = file.places.flatMap((_, i) => (all.every((v) => v[i] !== null) ? [i] : []));
+          const [x, y, z] = all.map((v) => at.map((i) => v[i]!));
+          const expected = partialCorrelation(spearman(x, y)!, spearman(x, z)!, spearman(y, z)!);
+          expect(partial.n, sides.join(' × ')).toBe(at.length);
+          expect(partial.partial, sides.join(' × ')).toBeCloseTo(expected!, 10);
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
+  it('finds the same near-copies whichever indicator was picked before', () => {
+    const jobs = artifact.indicators.find((i) => i.indicatorId === 'jobs')!;
+    const file = testRelations({
+      indicators: [
+        ...artifact.indicators,
+        { ...jobs, datasetId: 'xx-jobs2', indicatorId: 'jobs2' },
+      ],
+    });
+    const used = prepareRelations(file);
+    const copies = (set: typeof used, id: string) =>
+      scanWith(set, key(id))!.rows.map((r) => [r.key, r.copyOf]);
+    for (const { indicatorId } of file.indicators) {
+      expect(copies(used, indicatorId)).toEqual(copies(prepareRelations(file), indicatorId));
+    }
+    expect(copies(used, 'income')).toContainEqual([key('jobs2'), key('jobs')]);
+  });
+
+  it('pauses between indicators, pairs and near-copy checks', () => {
+    const count = (steps: Generator<void, unknown, void>) => {
+      let pauses = 0;
+      while (!steps.next().done) {
+        pauses++;
+      }
+      return pauses;
+    };
+    const n = artifact.indicators.length;
+    expect(count(prepareSteps(artifact))).toBe(n);
+    const set = prepareRelations(artifact);
+    const { scanned } = scanWith(set, key('jobs'))!;
+    expect(count(scanSteps(set, key('jobs')))).toBeGreaterThanOrEqual(n + scanned);
   });
 
   it('never computes justice against civic or identity, and counts the pairs it computed', () => {

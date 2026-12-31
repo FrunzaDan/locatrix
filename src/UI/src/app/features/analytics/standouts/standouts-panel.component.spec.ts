@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { StandoutsExample } from '../../../interfaces/content';
+import { GeographyArtifact } from '../../../interfaces/geography';
+import { ObservationsArtifact } from '../../../interfaces/observations';
 import { StandoutsArtifact } from '../../../interfaces/standouts';
 import { fitStandouts, furthest } from '../../../shared/analytics/standouts';
 import { TEST_CONFIG, TEST_EXAMPLES } from '../../../testing/fake-data-source';
@@ -28,8 +30,8 @@ async function open(
   file: StandoutsArtifact | null = TEST_STANDOUTS,
   catalog = standoutsCatalog(),
   standouts?: readonly StandoutsExample[],
+  source = new StandoutsData(catalog, TEST_STANDOUT_LINKS, file),
 ) {
-  const source = new StandoutsData(catalog, TEST_STANDOUT_LINKS, file);
   source.examplesValue = { ...TEST_EXAMPLES, standouts };
   TestBed.configureTestingModule({
     providers: [
@@ -54,6 +56,57 @@ async function open(
     reports,
     element: fixture.nativeElement as HTMLElement,
   };
+}
+
+/** 120 regions: more than the table draws at once. */
+const LONG_IDS = Array.from({ length: 120 }, (_, i) => `XX${i + 1}`);
+class LongStandoutsData extends StandoutsData {
+  override geography(countryCode: string): Observable<GeographyArtifact> {
+    return of({
+      countryCode,
+      edition: 'test',
+      source: 'test',
+      entities: [
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
+        ...LONG_IDS.map((id) => ({
+          id,
+          countryCode,
+          name: `Region ${id}`,
+          level: 'nuts3' as const,
+          parentId: 'XX',
+        })),
+      ],
+    });
+  }
+
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    const id = datasetId.replace(/^xx-/, '');
+    const value = (i: number, period: string) =>
+      id === 'density'
+        ? i * 10
+        : id === 'income'
+          ? (i * 7) % 121
+          : ((i * 37) % 113) + (period === '2023' ? i : 0);
+    return of({
+      datasetId,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value'],
+      rows: ['2023', '2024'].flatMap((period) =>
+        LONG_IDS.map((geo, i) => [id, geo, period, value(i + 1, period)] as const),
+      ),
+    });
+  }
+}
+
+/** Opens (or closes) the table under the results, as a click on its summary does. */
+async function toggleTable(
+  { fixture, element }: { fixture: ComponentFixture<unknown>; element: HTMLElement },
+  open = true,
+): Promise<void> {
+  const details = element.querySelector<HTMLDetailsElement>('details.all')!;
+  details.open = open;
+  details.dispatchEvent(new Event('toggle'));
+  await fixture.whenStable();
 }
 
 /** The doctors' values of the test regions in 2024, as `test-standouts.ts` publishes them. */
@@ -143,7 +196,9 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
   });
 
   it('fits in the browser: chips, controls with periods and sources, both lists and the state', async () => {
-    const { element, reports } = await open({ soind: 'xx-doctors/doctors' });
+    const view = await open({ soind: 'xx-doctors/doctors' });
+    await toggleTable(view);
+    const { element, reports } = view;
     const fit = doctorsFit();
     const chips = element.querySelector('[data-testid="standouts-chips"]')?.textContent ?? '';
     expect(chips).toContain(fit.rSquared.toFixed(3));
@@ -199,10 +254,12 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
   });
 
   it('selects the place of soplace, ignores an unknown id and writes the choice back', async () => {
-    const { element, reports, fixture } = await open({
+    const view = await open({
       soind: 'xx-doctors/doctors',
       soplace: 'XX3',
     });
+    await toggleTable(view);
+    const { element, reports, fixture } = view;
     expect(reports.at(-1)?.state.place).toBe('XX3');
     const selected = element.querySelectorAll('[data-testid="standouts-table"] tr.selected');
     expect(selected.length).toBe(1);
@@ -221,6 +278,101 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
     }
     expect(reports.at(-1)?.state.place).not.toBe('XX3');
     expect(reports.at(-1)?.state.place).not.toBeNull();
+  });
+
+  describe('with more places than the table draws at once', () => {
+    interface Rows {
+      rows: () => readonly { id: string }[];
+    }
+    const openLong = (inputs: Record<string, string> = {}) =>
+      open(
+        { soind: 'xx-doctors/doctors', ...inputs },
+        TEST_STANDOUTS,
+        standoutsCatalog(),
+        undefined,
+        new LongStandoutsData(),
+      );
+    const table = (el: HTMLElement) => el.querySelector('[data-testid="standouts-table"]');
+    const idsOf = (el: HTMLElement) =>
+      [...(table(el)?.querySelectorAll('tbody th a') ?? [])].map(
+        (a) => /XX\d+/.exec(a.getAttribute('href')!)![0],
+      );
+    const more = (el: HTMLElement) =>
+      el.querySelector<HTMLButtonElement>('details.all lx-more-rows button');
+
+    it('draws nothing while closed, the furthest 50 once opened, and more on request', async () => {
+      const view = await openLong();
+      const { element, fixture, panel } = view;
+      const all = (panel as unknown as Rows).rows().map((r) => r.id);
+      expect(all).toHaveLength(120);
+      expect(table(element)).toBeNull();
+
+      await toggleTable(view);
+      expect(idsOf(element)).toEqual(all.slice(0, 50));
+      more(element)!.click();
+      await fixture.whenStable();
+      expect(idsOf(element)).toEqual(all.slice(0, 100));
+      more(element)!.click();
+      await fixture.whenStable();
+      expect(idsOf(element)).toEqual(all);
+      expect(more(element)).toBeNull();
+    });
+
+    it('draws the selected place’s row too, and keeps it when its button clears the selection', async () => {
+      const view = await openLong();
+      const { element, fixture, panel, reports } = view;
+      const all = (panel as unknown as Rows).rows().map((r) => r.id);
+      await toggleTable(view);
+      fixture.componentRef.setInput('soplace', all[90]);
+      await fixture.whenStable();
+      expect(idsOf(element)).toEqual([...all.slice(0, 50), all[90]]);
+      const row = () => table(element)!.querySelector('tbody tr:last-child')!;
+      expect(row().classList).toContain('selected');
+
+      row().querySelector<HTMLButtonElement>('button.pick')!.click();
+      await fixture.whenStable();
+      expect(reports.at(-1)?.state.place).toBeNull();
+      expect(idsOf(element)).toEqual([...all.slice(0, 50), all[90]]);
+      expect(row().classList).not.toContain('selected');
+
+      // Drawn once, in its own place, when the rows reach it.
+      more(element)!.click();
+      await fixture.whenStable();
+      expect(idsOf(element)).toEqual(all.slice(0, 100));
+    });
+
+    it('goes back to 50 rows, closed, when the values change', async () => {
+      const view = await openLong();
+      const { element, fixture } = view;
+      await toggleTable(view);
+      more(element)!.click();
+      await fixture.whenStable();
+      expect(idsOf(element)).toHaveLength(100);
+      fixture.componentRef.setInput('soperiod', '2023');
+      for (let i = 0; i < 4; i++) {
+        await fixture.whenStable();
+      }
+      await toggleTable(view);
+      expect(idsOf(element)).toHaveLength(50);
+    });
+
+    it('downloads every place, whatever is drawn', async () => {
+      const view = await openLong();
+      const blobs: Blob[] = [];
+      vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+        blobs.push(blob as Blob);
+        return 'blob:test';
+      });
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+      try {
+        view.element.querySelector<HTMLButtonElement>('details.all .table-head button')!.click();
+        const lines = (await blobs[0].text()).split('\r\n');
+        expect(lines.filter((l) => l.startsWith('XX'))).toHaveLength(120);
+      } finally {
+        vi.restoreAllMocks();
+      }
+    });
   });
 
   it('ignores a place id that is not at the level, with no notice', async () => {

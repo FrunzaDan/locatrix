@@ -48,6 +48,14 @@ public class ObservationDecoderTests
     }
 
     [Fact]
+    public void Only_the_indicators_asked_for_are_read_and_in_the_same_order()
+    {
+        var read = new List<Observation>();
+        ObservationDecoder.ReadObservations(ObservationFiles.Whole("x", "v", Sample), "x.json", read, new HashSet<string> { "half", "all", "absent" });
+        Assert.Equal(Sample.Where(o => o.IndicatorId != "few"), read);
+    }
+
+    [Fact]
     public void The_same_observations_in_another_order_give_the_same_bytes()
     {
         Assert.Equal(ObservationFiles.Whole("x", "v", Sample), ObservationFiles.Whole("x", "v", Sample.Reverse()));

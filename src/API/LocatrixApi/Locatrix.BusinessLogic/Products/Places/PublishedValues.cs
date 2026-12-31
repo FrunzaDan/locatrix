@@ -1,7 +1,6 @@
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.Domain.Catalog;
-using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Products.Places;
 
@@ -49,8 +48,8 @@ public sealed class PublishedValues
 
     /// <summary>
     /// Reads a dataset's published observations (<see cref="ObservationDecoder"/>) from the file the catalog entry names, or
-    /// from every part its manifest lists (ADR-0009, 2026-12-03 amendment), each file's sorted by indicator, place and
-    /// period. A missing file or an unexpected layout throws.
+    /// from every part its manifest lists (ADR-0009, 2026-12-03 amendment), each file's in its own order: by indicator, period
+    /// and place. A missing file or an unexpected layout throws.
     /// </summary>
     /// <param name="places">The country's place ids → their index.</param>
     public static PublishedValues Read(IArtifactStore store, DatasetInfo dataset, IReadOnlyDictionary<string, int> places)
@@ -65,45 +64,43 @@ public sealed class PublishedValues
         var unknownIndicators = new Dictionary<string, int>(StringComparer.Ordinal);
         var unknownPlaces = new Dictionary<string, int>(StringComparer.Ordinal);
 
-        void Add(Observation o)
-        {
-            if (!indicators.TryGetValue(o.IndicatorId, out var indicator))
-            {
-                unknownIndicators[o.IndicatorId] = unknownIndicators.GetValueOrDefault(o.IndicatorId) + 1;
-                return;
-            }
-
-            if (!places.TryGetValue(o.GeoId, out var place))
-            {
-                unknownPlaces[o.GeoId] = unknownPlaces.GetValueOrDefault(o.GeoId) + 1;
-                return;
-            }
-
-            if (!periods.TryGetValue(o.Period, out var period))
-            {
-                periods[o.Period] = period = periods.Count;
-            }
-
-            var flag = 0;
-            if (o.Flag is { } code && !flags.TryGetValue(code, out flag))
-            {
-                flags[code] = flag = flags.Count + 1;
-            }
-
-            result._indicator.Add(indicator);
-            result._place.Add(place);
-            result._period.Add(period);
-            result._value.Add(o.Value);
-            result._flag.Add(flag);
-        }
-
-        var ofFile = new List<Observation>();
         ObservationsReader.ReadFiles(store, dataset.ObservationsPath, (bytes, path) =>
         {
-            ofFile.Clear();
-            var read = ObservationDecoder.ReadObservations(bytes, path, ofFile);
-            ofFile.ForEach(Add);
-            return read;
+            // The file's own lists, looked up once each: its places' indexes (-1: not in the geography) and its flags'.
+            int[]? placeOf = null;
+            int[] flagOf = [];
+            return ObservationDecoder.Read(bytes, path, null, block =>
+            {
+                if (!indicators.TryGetValue(block.Indicator, out var indicator))
+                {
+                    unknownIndicators[block.Indicator] = unknownIndicators.GetValueOrDefault(block.Indicator) + block.Count;
+                    return;
+                }
+
+                if (placeOf is null)
+                {
+                    placeOf = [.. block.PlaceIds.Select(id => places.TryGetValue(id, out var place) ? place : -1)];
+                    flagOf = [.. block.FlagCodes.Select(code => IndexOf(flags, code) + 1)];
+                }
+
+                var period = -1;
+                for (var i = 0; i < block.Count; i++)
+                {
+                    if (placeOf[block.PlaceAt[i]] is var place && place < 0)
+                    {
+                        unknownPlaces[block.Place(i)] = unknownPlaces.GetValueOrDefault(block.Place(i)) + 1;
+                        continue;
+                    }
+
+                    // Only a period with a value of a place that is kept is one of the dataset's.
+                    period = period < 0 ? IndexOf(periods, block.Period) : period;
+                    result._indicator.Add(indicator);
+                    result._place.Add(place);
+                    result._period.Add(period);
+                    result._value.Add(block.Value(i));
+                    result._flag.Add(block.FlagAt[i] is >= 0 and var flag ? flagOf[flag] : 0);
+                }
+            });
         });
 
         // Periods ascending (ordinal), and the rows' period indexes renumbered to match.
@@ -124,5 +121,16 @@ public sealed class PublishedValues
         result.UnknownIndicators = unknownIndicators;
         result.UnknownPlaces = unknownPlaces;
         return result;
+    }
+
+    /// <summary>The index of an id, the next one when it is new.</summary>
+    private static int IndexOf(Dictionary<string, int> ids, string id)
+    {
+        if (!ids.TryGetValue(id, out var index))
+        {
+            ids[id] = index = ids.Count;
+        }
+
+        return index;
     }
 }

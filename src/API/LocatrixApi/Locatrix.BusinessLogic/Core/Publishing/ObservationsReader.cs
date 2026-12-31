@@ -12,11 +12,12 @@ public sealed class ObservationsReader(IArtifactStore store)
     /// part its manifest lists (ADR-0009, 2026-12-03 amendment); each file's sorted by indicator, place and period. Files of
     /// another contract throw (<see cref="ObservationDecoder"/>).
     /// </summary>
-    public IReadOnlyList<Observation> Read(DatasetInfo dataset)
+    /// <param name="indicators">The indicators to read; the others are skipped unread. Null for all.</param>
+    public IReadOnlyList<Observation> Read(DatasetInfo dataset, IReadOnlySet<string>? indicators = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         var observations = new List<Observation>();
-        ReadFiles(store, dataset.ObservationsPath, (bytes, path) => ObservationDecoder.ReadObservations(bytes, path, observations));
+        ReadFiles(store, dataset.ObservationsPath, (bytes, path) => ObservationDecoder.ReadObservations(bytes, path, observations, indicators));
         return observations;
     }
 

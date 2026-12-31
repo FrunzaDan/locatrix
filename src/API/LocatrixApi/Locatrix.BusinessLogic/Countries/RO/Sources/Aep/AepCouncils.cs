@@ -1,4 +1,6 @@
 using System.Globalization;
+using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Text;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
@@ -7,6 +9,32 @@ using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
+
+/// <summary>
+/// The names of one reading, each worked out once: AEP's files repeat a few hundred party names on every report (157,777
+/// lists in the 2024 county councils alone). It lives as long as the reading and is not kept with the result.
+/// </summary>
+public sealed class AepNames
+{
+    private readonly Dictionary<string, string> _keys = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Party, string Key)> _parties = new(StringComparer.Ordinal);
+
+    /// <summary>The <see cref="NameNormalizer.Key"/> of a name as written.</summary>
+    public string Key(string name) =>
+        _keys.TryGetValue(name, out var key) ? key : _keys[name] = NameNormalizer.Key(name);
+
+    /// <summary>A council party's name as shown (<see cref="AepCompetitors.CouncilParty"/>) and that name's key.</summary>
+    public (string Party, string Key) Party(string name)
+    {
+        if (!_parties.TryGetValue(name, out var party))
+        {
+            var shown = AepCompetitors.CouncilParty(name);
+            _parties[name] = party = (shown, NameNormalizer.Key(shown));
+        }
+
+        return party;
+    }
+}
 
 /// <summary>What one place voted and which seats came of it: every party by its full name, every independent apart.</summary>
 public sealed class AepCouncilPlace
@@ -21,9 +49,11 @@ public sealed class AepCouncilPlace
 
     public double Seats { get; private set; }
 
-    public void Add(AepCouncilBallot ballot)
+    /// <param name="names">The names of the reading, when more than one report is added.</param>
+    public void Add(AepCouncilBallot ballot, AepNames? names = null)
     {
         ArgumentNullException.ThrowIfNull(ballot);
+        names ??= new AepNames();
         Ballots++;
         foreach (var list in ballot.Lists)
         {
@@ -36,8 +66,7 @@ public sealed class AepCouncilPlace
             }
             else
             {
-                var name = AepCompetitors.CouncilParty(list.Party);
-                var key = NameNormalizer.Key(name);
+                var (name, key) = names.Party(list.Party);
                 var (party, votes, seats) = _parties.GetValueOrDefault(key, (name, 0, 0));
                 _parties[key] = (party, votes + list.Votes, seats + list.Seats);
             }
@@ -80,72 +109,91 @@ public static class AepCouncils
         return [.. file.OnBallot, AepCompetitors.Other, AepCompetitors.Independents];
     }
 
+    /// <summary>
+    /// The elections as read and placed, one a council type and year, shared by the steps of a run that need them: the
+    /// councils' own dataset and the mayors compared with them. Only sums per place are kept (2026-12: ~70 MB for all eight).
+    /// </summary>
+    private static readonly Dictionary<(string Type, string Year), RunMemo<Loaded>> Memos = AepCouncilElections.Files
+        .SelectMany(t => t.Value.Select(f => (t.Key, f.Election.Year))).ToDictionary(k => k, _ => new RunMemo<Loaded>());
+
+    private sealed record Loaded(AepCouncilYear Year, int Rows);
+
+    /// <summary>How many times an election was read in this process (not reused).</summary>
+    public static int Loads(string type, string year) => Memos[(type, year)].Loads;
+
+    /// <summary>
+    /// One election. Its files are requested on every call, so each step records them (ADR-0038); they are read once per run
+    /// (<see cref="RunMemo{T}"/>), the issues and the row count given again to each caller. The result is shared and must
+    /// not be changed.
+    /// </summary>
     public static async Task<AepCouncilYear> ReadAsync(string type, AepCouncilFile file, BuildContext context, UatLocalities localities, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(context);
-        var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
         var election = file.Election;
-        var local = type == AepCouncilElections.Local;
-        var label = election.Name;
-        var urls = new List<string>();
-        var retrieved = DateTimeOffset.MinValue;
-        async Task<Func<IEnumerable<string[]>>> Open(string url)
+        List<string> urls = file.Layout == AepCouncilLayout.CountyFiles
+            ? [file.SeatsFile!, .. AepMayorPartyBuilder.CountyCodes.Select(code => $"{election.File}{code}.csv")]
+            : await AepTurnoutBuilder.ResolveAsync(new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro"),
+                file.SeatsFile is { } s ? election with { MoreFiles = [s] } : election, ct);
+        var files = new List<RawFile>(urls.Count);
+        foreach (var url in urls)
         {
-            var raw = await context.Raw.GetAsync(election.SourceId, url, ct);
-            urls.Add(url);
-            retrieved = raw.RetrievedAt > retrieved ? raw.RetrievedAt : retrieved;
-            return () => AepTurnout.Rows(raw.OpenRead, xls: false);
+            files.Add(await context.Raw.GetAsync(election.SourceId, url, ct));
         }
+
+        var loaded = await Memos[(type, election.Year)].GetAsync($"{string.Join(',', Slugs(file))}|{ReadKey(context.Geography, files)}", context.Issues,
+            (log, _) => Task.FromResult(Read(type, file, files, new BuildContext(context.Raw, context.Geography, log), localities)), ct);
+        context.RowsRead += loaded.Rows;
+        return loaded.Year with { Urls = urls, Retrieved = files.Max(f => f.RetrievedAt) };
+    }
+
+    /// <summary>What a reading of AEP's files depends on: the geography (its register gives the localities too) and the files' contents.</summary>
+    internal static string ReadKey(GeographyReference geography, IEnumerable<RawFile> files) =>
+        string.Join('|', files.Select(f => $"{f.Url} {f.Sha256}").Prepend(BoundaryInputs.GeographyHash(geography)));
+
+    /// <param name="files">The national file, then a file per county (<see cref="AepCouncilLayout.CountyFiles"/>); else the election's files in their order.</param>
+    private static Loaded Read(string type, AepCouncilFile file, List<RawFile> files, BuildContext context, UatLocalities localities)
+    {
+        var local = type == AepCouncilElections.Local;
+        var label = file.Election.Name;
+        IEnumerable<string[]> Rows(int i) => AepTurnout.Rows(files[i].OpenRead, xls: false);
 
         List<AepCouncilBallot> ballots = [];
         List<AepCouncilBallot> countySeats = [];
-        if (file.Layout == AepCouncilLayout.CountyFiles)
+        switch (file.Layout)
         {
-            var national = await Open(file.SeatsFile!);
-            var parties = AepCouncilReader.Parties(national().First(), file.MoreParties);
-            foreach (var code in AepMayorPartyBuilder.CountyCodes)
-            {
-                ballots.AddRange(AepCouncilReader.Wide((await Open($"{election.File}{code}.csv"))(), parties, $"{label} ({code})"));
-            }
+            case AepCouncilLayout.CountyFiles:
+                var parties = AepCouncilReader.Parties(Rows(0).First(), file.MoreParties);
+                foreach (var (i, code) in AepMayorPartyBuilder.CountyCodes.Index())
+                {
+                    ballots.AddRange(AepCouncilReader.Wide(Rows(i + 1), parties, $"{label} ({code})"));
+                }
 
-            var totals = AepCouncilReader.Wide(national(), parties, $"{label}, AEP's national file");
-            CompareWithNational(ballots, totals, seats: local, context.Issues, label);
-            countySeats = local ? [] : totals;
-        }
-        else
-        {
-            var resources = await AepTurnoutBuilder.ResolveAsync(ckan, file.SeatsFile is { } s ? election with { MoreFiles = [s] } : election, ct);
-            var tables = new List<Func<IEnumerable<string[]>>>();
-            foreach (var url in resources)
-            {
-                tables.Add(await Open(url));
-            }
+                var totals = AepCouncilReader.Wide(Rows(0), parties, $"{label}, AEP's national file");
+                CompareWithNational(ballots, totals, seats: local, context.Issues, label);
+                countySeats = local ? [] : totals;
+                break;
+            case AepCouncilLayout.Regional2012:
+                for (var i = 0; i < files.Count; i++)
+                {
+                    var region = AepCouncilReader.Regional2012(Rows(i), local, label);
+                    ballots.AddRange(region.Ballots);
+                    countySeats.AddRange(region.CountySeats);
+                }
 
-            switch (file.Layout)
-            {
-                case AepCouncilLayout.Regional2012:
-                    foreach (var table in tables)
-                    {
-                        ballots.AddRange(AepCouncilReader.Regional2012(table(), local, countySeats: false, label));
-                        countySeats.AddRange(local ? [] : AepCouncilReader.Regional2012(table(), local, countySeats: true, label));
-                    }
-
-                    break;
-                case AepCouncilLayout.Reports2016:
-                    ballots = AepCouncilReader.Reports2016(tables[0](), local, AepCouncilReader.Seats2016(tables[1](), local, label), label);
-                    countySeats = local ? [] : AepCouncilReader.CountySeats2016(tables[1](), label);
-                    break;
-                default:
-                    ballots = AepCouncilReader.StationRows2020(tables[0](), label);
-                    countySeats = AepCouncilReader.Wide(tables[1](), AepCouncilReader.Parties(tables[1]().First()), label);
-                    break;
-            }
+                break;
+            case AepCouncilLayout.Reports2016:
+                ballots = AepCouncilReader.Reports2016(Rows(0), local, AepCouncilReader.Seats2016(Rows(1), local, label), label);
+                countySeats = local ? [] : AepCouncilReader.CountySeats2016(Rows(1), label);
+                break;
+            default:
+                ballots = AepCouncilReader.StationRows2020(Rows(0), label);
+                countySeats = AepCouncilReader.Wide(Rows(1), AepCouncilReader.Parties(Rows(1).First()), label);
+                break;
         }
 
-        context.RowsRead += ballots.Count;
         AepCouncilReader.CheckValid(ballots, context.Issues, label);
-        return Place(type, file, ballots, countySeats, context, localities) with { Urls = urls, Retrieved = retrieved };
+        return new Loaded(Place(type, file, ballots, countySeats, context, localities), ballots.Count);
     }
 
     /// <summary>Places the reports on their UATs and adds them up. Public for tests.</summary>
@@ -159,6 +207,8 @@ public static class AepCouncils
         var local = type == AepCouncilElections.Local;
         var slugs = Slugs(file);
         var byName = AepCompetitors.ByName(type);
+        var names = new AepNames();
+        var slots = new Dictionary<string, int>(StringComparer.Ordinal);
         int SlotOf(string? party)
         {
             if (party is null)
@@ -166,8 +216,13 @@ public static class AepCouncils
                 return slugs.Count - 1;
             }
 
+            if (slots.TryGetValue(party, out var known))
+            {
+                return known;
+            }
+
             var slug = byName.GetValueOrDefault(NameNormalizer.Key(party))?.Slug ?? AepCompetitors.Other;
-            return slugs.IndexOf(slug) is var i and >= 0
+            return slots[party] = slugs.IndexOf(slug) is var i and >= 0
                 ? i : throw new InvalidDataException($"{file.Election.Name}: '{party}' is on the ballot, not in the election's list.");
         }
 
@@ -210,7 +265,7 @@ public static class AepCouncils
             {
                 if (list.Party is { } party)
                 {
-                    var key = NameNormalizer.Key(AepCompetitors.CouncilParty(party));
+                    var key = names.Party(party).Key;
                     var (name, votes, counties) = totals.GetValueOrDefault(key, (party, 0, []));
                     counties.Add(county);
                     totals[key] = (name, votes + list.Votes, counties);
@@ -225,13 +280,15 @@ public static class AepCouncils
                     places[id] = place = new AepCouncilPlace();
                 }
 
-                place.Add(ballot);
+                place.Add(ballot, names);
             }
         }
 
         var all = ballots.Sum(b => b.Lists.Sum(l => l.Votes));
         var shares = totals.Select(t => (byName.GetValueOrDefault(NameNormalizer.Key(t.Value.Party)) ?? new AepCompetitor(AepCompetitors.Other, t.Value.Party, null, t.Value.Party),
             t.Value.Party, t.Value.Votes / all * 100, t.Value.Counties.Count)).ToList();
+        // The stations' places are not needed once the reports are placed, and the result is kept for the run.
+        result = result with { UatOfStation = new Dictionary<(string, string), string>() };
         return new AepCouncilYear(file, result, places, countySeats, [], DateTimeOffset.MinValue, shares);
     }
 
@@ -244,9 +301,9 @@ public static class AepCouncils
         ArgumentNullException.ThrowIfNull(ballots);
         ArgumentNullException.ThrowIfNull(national);
         ArgumentNullException.ThrowIfNull(issues);
-        static string Party(AepCouncilList list) => list.Party ?? AepMayorPartyBuilder.Independent;
-        static Dictionary<string, (double Votes, double Seats)> Sums(IEnumerable<AepCouncilBallot> reports) =>
-            reports.SelectMany(b => b.Lists).GroupBy(l => NameNormalizer.Key(Party(l)), StringComparer.Ordinal)
+        var names = new AepNames();
+        Dictionary<string, (double Votes, double Seats)> Sums(IEnumerable<AepCouncilBallot> reports) =>
+            reports.SelectMany(b => b.Lists).GroupBy(l => names.Key(l.Party ?? AepMayorPartyBuilder.Independent), StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => (g.Sum(l => l.Votes), g.Sum(l => l.Seats)), StringComparer.Ordinal);
         var counties = national.Select(b => NameNormalizer.Key(b.County)).ToHashSet(StringComparer.Ordinal);
         var left = ballots.Where(b => !counties.Contains(NameNormalizer.Key(b.County))).ToList();

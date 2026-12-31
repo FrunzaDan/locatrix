@@ -128,6 +128,10 @@ public sealed class ChecksStep : IPipelineStep, IInputCheckedStep
         var levels = geographies.ToDictionary(
             g => g.Key, g => g.Value.Entities.ToDictionary(e => e.Id, e => e.Level, StringComparer.Ordinal), StringComparer.Ordinal);
         var findings = new List<(CheckDeclaration Check, CheckFinding Finding)>();
+        // Only what some check compares is held: a dataset can have a hundred indicators and millions of rows.
+        var compared = Declarations.SelectMany(c => new[] { c.A, c.B })
+            .GroupBy(s => s.DatasetId, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.SelectMany(s => s.Indicators).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
         var rowsRead = 0;
         foreach (var check in Declarations)
         {
@@ -159,7 +163,7 @@ public sealed class ChecksStep : IPipelineStep, IInputCheckedStep
                 {
                     try
                     {
-                        rows = _publisher.ReadObservations(dataset);
+                        rows = _publisher.ReadObservations(dataset, compared[dataset.Id]);
                     }
                     catch (Exception ex) when (ex is FileNotFoundException or JsonException or InvalidDataException or KeyNotFoundException)
                     {
@@ -168,7 +172,7 @@ public sealed class ChecksStep : IPipelineStep, IInputCheckedStep
                     }
 
                     observations[dataset.Id] = rows;
-                    rowsRead += rows.Count;
+                    rowsRead += dataset.ObservationCount;
                 }
 
                 var values = TwoSourceCheck.SideValues(side, rows, check.Level, id => levelOf.GetValueOrDefault(id));

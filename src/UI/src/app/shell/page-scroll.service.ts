@@ -15,6 +15,8 @@ export const OPENS_PAGE = { opensPage: true } as const;
 
 /** How long a page the reader came back to may take to grow as tall as it was when they left it. */
 export const RESTORE_WAIT_MS = 5000;
+/** How many left positions are kept: more than the entries most browsers keep in a tab's history (50). */
+export const LEFT_KEPT = 100;
 /** The wait is counted in steps, so time in which a busy page could not draw anything does not use it up. */
 const RESTORE_STEP_MS = 250;
 
@@ -61,9 +63,15 @@ export class PageScrollService {
   /** The last navigation that returned the reader to where they were: its address's `#fragment` is not revealed. */
   private returned: object | undefined;
 
-  /** Where the reader was at the end of each navigation (by its id, which the browser's history keeps). */
+  /**
+   * Where the reader was at the end of each navigation (by its id, which the browser's history keeps), the page left
+   * last at the end: the {@link LEFT_KEPT} most recent. The position of a replaced entry is dropped at once, so a page
+   * that rewrites its own address many times pushes out none that Back can still reach.
+   */
   private readonly left = new Map<number, Position>();
   private lastId = 0;
+  /** The id in the history entry the browser is at: Back and Forward move there before their navigation ends. */
+  private entryId: number | undefined;
   /** Where the page a running Back or Forward opens was left. */
   private returnTo: Position | undefined;
   /** The position being restored, and what stops it. */
@@ -92,13 +100,17 @@ export class PageScrollService {
 
   private follow(event: Event): void {
     if (event instanceof NavigationStart) {
-      this.left.set(this.lastId, this.restoring?.position ?? this.scroller.getScrollPosition());
+      this.keepLeft(this.restoring?.position ?? this.scroller.getScrollPosition());
       this.jumped?.cancel();
       const from =
         event.navigationTrigger === 'popstate' ? event.restoredState?.navigationId : undefined;
       this.returnTo = from === undefined ? undefined : this.left.get(from);
+      if (event.navigationTrigger !== 'imperative') {
+        this.entryId = from;
+      }
     } else if (event instanceof NavigationEnd) {
       this.lastId = event.id;
+      this.dropReplaced(event.id);
       const path = pathOf(event.urlAfterRedirects);
       const within = path === this.path && !this.opensPage();
       if (!within || this.returnTo) {
@@ -133,6 +145,30 @@ export class PageScrollService {
         }
       }
     }
+  }
+
+  /** Keeps where the page shown is left, and lets go of the oldest positions. */
+  private keepLeft(position: Position): void {
+    // Set anew, so that the map stays in the order the pages were left.
+    this.left.delete(this.lastId);
+    this.left.set(this.lastId, position);
+    for (const oldest of this.left.keys()) {
+      if (this.left.size <= LEFT_KEPT) {
+        break;
+      }
+      this.left.delete(oldest);
+    }
+  }
+
+  /** The router wrote `id` over the history entry's own (`replaceUrl`, Back, Forward): nothing leads to that one again. */
+  private dropReplaced(id: number): void {
+    const navigation = untracked(this.router.currentNavigation);
+    const replaced =
+      navigation && (navigation.extras.replaceUrl || navigation.trigger !== 'imperative');
+    if (replaced && this.entryId !== undefined) {
+      this.left.delete(this.entryId);
+    }
+    this.entryId = id;
   }
 
   /**

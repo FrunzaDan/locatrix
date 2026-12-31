@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   inject,
   input,
@@ -18,7 +17,6 @@ import { MatButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
-import { IconName } from '../../../core/config/icons.constants';
 import {
   creditLines,
   credits,
@@ -30,13 +28,7 @@ import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { IndicatorOption, SourceInfo } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
-import {
-  Evidence,
-  EvidenceCheckId,
-  EvidenceGrade,
-  EvidenceInput,
-  weighEvidence,
-} from '../../../shared/analytics/evidence';
+import { Evidence, EvidenceGrade } from '../../../shared/analytics/evidence';
 import { downloadCsv } from '../../../shared/export/export';
 import type { ImageFooter } from '../../../shared/export/image-credits';
 import { ImageExportComponent } from '../../../shared/export/image-export/image-export.component';
@@ -45,7 +37,6 @@ import { indicatorIcon } from '../../../shared/indicators/topic-icons';
 import { groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
-import { AppLink } from '../../../shared/url/app-links';
 import { evidenceControlVerdict } from '../../../shared/analytics/evidence-rules';
 import { controlVerdictWord, gradeLabel } from '../../../shared/ui/evidence-ladder/evidence-texts';
 import { EvidenceLadderComponent } from '../../../shared/ui/evidence-ladder/evidence-ladder.component';
@@ -61,7 +52,7 @@ import {
   PreparedRelations,
   RelationRow,
   rowEvidenceInput,
-  scanWith,
+  scanSteps,
   strongestControl,
   WithScan,
 } from './relations-data';
@@ -74,47 +65,11 @@ import {
   relationNotes,
   toggled,
 } from './relations-texts';
+import { CategoryChip, ControlChip, RowView, weigh, weighSteps } from './relations-rows';
+import { runInSlices } from './slices';
 
 /** Rows a page shows before "Show more". */
 const PAGE = 25;
-/** Time the evidence of the rows may take before the page gets the main thread back (ms). */
-const SLICE_MS = 12;
-/** The checks left out of the scan (a reader who opens a row gets them): the shuffles of the shared denominator. */
-const SCAN_SKIP: readonly EvidenceCheckId[] = ['denominator'];
-
-/** `weighEvidence` with the options of the full ladder (ADR-0091; older builds ignore them). */
-type Weigh = (
-  input: EvidenceInput,
-  options?: { readonly skip?: readonly EvidenceCheckId[] },
-) => Evidence;
-const weigh: Weigh = weighEvidence;
-
-interface ControlChip {
-  readonly id: string;
-  readonly text: string;
-  readonly partial: string;
-}
-
-interface RowView {
-  readonly key: string;
-  readonly name: string;
-  readonly dataset: string;
-  readonly datasetId: string;
-  readonly indicatorId: string;
-  readonly period: string;
-  readonly icon: IconName;
-  readonly sources: readonly SourceInfo[];
-  readonly n: string;
-  readonly rho: string;
-  readonly r: string;
-  readonly controls: readonly ControlChip[];
-  readonly evidence: Evidence | null;
-  readonly to2d: AppLink;
-  readonly to3d: { readonly link: AppLink; readonly label: string } | null;
-  readonly notes: readonly string[];
-  readonly definition: string | null;
-  readonly copies: readonly RowView[];
-}
 
 /**
  * What goes with… (ADR-0090): the picked indicator against every other one of the level's relations file. Per row:
@@ -173,19 +128,23 @@ export class RelationsWithComponent {
     return groupIndicators(this.catalog.indicatorOptions().filter((o) => set.byKey.has(o.key)));
   });
 
-  /** The scan of the picked indicator (the real lau file: about a tenth of a second). */
+  /** The indicator picked, of this level's file. */
+  private readonly side = computed(() => this.set().byKey.get(this.indicator() ?? '') ?? null);
+  /** The last scan done, in slices (the real lau file: about a third of a second). */
+  private readonly found = signal<WithScan | null>(null);
+  /** The scan of the picked indicator; null while it runs, never another indicator's or level's. */
   protected readonly scan = computed<WithScan | null>(() => {
-    const key = this.indicator();
-    return key ? scanWith(this.set(), key) : null;
+    const found = this.found();
+    return found && found.picked === this.side() ? found : null;
   });
+  protected readonly scanning = computed(() => !!this.side() && !this.scan());
   protected readonly picked = computed(() => {
-    const scan = this.scan();
-    return scan ? this.option(scan.picked.key) : undefined;
+    const side = this.side();
+    return side ? this.option(side.key) : undefined;
   });
-  protected readonly pickedName = computed(() => {
-    const scan = this.scan();
-    return scan ? (this.picked()?.indicator.name ?? scan.picked.key) : '';
-  });
+  protected readonly pickedName = computed(
+    () => this.picked()?.indicator.name ?? this.side()?.key ?? '',
+  );
 
   /** Whether the picked indicator has one value at every place, so nothing can be compared with it. */
   protected readonly pickedConstant = computed(() => {
@@ -195,17 +154,22 @@ export class RelationsWithComponent {
 
   /**
    * The grade of each row, filled in slices; the full ladder (with the shuffles) of the rows opened, which replaces the
-   * grade the row shows. The filter and the sort keep the first grade, so opening a row never moves or hides it.
+   * grade the row shows. The filter and the sort keep the first grade, so opening a row never moves or hides it. A new
+   * scan starts both over.
    */
-  private readonly evidence = signal<ReadonlyMap<string, Evidence>>(new Map());
-  private readonly full = signal<ReadonlyMap<string, Evidence>>(new Map());
+  private readonly evidence = linkedSignal<unknown, ReadonlyMap<string, Evidence>>({
+    source: this.scan,
+    computation: () => new Map(),
+  });
+  private readonly full = linkedSignal<unknown, ReadonlyMap<string, Evidence>>({
+    source: this.scan,
+    computation: () => new Map(),
+  });
   protected readonly weighed = computed(() => this.evidence().size);
   /** No row can have the grades chosen yet, but some are not weighed. */
   protected readonly weighing = computed(
     () => !!this.grades() && this.weighed() < (this.scan()?.rows.length ?? 0),
   );
-  private run = 0;
-  private timer: ReturnType<typeof setTimeout> | null = null;
 
   /** Rows opened, near-copy groups opened, rows shown so far (a new scan starts over). */
   protected readonly opened = linkedSignal<unknown, ReadonlySet<string>>({
@@ -221,14 +185,21 @@ export class RelationsWithComponent {
     computation: () => PAGE,
   });
 
-  /** Categories of the rows' indicators, by name. */
-  protected readonly categoryChips = computed(() => {
-    const ids = new Set(this.scan()?.rows.map((r) => r.prepared.indicator.category) ?? []);
-    return [...ids]
-      .map((id) => ({ id, name: this.catalog.categoryName(id), icon: categoryIcon(id) }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+  /** Categories of the rows' indicators, by name; those of the scan before stay while a new one runs. */
+  protected readonly categoryChips = linkedSignal<WithScan | null, readonly CategoryChip[]>({
+    source: this.scan,
+    computation: (scan, previous) => {
+      if (!scan) {
+        return previous?.value ?? [];
+      }
+      const ids = new Set(scan.rows.map((r) => r.prepared.indicator.category));
+      return [...ids]
+        .map((id) => ({ id, name: this.catalog.categoryName(id), icon: categoryIcon(id) }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
   });
 
+  /** The rows the filters leave, in order. It reads the evidence only where the grades decide the list. */
   private readonly visibleRows = computed(() => {
     const scan = this.scan();
     if (!scan) {
@@ -236,7 +207,8 @@ export class RelationsWithComponent {
     }
     const categories = this.categories();
     const grades = this.grades();
-    const evidence = this.evidence();
+    const byGrade = this.sort() === 'grade';
+    const evidence: ReadonlyMap<string, Evidence> = grades || byGrade ? this.evidence() : new Map();
     const inCategory = (r: RelationRow) =>
       !categories || categories.includes(r.prepared.indicator.category);
     const matching = scan.rows.filter(
@@ -256,7 +228,7 @@ export class RelationsWithComponent {
         heads.push(r);
       }
     }
-    if (this.sort() === 'grade') {
+    if (byGrade) {
       const rank = (r: RelationRow) => {
         const g = evidence.get(r.key)?.grade;
         return g ? GRADE_ORDER.indexOf(g) : GRADE_ORDER.length;
@@ -270,15 +242,19 @@ export class RelationsWithComponent {
     return { heads, copies, definition };
   });
 
-  protected readonly rows = computed<readonly RowView[]>(() => {
-    const { heads, copies } = this.visibleRows();
-    const open = this.copiesOpen();
-    return heads
-      .slice(0, this.shown())
-      .map((r) => this.view(r, open.has(r.key) ? (copies.get(r.key) ?? []) : []));
+  /** The row views made for this scan: a row keeps its object, so a redraw never builds its links again. */
+  private readonly views = computed(() => {
+    this.scan();
+    this.options();
+    return new Map<string, RowView>();
   });
+  protected readonly rows = computed<readonly RowView[]>(() =>
+    this.visibleRows()
+      .heads.slice(0, this.shown())
+      .map((r) => this.view(r)),
+  );
   protected readonly definitionRows = computed(() =>
-    this.visibleRows().definition.map((r) => this.view(r, [])),
+    this.visibleRows().definition.map((r) => this.view(r)),
   );
   protected readonly headCount = computed(() => this.visibleRows().heads.length);
   protected readonly hasMore = computed(() => this.headCount() > this.shown());
@@ -297,7 +273,7 @@ export class RelationsWithComponent {
   /** The sources of the picked indicator and of the rows on screen, each once. */
   protected readonly sources = computed<readonly SourceInfo[]>(() => {
     const ids = new Set([
-      ...(this.scan() ? [this.scan()!.picked.indicator.datasetId] : []),
+      ...(this.side() ? [this.side()!.indicator.datasetId] : []),
       ...this.rows().map((r) => r.datasetId),
       ...this.definitionRows().map((r) => r.datasetId),
     ]);
@@ -345,54 +321,29 @@ export class RelationsWithComponent {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.stop());
-    effect(() => {
+    // A new choice, another level or leaving the tab stops what runs (the effects' cleanup).
+    effect((onCleanup) => {
+      const side = this.side();
+      if (side && untracked(this.found)?.picked !== side) {
+        const steps = scanSteps(untracked(this.set), side.key);
+        onCleanup(runInSlices(steps, (scan) => this.found.set(scan), true));
+      }
+    });
+    effect((onCleanup) => {
       const scan = this.scan();
-      const set = this.set();
-      untracked(() => this.weighAll(set, scan));
+      if (scan) {
+        const steps = weighSteps(untracked(this.set), scan, {
+          known: untracked(this.evidence),
+          onScreen: () => this.rows().flatMap((r) => [r, ...this.copiesOf(r)]),
+          publish: (evidence) => this.evidence.set(evidence),
+        });
+        onCleanup(runInSlices(steps, (evidence) => this.evidence.set(evidence)));
+      }
     });
   }
 
   private option(key: string): IndicatorOption | undefined {
     return this.options().get(key);
-  }
-
-  private stop(): void {
-    this.run++;
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
-  }
-
-  /** Weighs the rows' evidence a slice at a time (≈ 12 ms), so the list and the page stay responsive. */
-  private weighAll(set: PreparedRelations, scan: WithScan | null): void {
-    this.stop();
-    this.evidence.set(new Map());
-    this.full.set(new Map());
-    if (!scan) {
-      return;
-    }
-    const run = this.run;
-    const rows = scan.rows;
-    let next = 0;
-    const slice = () => {
-      this.timer = null;
-      if (run !== this.run) {
-        return;
-      }
-      const start = performance.now();
-      const done = new Map(this.evidence());
-      while (next < rows.length && performance.now() - start < SLICE_MS) {
-        const row = rows[next++];
-        done.set(row.key, weigh(rowEvidenceInput(set, scan, row), { skip: SCAN_SKIP }));
-      }
-      this.evidence.set(done);
-      if (next < rows.length) {
-        this.timer = setTimeout(slice, 0);
-      }
-    };
-    this.timer = setTimeout(slice, 0);
   }
 
   protected setIndicator(key: string): void {
@@ -453,7 +404,14 @@ export class RelationsWithComponent {
     }
   }
 
-  private view(r: RelationRow, copies: readonly RelationRow[]): RowView {
+  private view(r: RelationRow): RowView {
+    const views = this.views();
+    const view = views.get(r.key) ?? this.makeView(r);
+    views.set(r.key, view);
+    return view;
+  }
+
+  private makeView(r: RelationRow): RowView {
     const scan = this.scan()!;
     const set = this.set();
     const option = this.option(r.key);
@@ -483,7 +441,6 @@ export class RelationsWithComponent {
       rho: formatNumber(r.stats.rho, 2),
       r: formatNumber(r.stats.r, 2),
       controls,
-      evidence: this.full().get(r.key) ?? this.evidence().get(r.key) ?? null,
       to2d: pairLink(level, x, y),
       to3d: zControl
         ? {
@@ -493,8 +450,19 @@ export class RelationsWithComponent {
         : null,
       notes: traitNotes(option?.indicator),
       definition: r.definition ? definitionLabel(r.definition) : null,
-      copies: copies.map((c) => this.view(c, [])),
     };
+  }
+
+  /** The evidence a row shows, looked up apart from its view: new grades change only the badges. */
+  protected evidenceOf(row: RowView): Evidence | null {
+    return this.full().get(row.key) ?? this.evidence().get(row.key) ?? null;
+  }
+
+  /** The near-copies listed under a row: none until the reader opens them. */
+  protected copiesOf(row: RowView): readonly RowView[] {
+    return this.copiesOpen().has(row.key)
+      ? (this.visibleRows().copies.get(row.key) ?? []).map((c) => this.view(c))
+      : [];
   }
 
   protected notesOf(option: IndicatorOption): string[] {

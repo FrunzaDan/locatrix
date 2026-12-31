@@ -3,10 +3,13 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
@@ -53,7 +56,7 @@ import { downloadCsv, slug } from '../../../shared/export/export';
 import { PlaceNames } from '../../../shared/geography/place-names';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { sidesOf, traitNotes } from '../../../shared/indicators/indicator-traits';
-import { placeLink, AppLink } from '../../../shared/url/app-links';
+import { placeLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
@@ -61,6 +64,7 @@ import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-state';
 import { StandoutsUrlState } from '../standouts-url-state';
+import { MoreRowsComponent, openedDetails, rowsShown } from '../more-rows.component';
 import { ExampleGalleryComponent } from '../example-gallery/example-gallery.component';
 import { ExampleNoteComponent } from '../example-gallery/example-note.component';
 import { SIDES, StandoutsSelection } from './standouts-selection.service';
@@ -101,6 +105,7 @@ import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
     MatButtonToggleModule,
     MatFormFieldModule,
     MatSelectModule,
+    MoreRowsComponent,
     RouterLink,
     ScrollHintDirective,
     SourceAttributionComponent,
@@ -258,13 +263,17 @@ export class StandoutsPanelComponent {
   protected readonly lists = computed(() => {
     const fit = this.fit();
     const side = this.side();
+    const ref = this.option()?.ref;
     if (!fit) {
       return [];
     }
     return SIDES.filter((s) => !side || s === side).map((s) => ({
       side: s,
       heading: listHeading(s),
-      rows: furthest(fit.places, s).map((p) => this.byId().get(p.id)!),
+      rows: furthest(fit.places, s).map((p) => ({
+        ...this.byId().get(p.id)!,
+        link: placeLink(p.id, ref),
+      })),
     }));
   });
 
@@ -401,7 +410,7 @@ export class StandoutsPanelComponent {
 
   protected readonly formatValue = (value: number): string => this.valueFormat()(value);
 
-  protected formatControl(value: number, index: number): string {
+  private formatControl(value: number, index: number): string {
     const indicator = this.controls()[index]?.option?.indicator;
     return formatValue(value, indicator?.unit ?? '', indicator?.decimals ?? 0);
   }
@@ -417,8 +426,41 @@ export class StandoutsPanelComponent {
     return themedColor(standoutClassOf(p.z, this.classes())?.color ?? '', this.theme());
   }
 
-  /** A place's page, at its value of the indicator. */
-  protected readonly placeLink = (id: string): AppLink => placeLink(id, this.option()?.ref);
+  // ---- Every place compared ----
+
+  private readonly tableDetails = viewChild<ElementRef<HTMLDetailsElement>>('tableDetails');
+  /** The table is drawn only once opened (thousands of rows); it starts closed each time the results come back. */
+  protected readonly tableOpen = openedDetails(this.tableDetails);
+  /** How many rows are drawn; back to one page when the rows change. */
+  protected readonly rowsShown = rowsShown(this.rows);
+  /**
+   * The selected place, whose row is drawn wherever it stands. Kept once it is no longer selected, until another is or
+   * the rows change: its row holds the button just pressed, and the focus.
+   */
+  private readonly keptPlace = linkedSignal<
+    { readonly selected: string | null; readonly rows: readonly StandoutRowData[] },
+    string | null
+  >({
+    source: () => ({ selected: this.place.selected(), rows: this.rows() }),
+    computation: ({ selected, rows }, previous) =>
+      selected ?? (previous?.source.rows === rows ? previous.value : null),
+  });
+  /** The rows drawn, as written: the first ones, then the selected place's when it is further down. */
+  protected readonly tableRows = computed(() => {
+    const ref = this.option()?.ref;
+    const first = this.rows().slice(0, this.rowsShown());
+    const kept = this.byId().get(this.keptPlace() ?? '');
+    return (kept && !first.includes(kept) ? [...first, kept] : first).map((r) => ({
+      id: r.id,
+      name: r.name,
+      link: placeLink(r.id, ref),
+      value: this.formatValue(r.value),
+      controls: r.controls.map((v, i) => this.formatControl(v, i)),
+      rank: this.rank(r.rank),
+      expectedRank: this.rank(r.expectedRank),
+      z: this.z(r.z),
+    }));
+  });
 
   // ---- Download ----
 

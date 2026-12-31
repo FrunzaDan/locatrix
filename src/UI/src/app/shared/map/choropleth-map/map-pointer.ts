@@ -124,8 +124,9 @@ export function registerPointer(
   map.on('touchstart', () => (touched = performance.now()));
   map.on('touchend', () => (touched = performance.now()));
   map.on('mousemove', (e) => {
-    const spot = covered?.() ? null : spots.at(map, e.point);
-    if (performance.now() - touched > TOUCH_ECHO_MS) {
+    const tapped = performance.now() - touched <= TOUCH_ECHO_MS;
+    const spot = covered?.() ? null : spots.at(map, e.point, tapped);
+    if (!tapped) {
       point(spot?.feature ?? null);
     }
     map.getCanvas().style.cursor = drawing?.active() ? 'crosshair' : spot ? 'pointer' : '';
@@ -133,6 +134,7 @@ export function registerPointer(
     if (spot) {
       popup.setLngLat(e.lngLat).setDOMContent(spot.element).addTo(map);
     } else {
+      spots.leave();
       popup.remove();
     }
     shownAt = spot ? e.lngLat : null;
@@ -142,6 +144,7 @@ export function registerPointer(
     shownAt = null;
     map.getCanvas().style.cursor = '';
     places.setHovered(map, null);
+    spots.leave();
     popup.remove();
   });
   map.on('click', (e) => {

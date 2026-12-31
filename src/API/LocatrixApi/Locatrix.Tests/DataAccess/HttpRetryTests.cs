@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Products.Logos;
 using Locatrix.DataAccess.Configuration;
 using Locatrix.DataAccess.Raw;
 using Locatrix.DataAccess.Remote;
@@ -92,7 +94,7 @@ public sealed class HttpRetryTests : IDisposable
     [Fact]
     public async Task A_caller_that_gives_up_during_the_wait_leaves_the_host_marked_as_dead()
     {
-        // The logos give each address 30 s: www.anpm.ro, gone from the DNS, cost that for each of its addresses (2026-12-21).
+        // The logos gave each address 30 s then: www.anpm.ro, gone from the DNS, cost that for each of its addresses (2026-12-21).
         static HttpResponseMessage Refused() => throw new HttpRequestException("nodename nor servname provided");
         var server = new Script(Refused, Refused);
         using var http = new HttpClient(server);
@@ -104,6 +106,27 @@ public sealed class HttpRetryTests : IDisposable
         await Assert.ThrowsAsync<HttpRequestException>(() => store.GetAsync("test", Url + "?2", TestContext.Current.CancellationToken));
 
         Assert.Equal(2, server.Requests.Count);
+    }
+
+    [Fact]
+    public async Task Only_a_logo_is_given_up_when_its_host_name_does_not_resolve()
+    {
+        static HttpResponseMessage Unknown() => throw new HttpRequestException("unknown host", new SocketException((int)SocketError.HostNotFound));
+        static HttpResponseMessage Refused() => throw new HttpRequestException("refused", new SocketException((int)SocketError.ConnectionRefused));
+        var server = new Script(Unknown, Unknown, Unknown, Ok, Refused, Ok);
+        using var http = new HttpClient(server);
+        using var store = Store(http);
+        var ct = TestContext.Current.CancellationToken;
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => store.GetAsync(LogoFinder.RawSourceId, Url, ct));
+        Assert.Single(server.Requests);
+
+        // A source's data on the same host still gets every attempt: the network may have failed for a moment.
+        await store.GetAsync("test", Url, ct);
+        Assert.Equal(4, server.Requests.Count);
+
+        await store.GetAsync(LogoFinder.RawSourceId, Url, ct); // a logo's other failures are tried again
+        Assert.Equal(6, server.Requests.Count);
     }
 
     [Fact]

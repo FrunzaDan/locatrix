@@ -103,14 +103,17 @@ public class AepCouncilTests
     [Fact]
     public void Reads_the_2012_totals_stations_and_county_seats_and_tells_independents_of_one_code_apart()
     {
-        var local = Assert.Single(AepCouncilReader.Regional2012(Rows(Regional2012), local: true, countySeats: false, "test"));
+        var locals = AepCouncilReader.Regional2012(Rows(Regional2012), local: true, "test");
+        var local = Assert.Single(locals.Ballots);
+        Assert.Empty(locals.CountySeats);
         Assert.Equal(100, local.Valid);
         Assert.Equal([(60d, 4d), (25d, 1d), (15d, 1d)], local.Lists.Select(l => (l.Votes, l.Seats)));
         Assert.Equal(2, local.Lists.Where(l => l.Party is null).Select(l => l.Independent).Distinct().Count());
 
-        var station = Assert.Single(AepCouncilReader.Regional2012(Rows(Regional2012), local: false, countySeats: false, "test"));
+        var counties = AepCouncilReader.Regional2012(Rows(Regional2012), local: false, "test");
+        var station = Assert.Single(counties.Ballots);
         Assert.Equal(("1/7", 30d), (station.Unit, station.Valid));
-        Assert.Equal(30, Assert.Single(Assert.Single(AepCouncilReader.Regional2012(Rows(Regional2012), local: false, countySeats: true, "test")).Lists).Seats);
+        Assert.Equal(30, Assert.Single(Assert.Single(counties.CountySeats).Lists).Seats);
     }
 
     // The columns read of the 2016 reports and list of mandates; every independent has the code 999, and one stray mark

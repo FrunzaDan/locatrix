@@ -50,7 +50,7 @@ public sealed class DatasetPublisher(IArtifactStore store, IReadOnlyList<SourceI
         var credits = PublishedCredits.ForDataset(draft, sources, levelNames, result.Issues);
         // The records behind the counts (ADR-0083) are part of the content: a renamed museum is a new version.
         var items = ItemsWriter.Check(draft, observations, result.Output.Items, geography, result.Issues);
-        var version = ArtifactVersion.Next(previousEntry?.Version, ArtifactVersion.ContentHash(credits, ObservationRows.Rows(observations), items?.Json), buildTime);
+        var version = ArtifactVersion.Next(previousEntry?.Version, ArtifactVersion.ContentHash(credits, observations, items?.Json), buildTime);
         var relative = _writer.Write(draft.Id, version, credits, observations, geography, result.Issues);
         var itemsEntry = _items.Write(draft.Id, version, credits, items, result.Issues);
 

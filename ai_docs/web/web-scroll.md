@@ -21,7 +21,7 @@ a link to its top. Back and Forward, also inside one page, return to where they 
 - A link to another path → the top. The same path with another query or fragment → the page stays.
 - `info: OPENS_PAGE` (sidebar links, search palette, "g" keys) → the top, even for the page already shown.
 - Back or Forward, to another path or inside one (a tab, a jump to a section) → where the reader left it (kept per history entry, in memory: after a reload Back
-  opens the top). It scrolls once the page is tall enough and again while its height changes, for `RESTORE_WAIT_MS`
+  opens the top; the 100 left last, `LEFT_KEPT`, and a replaced entry's is dropped at once). It scrolls once the page is tall enough and again while its height changes, for `RESTORE_WAIT_MS`
   (5 s), until the reader's first wheel, touch, key, press or scroll; a page that stays shorter stays at its top. An
   address's `#fragment` is then not revealed (`returnedBy`); it is after a link, a reload or a direct visit.
 - `shell/page-title-strategy.ts` goes by the same rule: a change of query keeps the name a page gave its browser tab.
